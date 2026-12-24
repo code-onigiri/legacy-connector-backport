@@ -28,22 +28,51 @@ repositories {
     maven { url = 'https://libraries.minecraft.net/'; content { includeGroup 'lzma' } }
 }
 
-def convertSources = tasks.register('convertSources') {
+configurations {
+    converter
+}
+
+// upstream sources -> converted (rules) -> patched (port/patches), which is what gets compiled
+def convertSources = tasks.register('convertSources', JavaExec) {
     group = 'build'
-    description = 'Rewrites the upstream runtime sources for Forge 1.20.1.'
-    def src = file('upstream/src/main/java')
-    def rules = file('port/rules')
-    def overrides = file('port/overrides/src')
+    description = 'Rewrites the upstream sources for Forge 1.20.1 by the rules in port/rules.'
+    classpath = configurations.converter
+    mainClass = 'lcsub.SourceConverter'
+    maxHeapSize = '3g'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    workingDir = rootDir
+    def src = rootProject.file('upstream/src/main/java')
+    def cp = rootProject.file('build/upstream/classpath-runtime.txt')
     def out = layout.buildDirectory.dir('converted/java')
     inputs.dir(src).withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.dir(rules).withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.files(fileTree(overrides)).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootProject.file('port/rules')).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir out
-    doLast { lcsub.SourceConverter.convert(src.toPath(), rules.toPath(), out.get().asFile.toPath(), overrides.toPath()) }
+    doFirst {
+        if (!cp.exists()) throw new GradleException("${cp} is missing: run tools/upstream-classpath.sh first")
+    }
+    args src, rootProject.file('port/rules'), out.get().asFile, rootProject.file('port/overrides/runtime'), layout.buildDirectory.dir('reports/convert').get().asFile, cp
 }
-sourceSets.main.java.srcDirs = [files(layout.buildDirectory.dir('converted/java')).builtBy(convertSources), 'port/compat/src']
+def patchSources = tasks.register('patchSources', JavaExec) {
+    group = 'build'
+    description = 'Applies port/patches to the converted sources; rejected hunks are listed in build/reports/convert.'
+    dependsOn convertSources
+    classpath = configurations.converter
+    mainClass = 'lcsub.Patches'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    workingDir = rootDir
+    def patches = rootProject.file('port/patches/runtime')
+    def out = layout.buildDirectory.dir('patched/java')
+    inputs.files(fileTree(layout.buildDirectory.dir('converted/java'))).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree(patches)).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir out
+    // git apply takes the target directory relative to the repository root
+    args 'apply', rootDir.relativePath(layout.buildDirectory.dir('converted/java').get().asFile), rootDir.relativePath(out.get().asFile), rootDir.relativePath(patches),
+            rootDir.relativePath(layout.buildDirectory.dir('reports/convert').get().asFile)
+}
+sourceSets.main.java.srcDirs = [files(layout.buildDirectory.dir('patched/java')).builtBy(patchSources), 'port/compat/src']
 
 dependencies {
+    converter project(':converter')
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     implementation project(':loader')
     compileOnly 'io.github.llamalad7:mixinextras-common:0.5.0'
