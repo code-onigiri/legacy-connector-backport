@@ -1,0 +1,126 @@
+# データコンポーネント: 1.20.1 ではスタックの NBT を直接読み書きする (host.component.DataComponents が対応表)
+class net.minecraft.core.component.* => dev.modding.legacyconnector.host.component.*
+class net.minecraft.world.item.component.* => dev.modding.legacyconnector.host.component.*
+class net.minecraft.world.item.enchantment.ItemEnchantments => dev.modding.legacyconnector.host.component.ItemEnchantments
+class net.minecraft.world.item.alchemy.PotionContents => dev.modding.legacyconnector.host.component.PotionContents
+class net.minecraft.world.item.AdventureModePredicate => dev.modding.legacyconnector.host.component.AdventureModePredicate
+class net.minecraft.world.item.Item.TooltipContext => dev.modding.legacyconnector.host.component.TooltipContext
+class net.minecraft.world.entity.EquipmentSlotGroup => dev.modding.legacyconnector.host.component.EquipmentSlotGroup
+class net.minecraft.world.level.saveddata.maps.MapId => dev.modding.legacyconnector.host.component.MapId
+class net.minecraft.world.level.saveddata.maps.MapDecorationType => dev.modding.legacyconnector.host.component.MapDecorationType
+class net.minecraft.world.level.saveddata.maps.MapDecorationTypes => dev.modding.legacyconnector.host.component.MapDecorationTypes
+class net.minecraft.world.level.block.entity.BannerPatternLayers => dev.modding.legacyconnector.host.component.BannerPatternLayers
+class net.minecraft.world.level.block.entity.PotDecorations => dev.modding.legacyconnector.host.component.PotDecorations
+class net.minecraft.server.network.Filterable => dev.modding.legacyconnector.host.component.Filterable
+class net.minecraft.world.LockCode => dev.modding.legacyconnector.host.component.LockCode
+class net.neoforged.neoforge.event.ModifyDefaultComponentsEvent => dev.modding.legacyconnector.host.event.ModifyDefaultComponentsEvent
+class net.neoforged.neoforge.common.crafting.DataComponentIngredient => dev.modding.legacyconnector.host.component.ComponentIngredient
+# 値は NBT から読むたびに作られるので、同じかどうかは中身で比べる
+compare net.minecraft.world.item.component.* => java.util.Objects.equals($1, $2)
+compare net.minecraft.world.item.enchantment.ItemEnchantments => java.util.Objects.equals($1, $2)
+compare net.minecraft.world.item.alchemy.PotionContents => java.util.Objects.equals($1, $2)
+compare net.minecraft.core.component.DataComponentMap => java.util.Objects.equals($1, $2)
+compare net.minecraft.core.component.DataComponentPatch => java.util.Objects.equals($1, $2)
+field net.minecraft.core.registries.BuiltInRegistries#DATA_COMPONENT_TYPE => dev.modding.legacyconnector.host.component.DataComponents.REGISTRY
+field net.minecraft.core.registries.Registries#DATA_COMPONENT_TYPE => dev.modding.legacyconnector.host.component.DataComponents.REGISTRY_KEY
+field net.minecraft.core.registries.Registries#LOOT_TABLE => dev.modding.legacyconnector.host.Registries.LOOT_TABLE
+method net.minecraft.core.component.DataComponentType.Builder#networkSynchronized(..) => $this
+
+# スタックのコンポーネント
+method net.minecraft.core.component.DataComponentHolder#get(..) => dev.modding.legacyconnector.host.component.Components.get($this, $*)
+method net.minecraft.core.component.DataComponentHolder#getOrDefault(..) => dev.modding.legacyconnector.host.component.Components.getOrDefault($this, $*)
+method net.minecraft.core.component.DataComponentHolder#has(..) => dev.modding.legacyconnector.host.component.Components.has($this, $*)
+method net.minecraft.core.component.DataComponentHolder#getComponents() => dev.modding.legacyconnector.host.component.Components.all($this)
+method net.neoforged.neoforge.common.extensions.IDataComponentHolderExtension#get(..) => dev.modding.legacyconnector.host.component.Components.get($this, $*)
+method net.neoforged.neoforge.common.extensions.IDataComponentHolderExtension#getOrDefault(..) => dev.modding.legacyconnector.host.component.Components.getOrDefault($this, $*)
+method net.neoforged.neoforge.common.extensions.IDataComponentHolderExtension#has(..) => dev.modding.legacyconnector.host.component.Components.has($this, $*)
+method net.neoforged.neoforge.common.MutableDataComponentHolder#set(..) => dev.modding.legacyconnector.host.component.Components.set($this, $*)
+method net.neoforged.neoforge.common.MutableDataComponentHolder#remove(..) => dev.modding.legacyconnector.host.component.Components.remove($this, $*)
+method net.neoforged.neoforge.common.MutableDataComponentHolder#update(..) => dev.modding.legacyconnector.host.component.Components.update($this, $*)
+method net.neoforged.neoforge.common.MutableDataComponentHolder#applyComponents(..) => dev.modding.legacyconnector.host.component.Components.apply($this, $1)
+method net.minecraft.world.item.ItemStack#getPrototype() => dev.modding.legacyconnector.host.component.Components.defaults($this)
+method net.minecraft.world.item.ItemStack#getComponentsPatch() => dev.modding.legacyconnector.host.component.Components.changes($this)
+method net.minecraft.world.item.ItemStack#isComponentsPatchEmpty() => dev.modding.legacyconnector.host.component.Components.changes($this).isEmpty()
+method net.minecraft.world.item.ItemStack#applyComponentsAndValidate(..) => dev.modding.legacyconnector.host.component.Components.apply($this, $1)
+method net.minecraft.world.item.ItemStack#transmuteCopy(..) => dev.modding.legacyconnector.host.component.Components.transmute($this, $*)
+new net.minecraft.world.item.ItemStack(Holder,int,DataComponentPatch) => dev.modding.legacyconnector.host.component.Components.of($1, $2, $3)
+new net.minecraft.commands.arguments.item.ItemInput(Holder,DataComponentPatch) => new net.minecraft.commands.arguments.item.ItemInput($1, dev.modding.legacyconnector.host.component.Components.tag($1, $2))
+method net.minecraft.world.item.ItemStack#parse(Provider,Tag) => dev.modding.legacyconnector.host.component.Components.parse($2)
+field net.minecraft.world.item.ItemStack#STRICT_CODEC => net.minecraft.world.item.ItemStack.CODEC
+field net.minecraft.world.item.ItemStack#OPTIONAL_CODEC => dev.modding.legacyconnector.host.component.Components.OPTIONAL_CODEC
+method net.minecraft.world.item.ItemStackLinkedSet#createTypeAndComponentsSet() => net.minecraft.world.item.ItemStackLinkedSet.createTypeAndTagSet()
+method net.neoforged.neoforge.fluids.FluidStack#getComponentsPatch() => dev.modding.legacyconnector.host.component.Components.changes($this)
+method net.neoforged.neoforge.fluids.FluidStack#copyWithAmount(int) => new net.minecraftforge.fluids.FluidStack($this, $1)
+method net.neoforged.neoforge.fluids.FluidStack#isSameFluid(FluidStack,FluidStack) => ($1.getFluid() == $2.getFluid())
+method net.neoforged.neoforge.fluids.FluidStack#getHoverName() => $this.getDisplayName()
+
+# アイテムの既定値
+method net.minecraft.world.item.Item#components() => dev.modding.legacyconnector.host.component.ItemDefaults.of($this)
+method net.minecraft.world.item.Item.Properties#buildAndValidateComponents() => dev.modding.legacyconnector.host.component.ItemDefaults.of($this)
+method net.minecraft.world.item.Item.Properties#validateComponents(DataComponentMap) => $1
+field net.minecraft.world.item.Item#BASE_ATTACK_DAMAGE_ID => dev.modding.legacyconnector.host.Modifiers.ATTACK_DAMAGE
+field net.minecraft.world.item.Item#BASE_ATTACK_SPEED_ID => dev.modding.legacyconnector.host.Modifiers.ATTACK_SPEED
+field net.minecraft.world.item.Item#ABSOLUTE_MAX_STACK_SIZE => net.minecraft.world.item.Item.MAX_STACK_SIZE
+method net.minecraft.world.item.ItemStack#forEachModifier(EquipmentSlot,BiConsumer) => dev.modding.legacyconnector.host.Modifiers.forEach($this, $1, $2)
+method net.neoforged.neoforge.event.ItemAttributeModifierEvent#addModifier(Holder,AttributeModifier,EquipmentSlotGroup) => dev.modding.legacyconnector.host.Modifiers.add($this, $1, $2, $3)
+method net.minecraft.world.item.SpawnEggItem#getType(ItemStack) => $this.getType($1.getTag())
+method net.minecraft.world.item.ItemStack#canPlaceOnBlockInAdventureMode(BlockInWorld) => $this.hasAdventureModePlaceTagForBlock(net.minecraft.core.registries.BuiltInRegistries.BLOCK, $1)
+method net.minecraft.world.item.ItemStack#canBreakBlockInAdventureMode(BlockInWorld) => $this.hasAdventureModeBreakTagForBlock(net.minecraft.core.registries.BuiltInRegistries.BLOCK, $1)
+
+# 説明文に渡るのはワールド
+method net.minecraft.world.item.ItemStack#getTooltipLines(TooltipContext,Player,TooltipFlag) => $this.getTooltipLines($2, $3)
+method net.minecraft.world.item.Item#appendHoverText(ItemStack,TooltipContext,List,TooltipFlag) => $this.appendHoverText($1, $2.level(), $3, $4)
+override net.minecraft.world.item.Item#appendHoverText(ItemStack,TooltipContext,List,TooltipFlag) => appendHoverText($1, net.minecraft.world.level.Level lcLevel, $3, $4) { $2 = dev.modding.legacyconnector.host.component.TooltipContext.of(lcLevel) }
+method net.minecraft.world.level.block.Block#appendHoverText(ItemStack,TooltipContext,List,TooltipFlag) => $this.appendHoverText($1, $2.level(), $3, $4)
+override net.minecraft.world.level.block.Block#appendHoverText(ItemStack,TooltipContext,List,TooltipFlag) => appendHoverText($1, net.minecraft.world.level.BlockGetter lcLevel, $3, $4) { $2 = dev.modding.legacyconnector.host.component.TooltipContext.of(lcLevel instanceof net.minecraft.world.level.Level lcL ? lcL : null) }
+
+# エンチャントは 1.20.1 では中身そのもの。名前も一部違う
+field net.minecraft.world.item.enchantment.Enchantments#* => dev.modding.legacyconnector.host.EnchantmentKeys.$name
+method net.minecraft.world.item.ItemStack#getTagEnchantments() => dev.modding.legacyconnector.host.component.Components.getOrDefault($this, dev.modding.legacyconnector.host.component.DataComponents.ENCHANTMENTS, dev.modding.legacyconnector.host.component.ItemEnchantments.EMPTY)
+method net.minecraft.world.item.ItemStack#getEnchantments() => dev.modding.legacyconnector.host.component.Components.getOrDefault($this, dev.modding.legacyconnector.host.component.DataComponents.ENCHANTMENTS, dev.modding.legacyconnector.host.component.ItemEnchantments.EMPTY)
+method net.minecraft.world.item.ItemStack#enchant(Holder,int) => dev.modding.legacyconnector.host.component.ItemEnchantments.add($this, $1, $2)
+method net.neoforged.neoforge.common.extensions.IItemStackExtension#getEnchantmentLevel(Holder) => $this.getEnchantmentLevel($1.value())
+method net.minecraft.world.item.enchantment.EnchantmentHelper#getItemEnchantmentLevel(Holder,ItemStack) => net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel($1.value(), $2)
+method net.minecraft.world.item.enchantment.EnchantmentHelper#getEnchantmentLevel(Holder,LivingEntity) => net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel($1.value(), $2)
+method net.minecraft.world.item.enchantment.EnchantmentHelper#updateEnchantments(ItemStack,Consumer) => dev.modding.legacyconnector.host.component.ItemEnchantments.update($1, $2)
+field net.minecraft.world.item.enchantment.EnchantmentInstance#enchantment => dev.modding.legacyconnector.host.Holders.enchantment($this.enchantment)
+new net.minecraft.world.item.enchantment.EnchantmentInstance(Holder,int) => new net.minecraft.world.item.enchantment.EnchantmentInstance($1.value(), $2)
+
+# 地図
+method net.minecraft.world.level.Level#getMapData(MapId) => $this.getMapData($1.key())
+method net.minecraft.server.level.ServerLevel#setMapData(MapId,MapItemSavedData) => $this.setMapData($1.key(), $2)
+method net.minecraft.world.level.Level#setMapData(MapId,MapItemSavedData) => $this.setMapData($1.key(), $2)
+method net.minecraft.world.level.Level#getFreeMapId() => new dev.modding.legacyconnector.host.component.MapId($this.getFreeMapId())
+method net.minecraft.world.item.MapItem#getSavedData(MapId,Level) => dev.modding.legacyconnector.host.component.MapId.data($1, $2)
+method net.minecraft.client.gui.MapRenderer#render(PoseStack,MultiBufferSource,MapId,MapItemSavedData,boolean,int) => $this.render($1, $2, $3.id(), $4, $5, $6)
+method net.minecraft.client.gui.MapRenderer#update(MapId,MapItemSavedData) => $this.update($1.id(), $2)
+method net.minecraft.world.level.saveddata.maps.MapItemSavedData#getUpdatePacket(MapId,Player) => $this.getUpdatePacket($1.id(), $2)
+method net.minecraft.world.level.saveddata.maps.MapItemSavedData#addTargetDecoration(ItemStack,BlockPos,String,Holder) => net.minecraft.world.level.saveddata.maps.MapItemSavedData.addTargetDecoration($1, $2, $3, dev.modding.legacyconnector.host.component.MapDecorationTypes.type($4))
+new net.minecraft.network.protocol.game.ClientboundMapItemDataPacket(MapId,byte,boolean,Collection,MapPatch) => new net.minecraft.network.protocol.game.ClientboundMapItemDataPacket($1.id(), $2, $3, $4, $5)
+new net.minecraft.world.level.saveddata.maps.MapDecoration(Holder,byte,byte,byte,Optional) => dev.modding.legacyconnector.host.component.MapDecorationTypes.icon($1, $2, $3, $4, $5)
+method net.minecraft.world.level.saveddata.maps.MapDecoration#type() => dev.modding.legacyconnector.host.component.MapDecorationTypes.of($this.getType())
+method net.minecraft.world.level.saveddata.maps.MapDecoration#x() => $this.getX()
+method net.minecraft.world.level.saveddata.maps.MapDecoration#y() => $this.getY()
+method net.minecraft.world.level.saveddata.maps.MapDecoration#rot() => $this.getRot()
+method net.minecraft.world.level.saveddata.maps.MapDecoration#name() => java.util.Optional.ofNullable($this.getName())
+
+# コンポーネントを受け渡すブロックとエンティティ
+method net.minecraft.world.entity.AreaEffectCloud#setPotionContents(PotionContents) => $1.applyTo($this)
+method net.minecraft.world.level.block.entity.BannerBlockEntity#getPatterns() => dev.modding.legacyconnector.host.component.BannerPatternLayers.of($this)
+
+# 取引の対価
+class net.minecraft.world.item.trading.ItemCost => dev.modding.legacyconnector.host.component.ItemCost
+new net.minecraft.world.item.trading.MerchantOffer(ItemCost,Optional,ItemStack,int,int,int,float) => dev.modding.legacyconnector.host.component.ItemCost.offer($1, $2, $3, $4, $5, $6, $7)
+new net.minecraft.world.item.trading.MerchantOffer(ItemCost,ItemStack,int,int,float) => dev.modding.legacyconnector.host.component.ItemCost.offer($1, java.util.Optional.empty(), $2, 0, $3, $4, $5)
+method net.minecraft.world.item.trading.MerchantOffer#getItemCostA() => dev.modding.legacyconnector.host.component.ItemCost.of($this.getBaseCostA())
+method net.minecraft.world.item.trading.MerchantOffer#getItemCostB() => java.util.Optional.of($this.getCostB()).filter(lcCost -> !lcCost.isEmpty()).map(dev.modding.legacyconnector.host.component.ItemCost::of)
+
+# DataFixerUpper と authlib の古い版
+field net.minecraft.util.Unit#CODEC => com.mojang.serialization.Codec.unit(net.minecraft.util.Unit.INSTANCE)
+method com.mojang.serialization.DataResult#getOrThrow() => dev.modding.legacyconnector.host.Codecs.getOrThrow($this, IllegalStateException::new)
+method com.mojang.serialization.DataResult#getOrThrow(Function) => dev.modding.legacyconnector.host.Codecs.getOrThrow($this, $1)
+method com.mojang.serialization.DataResult#isError() => $this.error().isPresent()
+method com.mojang.serialization.DataResult#isSuccess() => $this.error().isEmpty()
+method com.mojang.authlib.properties.Property#name() => $this.getName()
+method com.mojang.authlib.properties.Property#value() => $this.getValue()
+method com.mojang.authlib.properties.Property#signature() => $this.getSignature()

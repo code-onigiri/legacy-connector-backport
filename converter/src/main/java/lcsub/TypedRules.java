@@ -19,6 +19,7 @@ import java.util.stream.Stream;
  *
  * <pre>
  * class  a.b.C => x.y.D                     every use of the type, nested types follow their outer type
+ * class  a.b.* => x.y.*                     the same for all other types of a package
  * field  a.b.C#NAME => expression           $this is the qualifier (the type name for a static member);
  *                                           C#* is the rule of all other fields of C, with $name for the name
  * method a.b.C#name(T1,T2) => expression    $this, $1, $2 ... and $* for all arguments; (..) matches any parameters
@@ -27,6 +28,7 @@ import java.util.stream.Stream;
  *                                           a declaration that overrides the method: parameters to keep (or literal new ones),
  *                                           dropped parameters become local variables with the given value;
  *                                           "public name(...)" also widens the access, "Type name(...)" changes the return type
+ * compare a.b.C => expression               == and != where a side is of the type (a.b.* for a package) and none is null: $1, $2
  * </pre>
  * Parameter types are the simple names of the erased types. Calls of an overriding method follow the rule of the overridden one.
  */
@@ -41,7 +43,7 @@ final class TypedRules {
     final Set<String> methodNames = new LinkedHashSet<>();
     final Set<String> unused = new LinkedHashSet<>();
 
-    private static final Pattern LINE = Pattern.compile("(class|field|method|new|override)\\s+(.+?)\\s+=>\\s+(.+)");
+    private static final Pattern LINE = Pattern.compile("(class|field|method|new|override|compare)\\s+(.+?)\\s+=>\\s+(.+)");
     private static final Pattern OVERRIDE = Pattern.compile("(?:(.+?)\\s+)?(\\w+)\\((.*?)\\)\\s*(?:\\{(.*)})?");
 
     static TypedRules read(Path dir) throws IOException {
@@ -68,7 +70,7 @@ final class TypedRules {
                         r.methodNames.add(key.substring(key.indexOf('#') + 1, key.indexOf('(')));
                         yield r.members.put(key, value);
                     }
-                    case "new" -> r.members.put("new " + key, value);
+                    case "new", "compare" -> r.members.put(m.group(1) + " " + key, value);
                     default -> r.members.put(key, value);
                 };
                 if (old != null) throw new IOException(f + ":" + n + ": second rule for " + key);
@@ -98,8 +100,31 @@ final class TypedRules {
         return new Override(m.group(2), parameters, locals, type, isPublic);
     }
 
+    /** The name a type gets, or null when it keeps its own. */
+    String className(String name) {
+        for (String outer = name; outer.indexOf('.') > 0; outer = outer.substring(0, outer.lastIndexOf('.'))) {
+            String to = classes.get(outer), rest = name.substring(outer.length());
+            if (to != null) {
+                used("class " + outer);
+                return to + rest;
+            }
+            String all = outer + ".*";
+            // only a type directly in the package, or nested in one
+            if (!rest.isEmpty() && Character.isUpperCase(rest.charAt(1)) && (to = classes.get(all)) != null) {
+                used("class " + all);
+                return to.substring(0, to.length() - 2) + rest;
+            }
+        }
+        return null;
+    }
+
+    /** The rule for == between values of a type, or null. */
+    String compare(String type) {
+        return member("compare", type, type.substring(0, type.lastIndexOf('.') + 1) + "*");
+    }
+
     String member(String kind, String key, String anyParameters) {
-        String prefix = kind.equals("new") ? "new " : "";
+        String prefix = kind.equals("new") || kind.equals("compare") ? kind + " " : "";
         String v = members.get(prefix + key);
         if (v != null) {
             used(kind + " " + key);

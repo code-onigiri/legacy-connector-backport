@@ -21,33 +21,6 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CreativeTabBridge.java b
              if (BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(id)) continue;
              dev.modding.legacyconnector.core.LegacyModRecord rec = dev.modding.legacyconnector.core.LegacyMods.find(ns);
              String title = rec == null ? ns : rec.name();
-@@ -169,7 +169,7 @@ public final class CreativeTabBridge {
- 
-     @SuppressWarnings({"rawtypes", "unchecked"})
-     private static List<net.minecraft.world.item.ItemStack> unlistedContents(List<Item> items) {
--        java.util.Set<net.minecraft.world.item.ItemStack> out = net.minecraft.world.item.ItemStackLinkedSet.createTypeAndComponentsSet();
-+        java.util.Set<net.minecraft.world.item.ItemStack> out = net.minecraft.world.item.ItemStackLinkedSet.createTypeAndTagSet();
-         for (Item item : items) {
-             List raw = new ArrayList();
-             try {
-@@ -270,7 +270,7 @@ public final class CreativeTabBridge {
-             List raw = new ArrayList();
-             tab.displayAllReleventItems(raw);
-             int empty = 0, dup = 0, ok = 0;
--            java.util.Set<net.minecraft.world.item.ItemStack> seen = net.minecraft.world.item.ItemStackLinkedSet.createTypeAndComponentsSet();
-+            java.util.Set<net.minecraft.world.item.ItemStack> seen = net.minecraft.world.item.ItemStackLinkedSet.createTypeAndTagSet();
-             List<String> samples = new ArrayList<>();
-             for (Object o : raw) {
-                 if (!(o instanceof ItemStack s) || !safeNonEmpty(s)) {
-@@ -342,7 +342,7 @@ public final class CreativeTabBridge {
-             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Tabs").warn("Creative tab {} failed to list items", tab.getTabLabel(), e);
-         }
-         // hashed by item and components, in listing order (a linear scan per stack took minutes on tabs listing tens of thousands of subtypes)
--        java.util.Set<net.minecraft.world.item.ItemStack> out = net.minecraft.world.item.ItemStackLinkedSet.createTypeAndComponentsSet();
-+        java.util.Set<net.minecraft.world.item.ItemStack> out = net.minecraft.world.item.ItemStackLinkedSet.createTypeAndTagSet();
-         for (Object o : raw) {
-             if (o instanceof ItemStack s && safeNonEmpty(s)) {
-                 net.minecraft.world.item.ItemStack m = s.mcc$modern().copy();
 @@ -376,7 +376,7 @@ public final class CreativeTabBridge {
              String tabId = tab.mcc$vanillaTab();
              // a vanilla tab's path, or a modern mod's tab (namespace:path) a bridged library's legacy tab stands for

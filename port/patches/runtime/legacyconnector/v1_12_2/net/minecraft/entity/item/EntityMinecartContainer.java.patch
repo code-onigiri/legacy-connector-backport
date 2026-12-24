@@ -14,7 +14,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityMinecartCon
          mcc$table = table;
          mcc$seed = seed;
          var c = mcc$container();
--        if (c != null) c.setLootTable(table == null ? null : net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+-        if (c != null) c.setLootTable(table == null ? null : net.minecraft.resources.ResourceKey.create(dev.modding.legacyconnector.host.Registries.LOOT_TABLE,
 -                table.mcc$modern()), seed);
 +        if (c != null) c.setLootTable(table == null ? null : table.mcc$modern(), seed);
      }

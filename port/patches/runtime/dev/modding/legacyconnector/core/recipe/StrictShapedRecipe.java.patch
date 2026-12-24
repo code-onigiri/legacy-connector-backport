@@ -26,13 +26,9 @@ diff --git a/dev/modding/legacyconnector/core/recipe/StrictShapedRecipe.java b/d
  public final class StrictShapedRecipe extends ShapedRecipe {
      public static final DeferredRegister<RecipeSerializer<?>> REGISTER = DeferredRegister.create(Registries.RECIPE_SERIALIZER, "legacyconnector");
 -    public static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<StrictShapedRecipe>> SERIALIZER =
--            dev.modding.legacyconnector.host.DeferredHolder.of(REGISTER, REGISTER.register("strict_shaped", () -> new RecipeSerializer<>() {
+-            dev.modding.legacyconnector.host.DeferredHolder.register(REGISTER, "strict_shaped", () -> new RecipeSerializer<>() {
 -                @Override public MapCodec<StrictShapedRecipe> codec() { return CODEC; }
 -                @Override public StreamCodec<RegistryFriendlyByteBuf, StrictShapedRecipe> streamCodec() { return STREAM; }
--            }));
--    public static final MapCodec<StrictShapedRecipe> CODEC = RecipeSerializer.SHAPED_RECIPE.codec().xmap(StrictShapedRecipe::new, r -> r.delegate);
--    public static final StreamCodec<RegistryFriendlyByteBuf, StrictShapedRecipe> STREAM =
--            RecipeSerializer.SHAPED_RECIPE.streamCodec().map(StrictShapedRecipe::new, r -> r.delegate);
 +
 +    public static final RegistryObject<RecipeSerializer<StrictShapedRecipe>> SERIALIZER =
 +            REGISTER.register("strict_shaped", () -> new RecipeSerializer<>() {
@@ -50,7 +46,10 @@ diff --git a/dev/modding/legacyconnector/core/recipe/StrictShapedRecipe.java b/d
 +                public void toNetwork(FriendlyByteBuf buf, StrictShapedRecipe recipe) {
 +                    RecipeSerializer.SHAPED_RECIPE.toNetwork(buf, recipe.delegate);
 +                }
-+            });
+             });
+-    public static final MapCodec<StrictShapedRecipe> CODEC = RecipeSerializer.SHAPED_RECIPE.codec().xmap(StrictShapedRecipe::new, r -> r.delegate);
+-    public static final StreamCodec<RegistryFriendlyByteBuf, StrictShapedRecipe> STREAM =
+-            RecipeSerializer.SHAPED_RECIPE.streamCodec().map(StrictShapedRecipe::new, r -> r.delegate);
  
      private final ShapedRecipe delegate;
  

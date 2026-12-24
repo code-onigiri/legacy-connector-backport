@@ -84,7 +84,7 @@ diff --git a/dev/modding/legacyconnector/v1_6_4/bridge/VanillaReplacements.java 
 -            if (REPLACED.isEmpty()) return stack;
 -        }
 -        String to = ids().get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
--        return to == null ? stack : stack.transmuteCopy(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(to)));
+-        return to == null ? stack : dev.modding.legacyconnector.host.component.Components.transmute(stack, BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(to)));
 -    }
 -
 -    /** Adds the replacement of every replaced vanilla item among the item ids an ingredient accepts. */

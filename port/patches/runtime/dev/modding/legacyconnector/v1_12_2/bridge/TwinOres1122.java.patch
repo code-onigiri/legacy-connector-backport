@@ -1,18 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/TwinOres1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/TwinOres1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/TwinOres1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/TwinOres1122.java
-@@ -105,7 +105,9 @@ public final class TwinOres1122 {
-         var removed = REMOVED.get(new Removed(event.getLevel(), entity.blockPosition().asLong()));
-         if (removed == null || removed.getKey() != event.getLevel().getGameTime() || removed.getValue() != item.getBlock()) return;
-         var stack = entity.getItem();
--        entity.setItem(new net.minecraft.world.item.ItemStack(twin.builtInRegistryHolder(), stack.getCount(), stack.getComponentsPatch()));
-+        var copy = new net.minecraft.world.item.ItemStack(twin, stack.getCount());
-+        if (stack.hasTag() && stack.getTag() != null) copy.setTag(stack.getTag().copy());
-+        entity.setItem(copy);
-     }
- 
-     public static synchronized void register() {
-@@ -251,7 +253,7 @@ public final class TwinOres1122 {
+@@ -251,7 +251,7 @@ public final class TwinOres1122 {
                  return;
              }
          }
@@ -21,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/TwinOres1122.java b/dev/
          float hardness = base.defaultDestroyTime();
          if (hardness > 0) p.destroyTime(hardness * 1.5F);
          Legacy1122PlainBlock twin = new TwinOreBlock1122(legacy, p);
-@@ -287,7 +289,7 @@ public final class TwinOres1122 {
+@@ -287,7 +287,7 @@ public final class TwinOres1122 {
              }
              ResourceLocation partTwinId = BuiltInRegistries.BLOCK.getKey(part.block()).withSuffix("_deepslate");
              if (stone.isEmpty() || BuiltInRegistries.BLOCK.containsKey(partTwinId)) continue;
@@ -30,7 +19,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/TwinOres1122.java b/dev/
              if (hardness > 0) pp.destroyTime(hardness * 1.5F);
              Legacy1122PlainBlock partTwin = new TwinOreBlock1122(legacy, pp);
              if (LegacyRegistrar.register(BuiltInRegistries.BLOCK, partTwinId, (net.minecraft.world.level.block.Block) partTwin) != partTwin) continue;
-@@ -304,13 +306,7 @@ public final class TwinOres1122 {
+@@ -304,13 +304,7 @@ public final class TwinOres1122 {
       * a missing entry.
       */
      private static void skipped(ResourceLocation id) {

@@ -10,21 +10,6 @@ diff --git a/dev/modding/legacyconnector/compat/jei/LegacyConnectorJeiPlugin.jav
      }
  
      /**
-@@ -55,11 +55,11 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
-             if (!(item instanceof dev.modding.legacyconnector.v1_7_10.adapter.LegacyItemHolder)) continue;
-             registration.registerSubtypeInterpreter(item, (stack, context) -> {
-                 StringBuilder data = new StringBuilder();
--                Integer meta = stack.get(dev.modding.legacyconnector.core.data.CompatComponents.legacyMeta());
-+                Integer meta = dev.modding.legacyconnector.core.data.CompatComponents.getLegacyMeta(stack);
-                 if (meta != null) data.append('#').append(meta);
-                 if (context == mezz.jei.api.ingredients.subtypes.UidContext.Ingredient) {
--                    var custom = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
--                    if (custom != null && !custom.isEmpty()) data.append(custom.copyTag());
-+                    var custom = stack.getTag();
-+                    if (custom != null && !custom.isEmpty()) data.append(custom);
-                 }
-                 return data.isEmpty() ? mezz.jei.api.ingredients.subtypes.IIngredientSubtypeInterpreter.NONE : data.toString();
-             });
 @@ -267,10 +267,9 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
  
                      /** Fluid gauges the GUI draws, and what an NEI object handler shows under the mouse: R and U on them, as on a slot. */

@@ -199,12 +199,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
                      StatesBridge1122.toLegacy(e.getBlockState()), new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(pos.getX(), pos.getY(), pos.getZ())),
                      "block overlay")) {
                  e.setCanceled(true);
-@@ -855,7 +854,7 @@ public final class ClientEvents1122 {
-         Minecraft mc = Minecraft.getInstance();
-         try {
-             var flag = mc.options.advancedItemTooltips ? net.minecraft.world.item.TooltipFlag.Default.ADVANCED : net.minecraft.world.item.TooltipFlag.Default.NORMAL;
--            for (var line : stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player, flag)) out.add(ClientGui1122.legacyText(line));
-+            for (var line : stack.getTooltipLines(mc.player, flag)) out.add(ClientGui1122.legacyText(line));
-         } catch (RuntimeException | LinkageError e) {
-             // a tooltip that fails to build has no lines here
-         }

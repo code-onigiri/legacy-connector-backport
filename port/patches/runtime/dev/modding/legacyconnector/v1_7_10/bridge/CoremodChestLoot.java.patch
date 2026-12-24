@@ -24,7 +24,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodChestLoot.java b/
  public final class CoremodChestLoot extends LootModifier {
 -    public static final MapCodec<CoremodChestLoot> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, CoremodChestLoot::new));
 -    public static final dev.modding.legacyconnector.host.DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<CoremodChestLoot>> SERIALIZER =
--            dev.modding.legacyconnector.host.DeferredHolder.of(LegacyFishingLoot.REGISTER, LegacyFishingLoot.REGISTER.register("coremod_chest_hooks", () -> CODEC));
+-            dev.modding.legacyconnector.host.DeferredHolder.register(LegacyFishingLoot.REGISTER, "coremod_chest_hooks", () -> CODEC);
 +    public static final Codec<CoremodChestLoot> CODEC = RecordCodecBuilder.create(inst -> codecStart(inst).apply(inst, CoremodChestLoot::new));
 +    public static final RegistryObject<Codec<CoremodChestLoot>> SERIALIZER =
 +            LegacyFishingLoot.REGISTER.register("coremod_chest_hooks", () -> CODEC);

@@ -77,8 +77,8 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Brewing1122.java b/dev/m
                      var ingredient = Stacks1122.toModern(simple.getIngredient());
                      var output = Stacks1122.toModern(simple.getOutput());
                      if (!input.isEmpty() && !ingredient.isEmpty() && !output.isEmpty()) {
--                        builder.addRecipe(net.minecraftforge.common.crafting.DataComponentIngredient.of(false, input),
--                                net.minecraftforge.common.crafting.DataComponentIngredient.of(false, ingredient), output);
+-                        builder.addRecipe(dev.modding.legacyconnector.host.component.ComponentIngredient.of(false, input),
+-                                dev.modding.legacyconnector.host.component.ComponentIngredient.of(false, ingredient), output);
 +                        net.minecraftforge.common.brewing.BrewingRecipeRegistry.addRecipe(
 +                                net.minecraftforge.common.crafting.StrictNBTIngredient.of(input),
 +                                net.minecraftforge.common.crafting.StrictNBTIngredient.of(ingredient), output);

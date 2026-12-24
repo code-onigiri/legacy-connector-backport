@@ -38,7 +38,7 @@ diff --git a/dev/modding/legacyconnector/api/internal/Convert.java b/dev/modding
   */
  public final class Convert {
      private Convert() {}
-@@ -35,36 +36,38 @@ public final class Convert {
+@@ -35,7 +36,6 @@ public final class Convert {
          };
      }
  
@@ -46,16 +46,7 @@ diff --git a/dev/modding/legacyconnector/api/internal/Convert.java b/dev/modding
      static legacyconnector.v1_12_2.net.minecraft.item.ItemStack standIn1122(ItemStack modern) {
          var legacy = Stacks1122.fromModern(modern);
          if (!legacy.isEmpty() || modern.isEmpty()) return legacy;
-         var item = dev.modding.legacyconnector.v1_12_2.bridge.Vanilla1122.standIn(modern.getItem());
-         var out = new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(item, modern.getCount(), 0);
--        var data = modern.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
--        if (data != null) out.setTagCompound(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data.copyTag()));
-+        CompoundTag data = modern.getTag();
-+        if (data != null && !data.isEmpty()) {
-+            out.setTagCompound(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data.copy()));
-+        }
-         return out;
-     }
+@@ -48,23 +48,24 @@ public final class Convert {
  
      public static ItemStack itemFromLegacy(Object legacy) {
          if (legacy == null) return ItemStack.EMPTY;
@@ -87,7 +78,7 @@ diff --git a/dev/modding/legacyconnector/api/internal/Convert.java b/dev/modding
          return Optional.empty();
      }
  
-@@ -80,6 +83,7 @@ public final class Convert {
+@@ -80,6 +81,7 @@ public final class Convert {
      public static OptionalInt metaToLegacy(BlockState state, LegacyVersion version) {
          switch (version) {
              case V1_7_10:
@@ -95,7 +86,7 @@ diff --git a/dev/modding/legacyconnector/api/internal/Convert.java b/dev/modding
              case V1_4_7:
              case V1_5_2:
              case V1_6_4:
-@@ -88,9 +92,8 @@ public final class Convert {
+@@ -88,9 +90,8 @@ public final class Convert {
              case V1_7_2:
                  return OptionalInt.of(BlockBridge.legacyMeta(state));
              case V1_20_1:
@@ -106,7 +97,7 @@ diff --git a/dev/modding/legacyconnector/api/internal/Convert.java b/dev/modding
              case V1_12_2:
              case V1_11_2:
              case V1_10_2:
-@@ -103,23 +106,26 @@ public final class Convert {
+@@ -103,23 +104,26 @@ public final class Convert {
      }
  
      public static Optional<Object> stateToLegacy(BlockState state) {
@@ -138,7 +129,7 @@ diff --git a/dev/modding/legacyconnector/api/internal/Convert.java b/dev/modding
          throw new IllegalArgumentException("Not a legacy block state: " + legacyState);
      }
  
-@@ -128,20 +134,17 @@ public final class Convert {
+@@ -128,20 +132,17 @@ public final class Convert {
      public static Optional<Object> tileOf(BlockEntity be) {
          if (be instanceof LegacyBlockEntity l) return Optional.ofNullable(l.legacy());
          if (be instanceof Legacy1122BlockEntity l) return Optional.ofNullable(l.legacy());
@@ -162,7 +153,7 @@ diff --git a/dev/modding/legacyconnector/api/internal/Convert.java b/dev/modding
          if (isInPlace(be)) return Optional.of(LegacyVersion.V1_20_1);
          return Optional.empty();
      }
-@@ -155,62 +158,27 @@ public final class Convert {
+@@ -155,62 +156,27 @@ public final class Convert {
          };
      }
  

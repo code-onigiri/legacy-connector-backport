@@ -74,10 +74,10 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/LegacyRecipes1122.java 
      private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Recipes");
      private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, "legacyconnector");
 -    private static final DeferredRegister<IngredientType<?>> INGREDIENTS = DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.Keys.INGREDIENT_TYPES, "legacyconnector");
--    private static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Shaped>> SHAPED = dev.modding.legacyconnector.host.DeferredHolder.of(SERIALIZERS, SERIALIZERS.register("legacy_shaped_1122", ShapedSerializer::new));
--    private static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Shapeless>> SHAPELESS = dev.modding.legacyconnector.host.DeferredHolder.of(SERIALIZERS, SERIALIZERS.register("legacy_shapeless_1122", ShapelessSerializer::new));
--    private static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Custom>> CUSTOM = dev.modding.legacyconnector.host.DeferredHolder.of(SERIALIZERS, SERIALIZERS.register("legacy_custom_1122", CustomSerializer::new));
--    private static final dev.modding.legacyconnector.host.DeferredHolder<IngredientType<?>, IngredientType<ShownStacks>> SHOWN = dev.modding.legacyconnector.host.DeferredHolder.of(INGREDIENTS, INGREDIENTS.register("legacy_stacks", () -> new IngredientType<>(ShownStacks.CODEC)));
+-    private static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Shaped>> SHAPED = dev.modding.legacyconnector.host.DeferredHolder.register(SERIALIZERS, "legacy_shaped_1122", ShapedSerializer::new);
+-    private static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Shapeless>> SHAPELESS = dev.modding.legacyconnector.host.DeferredHolder.register(SERIALIZERS, "legacy_shapeless_1122", ShapelessSerializer::new);
+-    private static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Custom>> CUSTOM = dev.modding.legacyconnector.host.DeferredHolder.register(SERIALIZERS, "legacy_custom_1122", CustomSerializer::new);
+-    private static final dev.modding.legacyconnector.host.DeferredHolder<IngredientType<?>, IngredientType<ShownStacks>> SHOWN = dev.modding.legacyconnector.host.DeferredHolder.register(INGREDIENTS, "legacy_stacks", () -> new IngredientType<>(ShownStacks.CODEC));
 +    private static final RegistryObject<RecipeSerializer<Shaped>> SHAPED = SERIALIZERS.register("legacy_shaped_1122", ShapedSerializer::new);
 +    private static final RegistryObject<RecipeSerializer<Shapeless>> SHAPELESS = SERIALIZERS.register("legacy_shapeless_1122", ShapelessSerializer::new);
 +    private static final RegistryObject<RecipeSerializer<Custom>> CUSTOM = SERIALIZERS.register("legacy_custom_1122", CustomSerializer::new);
@@ -238,7 +238,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/LegacyRecipes1122.java 
          for (int i = 0; i < input.getContainerSize(); i++) {
              ItemStack s = input.getItem(i);
 -            var to = s.isEmpty() ? null : subst.get(s.getItem());
--            items.add(to == null ? s : s.transmuteCopy(to, s.getCount()));
+-            items.add(to == null ? s : dev.modding.legacyconnector.host.component.Components.transmute(s, to, s.getCount()));
 +            Item to = s.isEmpty() ? null : subst.get(s.getItem());
 +            if (to == null) {
 +                copy.items.set(i, s);
@@ -478,7 +478,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/LegacyRecipes1122.java 
      private static final class ShapedSerializer implements RecipeSerializer<Shaped> {
 -        private static final MapCodec<Shaped> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 -                ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
--                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.base),
+-                net.minecraft.world.item.ItemStack.CODEC.fieldOf("result").forGetter(r -> r.base),
 -                com.mojang.serialization.Codec.STRING.fieldOf("legacy").forGetter(r -> r.name)).apply(i, Shaped::new));
 -        private static final StreamCodec<RegistryFriendlyByteBuf, Shaped> STREAM = StreamCodec.composite(
 -                ShapedRecipePattern.STREAM_CODEC, r -> r.pattern, ItemStack.STREAM_CODEC, r -> r.base, ByteBufCodecs.STRING_UTF8, r -> r.name,
@@ -512,7 +512,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/LegacyRecipes1122.java 
      private static final class ShapelessSerializer implements RecipeSerializer<Shapeless> {
 -        private static final MapCodec<Shapeless> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 -                Ingredient.CODEC_NONEMPTY.listOf().fieldOf("ingredients").forGetter(r -> (List<Ingredient>) r.getIngredients()),
--                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.base),
+-                net.minecraft.world.item.ItemStack.CODEC.fieldOf("result").forGetter(r -> r.base),
 -                com.mojang.serialization.Codec.STRING.fieldOf("legacy").forGetter(r -> r.name)).apply(i, Shapeless::new));
 -        private static final StreamCodec<RegistryFriendlyByteBuf, Shapeless> STREAM = StreamCodec.composite(
 -                Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()), r -> (List<Ingredient>) r.getIngredients(),
@@ -546,7 +546,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/LegacyRecipes1122.java 
 -    /** Matches by item, as a 1.12 stack ingredient did (NBT ignored); shows the registered stacks with their NBT. */
 -    public record ShownStacks(List<ItemStack> stacks) implements ICustomIngredient {
 -        static final MapCodec<ShownStacks> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
--                Codec.list(ItemStack.STRICT_CODEC).fieldOf("stacks").forGetter(ShownStacks::stacks)).apply(i, ShownStacks::new));
+-                Codec.list(net.minecraft.world.item.ItemStack.CODEC).fieldOf("stacks").forGetter(ShownStacks::stacks)).apply(i, ShownStacks::new));
 +    /** Matches by item (ignoring NBT), displays the registered stacks with their NBT. */
 +    public static final class ShownStacks extends AbstractIngredient {
 +        private final List<ItemStack> stacks;

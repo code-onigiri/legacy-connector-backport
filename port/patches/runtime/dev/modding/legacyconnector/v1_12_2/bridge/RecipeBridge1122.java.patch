@@ -45,7 +45,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java b/
          if (modern.isEmpty()) throw new IllegalArgumentException("empty result");
          if (modern.getCount() > modern.getMaxStackSize()) modern.setCount(modern.getMaxStackSize());
 -        var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
--        return net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops, modern).getOrThrow();
+-        return dev.modding.legacyconnector.host.Codecs.getOrThrow(net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops, modern), IllegalStateException::new);
 +        JsonObject json = new JsonObject();
 +        json.addProperty("item", BuiltInRegistries.ITEM.getKey(modern.getItem()).toString());
 +        if (modern.getCount() != 1) json.addProperty("count", modern.getCount());
@@ -61,12 +61,11 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java b/
 -            // an exact stack with NBT (potions, enchanted books...): a data component ingredient, so only that variant matches
 +            // an exact stack with NBT (potions, enchanted books...): a strict NBT ingredient, so only that variant matches
              var modern = Stacks1122.toModern(nbt.mcc$stack());
--            if (!modern.isEmpty() && !modern.getComponentsPatch().isEmpty()) {
-+            if (!modern.isEmpty() && modern.hasTag()) {
+             if (!modern.isEmpty() && !dev.modding.legacyconnector.host.component.Components.changes(modern).isEmpty()) {
                  try {
 -                    var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
--                    return net.minecraft.world.item.crafting.Ingredient.CODEC.encodeStart(ops,
--                            net.minecraftforge.common.crafting.DataComponentIngredient.of(false, modern)).getOrThrow();
+-                    return dev.modding.legacyconnector.host.Codecs.getOrThrow(net.minecraft.world.item.crafting.Ingredient.CODEC.encodeStart(ops,
+-                            dev.modding.legacyconnector.host.component.ComponentIngredient.of(false, modern)), IllegalStateException::new);
 +                    return net.minecraftforge.common.crafting.StrictNBTIngredient.of(modern).toJson();
                  } catch (RuntimeException e) {
                      // fall through to the plain item
@@ -85,7 +84,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java b/
          if (!tagged) return null;
          try {
 -            var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
--            return net.minecraft.world.item.crafting.Ingredient.CODEC.encodeStart(ops, LegacyRecipes1122.ShownStacks.of(stacks)).getOrThrow();
+-            return dev.modding.legacyconnector.host.Codecs.getOrThrow(net.minecraft.world.item.crafting.Ingredient.CODEC.encodeStart(ops, LegacyRecipes1122.ShownStacks.of(stacks)), IllegalStateException::new);
 +            return LegacyRecipes1122.ShownStacks.of(stacks).toJson();
          } catch (RuntimeException e) {
              return null; // the plain item

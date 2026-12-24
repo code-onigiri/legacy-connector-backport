@@ -64,7 +64,7 @@ diff --git a/dev/modding/legacyconnector/compat/nei/MachineAudit.java b/dev/modd
              if (e != null && e.canReceive()) {
                  m.energyCap = true;
                  for (int i = 0; i < 4 && e.receiveEnergy(Integer.MAX_VALUE, false) > 0; i++) {
-@@ -835,10 +840,11 @@ public final class MachineAudit {
+@@ -835,7 +840,7 @@ public final class MachineAudit {
              }
              for (FluidStack f : slot.fluids()) {
                  for (Direction d : sides()) {
@@ -72,9 +72,4 @@ diff --git a/dev/modding/legacyconnector/compat/nei/MachineAudit.java b/dev/modd
 +                    IFluidHandler h = blockCap(level, at, ForgeCapabilities.FLUID_HANDLER, d);
                      if (h == null) continue;
                      for (int t = 0; t < h.getTanks(); t++) {
--                        if (FluidStack.isSameFluid(h.getFluidInTank(t), f)) {
-+                        FluidStack inTank = h.getFluidInTank(t);
-+                        if (!inTank.isEmpty() && inTank.getFluid() == f.getFluid()) {
-                             m.produced = true;
-                             m.note("fluid output");
-                             return;
+                         if ((h.getFluidInTank(t).getFluid() == f.getFluid())) {

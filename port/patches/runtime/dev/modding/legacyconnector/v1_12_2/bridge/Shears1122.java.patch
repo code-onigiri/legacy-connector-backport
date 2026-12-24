@@ -1,17 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Shears1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/Shears1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/Shears1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/Shears1122.java
-@@ -31,8 +31,7 @@ public final class Shears1122 {
-             var pos = legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(e.getPos());
-             var view = Stacks1122.view(held);
-             if (!shearable.isShearable(view, world, pos)) return;
--            var enchants = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
--            int fortune = EnchantmentHelper.getItemEnchantmentLevel(enchants.getOrThrow(Enchantments.FORTUNE), held);
-+            int fortune = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, held);
-             var drops = shearable.onSheared(view, world, pos, fortune);
-             if (drops != null) {
-                 for (var drop : drops) {
-@@ -40,7 +39,7 @@ public final class Shears1122 {
+@@ -39,7 +39,7 @@ public final class Shears1122 {
                      if (!modern.isEmpty()) net.minecraft.world.level.block.Block.popResource(level, e.getPos(), modern);
                  }
              }

@@ -4,10 +4,15 @@ import dev.modding.legacyconnector.host.DeltaTracker;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
 /** Posts the tick events of NeoForge 1.21.1 from Forge's phased ones. The mod constructor calls the registration of its side. */
 public final class HostEvents {
     private HostEvents() {
+    }
+
+    public static void registerMod(IEventBus modBus) {
+        modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> modBus.post(new ModifyDefaultComponentsEvent())));
     }
 
     public static void registerCommon() {

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/TwinOreBlock1122.java b/dev/modding/legacyconnector/v1_12_2/adapter/TwinOreBlock1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/adapter/TwinOreBlock1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/adapter/TwinOreBlock1122.java
-@@ -33,28 +33,31 @@ public class TwinOreBlock1122 extends Legacy1122PlainBlock {
+@@ -33,19 +33,19 @@ public class TwinOreBlock1122 extends Legacy1122PlainBlock {
      }
  
      @Override
@@ -24,19 +24,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/TwinOreBlock1122.java b
          return own(super.getCloneItemStack(state, target, level, pos, player));
      }
  
-     /** A stack of the stone ore's item as the variant's (the legacy code only knows the one ore). */
-     private ItemStack own(ItemStack stack) {
-         var twin = stack.isEmpty() ? null : TwinOres1122.twinItem(stack.getItem());
--        // the variant's item places the variant of the original block; a split block's other variants are the same legacy block's
--        return twin == null || !(twin instanceof net.minecraft.world.item.BlockItem b)
--                || !(b.getBlock() == this || b.getBlock() instanceof TwinOreBlock1122 other && other.legacy() == legacy())
--                ? stack : new ItemStack(twin.builtInRegistryHolder(), stack.getCount(), stack.getComponentsPatch());
-+        if (twin == null || !(twin instanceof net.minecraft.world.item.BlockItem b)
-+                || !(b.getBlock() == this || b.getBlock() instanceof TwinOreBlock1122 other && other.legacy() == legacy())) {
-+            return stack;
-+        }
-+        ItemStack copy = new ItemStack(twin, stack.getCount());
-+        if (stack.hasTag() && stack.getTag() != null) copy.setTag(stack.getTag().copy());
-+        return copy;
-     }
- }

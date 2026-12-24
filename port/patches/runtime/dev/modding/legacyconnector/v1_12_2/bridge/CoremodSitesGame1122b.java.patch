@@ -1,15 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122b.java b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122b.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122b.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122b.java
-@@ -220,7 +220,7 @@ public final class CoremodSitesGame1122b {
-     /** The stack limit after the hooks of a site, kept to 1-99 (a 1.21 stack cannot hold more, saving it would fail). */
-     public static int stackLimit(Site site, int value) {
-         if (!site.listed() || !site.active()) return value;
--        return site.replace(null) instanceof Number n ? Mth.clamp(n.intValue(), 1, net.minecraft.world.item.Item.ABSOLUTE_MAX_STACK_SIZE) : value;
-+        return site.replace(null) instanceof Number n ? Mth.clamp(n.intValue(), 1, 64) : value;
-     }
- 
-     // ---- villager trade
 @@ -512,12 +512,12 @@ public final class CoremodSitesGame1122b {
  
      /** {@link #ENCHANT_RANDOMLY} in the game's loot function: the hook's stack, or null for the game's own. An empty choice means every enchantment (as in 1.12). */

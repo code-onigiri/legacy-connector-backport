@@ -14,3 +14,6 @@
 # 開発用の確認コード
 ^dev/modding/legacyconnector/core/JoinPayloadSizeTest\.java
 ^dev/modding/legacyconnector/v1_7_10/client/WorldScreenshotTest\.java
+# 1.20.1 には無いコンポーネントの内部処理への Mixin
+^dev/modding/legacyconnector/mixin/ItemStackSaveHolderMixin\.java
+^dev/modding/legacyconnector/mixin/compat/DataComponentHolderGuardMixin\.java

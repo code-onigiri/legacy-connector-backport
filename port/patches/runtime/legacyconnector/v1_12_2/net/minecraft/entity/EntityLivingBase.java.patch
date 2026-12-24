@@ -1,15 +1,6 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java b/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java
 --- a/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java
-@@ -27,7 +27,7 @@ public abstract class EntityLivingBase extends Entity {
-     public static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Float> HEALTH = dev.modding.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(7, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.FLOAT, EntityLivingBase.class, 0.0F, e -> e.mcc$living().getHealth(),
-             (e, v) -> e.mcc$living().setHealth(v));
-     public static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> POTION_EFFECTS = dev.modding.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(8, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, EntityLivingBase.class, 0,
--            e -> net.minecraft.world.item.alchemy.PotionContents.getColorOptional(e.mcc$living().getActiveEffects()).orElse(0), null);
-+            e -> net.minecraft.world.item.alchemy.PotionUtils.getColor(e.mcc$living().getActiveEffects()), null);
-     public static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Boolean> HIDE_PARTICLES = dev.modding.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(9, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, EntityLivingBase.class, false,
-             e -> !e.mcc$living().getActiveEffects().isEmpty() && net.minecraft.world.entity.LivingEntity.areAllEffectsAmbient(e.mcc$living().getActiveEffects()),
-             null);
 @@ -656,30 +656,16 @@ public abstract class EntityLivingBase extends Entity {
          }
          if (isEntityInvulnerable(source)) return;

@@ -26,17 +26,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java b
      /**
       * NetHandlerPlayServer's packet handlers, first thing: the player did something (activity trackers such as an AFK tracker). Values: the
       * player's connection handler, the packet (a legacy packet of the kind the handler takes; movement packets carry their position).
-@@ -493,33 +502,28 @@ public final class CoremodSitesWorld {
-     /** {@link #LOOTING} or {@link #FORTUNE} for a modern level query of that enchantment. */
-     public static int enchantLevel(net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment, @javax.annotation.Nullable net.minecraft.world.entity.Entity entity, int level) {
-         if (!(entity instanceof LivingEntity living)) return level;
--        if (NO_LOOTING.get() && enchantment.is(net.minecraft.world.item.enchantment.Enchantments.LOOTING)) return 0;
--        if (enchantment.is(net.minecraft.world.item.enchantment.Enchantments.LOOTING)) return enchantLevel(LOOTING, living, level);
--        if (enchantment.is(net.minecraft.world.item.enchantment.Enchantments.FORTUNE)) return enchantLevel(FORTUNE, living, level);
-+        if (NO_LOOTING.get() && enchantment.value() == net.minecraft.world.item.enchantment.Enchantments.MOB_LOOTING) return 0;
-+        if (enchantment.value() == net.minecraft.world.item.enchantment.Enchantments.MOB_LOOTING) return enchantLevel(LOOTING, living, level);
-+        if (enchantment.value() == net.minecraft.world.item.enchantment.Enchantments.BLOCK_FORTUNE) return enchantLevel(FORTUNE, living, level);
-         return level;
+@@ -500,7 +509,7 @@ public final class CoremodSitesWorld {
      }
  
      /** {@link #FIRE_ASPECT} after a melee hit landed: more fire sets the target burning longer, less cuts the burning the hit gave. */
@@ -44,11 +34,8 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java b
 +    private static void fireAspect(net.minecraftforge.event.entity.living.LivingDamageEvent e) {
          var source = e.getSource();
          if (!(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker || !(attacker.level() instanceof ServerLevel sl)) return;
--        var holder = sl.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
--                .get(net.minecraft.world.item.enchantment.Enchantments.FIRE_ASPECT).orElse(null);
--        if (holder == null) return;
--        int level = attacker.getMainHandItem().getEnchantmentLevel(holder);
-+        int level = attacker.getMainHandItem().getEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.FIRE_ASPECT);
+         var holder = sl.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+@@ -510,7 +519,7 @@ public final class CoremodSitesWorld {
          int hooked = enchantLevel(FIRE_ASPECT, attacker, level);
          if (hooked == level) return;
          LivingEntity target = e.getEntity();
@@ -57,49 +44,16 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java b
          else target.setRemainingFireTicks(Math.min(target.getRemainingFireTicks(), hooked * 80));
      }
  
-     /** {@link #SPARES_DAMAGE}: the damage left after the hooks spared points of it, or -1 to leave it to the game (no hook answered). */
-     public static int sparedDamage(ServerLevel level, net.minecraft.world.item.ItemStack stack, int damage) {
-         if (!SPARES_DAMAGE.active() || !ownThread(level) || damage <= 0) return -1;
--        var holder = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
--                .get(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING).orElse(null);
--        int unbreaking = holder == null ? 0 : stack.getEnchantmentLevel(holder);
-+        int unbreaking = stack.getEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING);
-         // 1.7.10 asked only while the level was above zero; and never more points than can still matter (huge hits ran this billions of times)
-         if (unbreaking <= 0) return -1;
-         damage = (int) Math.min(damage, ((long) stack.getMaxDamage() - stack.getDamageValue() + 1) * (unbreaking + 1));
-@@ -613,24 +617,24 @@ public final class CoremodSitesWorld {
-     public static net.minecraft.world.item.ItemStack silkTool(ServerLevel level, @javax.annotation.Nullable net.minecraft.world.entity.Entity entity,
-             net.minecraft.world.item.ItemStack tool) {
-         if (!SILK_TOUCH.active() || !(entity instanceof LivingEntity living) || tool == null || !ownThread(level)) return tool;
--        var silk = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
--                .get(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH).orElse(null);
-+        var silk = net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH;
-         Object legacy = EntityBridge.wrap(living);
--        if (silk == null || legacy == null) return tool;
-+        if (legacy == null) return tool;
-         boolean has = tool.getEnchantmentLevel(silk) > 0;
-         if (!(SILK_TOUCH.modify(0, has, legacy) instanceof Boolean wants) || wants == has) return tool;
-         net.minecraft.world.item.ItemStack copy = tool.copy();
--        net.minecraft.world.item.enchantment.EnchantmentHelper.updateEnchantments(copy, m -> m.set(silk, wants ? 1 : 0));
-+        var enchants = new java.util.HashMap<>(net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantments(copy));
-+        if (wants) enchants.put(silk, 1); else enchants.remove(silk);
-+        net.minecraft.world.item.enchantment.EnchantmentHelper.setEnchantments(enchants, copy);
-         return copy;
-     }
- 
-     /** {@link #FIRE_PROTECTION}: the burning-time factor of an entity (1.7.10 took 15% per level off). */
-     public static double burningFactor(LivingEntity entity, double factor) {
-         if (!FIRE_PROTECTION.active() || !(entity.level() instanceof ServerLevel sl) || !ownThread(sl)) return factor;
--        var fp = sl.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
--                .get(net.minecraft.world.item.enchantment.Enchantments.FIRE_PROTECTION).orElse(null);
-+        var fp = net.minecraft.world.item.enchantment.Enchantments.FIRE_PROTECTION;
+@@ -630,7 +639,7 @@ public final class CoremodSitesWorld {
+         var fp = sl.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                 .get(dev.modding.legacyconnector.host.EnchantmentKeys.FIRE_PROTECTION).orElse(null);
          Object legacy = EntityBridge.wrap(entity);
 -        if (fp == null || legacy == null) return factor;
 +        if (legacy == null) return factor;
          int level = 0;
-         for (net.minecraft.world.item.ItemStack armor : entity.getArmorSlots()) level = Math.max(level, armor.getEnchantmentLevel(fp));
+         for (net.minecraft.world.item.ItemStack armor : entity.getArmorSlots()) level = Math.max(level, armor.getEnchantmentLevel(fp.value()));
          if (!(FIRE_PROTECTION.modify(0, level, legacy) instanceof Number n) || n.intValue() == level) return factor;
-@@ -683,11 +687,11 @@ public final class CoremodSitesWorld {
+@@ -683,11 +692,11 @@ public final class CoremodSitesWorld {
          boolean dark = net.minecraft.world.entity.monster.Monster.isDarkEnoughToSpawn(sl, pos, mob.getRandom());
          if (!(SPAWN_LIGHT.modify(0, dark, legacy) instanceof Boolean hooked) || hooked == dark) return;
          if (!hooked) {
@@ -113,7 +67,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java b
          }
      }
  
-@@ -731,7 +735,7 @@ public final class CoremodSitesWorld {
+@@ -731,7 +740,7 @@ public final class CoremodSitesWorld {
      }
  
      /** {@link #ENTITY_UPDATE}: the hook's event posted on the legacy bus before an entity ticks; canceled, the tick is left out. */
@@ -122,7 +76,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java b
          var entity = e.getEntity();
          if (!ENTITY_UPDATE.active() || !sameThread(entity.level())) return;
          Object legacy = EntityBridge.wrap(entity);
-@@ -912,19 +916,18 @@ public final class CoremodSitesWorld {
+@@ -912,19 +921,18 @@ public final class CoremodSitesWorld {
          if (!ARMOR_PIECE.active() || !(entity.level() instanceof ServerLevel sl) || !ownThread(sl)) return value;
          double delta = 0;
          for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
@@ -135,7 +89,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java b
              Object[] a = ARMOR_PIECE.answer(legacy);
              if (a == null || !(a[0] instanceof Number n)) continue;
 -            double[] own = {0};
--            stack.forEachModifier(slot, (attribute, modifier) -> {
+-            dev.modding.legacyconnector.host.Modifiers.forEach(stack, slot, (attribute, modifier) -> {
 -                if (attribute.is(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR))
 -                        && modifier.getOperation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION) own[0] += modifier.getAmount();
 -            });

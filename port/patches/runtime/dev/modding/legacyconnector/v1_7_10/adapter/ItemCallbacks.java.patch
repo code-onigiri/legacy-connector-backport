@@ -19,7 +19,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/ItemCallbacks.java b/de
                  ItemStack view = weapon == null || weapon.isEmpty() ? null : ItemStack.mcc$wrap(weapon);
                  if (legacy instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemSword sword) now = sword.getDamageVsEntity(legacyTarget, view);
                  else if (legacy instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemTool tool) now = tool.getDamageVsEntity(legacyTarget, view);
-@@ -206,15 +204,13 @@ public final class ItemCallbacks {
+@@ -206,14 +204,13 @@ public final class ItemCallbacks {
  
      /** The attack damage modifier the weapon was registered with (ItemBridge: the legacy damage at registration), 0 without one. */
      private static float registeredAttackDamage(net.minecraft.world.damagesource.DamageSource source) {
@@ -27,10 +27,9 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/ItemCallbacks.java b/de
 +        net.minecraft.world.item.ItemStack weapon = source != null && source.getEntity() instanceof LivingEntity attacker ? attacker.getMainHandItem() : null;
          if (weapon == null || weapon.isEmpty()) return 0.0F;
          double sum = 0;
--        for (var entry : weapon.getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
--                net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).modifiers()) {
+-        for (var entry : dev.modding.legacyconnector.host.component.Components.getOrDefault(weapon, dev.modding.legacyconnector.host.component.DataComponents.ATTRIBUTE_MODIFIERS, dev.modding.legacyconnector.host.component.ItemAttributeModifiers.EMPTY).modifiers()) {
 -            if (entry.attribute().is(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE))
--                    && dev.modding.legacyconnector.host.Modifiers.id(entry.modifier()).equals(net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID)
+-                    && dev.modding.legacyconnector.host.Modifiers.id(entry.modifier()).equals(dev.modding.legacyconnector.host.Modifiers.ATTACK_DAMAGE)
 -                    && entry.modifier().getOperation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION) {
 -                sum += entry.modifier().getAmount();
 +        for (var modifier : weapon.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND)
@@ -40,7 +39,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/ItemCallbacks.java b/de
              }
          }
          return (float) sum;
-@@ -249,8 +245,10 @@ public final class ItemCallbacks {
+@@ -248,8 +245,10 @@ public final class ItemCallbacks {
          String name = new String(out.isEmpty() ? stack.getHoverName().getString() : out.get(0).getString());
          lines.add(name);
          try {
@@ -52,20 +51,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/ItemCallbacks.java b/de
          } catch (RuntimeException | LinkageError e) {
              // The creative search builds every tooltip before a world (and a player) exists, and mods dereference
              // both; a broken tooltip must never take the game down.
-@@ -277,10 +275,8 @@ public final class ItemCallbacks {
-     }
- 
-     static String legacyDisplayName(net.minecraft.world.item.ItemStack stack) {
--        var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
--        if (data == null) return null;
--        var tag = data.getUnsafe();
--        if (!tag.contains("display", 10)) return null;
-+        var tag = stack.getTag();
-+        if (tag == null || !tag.contains("display", 10)) return null;
-         var display = tag.getCompound("display");
-         return display.contains("Name", 8) ? display.getString("Name") : null;
-     }
-@@ -292,7 +288,7 @@ public final class ItemCallbacks {
+@@ -291,7 +290,7 @@ public final class ItemCallbacks {
              ItemStack view = ItemStack.mcc$wrap(stack);
              var rarity = view == null ? null : legacy.getRarity(view);
              if (rarity == null || rarity == legacyconnector.v1_7_10.net.minecraft.item.EnumRarity.common) return name;

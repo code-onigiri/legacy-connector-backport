@@ -45,7 +45,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java b/dev/m
                  case HELMET -> legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.HEAD;
 @@ -278,9 +278,8 @@ public final class Vanilla1122 {
          if (typed != null) return typed;
-         var food = modern == null ? null : modern.components().get(net.minecraft.core.component.DataComponents.FOOD);
+         var food = modern == null ? null : dev.modding.legacyconnector.host.component.ItemDefaults.of(modern).get(dev.modding.legacyconnector.host.component.DataComponents.FOOD);
          if (food != null) {
 -            // mods cast vanilla food to ItemFood (Project Vibrant Journeys); 1.12 kept the modifier, 1.21 the absolute saturation
              int nutrition = food.getNutrition();
@@ -81,12 +81,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java b/dev/m
          }
          String r = joinSound(words, index + 1, soFar + "." + words[index]);
          return r != null ? r : joinSound(words, index + 1, soFar + "_" + words[index]);
-@@ -1276,7 +1275,7 @@ public final class Vanilla1122 {
- 
-         @Override
-         public ResourceLocation mcc$namedEntity() {
--            return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(egg.getType(new net.minecraft.world.item.ItemStack(egg)));
-+            return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(egg.getType(null));
-         }
-     }
- 

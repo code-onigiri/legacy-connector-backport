@@ -444,7 +444,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
          };
      }
  
-@@ -1528,21 +1486,20 @@ public final class EventBridge1710 {
+@@ -1528,18 +1486,17 @@ public final class EventBridge1710 {
       * (IC2's bronze, Thaumcraft's thaumium) never lost durability. {@code ISpecialArmor} pieces take theirs in {@link #specialArmor}
       * (Forge's {@code damageArmor} of the piece).
       */
@@ -464,13 +464,8 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
                      || adapter.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraftforge.common.ISpecialArmor) continue;
 -            // the legacy armor rule wore these out in ApplyArmor
              if (dev.modding.legacyconnector.core.LegacyConfig.legacyArmor() && ((legacyconnector.v1_7_10.net.minecraft.item.ItemArmor) adapter.legacyItem()).damageReduceAmount > 0) continue;
--            if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && stack.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)) continue;
--            dev.modding.legacyconnector.host.Items.hurtAndBreak(stack, cappedWear(stack, amount), player, slot);
-+            if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && stack.getItem().isFireResistant()) continue;
-+            stack.hurtAndBreak(cappedWear(stack, amount), player, p -> p.broadcastBreakEvent(slot));
-         }
-     }
- 
+             if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && dev.modding.legacyconnector.host.component.Components.has(stack, dev.modding.legacyconnector.host.component.DataComponents.FIRE_RESISTANT)) continue;
+             dev.modding.legacyconnector.host.Items.hurtAndBreak(stack, cappedWear(stack, amount), player, slot);
 @@ -1562,13 +1519,13 @@ public final class EventBridge1710 {
                  && stack.getUseAnimation() == net.minecraft.world.item.UseAnim.BLOCK;
      }

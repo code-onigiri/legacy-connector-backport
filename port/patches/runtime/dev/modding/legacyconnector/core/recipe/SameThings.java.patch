@@ -1,15 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/recipe/SameThings.java b/dev/modding/legacyconnector/core/recipe/SameThings.java
 --- a/dev/modding/legacyconnector/core/recipe/SameThings.java
 +++ b/dev/modding/legacyconnector/core/recipe/SameThings.java
-@@ -17,7 +17,6 @@ import java.util.Set;
- import java.util.TreeMap;
- import java.util.concurrent.CopyOnWriteArrayList;
- import java.util.function.Supplier;
--import net.minecraft.core.component.DataComponents;
- import net.minecraft.core.registries.BuiltInRegistries;
- import net.minecraft.resources.ResourceLocation;
- import net.minecraft.server.packs.PackType;
-@@ -109,7 +108,7 @@ public final class SameThings {
+@@ -109,7 +109,7 @@ public final class SameThings {
                  legacy |= dev.modding.legacyconnector.api.LegacyApi.versionOfNamespace(id.getNamespace()).isPresent();
              }
              if (namespaces.size() < 2 || !legacy) continue;
@@ -18,25 +10,7 @@ diff --git a/dev/modding/legacyconnector/core/recipe/SameThings.java b/dev/moddi
                      names.get(e.getKey()), List.copyOf(e.getValue())));
          }
          return out;
-@@ -131,7 +130,7 @@ public final class SameThings {
-         if (item instanceof BlockItem bi) {
-             Block b = bi.getBlock();
-             if (b instanceof EntityBlock) return Kind.NONE;
--            if (item instanceof ItemNameBlockItem && b instanceof BushBlock) return stack.has(DataComponents.FOOD) ? Kind.FOOD : Kind.SEED;
-+            if (item instanceof ItemNameBlockItem && b instanceof BushBlock) return stack.isEdible() ? Kind.FOOD : Kind.SEED;
-             if (b instanceof SaplingBlock) return Kind.SAPLING;
-             if (b instanceof LeavesBlock) return Kind.LEAVES;
-             if (b instanceof BushBlock) return Kind.PLANT;
-@@ -139,7 +138,7 @@ public final class SameThings {
-             if (b instanceof RotatedPillarBlock && (path.endsWith("_log") || path.endsWith("_stem"))) return Kind.LOG;
-             return Kind.NONE;
-         }
--        return stack.has(DataComponents.FOOD) ? Kind.FOOD : Kind.NONE;
-+        return stack.isEdible() ? Kind.FOOD : Kind.NONE;
-     }
- 
-     /** The English name, or null when it is not translated (a bare key). */
-@@ -183,7 +182,7 @@ public final class SameThings {
+@@ -183,7 +183,7 @@ public final class SameThings {
          }
          int widened = 0;
          for (String path : new ArrayList<>(out.keySet())) {
@@ -45,7 +19,7 @@ diff --git a/dev/modding/legacyconnector/core/recipe/SameThings.java b/dev/moddi
              try {
                  JsonElement json = JsonParser.parseString(new String(out.get(path).get(), StandardCharsets.UTF_8));
                  if (!json.isJsonObject() || !widen(json.getAsJsonObject(), tagOf)) continue;
-@@ -263,17 +262,6 @@ public final class SameThings {
+@@ -263,17 +263,6 @@ public final class SameThings {
      }
  
      private static void putTag(Map<String, Supplier<byte[]>> out, String kind, ResourceLocation tag, Set<String> ids) {

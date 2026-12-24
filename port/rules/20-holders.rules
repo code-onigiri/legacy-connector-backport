@@ -45,5 +45,5 @@ method net.minecraft.world.entity.ai.attributes.AttributeInstance#removeModifier
 method net.minecraft.world.entity.ai.attributes.AttributeInstance#addOrUpdateTransientModifier(AttributeModifier) => dev.modding.legacyconnector.host.Modifiers.addOrUpdate($this, $1)
 
 class net.neoforged.neoforge.registries.DeferredHolder => dev.modding.legacyconnector.host.DeferredHolder
-method net.neoforged.neoforge.registries.DeferredRegister#register(String,Supplier) => dev.modding.legacyconnector.host.DeferredHolder.of($this, $this.register($1, $2))
+method net.neoforged.neoforge.registries.DeferredRegister#register(String,Supplier) => dev.modding.legacyconnector.host.DeferredHolder.register($this, $1, $2)
 method net.neoforged.neoforge.registries.DeferredRegister#create(Registry,String) => net.minecraftforge.registries.DeferredRegister.create($1.key(), $2)

@@ -5,6 +5,8 @@ import com.sun.source.util.*;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.lang.model.element.*;
 import javax.lang.model.type.*;
@@ -97,17 +99,7 @@ final class TypedRewriter {
     }
 
     private String className(TypeElement t) {
-        String name = t.getQualifiedName().toString();
-        String to = rules.classes.get(name);
-        if (to != null) {
-            rules.used("class " + name);
-            return to;
-        }
-        if (t.getEnclosingElement() instanceof TypeElement outer) {
-            String o = className(outer);
-            if (o != null) return o + "." + t.getSimpleName();
-        }
-        return null;
+        return rules.className(t.getQualifiedName().toString());
     }
 
     private final class Unit {
@@ -126,7 +118,17 @@ final class TypedRewriter {
             if (edits.isEmpty()) return null;
             // outer edits first, so that an outer edit renders the inner ones through its placeholders
             edits.sort(Comparator.comparingInt(Edit::start).thenComparing(Comparator.comparingInt(Edit::end).reversed()));
-            return text(0, source.length());
+            return withoutLeftOverImports(text(0, source.length()));
+        }
+
+        /** Drops the imports whose last use a rule has taken away: 1.20.1 may not have the type. */
+        private String withoutLeftOverImports(String out) {
+            Matcher m = Pattern.compile("(?m)^import [\\w.]+\\.(\\w+);\\R").matcher(out);
+            return m.replaceAll(r -> uses(out, r.group(1)) == 1 && uses(source, r.group(1)) > 1 ? "" : Matcher.quoteReplacement(r.group()));
+        }
+
+        private static long uses(String text, String name) {
+            return Pattern.compile("\\b" + name + "\\b").matcher(text).results().count();
         }
 
         private int start(Tree t) {
@@ -189,6 +191,11 @@ final class TypedRewriter {
             @java.lang.Override
             public Void visitImport(ImportTree node, Void p) {
                 Tree q = node.getQualifiedIdentifier();
+                if (!node.isStatic() && rules.classes.containsKey(q.toString())) {
+                    // all of a package that moves: the uses get full names here too
+                    edit(start(node), end(node), "import", () -> "");
+                    return null;
+                }
                 Element e = trees.getElement(new TreePath(getCurrentPath(), q));
                 if (node.isStatic()) {
                     Tree type = ((MemberSelectTree) q).getExpression();
@@ -316,6 +323,22 @@ final class TypedRewriter {
                     }
                 }
                 return super.visitNewClass(node, p);
+            }
+
+            @java.lang.Override
+            public Void visitBinary(BinaryTree node, Void p) {
+                boolean not = node.getKind() == Tree.Kind.NOT_EQUAL_TO;
+                List<ExpressionTree> sides = List.of(node.getLeftOperand(), node.getRightOperand());
+                if ((not || node.getKind() == Tree.Kind.EQUAL_TO) && sides.stream().noneMatch(s -> s.getKind() == Tree.Kind.NULL_LITERAL)) {
+                    for (ExpressionTree side : sides) {
+                        if (!(trees.getTypeMirror(new TreePath(getCurrentPath(), side)) instanceof DeclaredType d)) continue;
+                        String type = ((TypeElement) d.asElement()).getQualifiedName().toString(), to = rules.compare(type);
+                        if (to == null) continue;
+                        edit(start(node), end(node), "compare " + type, () -> (not ? "!" : "") + fill(to, () -> "", sides, null));
+                        break;
+                    }
+                }
+                return super.visitBinary(node, p);
             }
 
             private String body(NewClassTree node) {

@@ -10,15 +10,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CreativeTabBridge1122.ja
              synchronized (CreativeTabBridge1122.class) {
                  TAB_IDS.put(tab, id);
              }
-@@ -181,7 +181,7 @@ public final class CreativeTabBridge1122 {
- 
-     /** Each stack once: a tab rejects duplicates (several legacy stacks can become the same modern one, Charm lists its barrel twice). */
-     private static List<net.minecraft.world.item.ItemStack> contents(CreativeTabs tab) {
--        var out = net.minecraft.world.item.ItemStackLinkedSet.createTypeAndComponentsSet();
-+        var out = net.minecraft.world.item.ItemStackLinkedSet.createTypeAndTagSet();
-         NonNullList<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> raw = NonNullList.create();
-         try {
-             tab.displayAllRelevantItems(raw);
 @@ -228,7 +228,7 @@ public final class CreativeTabBridge1122 {
          if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
              for (var bucket : FluidBridge1122.generatedBuckets().keySet()) {

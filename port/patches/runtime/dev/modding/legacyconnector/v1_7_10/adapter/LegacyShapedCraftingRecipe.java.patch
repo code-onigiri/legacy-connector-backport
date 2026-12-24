@@ -38,10 +38,8 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyShapedCraftingRec
 + * A shaped legacy 1.7.10 recipe subclass with custom matching or result logic.
   */
  public final class LegacyShapedCraftingRecipe extends ShapedRecipe {
--    public static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<LegacyShapedCraftingRecipe>> SERIALIZER =
--            dev.modding.legacyconnector.host.DeferredHolder.of(LegacyCraftingRecipe.REGISTER, LegacyCraftingRecipe.REGISTER.register("legacy_shaped_recipe", Serializer::new));
-+    public static final RegistryObject<RecipeSerializer<LegacyShapedCraftingRecipe>> SERIALIZER =
-+            LegacyCraftingRecipe.REGISTER.register("legacy_shaped_recipe", Serializer::new);
+     public static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<LegacyShapedCraftingRecipe>> SERIALIZER =
+             dev.modding.legacyconnector.host.DeferredHolder.register(LegacyCraftingRecipe.REGISTER, "legacy_shaped_recipe", Serializer::new);
  
 +    private final ShapedRecipe delegate;
      private final int index;
@@ -106,7 +104,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyShapedCraftingRec
      private static final class Serializer implements RecipeSerializer<LegacyShapedCraftingRecipe> {
 -        private static final MapCodec<LegacyShapedCraftingRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 -                ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
--                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.base),
+-                net.minecraft.world.item.ItemStack.CODEC.fieldOf("result").forGetter(r -> r.base),
 -                Codec.INT.fieldOf("index").forGetter(r -> r.index)).apply(i, LegacyShapedCraftingRecipe::new));
 -        private static final StreamCodec<RegistryFriendlyByteBuf, LegacyShapedCraftingRecipe> STREAM = StreamCodec.composite(
 -                ShapedRecipePattern.STREAM_CODEC, r -> r.pattern, ItemStack.STREAM_CODEC, r -> r.base, ByteBufCodecs.VAR_INT, r -> r.index,

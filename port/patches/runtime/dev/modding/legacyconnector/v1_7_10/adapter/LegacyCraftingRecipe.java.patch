@@ -49,8 +49,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyCraftingRecipe.ja
   */
  public final class LegacyCraftingRecipe implements CraftingRecipe {
      public static final DeferredRegister<RecipeSerializer<?>> REGISTER = DeferredRegister.create(Registries.RECIPE_SERIALIZER, "legacyconnector");
--    public static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<LegacyCraftingRecipe>> SERIALIZER = dev.modding.legacyconnector.host.DeferredHolder.of(REGISTER, REGISTER.register("legacy_recipe", Serializer::new));
-+    public static final RegistryObject<RecipeSerializer<LegacyCraftingRecipe>> SERIALIZER = REGISTER.register("legacy_recipe", Serializer::new);
+     public static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<LegacyCraftingRecipe>> SERIALIZER = dev.modding.legacyconnector.host.DeferredHolder.register(REGISTER, "legacy_recipe", Serializer::new);
      private static final AtomicInteger FAILURES = new AtomicInteger();
  
 +    private final ResourceLocation id;

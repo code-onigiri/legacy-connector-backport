@@ -68,9 +68,9 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/enchantment/EnchantmentHelper
 -            namespace = id.getNamespace();
 -            path = id.getPath();
 -        }
--        var type = isBook(stack) ? net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS : net.minecraft.core.component.DataComponents.ENCHANTMENTS;
--        net.minecraft.world.item.enchantment.ItemEnchantments enchants = null;
--        if (backing != null) enchants = backing.get(type);
+-        var type = isBook(stack) ? dev.modding.legacyconnector.host.component.DataComponents.STORED_ENCHANTMENTS : dev.modding.legacyconnector.host.component.DataComponents.ENCHANTMENTS;
+-        dev.modding.legacyconnector.host.component.ItemEnchantments enchants = null;
+-        if (backing != null) enchants = dev.modding.legacyconnector.host.component.Components.get(backing, type);
 -        else if (carried.get(type) != null) enchants = carried.get(type).orElse(null);
 -        if (enchants == null) return 0;
 -        for (var e : enchants.entrySet()) {

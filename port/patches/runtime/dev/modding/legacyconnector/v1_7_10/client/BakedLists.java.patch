@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/BakedLists.java b/dev/modding/legacyconnector/v1_7_10/client/BakedLists.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/BakedLists.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/BakedLists.java
-@@ -2,12 +2,10 @@ package dev.modding.legacyconnector.v1_7_10.client;
+@@ -2,8 +2,7 @@ package dev.modding.legacyconnector.v1_7_10.client;
  
  import com.mojang.blaze3d.systems.RenderSystem;
  import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -11,11 +11,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/BakedLists.java b/dev/mo
  import com.mojang.blaze3d.vertex.PoseStack;
  import com.mojang.blaze3d.vertex.VertexBuffer;
  import com.mojang.blaze3d.vertex.VertexConsumer;
--import com.mojang.blaze3d.vertex.VertexFormatElement;
- import java.lang.reflect.Field;
- import java.util.ArrayList;
- import java.util.LinkedHashMap;
-@@ -93,7 +91,7 @@ final class BakedLists {
+@@ -92,7 +91,7 @@ final class BakedLists {
  
      private static Field lightsField() {
          try {
@@ -24,7 +20,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/BakedLists.java b/dev/mo
              f.setAccessible(true);
              return f;
          } catch (Throwable t) {
-@@ -104,13 +102,12 @@ final class BakedLists {
+@@ -103,13 +102,12 @@ final class BakedLists {
      /** What a recorded render type's buffer is, until it is built. */
      private static final class Part {
          final RenderType type;
@@ -40,7 +36,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/BakedLists.java b/dev/mo
          }
      }
  
-@@ -133,14 +130,16 @@ final class BakedLists {
+@@ -132,14 +130,16 @@ final class BakedLists {
          public VertexConsumer getBuffer(RenderType type) {
              Part p = parts.get(type);
              if (p == null) {
@@ -59,7 +55,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/BakedLists.java b/dev/mo
              parts.clear();
          }
      }
-@@ -216,7 +215,7 @@ final class BakedLists {
+@@ -215,7 +215,7 @@ final class BakedLists {
          float[] bounds = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
          try {
              for (Part p : rec.parts.values()) {
@@ -68,7 +64,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/BakedLists.java b/dev/mo
                  if (mesh == null) continue;
                  grow(bounds, mesh, p.type);
                  long size = (long) mesh.drawState().vertexCount() * p.type.format().getVertexSize();
-@@ -224,7 +223,8 @@ final class BakedLists {
+@@ -223,7 +223,8 @@ final class BakedLists {
                  vb.bind();
                  vb.upload(mesh);
                  VertexBuffer.unbind();
@@ -78,7 +74,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/BakedLists.java b/dev/mo
                  segs.add(new Seg(p.type, vb, lit));
                  bytes += size;
              }
-@@ -259,10 +259,10 @@ final class BakedLists {
+@@ -258,10 +259,10 @@ final class BakedLists {
      }
  
      /** Widens {@code box} (min x, y, z, max x, y, z) by the positions of a built mesh. */

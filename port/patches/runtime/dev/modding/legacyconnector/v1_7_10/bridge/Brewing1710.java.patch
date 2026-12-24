@@ -15,7 +15,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/Brewing1710.java b/dev/m
  import legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect;
  import legacyconnector.v1_7_10.net.minecraft.potion.PotionHelper;
 -import net.minecraft.core.Holder;
--import net.minecraft.core.component.DataComponents;
+-
  import net.minecraft.core.registries.BuiltInRegistries;
  import net.minecraft.nbt.CompoundTag;
  import net.minecraft.network.chat.Component;
@@ -23,10 +23,10 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/Brewing1710.java b/dev/m
  import net.minecraft.world.item.ItemStack;
  import net.minecraft.world.item.Items;
  import net.minecraft.world.item.alchemy.Potion;
--import net.minecraft.world.item.alchemy.PotionContents;
+-
 +import net.minecraft.world.item.alchemy.PotionUtils;
  import net.minecraft.world.item.alchemy.Potions;
--import net.minecraft.world.item.component.CustomData;
+-
 +import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
  import net.minecraftforge.common.brewing.IBrewingRecipe;
 -import net.minecraftforge.event.brewing.RegisterBrewingRecipesEvent;
@@ -143,10 +143,10 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/Brewing1710.java b/dev/m
      static int valueOf(ItemStack stack) {
          boolean splash = stack.is(Items.SPLASH_POTION);
          if (!splash && !stack.is(Items.POTION)) return -1;
--        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+-        dev.modding.legacyconnector.host.component.CustomData data = dev.modding.legacyconnector.host.component.Components.get(stack, dev.modding.legacyconnector.host.component.DataComponents.CUSTOM_DATA);
 -        // read in place (copyTag copied the whole tag to read one number; this runs for every potion stack's tag check)
 -        if (data != null && data.contains(TAG)) return data.getUnsafe().getInt(TAG);
--        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+-        dev.modding.legacyconnector.host.component.PotionContents contents = dev.modding.legacyconnector.host.component.Components.get(stack, dev.modding.legacyconnector.host.component.DataComponents.POTION_CONTENTS);
 -        if (contents == null || contents.potion().isEmpty() || !contents.customEffects().isEmpty()) return -1;
 -        Integer value = VALUE.get(contents.potion().get());
 +        CompoundTag tag = stack.getTag();
@@ -183,8 +183,8 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/Brewing1710.java b/dev/m
 -                effects.add(new net.minecraft.world.effect.MobEffectInstance(effect.value(), e.getInteger("Duration"), e.getByte("Amplifier"), e.getBoolean("Ambient"), true));
 +                effects.add(new MobEffectInstance(effect, e.getInteger("Duration"), e.getByte("Amplifier"), e.getBoolean("Ambient"), true));
              }
--            PotionContents old = modern.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
--            modern.set(DataComponents.POTION_CONTENTS, new PotionContents(old.potion(), old.customColor(), effects));
+-            dev.modding.legacyconnector.host.component.PotionContents old = dev.modding.legacyconnector.host.component.Components.getOrDefault(modern, dev.modding.legacyconnector.host.component.DataComponents.POTION_CONTENTS, dev.modding.legacyconnector.host.component.PotionContents.EMPTY);
+-            dev.modding.legacyconnector.host.component.Components.set(modern, dev.modding.legacyconnector.host.component.DataComponents.POTION_CONTENTS, new dev.modding.legacyconnector.host.component.PotionContents(old.potion(), old.customColor(), effects));
 +            PotionUtils.setCustomEffects(modern, effects);
          } catch (Throwable t) {
              // best effort
@@ -215,7 +215,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/Brewing1710.java b/dev/m
 +            vanilla = plain == 0 ? Potions.WATER : base == 16 ? Potions.AWKWARD : base == 32 ? Potions.THICK : Potions.MUNDANE;
          }
          if (vanilla != null) {
--            stack.set(DataComponents.POTION_CONTENTS, new PotionContents(vanilla));
+-            dev.modding.legacyconnector.host.component.Components.set(stack, dev.modding.legacyconnector.host.component.DataComponents.POTION_CONTENTS, new dev.modding.legacyconnector.host.component.PotionContents(vanilla));
 +            PotionUtils.setPotion(stack, vanilla);
              return stack;
          }
@@ -232,17 +232,17 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/Brewing1710.java b/dev/m
 +            if (name == null) name = effect.getDisplayName();
          }
          if (effects.isEmpty()) {
--            stack.set(DataComponents.POTION_CONTENTS, new PotionContents(dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.MUNDANE)));
+-            dev.modding.legacyconnector.host.component.Components.set(stack, dev.modding.legacyconnector.host.component.DataComponents.POTION_CONTENTS, new dev.modding.legacyconnector.host.component.PotionContents(dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.MUNDANE)));
 +            PotionUtils.setPotion(stack, Potions.MUNDANE);
              return stack;
          }
--        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Optional.empty(), Optional.of(0xFF000000 | PotionHelper.func_77915_a(value, false)), effects));
+-        dev.modding.legacyconnector.host.component.Components.set(stack, dev.modding.legacyconnector.host.component.DataComponents.POTION_CONTENTS, new dev.modding.legacyconnector.host.component.PotionContents(Optional.empty(), Optional.of(0xFF000000 | PotionHelper.func_77915_a(value, false)), effects));
 -        CompoundTag tag = new CompoundTag();
 +        PotionUtils.setCustomEffects(stack, effects);
 +        CompoundTag tag = stack.getOrCreateTag();
          tag.putInt(TAG, value);
--        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
--        stack.set(DataComponents.ITEM_NAME, Component.translatable(splash ? "legacyconnector.splash_potion_of" : "legacyconnector.potion_of", name));
+-        dev.modding.legacyconnector.host.component.Components.set(stack, dev.modding.legacyconnector.host.component.DataComponents.CUSTOM_DATA, dev.modding.legacyconnector.host.component.CustomData.of(tag));
+-        dev.modding.legacyconnector.host.component.Components.set(stack, dev.modding.legacyconnector.host.component.DataComponents.ITEM_NAME, Component.translatable(splash ? "legacyconnector.splash_potion_of" : "legacyconnector.potion_of", name));
 +        tag.putInt("CustomPotionColor", PotionHelper.func_77915_a(value, false) & 0xFFFFFF);
 +        if (name != null) {
 +            stack.setHoverName(Component.translatable(splash ? "legacyconnector.splash_potion_of" : "legacyconnector.potion_of", name));
@@ -264,7 +264,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/Brewing1710.java b/dev/m
          public ItemStack getOutput(ItemStack input, ItemStack ingredient) {
              if (ingredient.isEmpty()) return ItemStack.EMPTY;
              boolean modIngredient = !BuiltInRegistries.ITEM.getKey(ingredient.getItem()).getNamespace().equals("minecraft");
--            CustomData data = input.get(DataComponents.CUSTOM_DATA);
+-            dev.modding.legacyconnector.host.component.CustomData data = dev.modding.legacyconnector.host.component.Components.get(input, dev.modding.legacyconnector.host.component.DataComponents.CUSTOM_DATA);
 +            CompoundTag data = input.getTag();
              boolean legacyPotion = data != null && data.contains(TAG);
 -            if (!modIngredient && !legacyPotion) return ItemStack.EMPTY; // vanilla on vanilla: the modern mixes

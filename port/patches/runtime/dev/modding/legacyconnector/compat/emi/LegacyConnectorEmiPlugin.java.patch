@@ -10,33 +10,6 @@ diff --git a/dev/modding/legacyconnector/compat/emi/LegacyConnectorEmiPlugin.jav
  import dev.emi.emi.api.recipe.EmiRecipe;
  import dev.emi.emi.api.recipe.EmiRecipeCategory;
  import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
-@@ -126,7 +126,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
-      * interpreter does, so a recipe for one subtype is not shown for the others.
-      */
-     private static void legacyComparisons(EmiRegistry registry) {
--        Comparison byMeta = Comparison.compareData(s -> s.getItemStack().get(CompatComponents.legacyMeta()));
-+        Comparison byMeta = Comparison.compareData(s -> CompatComponents.getLegacyMeta(s.getItemStack()));
-         for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
-             if (item instanceof dev.modding.legacyconnector.v1_7_10.adapter.LegacyItemHolder) registry.setDefaultComparison(item, byMeta);
-         }
-@@ -134,7 +134,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
- 
-     private static boolean sameLegacyStack(ItemStack a, ItemStack b) {
-         return !a.isEmpty() && a.getItem() == b.getItem()
--                && java.util.Objects.equals(a.get(CompatComponents.legacyMeta()), b.get(CompatComponents.legacyMeta()));
-+                && java.util.Objects.equals(CompatComponents.getLegacyMeta(a), CompatComponents.getLegacyMeta(b));
-     }
- 
-     /** The recipes of handlers without a list of their own: every item of the list asked once ("recipes of", then "uses of" when nothing makes it). */
-@@ -183,7 +183,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
-             for (NeiBridge.Slot s : group) {
-                 sb.append(s.x()).append(',').append(s.y()).append(':');
-                 for (ItemStack st : s.stacks()) sb.append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem())).append('@')
--                        .append(st.get(CompatComponents.legacyMeta())).append('x').append(st.getCount()).append(';');
-+                        .append(CompatComponents.getLegacyMeta(st)).append('x').append(st.getCount()).append(';');
-                 for (var f : s.fluids()) sb.append(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(f.getFluid())).append('x').append(f.getAmount()).append(';');
-                 sb.append('|');
-             }
 @@ -219,7 +219,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
              List<ItemStack> all = new ArrayList<>();
              int height = HEIGHT;

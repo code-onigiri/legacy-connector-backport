@@ -1,11 +1,9 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java
-@@ -7,12 +7,10 @@ import java.util.Random;
- import legacyconnector.v1_7_10.net.minecraft.util.WeightedRandomChestContent;
- import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.StructureChestFields;
+@@ -9,10 +9,9 @@ import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.StructureChestF
  import legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks;
--import net.minecraft.core.component.DataComponentType;
+ 
  import net.minecraft.world.level.storage.loot.LootPool;
 -import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 -import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
@@ -15,12 +13,12 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java
  import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
  import net.minecraftforge.eventbus.api.IEventBus;
  import net.minecraftforge.event.LootTableLoadEvent;
-@@ -47,16 +45,11 @@ public final class ChestLootBridge1710 {
+@@ -47,16 +46,11 @@ public final class ChestLootBridge1710 {
  
      private ChestLootBridge1710() {}
  
 -    @SuppressWarnings("unchecked")
--    private static <T> LootItemConditionalFunction.Builder<?> component(DataComponentType<T> type, Object value) {
+-    private static <T> LootItemConditionalFunction.Builder<?> component(dev.modding.legacyconnector.host.component.DataComponentType<T> type, Object value) {
 -        return SetComponentsFunction.setComponent(type, (T) value);
 -    }
 -
@@ -33,12 +31,12 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java
      }
  
      public static void register(IEventBus gameBus) {
-@@ -108,9 +101,9 @@ public final class ChestLootBridge1710 {
+@@ -108,9 +102,9 @@ public final class ChestLootBridge1710 {
                  int max = Math.max(min, r.theMaximumChanceToGenerateItem);
                  var item = LootItem.lootTableItem(stack.getItem()).setWeight(Math.max(1, r.itemWeight) * (VARIANT_ROLLS / rolls.size()))
                          .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)));
 -                // the stack's data (NBT, damage) comes with it
--                for (var component : stack.getComponentsPatch().entrySet()) {
+-                for (var component : dev.modding.legacyconnector.host.component.Components.changes(stack).entrySet()) {
 -                    if (component.getValue().isPresent()) item.apply(component(component.getKey(), component.getValue().get()));
 +                // the stack's NBT tag comes with it
 +                if (stack.hasTag() && stack.getTag() != null) {

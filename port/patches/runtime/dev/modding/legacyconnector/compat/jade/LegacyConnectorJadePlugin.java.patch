@@ -66,7 +66,7 @@ diff --git a/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.j
          public boolean shouldRequestData(BlockAccessor accessor) {
              if (WailaBridge.INSTANCE.nbt.isEmpty() || !(accessor.getBlockEntity() instanceof LegacyBlockEntity be)) return false;
              TileEntity te = be.legacy();
-@@ -192,15 +189,16 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
+@@ -192,8 +189,9 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
       */
      static List<String> withoutShownTanks(List<String> lines, BlockAccessor accessor, IPluginConfig config) {
          try {
@@ -78,11 +78,3 @@ diff --git a/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.j
              if (handler == null) return lines;
              List<String> names = new ArrayList<>();
              List<String> amounts = new ArrayList<>();
-             for (int i = 0; i < handler.getTanks(); i++) {
-                 var fluid = handler.getFluidInTank(i);
-                 if (fluid.isEmpty()) continue;
--                names.add(fluid.getHoverName().getString().toLowerCase(java.util.Locale.ROOT));
-+                names.add(fluid.getDisplayName().getString().toLowerCase(java.util.Locale.ROOT));
-                 amounts.add(Integer.toString(fluid.getAmount()));
-             }
-             if (names.isEmpty()) return lines;

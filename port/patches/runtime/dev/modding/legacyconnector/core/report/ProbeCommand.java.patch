@@ -37,19 +37,12 @@ diff --git a/dev/modding/legacyconnector/core/report/ProbeCommand.java b/dev/mod
              f.setAccessible(true);
              var sel = (net.minecraft.world.entity.ai.goal.GoalSelector) f.get(mob);
              b.append(label).append(':');
-@@ -253,12 +253,12 @@ public final class ProbeCommand {
-         legacy(b, "Legacy item", item);
-         b.append("Damage: ").append(s.getDamageValue()).append('/').append(s.getMaxDamage()).append(", max stack ").append(s.getMaxStackSize()).append('\n');
+@@ -255,7 +255,7 @@ public final class ProbeCommand {
          try {
--            b.append("Components: ").append(ProbeText.truncate(String.valueOf(s.getComponents()), NBT_CHARS)).append('\n');
-+            b.append("Tag: ").append(ProbeText.truncate(String.valueOf(s.getTag()), NBT_CHARS)).append('\n');
+             b.append("Components: ").append(ProbeText.truncate(String.valueOf(dev.modding.legacyconnector.host.component.Components.all(s)), NBT_CHARS)).append('\n');
          } catch (RuntimeException | LinkageError e) {
 -            b.append("Components: failed: ").append(e).append('\n');
 +            b.append("Tag: failed: ").append(e).append('\n');
          }
          try {
--            var lines = s.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(player.level()), player, net.minecraft.world.item.TooltipFlag.ADVANCED);
-+            var lines = s.getTooltipLines(player, net.minecraft.world.item.TooltipFlag.ADVANCED);
-             b.append("Tooltip:\n");
-             for (var l : lines) b.append("  ").append(l.getString()).append('\n');
-         } catch (RuntimeException | LinkageError e) {
+             var lines = s.getTooltipLines(player, net.minecraft.world.item.TooltipFlag.ADVANCED);

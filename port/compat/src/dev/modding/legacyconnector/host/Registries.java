@@ -2,14 +2,20 @@ package dev.modding.legacyconnector.host;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
 /** The registries for methods that get them as an argument in 1.21.1 and not in 1.20.1. */
 public final class Registries {
+    /** Loot tables are no registry in 1.20.1; the key only gives names to theirs. */
+    public static final ResourceKey<Registry<LootTable>> LOOT_TABLE = ResourceKey.createRegistryKey(new ResourceLocation("loot_table"));
     private static final RegistryAccess BUILT_IN = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
 
     private Registries() {

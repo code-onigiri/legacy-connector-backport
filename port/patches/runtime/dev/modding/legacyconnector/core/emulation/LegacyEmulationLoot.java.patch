@@ -28,7 +28,7 @@ diff --git a/dev/modding/legacyconnector/core/emulation/LegacyEmulationLoot.java
 -            DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, "legacyconnector");
 -    public static final MapCodec<LegacyEmulationLoot> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, LegacyEmulationLoot::new));
 -    public static final dev.modding.legacyconnector.host.DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<LegacyEmulationLoot>> SERIALIZER =
--            dev.modding.legacyconnector.host.DeferredHolder.of(REGISTER, REGISTER.register("legacy_emulation", () -> CODEC));
+-            dev.modding.legacyconnector.host.DeferredHolder.register(REGISTER, "legacy_emulation", () -> CODEC);
 +    public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> REGISTER =
 +            DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, "legacyconnector");
 +    public static final Codec<LegacyEmulationLoot> CODEC = RecordCodecBuilder.create(inst -> codecStart(inst).apply(inst, LegacyEmulationLoot::new));

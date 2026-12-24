@@ -32,20 +32,7 @@ diff --git a/dev/modding/legacyconnector/compat/jade/LegacyJadeTop1122.java b/de
          public boolean shouldRequestData(EntityAccessor accessor) {
              return TopServer1122.appliesToEntity(accessor.getEntity());
          }
-@@ -151,18 +149,18 @@ final class LegacyJadeTop1122 {
-         }
-         if (node instanceof TopNode.Entity e) return helper.text(Component.literal(e.name()));
-         if (node instanceof TopNode.Item i) {
--            ItemStack stack = ItemStack.parse(registries, i.stack()).orElse(ItemStack.EMPTY);
-+            ItemStack stack = ItemStack.of(i.stack());
-             return stack.isEmpty() ? null : helper.smallItem(stack);
-         }
-         if (node instanceof TopNode.ItemLabel i) {
--            ItemStack stack = ItemStack.parse(registries, i.stack()).orElse(ItemStack.EMPTY);
-+            ItemStack stack = ItemStack.of(i.stack());
-             return stack.isEmpty() ? null : helper.text(stack.getHoverName());
-         }
-         if (node instanceof TopNode.Progress p) {
+@@ -162,7 +160,7 @@ final class LegacyJadeTop1122 {
              float ratio = p.max() <= 0 ? 0f : (float) Math.max(0.0, Math.min(1.0, (double) p.current() / p.max()));
              Component text = p.showText() ? Component.literal(progressText(p)) : Component.empty();
              var style = helper.progressStyle().color(p.filled(), p.alternate());

@@ -5,7 +5,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/projectile/EntityTippe
      /** Takes the effects (and colour) of a tipped arrow item; a plain arrow item clears them. */
      public void setPotionEffect(ItemStack stack) {
          var modern = Stacks1122.toModern(stack);
--        var contents = modern.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+-        var contents = dev.modding.legacyconnector.host.component.Components.get(modern, dev.modding.legacyconnector.host.component.DataComponents.POTION_CONTENTS);
 +        var effects = net.minecraft.world.item.alchemy.PotionUtils.getMobEffects(modern);
          var a = mcc$modernArrow();
          if (a != null) {
@@ -33,7 +33,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/projectile/EntityTippe
  
      /** The colour a tipped arrow item shows (its custom colour, else its effects' mix). */
      public static int getCustomColor(ItemStack stack) {
--        var contents = Stacks1122.toModern(stack).get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+-        var contents = dev.modding.legacyconnector.host.component.Components.get(Stacks1122.toModern(stack), dev.modding.legacyconnector.host.component.DataComponents.POTION_CONTENTS);
 -        return contents == null ? -1 : contents.getColor();
 +        var modern = Stacks1122.toModern(stack);
 +        return modern.isEmpty() ? -1 : net.minecraft.world.item.alchemy.PotionUtils.getColor(modern);
@@ -53,7 +53,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/projectile/EntityTippe
              var m = e.mcc$toModern();
              if (m != null) effects.add(m);
          }
--        modern.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(java.util.Optional.empty(),
+-        dev.modding.legacyconnector.host.component.Components.set(modern, dev.modding.legacyconnector.host.component.DataComponents.POTION_CONTENTS, new dev.modding.legacyconnector.host.component.PotionContents(java.util.Optional.empty(),
 -                mcc$color == -1 ? java.util.Optional.empty() : java.util.Optional.of(mcc$color), effects));
 +        net.minecraft.world.item.alchemy.PotionUtils.setCustomEffects(modern, effects);
 +        if (mcc$color != -1) modern.getOrCreateTag().putInt("CustomPotionColor", mcc$color);

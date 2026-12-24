@@ -31,8 +31,8 @@ diff --git a/dev/modding/legacyconnector/core/recipe/OversizedCraftingRecipe.jav
 + */
  public final class OversizedCraftingRecipe {
      public static final DeferredRegister<RecipeSerializer<?>> REGISTER = DeferredRegister.create(Registries.RECIPE_SERIALIZER, "legacyconnector");
--    public static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Shaped>> SHAPED = dev.modding.legacyconnector.host.DeferredHolder.of(REGISTER, REGISTER.register("oversized_shaped", () -> serializer(Shaped.CODEC, Shaped.STREAM)));
--    public static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Shapeless>> SHAPELESS = dev.modding.legacyconnector.host.DeferredHolder.of(REGISTER, REGISTER.register("oversized_shapeless", () -> serializer(Shapeless.CODEC, Shapeless.STREAM)));
+-    public static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Shaped>> SHAPED = dev.modding.legacyconnector.host.DeferredHolder.register(REGISTER, "oversized_shaped", () -> serializer(Shaped.CODEC, Shaped.STREAM));
+-    public static final dev.modding.legacyconnector.host.DeferredHolder<RecipeSerializer<?>, RecipeSerializer<Shapeless>> SHAPELESS = dev.modding.legacyconnector.host.DeferredHolder.register(REGISTER, "oversized_shapeless", () -> serializer(Shapeless.CODEC, Shapeless.STREAM));
 +
 +    public static final RegistryObject<RecipeSerializer<Shaped>> SHAPED = REGISTER.register("oversized_shaped", () -> new RecipeSerializer<>() {
 +        @Override

@@ -197,8 +197,8 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/d
 -        boolean silk = false;
 -        if (!e.getTool().isEmpty()) {
 -            var enchantments = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
--            fortune = e.getTool().getEnchantmentLevel(enchantments.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE));
--            silk = e.getTool().getEnchantmentLevel(enchantments.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH)) > 0;
+-            fortune = e.getTool().getEnchantmentLevel(enchantments.getHolderOrThrow(dev.modding.legacyconnector.host.EnchantmentKeys.FORTUNE).value());
+-            silk = e.getTool().getEnchantmentLevel(enchantments.getHolderOrThrow(dev.modding.legacyconnector.host.EnchantmentKeys.SILK_TOUCH).value()) > 0;
 +    public static java.util.List<net.minecraft.world.item.ItemStack> harvest(java.util.List<net.minecraft.world.item.ItemStack> drops,
 +            net.minecraft.world.level.block.state.BlockState state, net.minecraft.server.level.ServerLevel level,
 +            net.minecraft.core.BlockPos at, net.minecraft.world.entity.player.Player breaker, net.minecraft.world.item.ItemStack tool) {

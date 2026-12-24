@@ -18,25 +18,6 @@ diff --git a/dev/modding/legacyconnector/compat/jdk/LibraryCompat.java b/dev/mod
      }
  
      // ASM 5 never validated descriptors (anything unknown parsed as a method type); ASM 9 throws. Legacy mods that
-@@ -70,15 +69,15 @@ public final class LibraryCompat {
- 
-     /** authlib 6 made Property a record: getName/getValue/getSignature became name()/value()/signature(). */
-     public static String getName(com.mojang.authlib.properties.Property property) {
--        return property.name();
-+        return property.getName();
-     }
- 
-     public static String getValue(com.mojang.authlib.properties.Property property) {
--        return property.value();
-+        return property.getValue();
-     }
- 
-     public static String getSignature(com.mojang.authlib.properties.Property property) {
--        return property.signature();
-+        return property.getSignature();
-     }
- 
-     /** authlib 1.5's {@code new YggdrasilAuthenticationService(proxy, clientToken)}: the client token is gone. */
 @@ -104,13 +103,10 @@ public final class LibraryCompat {
      /** authlib 1.5's {@code findProfilesByNames(names, Agent.MINECRAFT, callback)}: no agent argument any more (it is always null here). */
      public static void findProfilesByNames(com.mojang.authlib.GameProfileRepository repo, String[] names, Object agent,

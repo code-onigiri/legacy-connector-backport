@@ -104,15 +104,6 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/FluidBridge.java b/dev/m
      }
  
      /** The fluid a modern filled container holds (one tank), as a legacy stack, or null. */
-@@ -307,7 +314,7 @@ public final class FluidBridge {
-         if (handler == null || modern.isEmpty() || handler.getTanks() < 1) return null;
-         int capacity = handler.getTankCapacity(0);
-         if (capacity <= 0 || modern.getAmount() < capacity) return null;
--        if (handler.fill(modern.copyWithAmount(capacity), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE) != capacity) return null;
-+        if (handler.fill(new FluidStack(modern, capacity), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE) != capacity) return null;
-         return legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(handler.getContainer());
-     }
- 
 @@ -323,26 +330,39 @@ public final class FluidBridge {
  
      // ------------------------------------------------------------------ capabilities

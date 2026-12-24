@@ -1,17 +1,6 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayer.java b/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayer.java
 --- a/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayer.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayer.java
-@@ -327,8 +327,8 @@ public abstract class EntityPlayer extends EntityLivingBase {
-         if (isAllowEdit()) return true;
-         if (stack == null || stack.isEmpty()) return false;
-         var modern = Stacks1122.toModern(stack);
--        return modern.canPlaceOnBlockInAdventureMode(new net.minecraft.world.level.block.state.pattern.BlockInWorld(mcc$player().level(),
--                pos.offset(facing.getOpposite()).mcc$modern(), false));
-+        return modern.hasAdventureModePlaceTagForBlock(mcc$player().level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BLOCK),
-+                new net.minecraft.world.level.block.state.pattern.BlockInWorld(mcc$player().level(), pos.offset(facing.getOpposite()).mcc$modern(), false));
-     }
- 
-     public boolean canUseCommandBlock() {
 @@ -527,7 +527,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
      }
  

@@ -50,7 +50,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
      }
  
      /**
-@@ -406,25 +397,19 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -406,24 +397,19 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
      }
  
      @Override
@@ -70,8 +70,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
 -            int looting = 0;
 -            if (source.getEntity() instanceof LivingEntity killer) {
 -                var enchantments = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
--                looting = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(
--                        enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.LOOTING), killer);
+-                looting = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(enchantments.getOrThrow(dev.modding.legacyconnector.host.EnchantmentKeys.LOOTING).value(), killer);
 -            }
              var legacySource = legacySource(source);
 -            looting = ForgeEvents1122.lootingLevel(l, legacySource, looting);
@@ -81,7 +80,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
          } catch (RuntimeException | LinkageError e) {
              Hosts1122.failed(legacy.getClass(), "dropping its loot", e);
          } finally {
-@@ -435,26 +420,25 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -434,26 +420,25 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
  
      @Override
      public void mcc$superDropEquipment() {
@@ -95,7 +94,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
          if (legacy instanceof EntityLiving l) {
              var table = l.mcc$lootTable();
              if (table != null) {
--                return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+-                return net.minecraft.resources.ResourceKey.create(dev.modding.legacyconnector.host.Registries.LOOT_TABLE,
 -                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(dev.modding.legacyconnector.core.Ids.modernModId(table.getNamespace()),
 -                                table.getPath()));
 +                return new net.minecraft.resources.ResourceLocation(dev.modding.legacyconnector.core.Ids.modernModId(table.getNamespace()),
@@ -114,7 +113,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
      }
  
      @Override
-@@ -661,7 +645,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -660,7 +645,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
      }
  
      @Override
@@ -123,7 +122,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
          if (legacy != null && HookState1122.customLerp(legacy)) legacy.setPositionAndRotationDirect(x, y, z, yaw, pitch, steps, false);
          else {
              if (legacy instanceof EntityLiving l) l.mcc$interpolateTo(x, y, z, yaw, pitch, steps);
-@@ -984,9 +968,10 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -983,9 +968,10 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
  
      /** A mod's {@code onInitialSpawn} runs as the modern spawn finalization; its {@code super} call reaches the modern one. */
      @Override
@@ -136,7 +135,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
          }
          spawnLevel = level;
          spawnType = type;
-@@ -1014,9 +999,11 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -1013,9 +999,11 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
              // off the server thread (chunk population on a worker, e.g. C2ME) the level's RandomSource may be bound to the
              // server thread: apply the vanilla follow range bonus and left-handedness with a thread-safe source instead
              var rnd = net.minecraft.util.RandomSource.createThreadSafe();
@@ -150,7 +149,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
              }
              setLeftHanded(rnd.nextFloat() < 0.05F);
              return data;
-@@ -1119,8 +1106,8 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -1118,8 +1106,8 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
      }
  
      @Override
@@ -161,7 +160,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
      }
  
      // ------------------------------------------------------------------ saving and spawn data
-@@ -1178,12 +1165,12 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -1177,12 +1165,12 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
      }
  
      @Override

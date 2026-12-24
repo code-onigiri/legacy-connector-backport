@@ -5,6 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.enchantment.Enchantment;
 
 /** Registry holders of the types Minecraft 1.20.1 still passes around as plain objects. */
 public final class Holders {
@@ -21,5 +22,9 @@ public final class Holders {
 
     public static Holder<Potion> potion(Potion potion) {
         return BuiltInRegistries.POTION.wrapAsHolder(potion);
+    }
+
+    public static Holder<Enchantment> enchantment(Enchantment enchantment) {
+        return BuiltInRegistries.ENCHANTMENT.wrapAsHolder(enchantment);
     }
 }

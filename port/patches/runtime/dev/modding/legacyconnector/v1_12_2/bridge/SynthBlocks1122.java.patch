@@ -14,7 +14,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/SynthBlocks1122.java b/d
              if (level == null || e.mcc$entity == null || tag == null || !tag.hasKey("EntityTag", 10)) return null;
              var player = args[1] instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer p ? p.mcc$player() : null;
              net.minecraft.world.entity.EntityType.updateCustomEntityTag(level, player, e.mcc$entity,
--                    net.minecraft.world.item.component.CustomData.of(tag.getCompoundTag("EntityTag").mcc$modern()));
+-                    dev.modding.legacyconnector.host.component.CustomData.of(tag.getCompoundTag("EntityTag").mcc$modern()));
 +                    tag.getCompoundTag("EntityTag").mcc$modern());
              return null;
          });

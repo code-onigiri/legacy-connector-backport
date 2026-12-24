@@ -1,8 +1,11 @@
 package dev.modding.legacyconnector.host;
 
 import com.mojang.datafixers.util.Either;
+import dev.modding.legacyconnector.host.component.DataComponentType;
+import dev.modding.legacyconnector.host.component.DataComponents;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
@@ -17,35 +20,49 @@ import net.minecraftforge.registries.RegistryObject;
 public final class DeferredHolder<R, T extends R> implements Holder<R> {
     private final ResourceKey<R> key;
     private final RegistryObject<T> object;
+    /** Of a registration Forge has no registry for. */
+    private final Holder<R> own;
 
-    private DeferredHolder(ResourceKey<R> key, RegistryObject<T> object) {
+    private DeferredHolder(ResourceKey<R> key, RegistryObject<T> object, Holder<R> own) {
         this.key = key;
         this.object = object;
+        this.own = own;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <R, T extends R> DeferredHolder<R, T> register(DeferredRegister<R> register, String name, Supplier<? extends T> supplier) {
+        RegistryObject<T> object = register.register(name, supplier);
+        if (!register.getRegistryKey().equals(DataComponents.REGISTRY_KEY)) return of(register, object);
+        // component types are data for the converted sources only, so they need not wait for an event
+        ResourceKey<R> key = ResourceKey.create((ResourceKey<? extends Registry<R>>) register.getRegistryKey(), object.getId());
+        DataComponents.register(key.location(), (DataComponentType<?>) supplier.get());
+        return new DeferredHolder<>(key, null, (Holder<R>) DataComponents.REGISTRY.getHolderOrThrow((ResourceKey<DataComponentType<?>>) (Object) key));
     }
 
     public static <R, T extends R> DeferredHolder<R, T> of(DeferredRegister<R> register, RegistryObject<T> object) {
         @SuppressWarnings("unchecked")
         ResourceKey<? extends Registry<R>> registry = (ResourceKey<? extends Registry<R>>) register.getRegistryKey();
-        return new DeferredHolder<>(ResourceKey.create(registry, object.getId()), object);
+        return new DeferredHolder<>(ResourceKey.create(registry, object.getId()), object, null);
     }
 
     @SuppressWarnings("unchecked")
     private Holder<R> holder() {
-        return (Holder<R>) object.getHolder().orElseThrow(() -> new NullPointerException("Trying to access unbound value: " + key));
+        return own != null ? own : (Holder<R>) object.getHolder().orElseThrow(() -> new NullPointerException("Trying to access unbound value: " + key));
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public T value() {
-        return object.get();
+        return own != null ? (T) own.value() : object.get();
     }
 
     @Override
     public T get() {
-        return object.get();
+        return value();
     }
 
     public Optional<T> asOptional() {
-        return object.isPresent() ? Optional.of(object.get()) : Optional.empty();
+        return isBound() ? Optional.of(value()) : Optional.empty();
     }
 
     public ResourceLocation getId() {
@@ -58,7 +75,7 @@ public final class DeferredHolder<R, T extends R> implements Holder<R> {
 
     @Override
     public boolean isBound() {
-        return object.isPresent();
+        return own != null || object.isPresent();
     }
 
     @Override

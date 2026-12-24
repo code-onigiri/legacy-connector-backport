@@ -24,7 +24,7 @@ import java.util.stream.Stream;
  * limits the lines below it to matching files, {@code @path} alone lifts the limit.
  */
 public final class SourceConverter {
-    private record Rule(Pattern path, String literal, Pattern regex, String replacement) {
+    record Rule(Pattern path, String literal, Pattern regex, String replacement) {
     }
 
     private record Exclude(Pattern path, Pattern content) {
@@ -90,6 +90,7 @@ public final class SourceConverter {
         }
         Collections.sort(excluded);
         Files.write(report.resolve("excluded.txt"), excluded);
+        Files.write(report.resolve("targets.txt"), targets.keySet().stream().map(p -> source.relativize(p).toString().replace('\\', '/')).sorted().toList());
         Files.write(report.resolve("applied-rules.txt"), rewriter.applied.entrySet().stream().map(e -> e.getValue() + "\t" + e.getKey()).toList());
         Files.write(report.resolve("unused-rules.txt"), typed.unused);
         System.out.println("converted " + targets.size() + " files (" + rewritten.size() + " by typed rules, " + replaced.size() + " overridden), excluded "
@@ -115,7 +116,7 @@ public final class SourceConverter {
         }
     }
 
-    private static String apply(List<Rule> rules, String rel, String text, boolean isPath) {
+    static String apply(List<Rule> rules, String rel, String text, boolean isPath) {
         for (Rule r : rules) {
             if (r.path != null && (isPath || !r.path.matcher(rel).find())) continue;
             if (isPath) {
@@ -129,7 +130,7 @@ public final class SourceConverter {
         return text;
     }
 
-    private static List<Rule> rules(Path dir) throws IOException {
+    static List<Rule> rules(Path dir) throws IOException {
         List<Rule> rules = new ArrayList<>();
         List<Path> files;
         try (Stream<Path> s = Files.list(dir)) {

@@ -21,16 +21,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/item/Item.java b/legacyconnec
          if (itemIcon == null) {
              if (mcc$vanilla != null) return mcc$vanillaItemIcon(damage, 0);
          }
-@@ -740,7 +742,7 @@ public class Item {
-             try {
-                 var lines = new java.util.ArrayList<net.minecraft.network.chat.Component>();
-                 var modern = mcc$shellModern(stack);
--                modern.getItem().appendHoverText(modern, net.minecraft.world.item.Item.TooltipContext.EMPTY, lines,
-+                modern.getItem().appendHoverText(modern, null, lines,
-                         advanced ? net.minecraft.world.item.TooltipFlag.ADVANCED : net.minecraft.world.item.TooltipFlag.NORMAL);
-                 for (var line : lines) list.add(line.getString());
-             } catch (RuntimeException e) {
-@@ -827,7 +829,6 @@ public class Item {
+@@ -826,7 +828,6 @@ public class Item {
              try {
                  var modern = mcc$shellModern(stack);
                  boolean hit = modern.getItem().hurtEnemy(modern, t, a);
@@ -38,7 +29,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/item/Item.java b/legacyconnec
                  return hit;
              } catch (RuntimeException e) {
                  return false;
-@@ -996,7 +997,7 @@ public class Item {
+@@ -995,7 +996,7 @@ public class Item {
          var modern = ItemStack.mcc$toModern(stack);
          if (modern.isEmpty()) return null;
          try {

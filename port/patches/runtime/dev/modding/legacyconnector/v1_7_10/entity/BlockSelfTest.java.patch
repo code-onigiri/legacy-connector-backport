@@ -40,21 +40,3 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/BlockSelfTest.java b/dev
                  activated++;
                  player.closeContainer();
              } catch (RuntimeException | LinkageError ex) {
-@@ -481,7 +480,7 @@ public final class BlockSelfTest {
-             items++;
-             for (var flag : new net.minecraft.world.item.TooltipFlag[] {net.minecraft.world.item.TooltipFlag.NORMAL, net.minecraft.world.item.TooltipFlag.ADVANCED}) {
-                 try {
--                    new net.minecraft.world.item.ItemStack(item).getTooltipLines(net.minecraft.world.item.Item.TooltipContext.EMPTY, null, flag);
-+                    new net.minecraft.world.item.ItemStack(item).getTooltipLines(null, flag);
-                 } catch (Throwable t) {
-                     failing++;
-                     if (failing <= 30) out.append("\n  ").append(id).append(flag.isAdvanced() ? " (advanced): " : ": ").append(t.getClass().getSimpleName()).append(' ').append(String.valueOf(t.getMessage()).replace('\n', ' '));
-@@ -554,7 +553,7 @@ public final class BlockSelfTest {
-             stage = "tooltip";
-             // tooltips are client-only: on a dedicated server a legacy addInformation legitimately touches client classes
-             if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isDedicatedServer())
--                stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(level), player, net.minecraft.world.item.TooltipFlag.ADVANCED);
-+                stack.getTooltipLines(player, net.minecraft.world.item.TooltipFlag.ADVANCED);
-             stage = "use";
-             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack.copy());
-             modern.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);

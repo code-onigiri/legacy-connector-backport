@@ -5,7 +5,7 @@ diff --git a/dev/modding/legacyconnector/compat/patchouli/BookStacks1122.java b/
  
  import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
  import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
--import net.minecraft.core.component.DataComponentType;
+-
  import net.minecraft.core.registries.BuiltInRegistries;
  import net.minecraft.resources.ResourceLocation;
  import dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122;
@@ -24,9 +24,9 @@ diff --git a/dev/modding/legacyconnector/compat/patchouli/BookStacks1122.java b/
              @Override
              public void fromModern(net.minecraft.world.item.ItemStack modern, ItemStack legacy) {
                  if (!isGuideBook(modern)) return;
--                DataComponentType<?> type = dev.modding.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.DATA_COMPONENT_TYPE, BOOK_COMPONENT);
+-                dev.modding.legacyconnector.host.component.DataComponentType<?> type = dev.modding.legacyconnector.core.host.HostRegistries.get(dev.modding.legacyconnector.host.component.DataComponents.REGISTRY, BOOK_COMPONENT);
 -                if (type == null) return;
--                Object book = modern.get(type);
+-                Object book = dev.modding.legacyconnector.host.component.Components.get(modern, type);
 -                if (book == null) return;
 +                net.minecraft.nbt.CompoundTag modernTag = modern.getTag();
 +                if (modernTag == null || !modernTag.contains(TAG)) return;

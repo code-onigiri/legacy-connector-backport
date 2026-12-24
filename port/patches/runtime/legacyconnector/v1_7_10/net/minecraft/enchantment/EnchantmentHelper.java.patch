@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/enchantment/EnchantmentHelper.java b/legacyconnector/v1_7_10/net/minecraft/enchantment/EnchantmentHelper.java
 --- a/legacyconnector/v1_7_10/net/minecraft/enchantment/EnchantmentHelper.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/enchantment/EnchantmentHelper.java
-@@ -240,18 +240,15 @@ public class EnchantmentHelper {
+@@ -240,15 +240,11 @@ public class EnchantmentHelper {
       * {@code in_enchanting_table}); a book becomes an enchanted book. Unchanged while no server is running.
       */
      public static ItemStack addRandomEnchantment(java.util.Random random, ItemStack stack, int level) {
@@ -18,11 +18,5 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/enchantment/EnchantmentHelper
 +                modern, level, false);
 +        if (result != modern) {
              stack.setItem(legacyconnector.v1_7_10.net.minecraft.init.Items.enchanted_book);
--            stack.mcc$modern().set(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,
--                    result.get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS));
-+            if (result.hasTag() && result.getTag().contains("StoredEnchantments")) {
-+                stack.mcc$modern().getOrCreateTag().put("StoredEnchantments", result.getTag().get("StoredEnchantments").copy());
-+            }
+             dev.modding.legacyconnector.host.component.Components.set(stack.mcc$modern(), dev.modding.legacyconnector.host.component.DataComponents.STORED_ENCHANTMENTS, dev.modding.legacyconnector.host.component.Components.get(result, dev.modding.legacyconnector.host.component.DataComponents.STORED_ENCHANTMENTS));
          }
-         return stack;
-     }

@@ -160,8 +160,8 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/
 -        try {
 -            var ops = net.minecraft.resources.RegistryOps.create(JsonOps.INSTANCE, server.registryAccess());
 -            var codec = net.minecraft.world.item.crafting.Recipe.CODEC;
--            JsonElement now = codec.encodeStart(ops, holder.get().value()).getOrThrow();
--            JsonElement translated = codec.encodeStart(ops, codec.parse(ops, generated).getOrThrow()).getOrThrow();
+-            JsonElement now = dev.modding.legacyconnector.host.Codecs.getOrThrow(codec.encodeStart(ops, holder.get().value()), IllegalStateException::new);
+-            JsonElement translated = dev.modding.legacyconnector.host.Codecs.getOrThrow(codec.encodeStart(ops, dev.modding.legacyconnector.host.Codecs.getOrThrow(codec.parse(ops, generated), IllegalStateException::new)), IllegalStateException::new);
 -            return now.equals(translated) ? UNCHANGED : new Replacement(holder.get().value());
 -        } catch (RuntimeException e) {
 -            return UNCHANGED; // cannot tell: the legacy object keeps working as registered
@@ -171,30 +171,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/
      }
  
  
-@@ -554,16 +552,12 @@ public final class RecipeBridge {
-     /** A one-item ingredient that also names the stack's NBT, for recipe viewers; other ingredient forms stay as they are. */
-     private static JsonElement withData(JsonElement ingredient, ItemStack stack) {
-         if (!(ingredient instanceof JsonObject one) || stack.getItem() == null) return ingredient;
--        var data = stack.mcc$modern().get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
--        if (data == null || data.isEmpty() || !one.has("item") && !one.has("components")) return ingredient;
--        JsonObject o = one.deepCopy();
--        if (one.has("item")) {
--            o = new JsonObject();
--            o.addProperty("type", "neoforge:components");
--            o.addProperty("items", one.get("item").getAsString());
--            o.add("components", new JsonObject());
--        }
--        o.getAsJsonObject("components").addProperty("minecraft:custom_data", data.copyTag().toString());
-+        var tag = stack.mcc$modern().getTag();
-+        if (tag == null || tag.isEmpty() || !one.has("item")) return ingredient;
-+        JsonObject o = new JsonObject();
-+        o.addProperty("type", "forge:nbt");
-+        o.addProperty("item", one.get("item").getAsString());
-+        o.addProperty("nbt", tag.toString());
-         return o;
-     }
- 
-@@ -616,12 +610,10 @@ public final class RecipeBridge {
+@@ -616,12 +614,10 @@ public final class RecipeBridge {
          JsonObject cut = new JsonObject();
          cut.addProperty("type", "minecraft:stonecutting");
          cut.add("ingredient", in.deepCopy());
@@ -210,12 +187,9 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/
      }
  
      private static JsonObject smelting(Smelting s) {
-@@ -664,25 +656,21 @@ public final class RecipeBridge {
-                 for (int m : metasOf(item)) ids.add(itemId(new ItemStack(item, 1, m).mcc$modern()));
-             } else {
+@@ -666,23 +662,19 @@ public final class RecipeBridge {
                  net.minecraft.world.item.ItemStack modern = stack.mcc$modern();
--                Integer extra = modern.get(CompatComponents.legacyMeta());
-+                Integer extra = CompatComponents.getLegacyMeta(modern);
+                 Integer extra = dev.modding.legacyconnector.host.component.Components.get(modern, CompatComponents.legacyMeta());
                  if (extra != null) {
 -                    // An item that did not translate is air: clients refuse recipes with empty stacks (disconnect).
                      if (itemId(modern).equals("minecraft:air")) return null;
@@ -241,26 +215,16 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/
                  var twin = TwinOreItems1710.twinItem(ore);
                  if (twin == null) twin = dev.modding.legacyconnector.core.flatten.VanillaFlattening.deepslateOreItem(ore);
                  if (twin != null) ids.add(BuiltInRegistries.ITEM.getKey(twin).toString());
-@@ -720,11 +708,14 @@ public final class RecipeBridge {
+@@ -720,8 +712,6 @@ public final class RecipeBridge {
      private static JsonElement result(ItemStack output) {
          net.minecraft.world.item.ItemStack modern = output.mcc$modern().copy();
          if (modern.isEmpty()) throw new IllegalArgumentException("empty result");
 -        modern = dev.modding.legacyconnector.v1_6_4.bridge.VanillaReplacements.result(modern);
 -        // 1.7.10 allowed a recipe to make several of an item that does not stack; the modern recipe loader rejects the whole recipe then.
          if (modern.getCount() > modern.getMaxStackSize()) modern.setCount(modern.getMaxStackSize());
--        var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
--        return net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops, modern).getOrThrow();
-+        JsonObject o = new JsonObject();
-+        o.addProperty("item", BuiltInRegistries.ITEM.getKey(modern.getItem()).toString());
-+        if (modern.getCount() > 1) o.addProperty("count", modern.getCount());
-+        if (modern.hasTag() && modern.getTag() != null && !modern.getTag().isEmpty()) {
-+            o.addProperty("nbt", modern.getTag().toString());
-+        }
-+        return o;
-     }
- 
-     /** One item tag per ore dictionary name used by legacy registrations or recipes. */
-@@ -749,6 +740,7 @@ public final class RecipeBridge {
+         var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+         return dev.modding.legacyconnector.host.Codecs.getOrThrow(net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops, modern), IllegalStateException::new);
+@@ -749,6 +739,7 @@ public final class RecipeBridge {
          CommonTags blockTags = new CommonTags();
          Set<String> oreItems = new LinkedHashSet<>();
          Map<String, Set<String>> oreNamesOf = new LinkedHashMap<>();
@@ -268,7 +232,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/
          for (var e : tags.entrySet()) {
              var tag = OreDictBridge.tagFor(e.getKey());
              boolean ore = tag.toString().equals("c:ores") || tag.toString().startsWith("c:ores/");
-@@ -765,14 +757,14 @@ public final class RecipeBridge {
+@@ -765,14 +756,14 @@ public final class RecipeBridge {
                  for (String id : e.getValue()) oreNamesOf.computeIfAbsent(id, k -> new LinkedHashSet<>()).add(e.getKey());
              }
              if (BlockTagMirror.mirrored(tag)) {
@@ -287,7 +251,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/
      }
  
      /**
-@@ -795,8 +787,9 @@ public final class RecipeBridge {
+@@ -795,8 +786,9 @@ public final class RecipeBridge {
       * it), and the ground of the ores that have a deepslate form: those are stone ores, their twins deepslate ores. Each subtype is a block
       * of its own ({@link BlockFlattening1710}), so every one is asked.
       */
@@ -299,7 +263,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/
          Set<String> stone = new LinkedHashSet<>();
          Set<String> deepslate = new LinkedHashSet<>();
          for (var t : TwinOreItems1710.all()) {
-@@ -818,12 +811,12 @@ public final class RecipeBridge {
+@@ -818,12 +810,12 @@ public final class RecipeBridge {
          }
          soft.forEach((ground, ids) -> {
              items.add("c:ores_in_ground/" + ground, ids);
