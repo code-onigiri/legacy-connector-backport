@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/mixin/ClientGuiSectionGameRendererHookMixin.java b/dev/modding/legacyconnector/mixin/ClientGuiSectionGameRendererHookMixin.java
+--- a/dev/modding/legacyconnector/mixin/ClientGuiSectionGameRendererHookMixin.java
++++ b/dev/modding/legacyconnector/mixin/ClientGuiSectionGameRendererHookMixin.java
+@@ -20,7 +20,7 @@ import net.minecraft.client.renderer.GameRenderer;
+ @CoremodHook
+ @Mixin(GameRenderer.class)
+ public abstract class ClientGuiSectionGameRendererHookMixin {
+-    @WrapOperation(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V"), require = 0)
++    @WrapOperation(method = "render(FJZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V"), require = 0)
+     private void legacyconnector$coremodGuiSection(ProfilerFiller profiler, String name, Operation<Void> original, @Local GuiGraphics graphics) {
+         if (!CoremodSitesClientGui.PROFILE.listed()) {
+             original.call(profiler, name);

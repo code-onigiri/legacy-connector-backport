@@ -1,0 +1,58 @@
+diff --git a/dev/modding/legacyconnector/mixin/ItemStackShareTag1122Mixin.java b/dev/modding/legacyconnector/mixin/ItemStackShareTag1122Mixin.java
+--- a/dev/modding/legacyconnector/mixin/ItemStackShareTag1122Mixin.java
++++ b/dev/modding/legacyconnector/mixin/ItemStackShareTag1122Mixin.java
+@@ -3,11 +3,12 @@ package dev.modding.legacyconnector.mixin;
+ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+-
+-
+-
++import dev.modding.legacyconnector.host.component.Components;
++import net.minecraft.nbt.CompoundTag;
++import net.minecraft.network.FriendlyByteBuf;
+ import net.minecraft.world.item.ItemStack;
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Unique;
+ import org.spongepowered.asm.mixin.injection.At;
+ 
+ /**
+@@ -17,18 +18,30 @@ import org.spongepowered.asm.mixin.injection.At;
+  * or older item whose getShareTag answers false sends no tag) is applied on the same call
+  * ({@link dev.modding.legacyconnector.v1_7_10.bridge.ShareTags1710}). Every other stack is untouched.
+  */
+-@Mixin(targets = "net.minecraft.world.item.ItemStack$1")
++@Mixin(FriendlyByteBuf.class)
+ public abstract class ItemStackShareTag1122Mixin {
+-    @WrapOperation(method = "encode(Lnet/minecraft/network/RegistryFriendlyByteBuf;Lnet/minecraft/world/item/ItemStack;)V",
+-            at = @At(value = "INVOKE", target = "Lnet/minecraft/core/component/PatchedDataComponentMap;asPatch()Lnet/minecraft/core/component/DataComponentPatch;"))
+-    private dev.modding.legacyconnector.host.component.DataComponentPatch legacyconnector$shareTag(dev.modding.legacyconnector.host.component.PatchedDataComponentMap components, Operation<dev.modding.legacyconnector.host.component.DataComponentPatch> original,
+-            dev.modding.legacyconnector.host.network.RegistryFriendlyByteBuf buffer, ItemStack stack) {
+-        dev.modding.legacyconnector.host.component.DataComponentPatch sent = dev.modding.legacyconnector.v1_12_2.bridge.ShareTags1122.outgoing(stack, original.call(components));
+-        return dev.modding.legacyconnector.v1_7_10.bridge.ShareTags1710.outgoing(stack, sent);
++    @WrapOperation(method = "writeItemStack", remap = false,
++            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getShareTag()Lnet/minecraft/nbt/CompoundTag;", remap = false))
++    private CompoundTag legacyconnector$shareTag(ItemStack stack, Operation<CompoundTag> original) {
++        return legacyconnector$outgoing(stack, original.call(stack));
+     }
+ 
+-    @ModifyReturnValue(method = "decode(Lnet/minecraft/network/RegistryFriendlyByteBuf;)Lnet/minecraft/world/item/ItemStack;", at = @At("RETURN"))
++    @WrapOperation(method = "writeItemStack", remap = false,
++            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getTag()Lnet/minecraft/nbt/CompoundTag;", remap = true))
++    private CompoundTag legacyconnector$wholeTag(ItemStack stack, Operation<CompoundTag> original) {
++        return legacyconnector$outgoing(stack, original.call(stack));
++    }
++
++    @ModifyReturnValue(method = "readItem", at = @At("RETURN"))
+     private ItemStack legacyconnector$readShareTag(ItemStack stack) {
+         return dev.modding.legacyconnector.v1_12_2.bridge.ShareTags1122.incoming(stack);
+     }
++
++    @Unique
++    private static CompoundTag legacyconnector$outgoing(ItemStack stack, CompoundTag tag) {
++        if (!stack.getItem().getClass().getName().startsWith("dev.modding.legacyconnector.")) return tag;
++        var whole = Components.changes(stack);
++        var sent = dev.modding.legacyconnector.v1_7_10.bridge.ShareTags1710.outgoing(stack, dev.modding.legacyconnector.v1_12_2.bridge.ShareTags1122.outgoing(stack, whole));
++        return sent == whole ? tag : Components.tag(stack.getItemHolder(), sent);
++    }
+ }

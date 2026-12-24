@@ -1,0 +1,24 @@
+diff --git a/dev/modding/legacyconnector/mixin/GameRendererLegacyFrameMixin1710.java b/dev/modding/legacyconnector/mixin/GameRendererLegacyFrameMixin1710.java
+--- a/dev/modding/legacyconnector/mixin/GameRendererLegacyFrameMixin1710.java
++++ b/dev/modding/legacyconnector/mixin/GameRendererLegacyFrameMixin1710.java
+@@ -2,7 +2,6 @@ package dev.modding.legacyconnector.mixin;
+ 
+ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+-
+ import net.minecraft.client.renderer.GameRenderer;
+ import dev.modding.legacyconnector.v1_7_10.client.LegacyRendererOverrides;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -14,9 +13,9 @@ import org.spongepowered.asm.mixin.Mixin;
+ @Mixin(GameRenderer.class)
+ public abstract class GameRendererLegacyFrameMixin1710 {
+     @WrapMethod(method = "render", require = 0)
+-    private void legacyconnector$legacyFrame(dev.modding.legacyconnector.host.DeltaTracker deltaTracker, boolean renderLevel, Operation<Void> original) {
+-        if (!LegacyRendererOverrides.frame(deltaTracker.getGameTimeDeltaPartialTick(false), () -> original.call(deltaTracker, renderLevel))) {
+-            original.call(deltaTracker, renderLevel);
++    private void legacyconnector$legacyFrame(float partialTicks, long nanoTime, boolean renderLevel, Operation<Void> original) {
++        if (!LegacyRendererOverrides.frame(partialTicks, () -> original.call(partialTicks, nanoTime, renderLevel))) {
++            original.call(partialTicks, nanoTime, renderLevel);
+         }
+     }
+ }

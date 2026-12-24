@@ -1,0 +1,28 @@
+diff --git a/dev/modding/legacyconnector/mixin/ClientShaderWorldHookMixin.java b/dev/modding/legacyconnector/mixin/ClientShaderWorldHookMixin.java
+--- a/dev/modding/legacyconnector/mixin/ClientShaderWorldHookMixin.java
++++ b/dev/modding/legacyconnector/mixin/ClientShaderWorldHookMixin.java
+@@ -2,7 +2,7 @@ package dev.modding.legacyconnector.mixin;
+ 
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+-
++import com.mojang.blaze3d.vertex.PoseStack;
+ import net.minecraft.client.renderer.GameRenderer;
+ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+ import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSitesShader;
+@@ -16,10 +16,10 @@ import org.spongepowered.asm.mixin.injection.At;
+ @CoremodHook
+ @Mixin(GameRenderer.class)
+ public abstract class ClientShaderWorldHookMixin {
+-    @WrapOperation(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V",
+-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;)V"), require = 0)
+-    private void legacyconnector$coremodWorldDrawn(GameRenderer renderer, dev.modding.legacyconnector.host.DeltaTracker delta, Operation<Void> original) {
+-        original.call(renderer, delta);
+-        if (CoremodSitesShader.RENDER_WORLD.listed()) CoremodSitesShader.worldDrawn(delta.getGameTimeDeltaPartialTick(false));
++    @WrapOperation(method = "render(FJZ)V",
++            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel(FJLcom/mojang/blaze3d/vertex/PoseStack;)V"), require = 0)
++    private void legacyconnector$coremodWorldDrawn(GameRenderer renderer, float partialTick, long finishTimeNano, PoseStack poseStack, Operation<Void> original) {
++        original.call(renderer, partialTick, finishTimeNano, poseStack);
++        if (CoremodSitesShader.RENDER_WORLD.listed()) CoremodSitesShader.worldDrawn(partialTick);
+     }
+ }

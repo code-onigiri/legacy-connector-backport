@@ -1,0 +1,38 @@
+diff --git a/dev/modding/legacyconnector/mixin/ClientLanguageHookRender1122bMixin.java b/dev/modding/legacyconnector/mixin/ClientLanguageHookRender1122bMixin.java
+--- a/dev/modding/legacyconnector/mixin/ClientLanguageHookRender1122bMixin.java
++++ b/dev/modding/legacyconnector/mixin/ClientLanguageHookRender1122bMixin.java
+@@ -4,11 +4,13 @@ import com.google.common.collect.ImmutableMap;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+ import com.llamalad7.mixinextras.sugar.Local;
+-import java.util.List;
+-import java.util.Map;
+-import net.minecraft.client.resources.language.ClientLanguage;
+ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+ import dev.modding.legacyconnector.v1_12_2.client.CoremodSitesRender1122b;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import net.minecraft.client.resources.language.ClientLanguage;
++import net.minecraft.server.packs.resources.ResourceManager;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ 
+@@ -20,11 +22,13 @@ import org.spongepowered.asm.mixin.injection.At;
+ @CoremodHook
+ @Mixin(ClientLanguage.class)
+ public abstract class ClientLanguageHookRender1122bMixin {
+-    @WrapOperation(method = "loadFrom", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fml/i18n/I18nManager;loadTranslations(Ljava/lang/String;)Ljava/util/Map;"),
++    @WrapOperation(method = "loadFrom", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/resources/ResourceManager;getNamespaces()Ljava/util/Set;"),
+             require = 0)
+-    private static Map<String, String> legacyconnector$coremodLanguageEntries(String language, Operation<Map<String, String>> original) {
+-        Map<String, String> loaded = original.call(language);
+-        return CoremodSitesRender1122b.TRANSLATIONS_LANGUAGE.listed() ? CoremodSitesRender1122b.languageEntries(language, loaded) : loaded;
++    private static Set<String> legacyconnector$coremodLanguageEntries(ResourceManager resources, Operation<Set<String>> original, @Local(ordinal = 0) String language,
++            @Local Map<String, String> table) {
++        // before the language's files, which override these entries
++        if (CoremodSitesRender1122b.TRANSLATIONS_LANGUAGE.listed()) table.putAll(CoremodSitesRender1122b.languageEntries(language, Map.of()));
++        return original.call(resources);
+     }
+ 
+     @WrapOperation(method = "loadFrom", at = @At(value = "INVOKE", target = "Lcom/google/common/collect/ImmutableMap;copyOf(Ljava/util/Map;)Lcom/google/common/collect/ImmutableMap;",

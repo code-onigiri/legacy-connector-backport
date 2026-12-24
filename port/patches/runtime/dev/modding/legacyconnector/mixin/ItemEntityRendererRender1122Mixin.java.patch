@@ -1,0 +1,24 @@
+diff --git a/dev/modding/legacyconnector/mixin/ItemEntityRendererRender1122Mixin.java b/dev/modding/legacyconnector/mixin/ItemEntityRendererRender1122Mixin.java
+--- a/dev/modding/legacyconnector/mixin/ItemEntityRendererRender1122Mixin.java
++++ b/dev/modding/legacyconnector/mixin/ItemEntityRendererRender1122Mixin.java
+@@ -46,20 +46,4 @@ public abstract class ItemEntityRendererRender1122Mixin {
+             CallbackInfo ci) {
+         CoremodSitesRender1122.itemEntityDrawn();
+     }
+-
+-    @ModifyConstant(method = COPIES, constant = @Constant(floatValue = -0.09375F), require = 0)
+-    private static float legacyconnector$coremodRender1122SpreadStart(float value, @Local(argsOnly = true) ItemStack stack) {
+-        return CoremodSitesRender1122.ITEM_ENTITY_SPREAD_START.listed() ? CoremodSitesRender1122.itemEntitySpread(value, stack, true) : value;
+-    }
+-
+-    @ModifyConstant(method = COPIES, constant = @Constant(floatValue = 0.09375F), require = 0)
+-    private static float legacyconnector$coremodRender1122Spread(float value, @Local(argsOnly = true) ItemStack stack) {
+-        return CoremodSitesRender1122.ITEM_ENTITY_SPREAD.listed() ? CoremodSitesRender1122.itemEntitySpread(value, stack, false) : value;
+-    }
+-
+-    @WrapOperation(method = COPIES, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getCount()I", ordinal = 0), require = 0)
+-    private static int legacyconnector$coremodRender1122Count(ItemStack stack, Operation<Integer> original) {
+-        int count = original.call(stack);
+-        return CoremodSitesRender1122.ITEM_ENTITY_COUNT.listed() ? CoremodSitesRender1122.itemEntityCount(stack, count) : count;
+-    }
+ }

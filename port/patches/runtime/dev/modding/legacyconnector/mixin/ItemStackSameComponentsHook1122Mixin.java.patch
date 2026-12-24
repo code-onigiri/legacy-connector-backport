@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/mixin/ItemStackSameComponentsHook1122Mixin.java b/dev/modding/legacyconnector/mixin/ItemStackSameComponentsHook1122Mixin.java
+--- a/dev/modding/legacyconnector/mixin/ItemStackSameComponentsHook1122Mixin.java
++++ b/dev/modding/legacyconnector/mixin/ItemStackSameComponentsHook1122Mixin.java
+@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+ @CoremodHook
+ @Mixin(ItemStack.class)
+ public abstract class ItemStackSameComponentsHook1122Mixin {
+-    @Inject(method = "isSameItemSameComponents", at = @At("RETURN"), cancellable = true, require = 0)
++    @Inject(method = "isSameItemSameTags", at = @At("RETURN"), cancellable = true, require = 0)
+     private static void legacyconnector$coremodTagMapsEqual(ItemStack a, ItemStack b, CallbackInfoReturnable<Boolean> cir) {
+         if (!cir.getReturnValueZ() && CoremodSitesGame1122b.TAG_MAPS_EQUAL.listed() && CoremodSitesGame1122b.sameButProfile(a, b)) cir.setReturnValue(true);
+     }

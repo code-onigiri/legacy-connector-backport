@@ -1,0 +1,36 @@
+diff --git a/dev/modding/legacyconnector/mixin/BaseSpawnerNearbyCountMixin.java b/dev/modding/legacyconnector/mixin/BaseSpawnerNearbyCountMixin.java
+--- a/dev/modding/legacyconnector/mixin/BaseSpawnerNearbyCountMixin.java
++++ b/dev/modding/legacyconnector/mixin/BaseSpawnerNearbyCountMixin.java
+@@ -4,11 +4,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+ import com.llamalad7.mixinextras.sugar.Local;
+ import java.util.List;
+-import java.util.function.Predicate;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.level.BaseSpawner;
+-import net.minecraft.world.level.entity.EntityTypeTest;
+ import net.minecraft.world.phys.AABB;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -24,15 +22,15 @@ import org.spongepowered.asm.mixin.injection.At;
+ public abstract class BaseSpawnerNearbyCountMixin {
+     @SuppressWarnings({"unchecked", "rawtypes"})
+     @WrapOperation(method = "serverTick", at = @At(value = "INVOKE",
+-            target = "Lnet/minecraft/server/level/ServerLevel;getEntities(Lnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;"),
++            target = "Lnet/minecraft/server/level/ServerLevel;getEntitiesOfClass(Ljava/lang/Class;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;"),
+             require = 0)
+-    private List legacyconnector$sameTypeOnly(ServerLevel level, EntityTypeTest test, AABB box, Predicate filter, Operation<List> original,
++    private List legacyconnector$sameTypeOnly(ServerLevel level, Class type, AABB box, Operation<List> original,
+             @Local Entity spawned) {
+-        List<Entity> found = original.call(level, test, box, filter);
++        List<Entity> found = original.call(level, type, box);
+         if (found.isEmpty() || !spawned.getClass().getName().startsWith("dev.modding.legacyconnector.")) return found;
+-        var type = spawned.getType();
++        var own = spawned.getType();
+         List<Entity> same = new java.util.ArrayList<>(found.size());
+-        for (Entity e : found) if (e.getType() == type) same.add(e);
++        for (Entity e : found) if (e.getType() == own) same.add(e);
+         return same;
+     }
+ }

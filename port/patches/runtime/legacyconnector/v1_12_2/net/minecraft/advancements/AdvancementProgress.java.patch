@@ -1,7 +1,19 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementProgress.java b/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementProgress.java
 --- a/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementProgress.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementProgress.java
-@@ -56,7 +56,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
+@@ -28,9 +28,8 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
+     public static String[][] mcc$get$requirements(AdvancementProgress p) {
+         var requirements = ((dev.modding.legacyconnector.mixin.AdvancementProgressAccess) (Object) p.progress).legacyconnector$requirements();
+         if (requirements == null) return new String[0][];
+-        var list = requirements.requirements();
+-        String[][] out = new String[list.size()][];
+-        for (int i = 0; i < out.length; i++) out[i] = list.get(i).toArray(new String[0]);
++        String[][] out = new String[requirements.length][];
++        for (int i = 0; i < out.length; i++) out[i] = requirements[i].clone();
+         return out;
+     }
+ 
+@@ -56,7 +55,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
  
      public String getProgressText() {
          var text = progress.getProgressText();

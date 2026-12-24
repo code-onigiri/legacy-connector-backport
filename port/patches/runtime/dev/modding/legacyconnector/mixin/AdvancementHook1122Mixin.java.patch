@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/mixin/AdvancementHook1122Mixin.java b/dev/modding/legacyconnector/mixin/AdvancementHook1122Mixin.java
+--- a/dev/modding/legacyconnector/mixin/AdvancementHook1122Mixin.java
++++ b/dev/modding/legacyconnector/mixin/AdvancementHook1122Mixin.java
+@@ -33,7 +33,7 @@ public abstract class AdvancementHook1122Mixin {
+     }
+ 
+     @WrapOperation(method = "updateTreeVisibility", at = @At(value = "INVOKE",
+-            target = "Lnet/minecraft/server/advancements/AdvancementVisibilityEvaluator;evaluateVisibility(Lnet/minecraft/advancements/AdvancementNode;"
++            target = "Lnet/minecraft/server/advancements/AdvancementVisibilityEvaluator;evaluateVisibility(Lnet/minecraft/advancements/Advancement;"
+                     + "Ljava/util/function/Predicate;Lnet/minecraft/server/advancements/AdvancementVisibilityEvaluator$Output;)V"), require = 0)
+     private void legacyconnector$coremodVisibilityOwner(net.minecraft.advancements.Advancement root, java.util.function.Predicate<?> done,
+             net.minecraft.server.advancements.AdvancementVisibilityEvaluator.Output output, Operation<Void> original) {

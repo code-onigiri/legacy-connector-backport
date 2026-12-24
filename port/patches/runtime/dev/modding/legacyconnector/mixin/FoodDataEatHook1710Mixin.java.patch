@@ -1,0 +1,14 @@
+diff --git a/dev/modding/legacyconnector/mixin/FoodDataEatHook1710Mixin.java b/dev/modding/legacyconnector/mixin/FoodDataEatHook1710Mixin.java
+--- a/dev/modding/legacyconnector/mixin/FoodDataEatHook1710Mixin.java
++++ b/dev/modding/legacyconnector/mixin/FoodDataEatHook1710Mixin.java
+@@ -20,10 +20,4 @@ public abstract class FoodDataEatHook1710Mixin {
+     private void legacyconnector$coremodFoodAdded(int food, float modifier, CallbackInfo ci) {
+         if (CoremodSitesFood.FOOD_ADDED.listed() && CoremodSitesFood.added(this, food, modifier)) ci.cancel();
+     }
+-
+-    @Inject(method = "eat(Lnet/minecraft/world/food/FoodProperties;)V", at = @At("HEAD"), cancellable = true, require = 0)
+-    private void legacyconnector$coremodFoodPropertiesAdded(FoodProperties food, CallbackInfo ci) {
+-        if (CoremodSitesFood.FOOD_ADDED.listed()
+-                && CoremodSitesFood.added(this, food.getNutrition(), CoremodSitesFood.modifier(food.getNutrition(), dev.modding.legacyconnector.host.Items.saturation(food)))) ci.cancel();
+-    }
+ }

@@ -1,0 +1,45 @@
+diff --git a/dev/modding/legacyconnector/mixin/EnchantmentHelperLegacyHookMixin.java b/dev/modding/legacyconnector/mixin/EnchantmentHelperLegacyHookMixin.java
+--- a/dev/modding/legacyconnector/mixin/EnchantmentHelperLegacyHookMixin.java
++++ b/dev/modding/legacyconnector/mixin/EnchantmentHelperLegacyHookMixin.java
+@@ -1,14 +1,11 @@
+ package dev.modding.legacyconnector.mixin;
+ 
+ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+-import net.minecraft.server.level.ServerLevel;
+-import net.minecraft.world.damagesource.DamageSource;
+-import net.minecraft.world.entity.Entity;
+-import net.minecraft.world.entity.LivingEntity;
+-import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+ import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSitesWorld;
++import net.minecraft.world.damagesource.DamageSource;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.enchantment.EnchantmentHelper;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ 
+@@ -21,21 +18,9 @@ import org.spongepowered.asm.mixin.injection.At;
+ @CoremodHook
+ @Mixin(EnchantmentHelper.class)
+ public abstract class EnchantmentHelperLegacyHookMixin {
+-    @ModifyReturnValue(method = "modifyDamage", at = @At("RETURN"), require = 0)
+-    private static float legacyconnector$coremodMeleeDamage(float total, ServerLevel level, ItemStack tool, Entity target, DamageSource source, float damage) {
+-        if (!CoremodSitesWorld.MELEE_BONUS.listed() && !CoremodSitesWorld.MELEE_BONUS_LIVING.listed()) return total;
+-        return CoremodSitesWorld.meleeDamage(target, source, damage, total);
+-    }
+-
+-    @ModifyReturnValue(method = "modifyKnockback", at = @At("RETURN"), require = 0)
+-    private static float legacyconnector$coremodKnockback(float total, ServerLevel level, ItemStack tool, Entity target, DamageSource source, float knockback) {
+-        if (!CoremodSitesWorld.MELEE_KNOCKBACK.listed()) return total;
+-        return CoremodSitesWorld.meleeKnockback(target, source, knockback, total);
+-    }
+-
+     @ModifyReturnValue(method = "getDamageProtection", at = @At("RETURN"), require = 0)
+-    private static float legacyconnector$coremodProtection(float total, ServerLevel level, LivingEntity entity, DamageSource source) {
++    private static int legacyconnector$coremodProtection(int total, Iterable<ItemStack> stacks, DamageSource source) {
+         if (!CoremodSitesWorld.ARMOR_PROTECTION.listed()) return total;
+-        return CoremodSitesWorld.armorProtection(entity, source, total);
++        return CoremodSitesWorld.armorProtection(stacks, source, total);
+     }
+ }

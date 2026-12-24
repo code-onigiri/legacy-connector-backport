@@ -1,0 +1,42 @@
+diff --git a/dev/modding/legacyconnector/mixin/SavedDataWriteAttributionMixin.java b/dev/modding/legacyconnector/mixin/SavedDataWriteAttributionMixin.java
+--- a/dev/modding/legacyconnector/mixin/SavedDataWriteAttributionMixin.java
++++ b/dev/modding/legacyconnector/mixin/SavedDataWriteAttributionMixin.java
+@@ -1,10 +1,11 @@
+ package dev.modding.legacyconnector.mixin;
+ 
++import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
++import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import net.minecraft.world.level.saveddata.SavedData;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.ModifyArg;
+ 
+ /**
+@@ -16,17 +17,13 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
+ public abstract class SavedDataWriteAttributionMixin {
+     private static final Logger LEGACYCONNECTOR$LOG = LoggerFactory.getLogger("LegacyConnector/SavedData");
+ 
+-    @ModifyArg(method = "save(Ljava/io/File;Lnet/minecraft/core/HolderLookup$Provider;)V",
+-            at = @At(value = "INVOKE", target = "Lnet/minecraftforge/common/IOUtilities;withIOWorker(Ljava/lang/Runnable;)V"))
+-    private Runnable legacyconnector$nameTheFailingData(Runnable write) {
+-        String owner = getClass().getName();
+-        return () -> {
+-            try {
+-                write.run();
+-            } catch (RuntimeException e) {
+-                LEGACYCONNECTOR$LOG.error("Saved data {} could not be written: {}", owner, e.toString());
+-                throw e;
+-            }
+-        };
++    @WrapMethod(method = "save(Ljava/io/File;)V")
++    private void legacyconnector$nameTheFailingData(java.io.File file, Operation<Void> original) {
++        try {
++            original.call(file);
++        } catch (RuntimeException e) {
++            LEGACYCONNECTOR$LOG.error("Saved data {} could not be written: {}", getClass().getName(), e.toString());
++            throw e;
++        }
+     }
+ }

@@ -1,0 +1,49 @@
+diff --git a/dev/modding/legacyconnector/mixin/InventoryScreenEntityHookMixin.java b/dev/modding/legacyconnector/mixin/InventoryScreenEntityHookMixin.java
+--- a/dev/modding/legacyconnector/mixin/InventoryScreenEntityHookMixin.java
++++ b/dev/modding/legacyconnector/mixin/InventoryScreenEntityHookMixin.java
+@@ -2,14 +2,12 @@ package dev.modding.legacyconnector.mixin;
+ 
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+-import com.llamalad7.mixinextras.sugar.Local;
++import dev.modding.legacyconnector.mixinplugin.CoremodHook;
++import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSites;
+ import net.minecraft.client.gui.GuiGraphics;
+ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+ import net.minecraft.world.entity.LivingEntity;
+ import org.joml.Quaternionf;
+-import org.joml.Vector3f;
+-import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+-import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSites;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ 
+@@ -24,20 +22,14 @@ import org.spongepowered.asm.mixin.injection.At;
+ @Mixin(InventoryScreen.class)
+ public abstract class InventoryScreenEntityHookMixin {
+     @WrapOperation(method = "renderEntityInInventoryFollowsAngle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;"
+-            + "renderEntityInInventory(Lnet/minecraft/client/gui/GuiGraphics;FFFLorg/joml/Vector3f;Lorg/joml/Quaternionf;Lorg/joml/Quaternionf;"
++            + "renderEntityInInventory(Lnet/minecraft/client/gui/GuiGraphics;IIILorg/joml/Quaternionf;Lorg/joml/Quaternionf;"
+             + "Lnet/minecraft/world/entity/LivingEntity;)V"), require = 0)
+-    private static void legacyconnector$coremodInventoryEntity(GuiGraphics graphics, float x, float y, float scale, Vector3f translation, Quaternionf pose,
+-            Quaternionf camera, LivingEntity entity, Operation<Void> original, @Local(argsOnly = true, ordinal = 4) int legacyScale) {
+-        if (CoremodSites.Client.INVENTORY_ENTITY_SCALE.listed() || CoremodSites.Client.INVENTORY_ENTITY_X.listed()
+-                || CoremodSites.Client.INVENTORY_ENTITY_LIFT.listed()) {
+-            float feetY = y + translation.y * scale;
+-            if (CoremodSites.Client.INVENTORY_ENTITY_LIFT.listed()) {
+-                float lift = CoremodSites.Client.inventoryLift(entity, x, feetY);
+-                if (lift != 0.0F) translation = new Vector3f(translation.x, translation.y + lift, translation.z);
+-            }
+-            if (CoremodSites.Client.INVENTORY_ENTITY_SCALE.listed()) scale = CoremodSites.Client.inventoryScale(entity, legacyScale) / entity.getScale();
+-            if (CoremodSites.Client.INVENTORY_ENTITY_X.listed()) x = CoremodSites.Client.inventoryX(entity, x, feetY);
+-        }
+-        original.call(graphics, x, y, scale, translation, pose, camera, entity);
++    private static void legacyconnector$coremodInventoryEntity(GuiGraphics graphics, int x, int y, int scale, Quaternionf pose, Quaternionf camera,
++            LivingEntity entity, Operation<Void> original) {
++        int drawnX = x, drawnY = y, drawnScale = scale;
++        if (CoremodSites.Client.INVENTORY_ENTITY_LIFT.listed()) drawnY += Math.round(CoremodSites.Client.inventoryLift(entity, x, y) * scale);
++        if (CoremodSites.Client.INVENTORY_ENTITY_SCALE.listed()) drawnScale = Math.round(CoremodSites.Client.inventoryScale(entity, scale));
++        if (CoremodSites.Client.INVENTORY_ENTITY_X.listed()) drawnX = Math.round(CoremodSites.Client.inventoryX(entity, x, y));
++        original.call(graphics, drawnX, drawnY, drawnScale, pose, camera, entity);
+     }
+ }

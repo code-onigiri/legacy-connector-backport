@@ -1,0 +1,25 @@
+diff --git a/dev/modding/legacyconnector/mixin/PlayerKeepInventoryHookMixin.java b/dev/modding/legacyconnector/mixin/PlayerKeepInventoryHookMixin.java
+--- a/dev/modding/legacyconnector/mixin/PlayerKeepInventoryHookMixin.java
++++ b/dev/modding/legacyconnector/mixin/PlayerKeepInventoryHookMixin.java
+@@ -2,10 +2,10 @@ package dev.modding.legacyconnector.mixin;
+ 
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+-import net.minecraft.world.entity.player.Player;
+-import net.minecraft.world.level.GameRules;
+ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+ import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSitesWorld;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.level.GameRules;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ 
+@@ -25,7 +25,7 @@ public abstract class PlayerKeepInventoryHookMixin {
+         return CoremodSitesWorld.keepsInventoryOnDeath((Player) (Object) this);
+     }
+ 
+-    @WrapOperation(method = "getBaseExperienceReward", at = @At(value = "INVOKE",
++    @WrapOperation(method = "getExperienceReward", at = @At(value = "INVOKE",
+             target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"), require = 0)
+     private boolean legacyconnector$coremodKeepExperience(GameRules rules, GameRules.Key<GameRules.BooleanValue> key, Operation<Boolean> original) {
+         boolean rule = original.call(rules, key);

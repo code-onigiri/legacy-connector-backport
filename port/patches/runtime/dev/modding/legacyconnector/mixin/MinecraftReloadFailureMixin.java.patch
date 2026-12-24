@@ -1,0 +1,20 @@
+diff --git a/dev/modding/legacyconnector/mixin/MinecraftReloadFailureMixin.java b/dev/modding/legacyconnector/mixin/MinecraftReloadFailureMixin.java
+--- a/dev/modding/legacyconnector/mixin/MinecraftReloadFailureMixin.java
++++ b/dev/modding/legacyconnector/mixin/MinecraftReloadFailureMixin.java
+@@ -7,7 +7,6 @@ import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Coerce;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+@@ -23,7 +22,7 @@ public abstract class MinecraftReloadFailureMixin {
+     public Options options;
+ 
+     @Inject(method = "clearResourcePacksOnError", at = @At("HEAD"))
+-    private void legacyconnector$reportReloadFailure(Throwable throwable, Component message, @Coerce Object cookie, CallbackInfo ci) {
++    private void legacyconnector$reportReloadFailure(Throwable throwable, Component message, CallbackInfo ci) {
+         
+         try {
+             String blamed = dev.modding.legacyconnector.core.event.GuardedReloadListeners.blame(throwable);

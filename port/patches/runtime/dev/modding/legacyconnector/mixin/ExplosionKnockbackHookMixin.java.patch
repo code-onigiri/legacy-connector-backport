@@ -1,0 +1,39 @@
+diff --git a/dev/modding/legacyconnector/mixin/ExplosionKnockbackHookMixin.java b/dev/modding/legacyconnector/mixin/ExplosionKnockbackHookMixin.java
+--- a/dev/modding/legacyconnector/mixin/ExplosionKnockbackHookMixin.java
++++ b/dev/modding/legacyconnector/mixin/ExplosionKnockbackHookMixin.java
+@@ -2,15 +2,12 @@ package dev.modding.legacyconnector.mixin;
+ 
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+-import com.llamalad7.mixinextras.sugar.Local;
+-import net.minecraft.core.Holder;
+-import net.minecraft.world.entity.LivingEntity;
+-import net.minecraft.world.entity.ai.attributes.Attribute;
+-import net.minecraft.world.level.Explosion;
++import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+ import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSites;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.level.Explosion;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+-import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+ 
+ /**
+  * Coremod hook site (generic, {@code CoremodSites.EXPLOSION_KNOCKBACK}): 1.7.10 coremods replace the call that reduces a living entity's blast knockback by
+@@ -21,11 +18,11 @@ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+ @Mixin(Explosion.class)
+ public abstract class ExplosionKnockbackHookMixin {
+     @WrapOperation(method = "explode", at = @At(value = "INVOKE",
+-            target = "Lnet/minecraft/world/entity/LivingEntity;getAttributeValue(Lnet/minecraft/core/Holder;)D"), require = 0)
+-    private double legacyconnector$coremodKnockback(LivingEntity entity, Holder<Attribute> attribute, Operation<Double> original, @Local(index = 24) double factor) {
+-        double resistance = original.call(entity, attribute);
+-        if (!CoremodSites.EXPLOSION_KNOCKBACK.listed() || factor == 0.0) return resistance;
++            target = "Lnet/minecraft/world/item/enchantment/ProtectionEnchantment;getExplosionKnockbackAfterDampener(Lnet/minecraft/world/entity/LivingEntity;D)D"), require = 0)
++    private double legacyconnector$coremodKnockback(LivingEntity entity, double factor, Operation<Double> original) {
++        double knockback = original.call(entity, factor);
++        if (!CoremodSites.EXPLOSION_KNOCKBACK.listed() || factor == 0.0) return knockback;
+         double changed = CoremodSites.explosionKnockback(entity, factor);
+-        return changed == factor ? resistance : 1.0 - changed / factor; // the game multiplies the factor by (1 - resistance)
++        return changed == factor ? knockback : changed;
+     }
+ }

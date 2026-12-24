@@ -1,0 +1,25 @@
+diff --git a/dev/modding/legacyconnector/mixin/VanillaSwapEffectTick1122Mixin.java b/dev/modding/legacyconnector/mixin/VanillaSwapEffectTick1122Mixin.java
+--- a/dev/modding/legacyconnector/mixin/VanillaSwapEffectTick1122Mixin.java
++++ b/dev/modding/legacyconnector/mixin/VanillaSwapEffectTick1122Mixin.java
+@@ -12,17 +12,17 @@ import org.spongepowered.asm.mixin.injection.At;
+ /** A vanilla effect a 1.12.2 mod's potion replaced in the registry ({@link VanillaSwap1122}): its ticks run the mod's potion. */
+ @Mixin(MobEffectInstance.class)
+ public abstract class VanillaSwapEffectTick1122Mixin {
+-    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;shouldApplyEffectTickThisTick(II)Z"))
++    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;isDurationEffectTick(II)Z"))
+     private boolean legacyconnector$swapReady(MobEffect effect, int duration, int amplifier, Operation<Boolean> original) {
+         var s = VanillaSwap1122.effectSwapOf(effect);
+         Boolean answer = s == null ? null : VanillaSwap1122.shouldApply(s, duration, amplifier);
+         return answer != null ? answer : original.call(effect, duration, amplifier);
+     }
+ 
+-    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;applyEffectTick(Lnet/minecraft/world/entity/LivingEntity;I)Z"))
+-    private boolean legacyconnector$swapTick(MobEffect effect, LivingEntity entity, int amplifier, Operation<Boolean> original) {
++    @WrapOperation(method = "applyEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;applyEffectTick(Lnet/minecraft/world/entity/LivingEntity;I)V"))
++    private void legacyconnector$swapTick(MobEffect effect, LivingEntity entity, int amplifier, Operation<Void> original) {
+         var s = VanillaSwap1122.effectSwapOf(effect);
+         Boolean answer = s == null ? null : VanillaSwap1122.applyEffectTick(s, entity, amplifier);
+-        return answer != null ? answer : original.call(effect, entity, amplifier);
++        if (answer == null) original.call(effect, entity, amplifier);
+     }
+ }

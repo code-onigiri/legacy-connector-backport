@@ -1,0 +1,49 @@
+diff --git a/dev/modding/legacyconnector/mixin/ClientWorldListsHookMixin.java b/dev/modding/legacyconnector/mixin/ClientWorldListsHookMixin.java
+--- a/dev/modding/legacyconnector/mixin/ClientWorldListsHookMixin.java
++++ b/dev/modding/legacyconnector/mixin/ClientWorldListsHookMixin.java
+@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+ import com.mojang.blaze3d.vertex.VertexBuffer;
+ import net.minecraft.client.renderer.LevelRenderer;
+ import net.minecraft.client.renderer.RenderType;
+-
++import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
+ import net.minecraft.core.BlockPos;
+ import org.joml.Matrix4f;
+ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+@@ -32,29 +32,29 @@ public abstract class ClientWorldListsHookMixin {
+     @Unique private static Matrix4f legacyconnector$frustum, legacyconnector$projection;
+     @Unique private static BlockPos legacyconnector$origin;
+ 
+-    @Inject(method = "renderSectionLayer(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V", at = @At("HEAD"),
++    @Inject(method = "renderChunkLayer(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack;DDDLorg/joml/Matrix4f;)V", at = @At("HEAD"),
+             require = 0)
+-    private void legacyconnector$coremodSectionLayer(RenderType type, double x, double y, double z, Matrix4f frustum, Matrix4f projection,
++    private void legacyconnector$coremodSectionLayer(RenderType type, com.mojang.blaze3d.vertex.PoseStack pose, double x, double y, double z, Matrix4f projection,
+             CallbackInfo ci) {
+         legacyconnector$layer = type;
+         legacyconnector$camX = x;
+         legacyconnector$camY = y;
+         legacyconnector$camZ = z;
+-        legacyconnector$frustum = frustum;
++        legacyconnector$frustum = pose.last().pose();
+         legacyconnector$projection = projection;
+     }
+ 
+-    @WrapOperation(method = "renderSectionLayer(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
++    @WrapOperation(method = "renderChunkLayer(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack;DDDLorg/joml/Matrix4f;)V",
+             at = @At(value = "INVOKE",
+-                    target = "Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection;getOrigin()Lnet/minecraft/core/BlockPos;"),
++                    target = "Lnet/minecraft/client/renderer/chunk/ChunkRenderDispatcher$RenderChunk;getOrigin()Lnet/minecraft/core/BlockPos;"),
+             require = 0)
+-    private BlockPos legacyconnector$coremodSectionOrigin(net.minecraft.client.renderer.chunk.ChunkRenderDispatcher.RenderChunk section, Operation<BlockPos> original) {
++    private BlockPos legacyconnector$coremodSectionOrigin(ChunkRenderDispatcher.RenderChunk section, Operation<BlockPos> original) {
+         BlockPos origin = original.call(section);
+         legacyconnector$origin = origin;
+         return origin;
+     }
+ 
+-    @WrapOperation(method = "renderSectionLayer(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
++    @WrapOperation(method = "renderChunkLayer(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack;DDDLorg/joml/Matrix4f;)V",
+             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexBuffer;draw()V"), require = 0)
+     private void legacyconnector$coremodSectionDraw(VertexBuffer buffer, Operation<Void> original) {
+         BlockPos o = legacyconnector$origin;

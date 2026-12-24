@@ -1,0 +1,35 @@
+diff --git a/dev/modding/legacyconnector/mixin/TemptGoalHook1122Mixin.java b/dev/modding/legacyconnector/mixin/TemptGoalHook1122Mixin.java
+--- a/dev/modding/legacyconnector/mixin/TemptGoalHook1122Mixin.java
++++ b/dev/modding/legacyconnector/mixin/TemptGoalHook1122Mixin.java
+@@ -2,13 +2,13 @@ package dev.modding.legacyconnector.mixin;
+ 
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+-import java.util.function.Predicate;
+-import net.minecraft.world.entity.ai.goal.TemptGoal;
+-import net.minecraft.world.item.ItemStack;
+-import org.spongepowered.asm.mixin.injection.At;
+ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+ import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesMore1122;
++import net.minecraft.world.entity.ai.goal.TemptGoal;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.crafting.Ingredient;
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
+ 
+ /**
+  * Coremod hook sites (generic, {@code CoremodSitesMore1122.TEMPTS}): 1.12.2 coremods answer whether a held stack tempts an animal last thing in {@code EntityAITempt.isTempting}. A no-op without such a hook.
+@@ -16,10 +16,9 @@ import org.spongepowered.asm.mixin.Mixin;
+ @CoremodHook
+ @Mixin(TemptGoal.class)
+ public abstract class TemptGoalHook1122Mixin {
+-    @SuppressWarnings({"rawtypes", "unchecked"})
+-    @WrapOperation(method = "shouldFollow", at = @At(value = "INVOKE", target = "Ljava/util/function/Predicate;test(Ljava/lang/Object;)Z"), require = 0)
+-    private boolean legacyconnector$coremodTempts(Predicate items, Object stack, Operation<Boolean> original) {
++    @WrapOperation(method = "shouldFollow", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/crafting/Ingredient;test(Lnet/minecraft/world/item/ItemStack;)Z"), require = 0)
++    private boolean legacyconnector$coremodTempts(Ingredient items, ItemStack stack, Operation<Boolean> original) {
+         boolean value = original.call(items, stack);
+-        return CoremodSitesMore1122.TEMPTS.listed() && stack instanceof ItemStack s ? CoremodSitesMore1122.tempts(value, s) : value;
++        return CoremodSitesMore1122.TEMPTS.listed() ? CoremodSitesMore1122.tempts(value, stack) : value;
+     }
+ }
