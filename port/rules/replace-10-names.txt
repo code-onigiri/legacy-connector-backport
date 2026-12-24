@@ -1,0 +1,7 @@
+# パッケージ名。本家は 0.6.2 の後に kylepitcock から kylebeep へ変えた
+= org.kylepitcock.legacyconnector => dev.modding.legacyconnector
+= org.kylebeep.legacyconnector => dev.modding.legacyconnector
+# NeoForge から Forge
+= net.neoforged.neoforge => net.minecraftforge
+= net.neoforged.bus => net.minecraftforge.eventbus
+= net.neoforged => net.minecraftforge
