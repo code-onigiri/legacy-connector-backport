@@ -1,0 +1,16 @@
+// Writes the compile class paths of the upstream build (Minecraft 1.21.1) for the type-aware source conversion.
+// -PlcffOut=<dir>: where classpath-runtime.txt and classpath-loader.txt go
+allprojects {
+    afterEvaluate { p ->
+        if (p.path != ':' && p.path != ':loader') return
+        p.tasks.register('lcffClasspath') {
+            def cp = p.configurations.compileClasspath
+            def out = new File(p.findProperty('lcffOut').toString(), "classpath-${p.path == ':' ? 'runtime' : 'loader'}.txt")
+            dependsOn p.tasks.matching { it.name == 'createMinecraftArtifacts' || it.name == 'extractSableCompanion' }
+            doLast {
+                out.parentFile.mkdirs()
+                out.text = (cp.incoming.artifactView { lenient(true) }.files.files + p.sourceSets.main.compileClasspath.files).unique().join(File.pathSeparator)
+            }
+        }
+    }
+}

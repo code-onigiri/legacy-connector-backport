@@ -1,0 +1,112 @@
+package lcsub;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/**
+ * Rules keyed by the Minecraft 1.21.1 / NeoForge API a piece of source refers to ({@code port/rules/*.rules}).
+ *
+ * <pre>
+ * class  a.b.C => x.y.D                     every use of the type, nested types follow their outer type
+ * field  a.b.C#NAME => expression           $this is the qualifier (the type name for a static member);
+ *                                           C#* is the rule of all other fields of C, with $name for the name
+ * method a.b.C#name(T1,T2) => expression    $this, $1, $2 ... and $* for all arguments; (..) matches any parameters
+ * new    a.b.C(T1,T2) => expression         constructor call; $body keeps an anonymous class body
+ * override a.b.C#name(T1,T2) => name($1) { $2 = expression }
+ *                                           a declaration that overrides the method: parameters to keep (or literal new ones),
+ *                                           dropped parameters become local variables with the given value
+ * </pre>
+ * Parameter types are the simple names of the erased types. Calls of an overriding method follow the rule of the overridden one.
+ */
+final class TypedRules {
+    record Override(String name, List<String> parameters, Map<Integer, String> locals, String returnType) {
+    }
+
+    final Map<String, String> classes = new HashMap<>();
+    final Map<String, String> members = new HashMap<>();
+    final Map<String, Override> overrides = new HashMap<>();
+    /** Names of methods with a rule, to skip the search through supertypes for all others. */
+    final Set<String> methodNames = new LinkedHashSet<>();
+    final Set<String> unused = new LinkedHashSet<>();
+
+    private static final Pattern LINE = Pattern.compile("(class|field|method|new|override)\\s+(.+?)\\s+=>\\s+(.+)");
+    private static final Pattern OVERRIDE = Pattern.compile("(?:(.+?)\\s+)?(\\w+)\\((.*?)\\)\\s*(?:\\{(.*)})?");
+
+    static TypedRules read(Path dir) throws IOException {
+        TypedRules r = new TypedRules();
+        List<Path> files;
+        try (Stream<Path> s = Files.list(dir)) {
+            files = s.filter(p -> p.toString().endsWith(".rules")).sorted().toList();
+        }
+        for (Path f : files) {
+            int n = 0;
+            for (String line : Files.readAllLines(f)) {
+                n++;
+                if (line.isBlank() || line.startsWith("#")) continue;
+                Matcher m = LINE.matcher(line.strip());
+                if (!m.matches()) throw new IOException(f + ":" + n + ": not a rule: " + line);
+                String key = m.group(2).replace(" ", ""), value = m.group(3).strip();
+                Object old = switch (m.group(1)) {
+                    case "class" -> r.classes.put(key, value);
+                    case "override" -> {
+                        r.methodNames.add(key.substring(key.indexOf('#') + 1, key.indexOf('(')));
+                        yield r.overrides.put(key, override(f + ":" + n, value));
+                    }
+                    case "method" -> {
+                        r.methodNames.add(key.substring(key.indexOf('#') + 1, key.indexOf('(')));
+                        yield r.members.put(key, value);
+                    }
+                    case "new" -> r.members.put("new " + key, value);
+                    default -> r.members.put(key, value);
+                };
+                if (old != null) throw new IOException(f + ":" + n + ": second rule for " + key);
+                r.unused.add(m.group(1) + " " + key);
+            }
+        }
+        return r;
+    }
+
+    private static Override override(String where, String value) throws IOException {
+        Matcher m = OVERRIDE.matcher(value);
+        if (!m.matches()) throw new IOException(where + ": not an override: " + value);
+        List<String> parameters = new ArrayList<>();
+        for (String p : m.group(3).split(",")) if (!p.isBlank()) parameters.add(p.strip());
+        Map<Integer, String> locals = new LinkedHashMap<>();
+        if (m.group(4) != null) {
+            for (String l : m.group(4).split(";")) {
+                if (l.isBlank()) continue;
+                Matcher a = Pattern.compile("\\$(\\d+)\\s*=\\s*(.+)").matcher(l.strip());
+                if (!a.matches()) throw new IOException(where + ": not a local: " + l);
+                locals.put(Integer.parseInt(a.group(1)), a.group(2));
+            }
+        }
+        return new Override(m.group(2), parameters, locals, m.group(1));
+    }
+
+    String member(String kind, String key, String anyParameters) {
+        String prefix = kind.equals("new") ? "new " : "";
+        String v = members.get(prefix + key);
+        if (v != null) {
+            used(kind + " " + key);
+            return v;
+        }
+        v = anyParameters == null ? null : members.get(prefix + anyParameters);
+        if (v != null) used(kind + " " + anyParameters);
+        return v;
+    }
+
+    synchronized void used(String rule) {
+        unused.remove(rule);
+    }
+}

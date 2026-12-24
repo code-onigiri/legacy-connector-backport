@@ -2,6 +2,7 @@
 = org.kylepitcock.legacyconnector => dev.modding.legacyconnector
 = org.kylebeep.legacyconnector => dev.modding.legacyconnector
 # NeoForge から Forge
+= net.neoforged.neoforgespi => net.minecraftforge.forgespi
 = net.neoforged.neoforge => net.minecraftforge
 = net.neoforged.bus => net.minecraftforge.eventbus
 = net.neoforged => net.minecraftforge

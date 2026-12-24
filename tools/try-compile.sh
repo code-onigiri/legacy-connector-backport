@@ -5,13 +5,14 @@ set -u
 cd "$(dirname "$0")/.."
 # JDK 21 の javac は不明なクラスを含む switch 式で異常終了し、エラー数が途中で止まる
 JDK="${TRY_JDK:-/c/Program Files/Java/jdk-27}"
-sep=$([ -n "${WINDIR:-}" ] && echo ';' || echo ':')
 mkdir -p build/try
-"$JDK/bin/javac" -d build/try/tool buildSrc/src/main/java/lcsub/SourceConverter.java || exit 1
-compile() { # name upstream-src converted-dir overrides classpath extra-source-dir heap
-    "$JDK/bin/java" -cp build/try/tool lcsub.SourceConverter "$2" port/rules "$3" "$4" || return 1
+# 変換器は 1.21.1 側を解析するので、本家と同じ JDK 21 で動かす
+JDK21="${JDK21:-/c/Program Files/Java/jdk-21}"
+"$JDK21/bin/javac" -encoding UTF-8 -d build/try/tool converter/src/main/java/lcsub/*.java || exit 1
+compile() { # name upstream-src converted-dir overrides classpath extra-source-dir
+    "$JDK21/bin/java" -Xmx3g -cp build/try/tool lcsub.SourceConverter "$2" port/rules "$3" "$4" "build/try/$1-report" "build/upstream/classpath-$1.txt" || return 1
     find "$3" $6 -name '*.java' | sed 's/.*/"&"/' > "build/try/$1.sources"
-    { echo '-cp'; echo "\"$(sed 's|\\|/|g' "$5")${7:-}\""; } > "build/try/$1.cp"
+    { echo '-cp'; echo "\"$(sed 's|\\|/|g' "$5")\""; } > "build/try/$1.cp"
     rm -rf "build/try/$1-classes"; mkdir -p "build/try/$1-classes"
     "$JDK/bin/javac" -J-Xmx4g -J-Duser.language=en -J-Dstderr.encoding=UTF-8 -encoding UTF-8 --release 21 -proc:none -nowarn \
         -Xmaxerrs 100000 -Xmaxwarns 1 -XDshould-stop.ifError=FLOW -d "build/try/$1-classes" "@build/try/$1.cp" "@build/try/$1.sources" 2> "build/try/$1.log"

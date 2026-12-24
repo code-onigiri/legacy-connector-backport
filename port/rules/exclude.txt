@@ -1,3 +1,8 @@
-# 1.7.10 / 1.12.2 以外の版の層
-^legacyconnector/(vb1_7_3|v1_6_4|v1_20_1)/
-^dev/modding/legacyconnector/(vb1_7_3|v1_6_4|v1_8_9|v1_9_4|v1_10_2|v1_13_2|v1_14_4|v1_15_2|v1_16_5|v1_17_1|v1_18_2|v1_19_2|v1_20_1|fabric)/
+# 1.6.4 / 1.7.10 / 1.12.2 以外の版の層
+^legacyconnector/(vb1_7_3|v1_20_1)/
+^dev/modding/legacyconnector/(vb1_7_3|v1_8_9|v1_9_4|v1_10_2|v1_13_2|v1_14_4|v1_15_2|v1_16_5|v1_17_1|v1_18_2|v1_19_2|v1_20_1|fabric)/
+^dev/modding/legacyconnector/compat/b173/
+# 除外した層だけに使う Mixin。共通の Mixin は残し、差し替えで対応する
+! ^dev/modding/legacyconnector/mixin/(BlockEntityNullState|BufferUploaderLegacyProgram|ChunkStatusTasksLegacyGuard|LootPoolProvenance|MappedRegistryUnregisteredReport|MinecraftReloadFailure|RecipeManagerContext)Mixin\.java
+! ^dev/modding/legacyconnector/mixin/compat/KubeJSLegacyScript(Source|Tags)Mixin\.java
+^dev/modding/legacyconnector/mixin/ :: legacyconnector[./](vb1_7_3|v1_13_2|v1_14_4|v1_15_2|v1_16_5|v1_17_1|v1_18_2|v1_19_2|v1_20_1|fabric)\b
