@@ -10,15 +10,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/LegacySoundSystem1122.ja
  import net.minecraft.client.sounds.LoopingAudioStream;
  import net.minecraft.client.sounds.SoundBufferLibrary;
  import net.minecraft.client.sounds.WeighedSoundEvents;
-@@ -31,7 +31,7 @@ import legacyconnector.v1_12_2.paulscode.sound.libraries.ChannelLWJGLOpenAL;
-  */
- public final class LegacySoundSystem1122 implements Library.Backend {
-     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Sound");
--    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_source");
-+    private static final ResourceLocation ID = new ResourceLocation("legacyconnector", "legacy_source");
- 
-     static {
-         Library.mcc$setBackend(new LegacySoundSystem1122());
 @@ -48,11 +48,11 @@ public final class LegacySoundSystem1122 implements Library.Backend {
          if (reflectionFailed) return;
          try {

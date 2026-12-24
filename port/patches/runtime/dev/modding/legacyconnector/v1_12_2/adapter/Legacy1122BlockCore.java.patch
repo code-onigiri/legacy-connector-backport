@@ -1,15 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.java b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.java
 --- a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.java
 +++ b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.java
-@@ -639,7 +639,7 @@ public final class Legacy1122BlockCore {
-             done = legacy.onBlockActivated(world(level), pos(pos), state(state, level, pos), p, hand == InteractionHand.OFF_HAND ? EnumHand.OFF_HAND : EnumHand.MAIN_HAND,
-                     EnumFacing.mcc$of(hit.getDirection()), (float) (h.x - pos.getX()), (float) (h.y - pos.getY()), (float) (h.z - pos.getZ()));
-         } catch (RuntimeException | LinkageError e) {
--            LegacyCall.failed("useItemOn", legacy, e, null);
-+            LegacyCall.failed("use", legacy, e, null);
-             failure("onBlockActivated", e);
-             done = false;
-         } finally {
 @@ -1299,7 +1299,7 @@ public final class Legacy1122BlockCore {
              try {
                  float hardness = legacy.getBlockHardness(state(state), world(level), pos(pos));
@@ -19,17 +10,11 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.jav
                  return player.getDigSpeed(state, pos) / hardness / (harvests ? 30.0F : 100.0F);
              } catch (RuntimeException | LinkageError e) {
                  LegacyCall.failed("getDestroyProgress", legacy, e, null);
-@@ -1859,9 +1859,11 @@ public final class Legacy1122BlockCore {
+@@ -1859,7 +1859,6 @@ public final class Legacy1122BlockCore {
  
      @HostOverride
      protected int getLightBlock(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
 -        if (!lightOpacity) return host.mcc$super$getLightBlock(state, level, pos);
          try {
--            return Math.max(0, Math.min(15, legacy.getLightOpacity(state(state), WorldBridge1122.access(level), pos(pos))));
-+            // A full collision shape need not obstruct the sky: 1.12 used the state's opacity.
-+            IBlockState old = state(state);
-+            int opacity = lightOpacity ? legacy.getLightOpacity(old, WorldBridge1122.access(level), pos(pos)) : old.getLightOpacity();
-+            return Math.max(0, Math.min(15, opacity));
+             return Math.max(0, Math.min(15, legacy.getLightOpacity(state(state), WorldBridge1122.access(level), pos(pos))));
          } catch (RuntimeException | LinkageError e) {
-             LegacyCall.failed("getLightBlock", legacy, e, null);
-             failure("getLightOpacity", e);

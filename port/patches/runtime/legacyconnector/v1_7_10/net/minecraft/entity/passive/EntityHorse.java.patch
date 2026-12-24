@@ -1,15 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityHorse.java b/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityHorse.java
 --- a/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityHorse.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityHorse.java
-@@ -437,14 +437,14 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
-     /** The horse's jump strength (0.4 - 1.0 in 1.7.10; the modern jump strength attribute has the same scale). */
-     public double getHorseJumpStrength() {
-         var h = mcc$horse();
--        return h != null ? h.getAttributeValue(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH).value()) : 0.7D;
-+        return h != null ? h.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH) : 0.7D;
-     }
- 
-     /** Saddles the horse (or takes the saddle off). */
+@@ -444,7 +444,7 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
      public void setHorseSaddled(boolean saddled) {
          var h = mcc$horse();
          if (h != null) {

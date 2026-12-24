@@ -1,10 +1,9 @@
 diff --git a/dev/modding/legacyconnector/core/StackHolders.java b/dev/modding/legacyconnector/core/StackHolders.java
 --- a/dev/modding/legacyconnector/core/StackHolders.java
 +++ b/dev/modding/legacyconnector/core/StackHolders.java
-@@ -1,166 +1,36 @@
- package dev.modding.legacyconnector.core;
+@@ -2,14 +2,9 @@ package dev.modding.legacyconnector.core;
  
--import net.minecraft.core.Holder;
+ import net.minecraft.core.Holder;
  import net.minecraft.core.HolderLookup;
 -
 -
@@ -18,14 +17,9 @@ diff --git a/dev/modding/legacyconnector/core/StackHolders.java b/dev/modding/le
 +import java.util.function.Function;
  
  /**
-- * Keeps a stack's enchantment holders in the registry set it is saved with. A holder belongs to the registry instance that made it (the
-- * client's synced registries, a previous world's, a lookup built for a command or a data generator are different instances with the same
-- * keys); encoding a stack that carries such a holder throws "Element ... is not valid in current registry set" and fails the whole player
-- * or chunk save. {@link #repair} looks every enchantment up again by its key in the registry set of the save, which is what vanilla would
-- * have stored; shared by every hosted legacy version (called from the ItemStack save mixin).
-+ * In Minecraft 1.20.1, enchantments are stored as plain registry IDs in {@link ItemStack} NBT
-+ * rather than registry-bound 1.21 DataComponent holders, so cross-registry holder mismatches
-+ * do not occur. Kept as a lightweight no-op compatibility facade for shared core callers.
+  * Keeps a stack's enchantment holders in the registry set it is saved with. A holder belongs to the registry instance that made it (the
+@@ -19,148 +14,27 @@ import org.slf4j.LoggerFactory;
+  * have stored; shared by every hosted legacy version (called from the ItemStack save mixin).
   */
  public final class StackHolders {
 -    private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/StackHolders");
@@ -33,7 +27,7 @@ diff --git a/dev/modding/legacyconnector/core/StackHolders.java b/dev/modding/le
 -
      private StackHolders() {}
  
--    /** Re-resolves the enchantment holders of the stack against the provider when one is foreign to it. @return true when something was replaced. */
+     /** Re-resolves the enchantment holders of the stack against the provider when one is foreign to it. @return true when something was replaced. */
      public static boolean repair(ItemStack stack, HolderLookup.Provider provider) {
 -        return repair(stack, provider, false);
 -    }

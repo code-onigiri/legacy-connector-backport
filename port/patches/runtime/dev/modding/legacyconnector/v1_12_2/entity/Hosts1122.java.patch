@@ -1,24 +1,8 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/entity/Hosts1122.java b/dev/modding/legacyconnector/v1_12_2/entity/Hosts1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/entity/Hosts1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/entity/Hosts1122.java
-@@ -123,9 +123,9 @@ public final class Hosts1122 {
-         registerFallbacks();
-         Kind kind = kindOf(cls);
-         String path = entry.getRegistryName().getPath();
--        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Ids.modernModId(ns), Ids.normalizePath(path).replace('/', '_'));
-+        ResourceLocation id = new ResourceLocation(Ids.modernModId(ns), Ids.normalizePath(path).replace('/', '_'));
-         if (BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
--            id = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_" + Integer.toHexString(cls.getName().hashCode()));
-+            id = new ResourceLocation(id.getNamespace(), id.getPath() + "_" + Integer.toHexString(cls.getName().hashCode()));
-         }
-         EntityType.Builder<?> builder = builder(kind, categoryOf(cls))
-                 .clientTrackingRange(Math.max(4, (entry.trackingRange + 15) / 16))
-@@ -214,10 +214,10 @@ public final class Hosts1122 {
-     private static void registerSpawnEgg(legacyconnector.v1_12_2.net.minecraft.entity.EntityList.EntityEggInfo egg, ResourceLocation id, EntityType<?> type, Kind kind) {
-         if (egg == null || !kind.living()) return;
-         try {
--            ResourceLocation eggId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_spawn_egg");
-+            ResourceLocation eggId = new ResourceLocation(id.getNamespace(), id.getPath() + "_spawn_egg");
+@@ -217,7 +217,7 @@ public final class Hosts1122 {
+             ResourceLocation eggId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_spawn_egg");
              if (BuiltInRegistries.ITEM.containsKey(eggId)) return;
              // named as 1.12's one spawn egg item was: "Spawn <entity name>" (the mod's own translation of the entity), not an item key no lang file has
 -            var item = new net.minecraftforge.common.DeferredSpawnEggItem(() -> (EntityType) type, egg.primaryColor, egg.secondaryColor,
@@ -26,16 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/Hosts1122.java b/dev/mod
                      dev.modding.legacyconnector.core.host.HostProperties.item()) {
                  @Override
                  public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
-@@ -240,7 +240,7 @@ public final class Hosts1122 {
-     public static synchronized void registerFallbacks() {
-         if (!FALLBACK.isEmpty()) return;
-         for (Kind kind : Kind.values()) {
--            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy1122_" + kind.name().toLowerCase(java.util.Locale.ROOT));
-+            ResourceLocation id = new ResourceLocation("legacyconnector", "legacy1122_" + kind.name().toLowerCase(java.util.Locale.ROOT));
-             EntityType<?> type = builder(kind, kind == Kind.MONSTER ? MobCategory.MONSTER : MobCategory.MISC)
-                     .noSave().clientTrackingRange(8).updateInterval(kind == Kind.ENTITY ? 10 : 3).build(id.toString());
-             FALLBACK.put(kind, type);
-@@ -497,24 +497,31 @@ public final class Hosts1122 {
+@@ -497,17 +497,17 @@ public final class Hosts1122 {
       * Spawn rules of legacy mobs: on the ground, monsters in the dark, others on a solid block (1.7.10/1.12 mobs checked light and the
       * block below in getCanSpawnHere). Without a placement NeoForge lets them spawn anywhere, inside blocks and in the air.
       */
@@ -56,18 +31,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/Hosts1122.java b/dev/mod
          }
      }
  
-     // ------------------------------------------------------------------ attributes
- 
-     public static void onAttributeCreation(EntityAttributeCreationEvent event) {
--        AttributeSupplier supplier = Monster.createMonsterAttributes().add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.SPAWN_REINFORCEMENTS_CHANCE).value()).add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH).value()).add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.FLYING_SPEED).value(), 0.4).add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).value(), 16.0).add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_KNOCKBACK).value()).add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.LUCK).value()).add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS).value())
-+        AttributeSupplier supplier = Monster.createMonsterAttributes()
-+                .add(Attributes.SPAWN_REINFORCEMENTS_CHANCE)
-+                .add(Attributes.JUMP_STRENGTH)
-+                .add(Attributes.FLYING_SPEED, 0.4)
-+                .add(Attributes.FOLLOW_RANGE, 16.0)
-+                .add(Attributes.ATTACK_KNOCKBACK)
-+                .add(Attributes.LUCK)
-+                .add(Attributes.ARMOR_TOUGHNESS)
-                 .build();
-         for (EntityType<?> type : allTypes()) {
-             Info i = BY_TYPE.get(type);

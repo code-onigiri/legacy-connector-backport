@@ -9,18 +9,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/event/ForgeEventFactory.
  import dev.modding.legacyconnector.v1_12_2.bridge.StatesBridge1122;
  import dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122;
  
-@@ -56,14 +55,17 @@ public class ForgeEventFactory {
-     /** The chance each drop of a harvested block is kept (the drop list itself is the mod's). */
-     public static float fireBlockHarvesting(List<ItemStack> drops, World world, BlockPos pos, IBlockState state, int fortune, float dropChance,
-             boolean silkTouch, EntityPlayer player) {
--        return dropChance;
-+        var event = new legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent(
-+                world, pos, state, fortune, dropChance, drops, player, silkTouch);
-+        legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
-+        return event.getDropChance();
-     }
- 
-     /** Whether an entity may change blocks (the mobGriefing rule, as other mods decide). */
+@@ -63,7 +62,7 @@ public class ForgeEventFactory {
      public static boolean getMobGriefingEvent(World world, Entity entity) {
          var level = world == null ? null : world.mcc$level();
          if (level == null) return true;
@@ -29,7 +18,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/event/ForgeEventFactory.
      }
  
      public static int onArrowLoose(ItemStack stack, World world, EntityPlayer player, int charge, boolean hasAmmo) {
-@@ -111,9 +113,7 @@ public class ForgeEventFactory {
+@@ -111,9 +110,7 @@ public class ForgeEventFactory {
  
      public static int onApplyBonemeal(EntityPlayer player, World world, BlockPos pos, IBlockState state, ItemStack stack, EnumHand hand) {
          if (world == null) return 0;
@@ -40,7 +29,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/event/ForgeEventFactory.
      }
  
      public static float getBreakSpeed(EntityPlayer player, IBlockState state, float original, BlockPos pos) {
-@@ -169,8 +169,7 @@ public class ForgeEventFactory {
+@@ -169,8 +166,7 @@ public class ForgeEventFactory {
              if (legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event)) return -1;
              return event.getResult() == legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW ? 1 : 0;
          }
@@ -50,7 +39,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/event/ForgeEventFactory.
      }
  
      /** The extra ticks a mod gives an expiring item entity (a negative number lets it despawn). */
-@@ -181,7 +180,7 @@ public class ForgeEventFactory {
+@@ -181,7 +177,7 @@ public class ForgeEventFactory {
              var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.item.ItemExpireEvent(entity, life);
              return legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event) ? event.getExtraLife() : -1;
          }
@@ -59,7 +48,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/event/ForgeEventFactory.
      }
  
      /** True when a mod stops the taming. */
-@@ -207,8 +206,7 @@ public class ForgeEventFactory {
+@@ -207,8 +203,7 @@ public class ForgeEventFactory {
      public static boolean doPlayerHarvestCheck(EntityPlayer player, IBlockState state, boolean success) {
          var p = player(player);
          if (p == null || state == null) return success;
@@ -69,7 +58,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/event/ForgeEventFactory.
      }
  
      /** The burn time mods give the stack (-1: the item's own). */
-@@ -317,8 +315,8 @@ public class ForgeEventFactory {
+@@ -317,8 +312,8 @@ public class ForgeEventFactory {
                  spawner ? net.minecraft.world.entity.MobSpawnType.SPAWNER : net.minecraft.world.entity.MobSpawnType.NATURAL, null);
          net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
          return switch (event.getResult()) {
@@ -80,7 +69,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/event/ForgeEventFactory.
              default -> legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DEFAULT;
          };
      }
-@@ -367,9 +365,9 @@ public class ForgeEventFactory {
+@@ -367,9 +362,9 @@ public class ForgeEventFactory {
          var mob = mcc$mob(entity);
          var level = world == null ? null : world.mcc$level();
          if (mob == null || !(level instanceof net.minecraft.world.level.ServerLevelAccessor accessor)) return false;
@@ -92,7 +81,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/event/ForgeEventFactory.
      }
  
      /** Whether mods force (ALLOW), forbid (DENY) or leave to the mob (DEFAULT) its despawning. */
-@@ -379,7 +377,8 @@ public class ForgeEventFactory {
+@@ -379,7 +374,8 @@ public class ForgeEventFactory {
          if (mob == null || !(mob.level() instanceof net.minecraft.server.level.ServerLevel level)) {
              return legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DEFAULT;
          }
@@ -102,7 +91,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/event/ForgeEventFactory.
          return switch (event.getResult()) {
              case ALLOW -> legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW;
              case DENY -> legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DENY;
-@@ -389,7 +388,7 @@ public class ForgeEventFactory {
+@@ -389,7 +385,7 @@ public class ForgeEventFactory {
  
      public static int getMaxSpawnPackSize(legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving entity) {
          var mob = mcc$mob(entity);
@@ -111,7 +100,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/event/ForgeEventFactory.
      }
  
      // ---- area F: terrain, explosion, projectile, bucket, tooltip and sound hooks
-@@ -475,10 +474,10 @@ public class ForgeEventFactory {
+@@ -475,10 +471,10 @@ public class ForgeEventFactory {
          var mob = mcc$mob(entity);
          var level = world == null ? null : world.mcc$access();
          if (mob == null || !(level instanceof net.minecraft.world.level.ServerLevelAccessor accessor)) return false;

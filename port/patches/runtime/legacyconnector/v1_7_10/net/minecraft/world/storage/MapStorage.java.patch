@@ -11,12 +11,3 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/world/storage/MapStorage.java
          if (adapter == null || adapter.legacy == null) return null;
          loadedDataMap.put(name, adapter.legacy);
          loadedDataList.add(adapter.legacy);
-@@ -110,7 +109,7 @@ public class MapStorage {
-         }
- 
-         @Override
--        public CompoundTag save(CompoundTag tag) { HolderLookup.Provider registries = dev.modding.legacyconnector.host.Registries.current();
-+        public CompoundTag save(CompoundTag tag) {
-             if (legacy != null) {
-                 NBTTagCompound data = new NBTTagCompound();
-                 legacy.writeToNBT(data);

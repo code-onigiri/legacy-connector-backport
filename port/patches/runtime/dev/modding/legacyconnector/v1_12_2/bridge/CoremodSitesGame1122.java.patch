@@ -54,12 +54,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.jav
      /** {@link #ENCHANTMENT_NAME} for Enchantment.getFullname: the hook's name as text, or null for the game's. */
      public static net.minecraft.network.chat.Component enchantmentName(Holder<net.minecraft.world.item.enchantment.Enchantment> holder, int level) {
          if (!ENCHANTMENT_NAME.listed() || !ENCHANTMENT_NAME.active()) return null;
-@@ -562,7 +583,7 @@ public final class CoremodSitesGame1122 {
-         var legacyStack = Stacks1122.view(stack);
-         var item = legacyStack.getItem() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemFood f ? f : null;
-         int hunger = food.getNutrition();
--        float modifier = food.getNutrition() > 0 ? dev.modding.legacyconnector.host.Items.saturation(food) / (2.0F * food.getNutrition()) : 0.0F;
-+        float modifier = food.getNutrition() > 0 ? food.getSaturationModifier() / (2.0F * food.getNutrition()) : 0.0F;
-         eat(legacyconnector.v1_12_2.net.minecraft.util.FoodStats.mcc$of(data), data, item, legacyStack, legacyPlayer, hunger, modifier, original, data::eat);
-     }
- 

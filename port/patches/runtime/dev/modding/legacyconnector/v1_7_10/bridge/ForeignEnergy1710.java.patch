@@ -9,13 +9,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ForeignEnergy1710.java b
  import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
  import legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection;
  import net.minecraft.core.Direction;
-@@ -59,154 +60,132 @@ public final class ForeignEnergy1710 {
-         if (early.sink != null) return side != null && !early.accepts(tile, from) ? null : new EarlyEuStorage(tile, from, early);
-         EarlyMj earlyMj = EARLY_MJ.get(tile.getClass());
-         if (earlyMj.receptor != null) return new EarlyMjStorage(tile, from, earlyMj);
--        if (early.storage != null && dev.modding.legacyconnector.v1_6_4.bridge.Mc125Host.active()) return new EarlyEuMeter(tile, early);
-         return null;
-     }
+@@ -65,148 +66,127 @@ public final class ForeignEnergy1710 {
  
      // ------------------------------------------------------------------ IC2 electric items
  
@@ -239,104 +233,4 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ForeignEnergy1710.java b
 +            return !stack.isEmpty() && LegacyConfig.fePerEuIn() > 0;
          }
      }
- 
-@@ -248,11 +227,35 @@ public final class ForeignEnergy1710 {
-         Method draw;
-         Method emits;
-         Method sourceTier;
-+        Method stored;
-+        Method capacity;
-+        java.lang.reflect.Field buffer;
-+        java.lang.reflect.Field limit;
- 
-         static Eu of(Class<?> type) {
-             Eu e = new Eu();
-             e.sink = named(type, "ic2.api.energy.tile.IEnergySink");
-             e.source = named(type, "ic2.api.energy.tile.IEnergySource");
-+            if (e.sink != null || e.source != null) {
-+                Class<?> storage = named(type, "ic2.api.tile.IEnergyStorage");
-+                if (storage != null) {
-+                    e.stored = method(storage, "getStored");
-+                    e.capacity = method(storage, "getCapacity");
-+                } else {
-+                    // IC2 machines and generators expose public buffers, not IEnergyStorage.
-+                    // Demand and offered energy are transfer limits, not the buffer contents.
-+                    try {
-+                        var buffer = type.getField(e.sink != null ? "energy" : "storage");
-+                        var limit = type.getField(e.sink != null ? "maxEnergy" : "maxStorage");
-+                        if (buffer.getType() == double.class && (limit.getType() == int.class || limit.getType() == short.class)) {
-+                            e.buffer = buffer;
-+                            e.limit = limit;
-+                        }
-+                    } catch (NoSuchFieldException | LinkageError ignored) {
-+                        // The energy net interfaces alone do not guarantee a meter.
-+                    }
-+                }
-+            }
-             if (e.sink != null) {
-                 e.demanded = method(e.sink, "getDemandedEnergy");
-                 e.inject = method(e.sink, "injectEnergy", ForgeDirection.class, double.class, double.class);
-@@ -270,6 +273,15 @@ public final class ForeignEnergy1710 {
-             return e;
-         }
- 
-+        int meter(Method getter, java.lang.reflect.Field field, TileEntity tile, int fallback) {
-+            if (field == null) return readInt(getter, tile, fallback);
-+            try {
-+                return (int) field.getDouble(tile);
-+            } catch (IllegalAccessException e) {
-+                return fallback;
-+            }
-+        }
-+
-         boolean connects(TileEntity tile, ForgeDirection from) {
-             return accepts(tile, from) || emits(tile, from);
-         }
-@@ -300,7 +312,7 @@ public final class ForeignEnergy1710 {
-             }
-         }
- 
--        int tier(Method m, TileEntity tile, int fallback) {
-+        int readInt(Method m, TileEntity tile, int fallback) {
-             if (m == null) return fallback;
-             try {
-                 return ((Number) m.invoke(tile)).intValue();
-@@ -315,11 +327,12 @@ public final class ForeignEnergy1710 {
-         public int receiveEnergy(int amount, boolean simulate) {
-             int rate = LegacyConfig.fePerEuIn();
-             if (rate <= 0 || !eu.accepts(tile, from)) return 0;
--            double offer = EnergyRates.euToInject(amount, rate, eu.demand(tile), eu.tier(eu.sinkTier, tile, 1));
-+            int tier = eu.readInt(eu.sinkTier, tile, 1);
-+            double offer = EnergyRates.euToInject(amount, rate, eu.demand(tile), tier);
-             if (offer <= 0) return 0;
-             if (simulate) return EnergyRates.feFromUnits(offer, rate);
-             try {
--                double leftover = ((Number) eu.inject.invoke(tile, from, offer, EnergyRates.packetLimit(eu.tier(eu.sinkTier, tile, 1)))).doubleValue();
-+                double leftover = ((Number) eu.inject.invoke(tile, from, offer, EnergyRates.packetLimit(tier))).doubleValue();
-                 return EnergyRates.feFromUnits(Math.max(0, offer - leftover), rate);
-             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-                 return 0;
-@@ -332,7 +345,7 @@ public final class ForeignEnergy1710 {
-             if (rate <= 0 || !eu.emits(tile, from)) return 0;
-             try {
-                 double offered = ((Number) eu.offered.invoke(tile)).doubleValue();
--                double take = Math.min(Math.min((double) EnergyRates.unitsFromFe(amount, rate), Math.floor(offered)), EnergyRates.packetLimit(eu.tier(eu.sourceTier, tile, 1)));
-+                double take = Math.min(Math.min((double) EnergyRates.unitsFromFe(amount, rate), Math.floor(offered)), EnergyRates.packetLimit(eu.readInt(eu.sourceTier, tile, 1)));
-                 if (take < 1) return 0;
-                 if (!simulate) eu.draw.invoke(tile, take);
-                 return EnergyRates.feFromUnits(take, rate);
-@@ -343,11 +356,13 @@ public final class ForeignEnergy1710 {
- 
-         @Override
-         public int getEnergyStored() {
--            return 0;
-+            return EnergyRates.feFromUnits(eu.meter(eu.stored, eu.buffer, tile, 0), LegacyConfig.fePerEu());
-         }
- 
-         @Override
-         public int getMaxEnergyStored() {
-+            int capacity = eu.meter(eu.capacity, eu.limit, tile, -1);
-+            if (capacity >= 0) return EnergyRates.feFromUnits(capacity, LegacyConfig.fePerEu());
-             return eu.sink == null ? 0 : EnergyRates.feFromUnits(eu.demand(tile), LegacyConfig.fePerEu());
-         }
  

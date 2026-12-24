@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/worldgen/RegionChunks.java b/dev/modding/legacyconnector/core/worldgen/RegionChunks.java
 --- a/dev/modding/legacyconnector/core/worldgen/RegionChunks.java
 +++ b/dev/modding/legacyconnector/core/worldgen/RegionChunks.java
-@@ -1,17 +1,10 @@
+@@ -1,8 +1,7 @@
  package dev.modding.legacyconnector.core.worldgen;
  
 -import net.minecraft.server.level.GenerationChunkHolder;
@@ -11,16 +11,7 @@ diff --git a/dev/modding/legacyconnector/core/worldgen/RegionChunks.java b/dev/m
  
  /**
   * Whether a generation region can serve a chunk without throwing.
-- *
-- * <p>{@code WorldGenRegion.hasChunk} only checks the distance from the region's center. {@code getChunk} also needs the neighbour to have
-- * reached the status the current step depends on, and when it has not, it builds a full crash report before it throws. A crash report reads
-- * the machine's hardware (on Linux it starts {@code lspci} and {@code lshw}), which takes from a fraction of a second to several seconds. A
-- * legacy generator that read such a neighbour on every attempt held the server thread for seconds at a time. This check matches the one
-- * {@code getChunk} makes, so callers treat such a chunk as not loaded, the way legacy generators saw a chunk that did not exist yet.
-  */
- public final class RegionChunks {
-     private RegionChunks() {}
-@@ -22,13 +15,7 @@ public final class RegionChunks {
+@@ -22,13 +21,7 @@ public final class RegionChunks {
          if (!(level instanceof WorldGenRegion region)) return level.hasChunk(cx, cz);
          if (!region.hasChunk(cx, cz)) return false;
          try {

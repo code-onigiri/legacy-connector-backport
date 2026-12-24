@@ -1,12 +1,9 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesSprite.java b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesSprite.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesSprite.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesSprite.java
-@@ -146,15 +146,35 @@ public final class CoremodSitesSprite {
-         return frames > 1 ? after : null; // one frame: nothing to animate (1.7.10 likewise)
-     }
+@@ -148,13 +148,33 @@ public final class CoremodSitesSprite {
  
--    /** 1.7.10's animation section of a loaded sprite: the modern section's frames as an explicit list (strip index, time), null without animation. */
-+    /** 1.7.10's animation section of a loaded sprite: reconstructed from 1.20.1's {@code SpriteContents.animatedTexture}, null without animation. */
+     /** 1.7.10's animation section of a loaded sprite: the modern section's frames as an explicit list (strip index, time), null without animation. */
      private static AnimationMetadataSection legacyAnimation(net.minecraft.client.renderer.texture.SpriteContents contents, int w, int h, int frames) {
 -        var section = contents.metadata().getSection(net.minecraft.client.resources.metadata.animation.AnimationMetadataSection.SERIALIZER).orElse(null);
 -        if (section == null) return null;

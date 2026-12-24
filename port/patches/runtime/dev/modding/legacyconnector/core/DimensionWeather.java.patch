@@ -28,12 +28,3 @@ diff --git a/dev/modding/legacyconnector/core/DimensionWeather.java b/dev/moddin
          DimensionWeather weather = new DimensionWeather();
          weather.raining = tag.getBoolean("raining");
          weather.thundering = tag.getBoolean("thundering");
-@@ -98,7 +98,7 @@ public final class DimensionWeather extends SavedData {
-     }
- 
-     @Override
--    public CompoundTag save(CompoundTag tag) { HolderLookup.Provider registries = dev.modding.legacyconnector.host.Registries.current();
-+    public CompoundTag save(CompoundTag tag) {
-         tag.putBoolean("raining", raining);
-         tag.putBoolean("thundering", thundering);
-         tag.putInt("rainTime", rainTime);

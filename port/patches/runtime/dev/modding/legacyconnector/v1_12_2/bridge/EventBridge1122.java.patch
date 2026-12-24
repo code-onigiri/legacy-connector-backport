@@ -1,42 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java
-@@ -64,20 +64,21 @@ public final class EventBridge1122 {
-         registered = true;
-         IEventBus bus = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
-         WrittenBookRepairCommand1122.register(bus);
--        bus.addListener((dev.modding.legacyconnector.host.event.ServerTickEvent.Pre e) -> {
--            if (wants(TickEvent.ServerTickEvent.class)) post(new TickEvent.ServerTickEvent(TickEvent.Phase.START));
-+        bus.addListener((net.minecraftforge.event.TickEvent.ServerTickEvent e) -> {
-+            if (wants(TickEvent.ServerTickEvent.class)) {
-+                post(new TickEvent.ServerTickEvent(e.phase == net.minecraftforge.event.TickEvent.Phase.START ? TickEvent.Phase.START : TickEvent.Phase.END));
-+            }
-         });
--        bus.addListener((dev.modding.legacyconnector.host.event.ServerTickEvent.Post e) -> {
--            if (wants(TickEvent.ServerTickEvent.class)) post(new TickEvent.ServerTickEvent(TickEvent.Phase.END));
--        });
--        bus.addListener((dev.modding.legacyconnector.host.event.LevelTickEvent.Pre e) -> worldTick(e.getLevel(), TickEvent.Phase.START));
--        bus.addListener((dev.modding.legacyconnector.host.event.LevelTickEvent.Post e) -> worldTick(e.getLevel(), TickEvent.Phase.END));
--        bus.addListener((dev.modding.legacyconnector.host.event.PlayerTickEvent.Pre e) -> playerTick(e.getEntity(), TickEvent.Phase.START));
--        bus.addListener((dev.modding.legacyconnector.host.event.PlayerTickEvent.Post e) -> {
--            // EntityPlayerMP.onUpdate told the open container's listeners about changed slots (mods keep client-side counters from it)
--            if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp)
--                dev.modding.legacyconnector.v1_12_2.gui.ModernContainer1122.mcc$tickListeners(sp.containerMenu);
--            playerTick(e.getEntity(), TickEvent.Phase.END);
-+        bus.addListener((net.minecraftforge.event.TickEvent.LevelTickEvent e) ->
-+                worldTick(e.level, e.phase == net.minecraftforge.event.TickEvent.Phase.START ? TickEvent.Phase.START : TickEvent.Phase.END));
-+        bus.addListener((net.minecraftforge.event.TickEvent.PlayerTickEvent e) -> {
-+            if (e.phase == net.minecraftforge.event.TickEvent.Phase.START) {
-+                playerTick(e.player, TickEvent.Phase.START);
-+            } else {
-+                if (e.player instanceof net.minecraft.server.level.ServerPlayer sp)
-+                    dev.modding.legacyconnector.v1_12_2.gui.ModernContainer1122.mcc$tickListeners(sp.containerMenu);
-+                playerTick(e.player, TickEvent.Phase.END);
-+            }
-         });
- 
-         // FML posted the connection event just before the login event
-@@ -86,14 +87,14 @@ public final class EventBridge1122 {
+@@ -86,14 +86,14 @@ public final class EventBridge1122 {
              if (!(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) || sp.connection == null
                      || !(player(sp) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP mp)) return;
              post(new FMLNetworkEvent.ServerConnectionFromClientEvent(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP.mcc$get$connection(mp),
@@ -53,33 +18,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/d
          });
          bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
              if (wants(PlayerEvent.PlayerLoggedInEvent.class) && player(e.getEntity()) != null) post(new PlayerEvent.PlayerLoggedInEvent(player(e.getEntity())));
-@@ -112,7 +113,10 @@ public final class EventBridge1122 {
-         });
-         bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.ItemCraftedEvent e) -> {
-             if (wants(PlayerEvent.ItemCraftedEvent.class) && player(e.getEntity()) != null) {
--                post(new PlayerEvent.ItemCraftedEvent(player(e.getEntity()), Stacks1122.fromModern(e.getCrafting()), null));
-+                var matrix = e.getInventory() instanceof net.minecraft.world.inventory.CraftingContainer grid
-+                        ? dev.modding.legacyconnector.v1_12_2.adapter.LegacyRecipes1122.craftMatrix(grid)
-+                        : new dev.modding.legacyconnector.v1_12_2.gui.ModernInventory1122(e.getInventory());
-+                post(new PlayerEvent.ItemCraftedEvent(player(e.getEntity()), Stacks1122.fromModern(e.getCrafting()), matrix));
-             }
-         });
-         bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.ItemSmeltedEvent e) -> {
-@@ -246,9 +250,10 @@ public final class EventBridge1122 {
-                 : legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND;
-     }
- 
--    private static dev.modding.legacyconnector.host.TriState tri(Event.Result r) {
--        return r == Event.Result.ALLOW ? dev.modding.legacyconnector.host.TriState.TRUE
--                : r == Event.Result.DENY ? dev.modding.legacyconnector.host.TriState.FALSE : dev.modding.legacyconnector.host.TriState.DEFAULT;
-+    private static net.minecraftforge.eventbus.api.Event.Result tri(Event.Result r) {
-+        return r == Event.Result.ALLOW ? net.minecraftforge.eventbus.api.Event.Result.ALLOW
-+                : r == Event.Result.DENY ? net.minecraftforge.eventbus.api.Event.Result.DENY
-+                : net.minecraftforge.eventbus.api.Event.Result.DEFAULT;
-     }
- 
-     private static net.minecraft.world.InteractionResult result(legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult r) {
-@@ -257,49 +262,34 @@ public final class EventBridge1122 {
+@@ -257,49 +257,34 @@ public final class EventBridge1122 {
      }
  
      private static void registerLiving(IEventBus bus) {
@@ -146,37 +85,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/d
          bus.addListener((net.minecraftforge.event.entity.living.LivingDeathEvent e) -> {
              if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingDeathEvent.class)) return;
              var entity = living(e.getEntity());
-@@ -376,6 +366,7 @@ public final class EventBridge1122 {
-             if (player == null) return;
-             var at = e.getPosition().map(EventBridge1122::pos).orElse(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.ORIGIN);
-             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed(player, StatesBridge1122.toLegacy(e.getState()), e.getOriginalSpeed(), at);
-+            event.setNewSpeed(e.getNewSpeed());
-             if (post(event)) e.setCanceled(true);
-             else e.setNewSpeed(event.getNewSpeed());
-         });
-@@ -411,8 +402,8 @@ public final class EventBridge1122 {
-                 e.setCancellationResult(result(event.getCancellationResult()));
-                 return;
-             }
--            e.setUseBlock(tri(event.getUseBlock()).result());
--            e.setUseItem(tri(event.getUseItem()).result());
-+            e.setUseBlock(tri(event.getUseBlock()));
-+            e.setUseItem(tri(event.getUseItem()));
-         });
-         bus.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem e) -> {
-             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem.class)) return;
-@@ -435,8 +426,8 @@ public final class EventBridge1122 {
-                 e.setCanceled(true);
-                 return;
-             }
--            e.setUseBlock(tri(event.getUseBlock()).result());
--            e.setUseItem(tri(event.getUseItem()).result());
-+            e.setUseBlock(tri(event.getUseBlock()));
-+            e.setUseItem(tri(event.getUseItem()));
-         });
-         bus.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
-             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract.class)) return;
-@@ -484,48 +475,30 @@ public final class EventBridge1122 {
+@@ -484,48 +469,30 @@ public final class EventBridge1122 {
                      legacyState, player(e.getPlayer()));
              if (post(event)) e.setCanceled(true);
          });
@@ -245,7 +154,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/d
      }
  
      private static int dimension(net.minecraft.server.MinecraftServer server, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> key) {
-@@ -694,13 +667,12 @@ public final class EventBridge1122 {
+@@ -694,13 +661,12 @@ public final class EventBridge1122 {
              if (LOG.isInfoEnabled()) LOG.info("ItemTossEvent: canceled by a legacy handler={}", canceled);
              if (canceled) e.setCanceled(true);
          });

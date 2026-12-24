@@ -1,15 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java
-@@ -126,7 +126,7 @@ public final class CoremodSitesWorld {
-                 Boolean loses = losesAir(entity);
-                 if (loses == null) return;
-                 if (!loses) e.setCanBreathe(true);
--                else if (!entity.canBreatheUnderwater() && !entity.hasEffect(dev.modding.legacyconnector.host.Holders.effect(net.minecraft.world.effect.MobEffects.WATER_BREATHING).value())
-+                else if (!entity.canBreatheUnderwater() && !entity.hasEffect(net.minecraft.world.effect.MobEffects.WATER_BREATHING)
-                         && !(entity instanceof net.minecraft.world.entity.player.Player p && p.getAbilities().invulnerable)) e.setCanBreathe(false);
-             });
-         }
 @@ -232,6 +232,15 @@ public final class CoremodSitesWorld {
          return r instanceof Number n ? total + (n.intValue() - points) : total;
      }
@@ -35,24 +26,6 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java b
          var source = e.getSource();
          if (!(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker || !(attacker.level() instanceof ServerLevel sl)) return;
          var holder = sl.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-@@ -510,7 +519,7 @@ public final class CoremodSitesWorld {
-         int hooked = enchantLevel(FIRE_ASPECT, attacker, level);
-         if (hooked == level) return;
-         LivingEntity target = e.getEntity();
--        if (hooked > level) target.setSecondsOnFire(net.minecraft.util.Mth.floor(hooked * 4));
-+        if (hooked > level) target.setSecondsOnFire(hooked * 4);
-         else target.setRemainingFireTicks(Math.min(target.getRemainingFireTicks(), hooked * 80));
-     }
- 
-@@ -630,7 +639,7 @@ public final class CoremodSitesWorld {
-         var fp = sl.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-                 .get(dev.modding.legacyconnector.host.EnchantmentKeys.FIRE_PROTECTION).orElse(null);
-         Object legacy = EntityBridge.wrap(entity);
--        if (fp == null || legacy == null) return factor;
-+        if (legacy == null) return factor;
-         int level = 0;
-         for (net.minecraft.world.item.ItemStack armor : entity.getArmorSlots()) level = Math.max(level, armor.getEnchantmentLevel(fp.value()));
-         if (!(FIRE_PROTECTION.modify(0, level, legacy) instanceof Number n) || n.intValue() == level) return factor;
 @@ -683,11 +692,11 @@ public final class CoremodSitesWorld {
          boolean dark = net.minecraft.world.entity.monster.Monster.isDarkEnoughToSpawn(sl, pos, mob.random);
          if (!(SPAWN_LIGHT.modify(0, dark, legacy) instanceof Boolean hooked) || hooked == dark) return;
@@ -67,29 +40,3 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java b
          }
      }
  
-@@ -912,19 +921,18 @@ public final class CoremodSitesWorld {
-         if (!ARMOR_PIECE.active() || !(entity.level() instanceof ServerLevel sl) || !ownThread(sl)) return value;
-         double delta = 0;
-         for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
--            if (!slot.isArmor()) continue;
-+            if (slot.getType() != net.minecraft.world.entity.EquipmentSlot.Type.ARMOR) continue;
-             var stack = entity.getItemBySlot(slot);
-             if (stack.isEmpty()) continue;
-             var legacy = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack);
-             if (!(legacy.getItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor)) continue;
-             Object[] a = ARMOR_PIECE.answer(legacy);
-             if (a == null || !(a[0] instanceof Number n)) continue;
--            double[] own = {0};
--            dev.modding.legacyconnector.host.Modifiers.forEach(stack, slot, (attribute, modifier) -> {
--                if (attribute.is(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR))
--                        && modifier.getOperation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION) own[0] += modifier.getAmount();
--            });
--            delta += n.intValue() - own[0];
-+            double own = 0;
-+            for (var modifier : stack.getAttributeModifiers(slot).get(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)) {
-+                if (modifier.getOperation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION) own += modifier.getAmount();
-+            }
-+            delta += n.intValue() - own;
-         }
-         return delta == 0 ? value : Math.max(0, (int) Math.floor(value + delta));
-     }

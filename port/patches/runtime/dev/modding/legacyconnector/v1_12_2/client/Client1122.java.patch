@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Client1122.java b/dev/mo
  import dev.modding.legacyconnector.core.LegacyMods;
  import dev.modding.legacyconnector.core.pack.GeneratedPack;
  import dev.modding.legacyconnector.v1_12_2.bridge.TileEntityBridge1122;
-@@ -79,11 +79,11 @@ public final class Client1122 {
+@@ -79,7 +79,7 @@ public final class Client1122 {
              }
              Sprites1122.contribute(out);
          });
@@ -19,11 +19,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Client1122.java b/dev/mo
              if (!e.getAtlas().location().equals(TextureAtlas.LOCATION_BLOCKS) || !present()) return;
              TextureMap.mcc$blocks().mcc$synchronize();
              try {
--                MinecraftForge.EVENT_BUS.post(new TextureStitchEvent.Post(TextureMap.mcc$blocks()));
-+                MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.TextureStitchEvent.Post(TextureMap.mcc$blocks()));
-             } catch (RuntimeException | LinkageError ex) {
-                 RenderErrors1122.report("posting TextureStitchEvent.Post", ex);
-             } finally {
 @@ -142,7 +142,7 @@ public final class Client1122 {
          modBus.addListener(Client1122::onModifyBaking);
          // the models of states beyond the metadata are blockstate variants baked on their own (rotation with uvlock)
@@ -67,11 +62,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Client1122.java b/dev/mo
          LegacyParticles1122.register();
          ParticleDraw1122.install();
          ScreenEvents1122.register();
-@@ -200,24 +200,28 @@ public final class Client1122 {
-     }
- 
-     /** ModelBakeEvent: mods look up and replace baked models by legacy location. */
-+    @SuppressWarnings({"unchecked", "rawtypes"})
+@@ -203,21 +203,24 @@ public final class Client1122 {
      private static void onModifyBaking(net.minecraftforge.client.event.ModelEvent.ModifyBakingResult event) {
          if (!present()) return;
          Models1122.invalidate();
@@ -102,7 +93,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Client1122.java b/dev/mo
          var meshesBefore = DynamicItemMeshes1122.registered();
          try {
              MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ModelBakeEvent(
-@@ -229,22 +233,22 @@ public final class Client1122 {
+@@ -229,22 +232,22 @@ public final class Client1122 {
          CustomModels1122.setBaking(null);
          Sprites1122.setBaking(null);
          try {

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/RenderContext.java b/dev/modding/legacyconnector/v1_7_10/client/RenderContext.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/RenderContext.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/RenderContext.java
-@@ -97,9 +97,13 @@ public final class RenderContext {
+@@ -97,6 +97,10 @@ public final class RenderContext {
          public VertexConsumer setNormal(float x, float y, float z) {
              return this;
          }
@@ -11,73 +11,8 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/RenderContext.java b/dev
 +        }
      };
  
--    private static final ResourceLocation UNKNOWN_TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
-+    private static final ResourceLocation UNKNOWN_TEXTURE = new ResourceLocation("minecraft", "textures/misc/unknown_pack.png");
-     private static final int GL_MODELVIEW = 5888, GL_PROJECTION = 5889, GL_TEXTURE = 5890;
- 
-     /** Everything a legacy renderer can change, for one thread. */
-@@ -209,6 +213,8 @@ public final class RenderContext {
-         org.joml.Matrix4f projection;
-         final Deque<org.joml.Matrix4f> projectionStack = new ArrayDeque<>();
-         org.joml.Matrix4f savedProjection;
-+        Frame cameraFrame;
-+        Frame cclFrame;
-         com.mojang.blaze3d.vertex.VertexSorting savedSorting;
-         org.joml.Matrix4f savedModelView;
-         PoseStack.Pose foldedPose;
-@@ -255,7 +261,7 @@ public final class RenderContext {
-      */
-     /** {@code -Dlegacyconnector.itemLock=false} turns off the lock {@link #beginItem} forces (measurement A/B for #293). */
-     private static final boolean ITEM_LOCK = !"false".equals(Flags.ITEM_LOCK.get());
--    private static final boolean RENDER_LOCK =Flags.RENDER_LOCK.on();
-+    private static final boolean RENDER_LOCK = Flags.RENDER_LOCK.on();
-     /** Fair when the render thread takes it too: chunk threads re-taking it back to back must not starve the frame. */
-     private static final java.util.concurrent.locks.ReentrantLock CAPTURE_LOCK = new java.util.concurrent.locks.ReentrantLock(true);
-     /**
-@@ -385,6 +391,14 @@ public final class RenderContext {
-         return lockRender(false);
-     }
- 
-+    /** CCL shares a static model and pipeline with chunk captures. Protect setup through draw, not just individual vertices. */
-+    public static void holdCCLState() {
-+        State s = st();
-+        if (s.frames.isEmpty() || CAPTURE_LOCK.isHeldByCurrentThread()) return;
-+        CAPTURE_LOCK.lock();
-+        s.cclFrame = s.frames.getLast();
-+    }
-+
-     private static boolean lockRender(boolean force) {
-         if (!RENDER_LOCK && !force) return false;
-         CAPTURE_LOCK.lock();
-@@ -482,6 +496,7 @@ public final class RenderContext {
-         State s = st();
-         Frame f = s.frames.pop();
-         GuiMatrices guiMatrices = f.isolated ? s.guiMatrices.pop() : null;
-+        if (s.cameraFrame == f) s.cameraFrame = null;
-         try {
-             try {
-                 if (s.frames.isEmpty()) {
-@@ -552,6 +567,10 @@ public final class RenderContext {
-                     if (f.gui != null) f.gui.setColor(1, 1, 1, 1);
-                     resetColor(s);
-                 } finally {
-+                    if (s.cclFrame == f) {
-+                        s.cclFrame = null;
-+                        CAPTURE_LOCK.unlock();
-+                    }
-                     if (f.locked) CAPTURE_LOCK.unlock();
-                 }
-             }
-@@ -915,6 +934,8 @@ public final class RenderContext {
-         st.texture = rl;
-         st.sheet = null;
-         if(st.capture!=null)return;
-+        // mods bind textures while they load (Mantle's font), before the game has made its texture manager
-+        if (Minecraft.getInstance().getTextureManager() == null) return;
-         RenderSystem.setShaderTexture(0, rl);
-     }
- 
-@@ -1347,7 +1368,7 @@ public final class RenderContext {
+     private static final ResourceLocation UNKNOWN_TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
+@@ -1347,7 +1351,7 @@ public final class RenderContext {
          if (shaderLightsMissing) return null;
          try {
              if (shaderLights == null) {
@@ -86,12 +21,3 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/RenderContext.java b/dev
                  f.setAccessible(true);
                  shaderLights = f;
              }
-@@ -2201,7 +2222,7 @@ public final class RenderContext {
-         return true;
-     }
- 
--    private static final ResourceLocation WHITE_TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
-+    private static final ResourceLocation WHITE_TEXTURE = new ResourceLocation("minecraft", "textures/misc/white.png");
- 
-     /** Entity-style buffer for the bound texture, used by legacy models. */
-     public static VertexConsumer modelBuffer() {

@@ -1,15 +1,6 @@
 diff --git a/dev/modding/legacyconnector/core/worldgen/InPlaceStructureGuard.java b/dev/modding/legacyconnector/core/worldgen/InPlaceStructureGuard.java
 --- a/dev/modding/legacyconnector/core/worldgen/InPlaceStructureGuard.java
 +++ b/dev/modding/legacyconnector/core/worldgen/InPlaceStructureGuard.java
-@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.Blocks;
- import net.minecraft.world.level.block.state.BlockState;
- import net.minecraft.world.level.chunk.ChunkAccess;
- import net.minecraft.world.level.chunk.ProtoChunk;
--
-+import net.minecraft.world.level.chunk.ChunkStatus;
- import net.minecraft.world.level.levelgen.structure.BoundingBox;
- import net.minecraft.world.level.levelgen.structure.StructurePiece;
- import net.minecraft.world.level.levelgen.structure.StructureStart;
 @@ -197,7 +197,7 @@ public final class InPlaceStructureGuard {
                  CompoundTag be = null;
                  if (prev.hasBlockEntity()) {

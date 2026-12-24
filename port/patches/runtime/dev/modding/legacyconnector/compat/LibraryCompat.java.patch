@@ -1,25 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/LibraryCompat.java b/dev/modding/legacyconnector/compat/LibraryCompat.java
 --- a/dev/modding/legacyconnector/compat/LibraryCompat.java
 +++ b/dev/modding/legacyconnector/compat/LibraryCompat.java
-@@ -1,61 +1,16 @@
- package dev.modding.legacyconnector.compat;
- 
- import net.minecraftforge.eventbus.api.IEventBus;
--import net.minecraftforge.fml.loading.FMLEnvironment;
--
--
--
--import dev.modding.legacyconnector.compat.forestry.ForestryRecipes;
--
--import dev.modding.legacyconnector.core.pack.GeneratedPack;
- 
- /**
-- * Wiring of the library bridges that live under compat/ (a legacy library's API on its modern replacement): their generated pack parts,
-- * capabilities and client hooks. Called once from the mod constructor; each bridge checks itself whether it runs.
-+ * Wiring of optional library bridges that live under {@code compat/}.
-+ * On Forge 1.20.1 all external mod integrations are optional and self-guarded.
-  */
- public final class LibraryCompat {
+@@ -17,45 +17,7 @@ public final class LibraryCompat {
      private LibraryCompat() {}
  
      public static void init(IEventBus modBus) {

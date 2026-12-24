@@ -1,24 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/CoremodSitesR8C1122.java b/dev/modding/legacyconnector/v1_12_2/client/CoremodSitesR8C1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/CoremodSitesR8C1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/CoremodSitesR8C1122.java
-@@ -12,7 +12,7 @@ import net.minecraft.client.Screenshot;
- import net.minecraft.client.gui.GuiGraphics;
- import net.minecraft.client.gui.components.EditBox;
- import net.minecraft.client.gui.screens.Screen;
--
-+import net.minecraft.client.gui.screens.controls.KeyBindsScreen;
- import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSites;
- import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSites.Site;
- import dev.modding.legacyconnector.v1_7_10.client.LegacyKeys;
-@@ -86,7 +86,7 @@ public final class CoremodSitesR8C1122 {
- 
-     /** The controls screen ignores keys for 20 ms after a key binding was chosen (1.12's GuiControls check). */
-     private static boolean keyBindingJustSet(Minecraft mc) {
--        return mc.screen instanceof net.minecraft.client.gui.screens.controls.KeyBindsScreen s && s.lastKeySelection > Util.getMillis() - 20L;
-+        return mc.screen instanceof KeyBindsScreen s && s.lastKeySelection > Util.getMillis() - 20L;
-     }
- 
-     /** Fires the hooks with the key as the LWJGL 2 keyboard event (a press); true when they changed the narrator setting. */
 @@ -142,11 +142,9 @@ public final class CoremodSitesR8C1122 {
              boolean narratorChanged = DISPATCH_KEYS.listed() && DISPATCH_KEYS.active() && fireWatchingNarrator(mc);
              if (handled || narratorChanged || key != 48 || !Screen.hasControlDown()) return;

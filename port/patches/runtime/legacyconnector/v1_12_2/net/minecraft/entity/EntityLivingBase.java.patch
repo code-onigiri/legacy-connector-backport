@@ -68,36 +68,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java 
      }
  
      public final void mcc$jump() {
-@@ -828,7 +830,8 @@ public abstract class EntityLivingBase extends Entity {
-     }
- 
-     protected float getWaterSlowDown() {
--        return 0.8F;
-+        var hook = dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesMore1122.WATER_DRAG;
-+        return hook.active() ? (float) hook.modify(0, 0.8F, this) : 0.8F;
-     }
- 
-     public boolean attackEntityAsMob(Entity target) {
-@@ -892,8 +895,17 @@ public abstract class EntityLivingBase extends Entity {
-             var map = new legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AttributeMap();
-             map.mcc$bind(this::mcc$living);
-             mcc$attributeMap = map;
-+            if (dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesMore1122.ATTRIBUTE_VALUE.active()) {
-+                // Bind existing native attributes without reapplying legacy constructor defaults.
-+                for (var attribute : SharedMonsterAttributes.mcc$vanilla) map.getAttributeInstance(attribute);
-+                if (this instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer) {
-+                    map.getAttributeInstance(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.REACH_DISTANCE);
-+                }
-+            }
-         }
--        return mcc$attributeMap;
-+        var hook = dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesMore1122.ENTITY_ATTRIBUTES;
-+        if (!hook.active()) return mcc$attributeMap;
-+        return (legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AbstractAttributeMap) hook.modify(0, mcc$attributeMap, this);
-     }
- 
-     public legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.IAttributeInstance getEntityAttribute(
-@@ -904,9 +916,10 @@ public abstract class EntityLivingBase extends Entity {
+@@ -904,9 +906,10 @@ public abstract class EntityLivingBase extends Entity {
      public EnumCreatureAttribute getCreatureAttribute() {
          LivingEntity l = mcc$living();
          if (l != null && !mcc$hosted()) {
@@ -111,16 +82,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java 
          }
          return EnumCreatureAttribute.UNDEFINED;
      }
-@@ -1484,7 +1497,7 @@ public abstract class EntityLivingBase extends Entity {
-         var l = mcc$living();
-         if (l == null) return 6;
-         if (net.minecraft.world.effect.MobEffectUtil.hasDigSpeed(l)) return 6 - (1 + net.minecraft.world.effect.MobEffectUtil.getDigSpeedAmplification(l));
--        var fatigue = l.getEffect(dev.modding.legacyconnector.host.Holders.effect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN).value());
-+        var fatigue = l.getEffect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN);
-         return fatigue != null ? 6 + (1 + fatigue.getAmplifier()) * 2 : 6;
-     }
- 
-@@ -1599,7 +1612,7 @@ public abstract class EntityLivingBase extends Entity {
+@@ -1599,7 +1602,7 @@ public abstract class EntityLivingBase extends Entity {
          var l = mcc$living();
          if (l == null || l.level().isClientSide()) return;
          if (stack != null && stack.getItem() == legacyconnector.v1_12_2.net.minecraft.init.Items.MILK_BUCKET) {
@@ -129,7 +91,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java 
          }
      }
  
-@@ -1697,7 +1710,7 @@ public abstract class EntityLivingBase extends Entity {
+@@ -1697,7 +1700,7 @@ public abstract class EntityLivingBase extends Entity {
          var l = mcc$living();
          if (l == null || stack == null || stack.isEmpty()) return;
          var modern = dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);

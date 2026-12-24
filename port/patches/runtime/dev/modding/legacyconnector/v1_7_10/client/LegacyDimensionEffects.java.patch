@@ -1,15 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacyDimensionEffects.java b/dev/modding/legacyconnector/v1_7_10/client/LegacyDimensionEffects.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/LegacyDimensionEffects.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/LegacyDimensionEffects.java
-@@ -133,7 +133,7 @@ public final class LegacyDimensionEffects extends DimensionSpecialEffects {
-         // asked every frame: the reflective override check is cached and a provider whose fog colour failed is not asked again (an exception per frame)
-         if (p == null || FAILED.contains(p.getClass().getName() + ":getFogColor") || !overridesCached(p, "getFogColor", float.class, float.class)) return fogColor.multiply(brightness * 0.94F + 0.06F, brightness * 0.94F + 0.06F, brightness * 0.91F + 0.09F);
-         try {
--            float partial = dev.modding.legacyconnector.host.DeltaTracker.of(Minecraft.getInstance()).getGameTimeDeltaPartialTick(false);
-+            float partial = net.minecraft.client.Minecraft.getInstance().getFrameTime();
-             var legacy = p.getFogColor(Minecraft.getInstance().level.getTimeOfDay(partial), partial);
-             if (legacy != null) return new Vec3(legacy.xCoord, legacy.yCoord, legacy.zCoord);
-         } catch (RuntimeException | LinkageError e) {
 @@ -171,7 +171,7 @@ public final class LegacyDimensionEffects extends DimensionSpecialEffects {
      }
  

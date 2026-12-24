@@ -22,12 +22,3 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/passive/AbstractHorse.
              return;
          }
          setHorseWatchableBoolean(4, saddled);
-@@ -401,7 +402,7 @@ public abstract class AbstractHorse extends EntityAnimal implements legacyconnec
- 
-     public double getHorseJumpStrength() {
-         var h = mcc$horse();
--        if (h != null) return h.getAttributeValue(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH).value());
-+        if (h != null) return h.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
-         var a = getEntityAttribute(JUMP_STRENGTH);
-         return a == null ? 0.7D : a.getAttributeValue();
-     }

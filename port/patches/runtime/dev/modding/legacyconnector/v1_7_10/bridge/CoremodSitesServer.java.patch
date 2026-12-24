@@ -1,15 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesServer.java b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesServer.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesServer.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesServer.java
-@@ -136,7 +136,6 @@ public final class CoremodSitesServer {
-             ran[0] = true;
-             if (frozenByHook) {
-                 frozenByHook = false;
--                dev.modding.legacyconnector.host.TickRate.of(server).setFrozen(false);
-             }
-             tick.accept(hasTime);
-         };
-@@ -185,18 +184,24 @@ public final class CoremodSitesServer {
+@@ -185,18 +185,24 @@ public final class CoremodSitesServer {
              net.minecraft.world.level.Level level) {
          ContainerWorkbench previous = CRAFTING.get();
          if (!WORKBENCH_INIT.active() || menu == null || player == null || level == null) return previous;

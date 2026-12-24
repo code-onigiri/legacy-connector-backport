@@ -1,15 +1,6 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/gui/GuiButtonLanguage.java b/legacyconnector/v1_12_2/net/minecraft/client/gui/GuiButtonLanguage.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/gui/GuiButtonLanguage.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/gui/GuiButtonLanguage.java
-@@ -5,7 +5,7 @@ import dev.modding.legacyconnector.v1_7_10.client.RenderContext;
- 
- /** The 20x20 globe button of the title screen that opens the language list (the modern language icon on a button face). */
- public class GuiButtonLanguage extends GuiButton {
--    private static final net.minecraft.resources.ResourceLocation ICON = net.minecraft.resources.ResourceLocation.withDefaultNamespace("icon/language");
-+    private static final net.minecraft.resources.ResourceLocation ICON = new net.minecraft.resources.ResourceLocation("minecraft", "icon/language");
- 
-     public GuiButtonLanguage(int buttonID, int xPos, int yPos) {
-         super(buttonID, xPos, yPos, 20, 20, "");
 @@ -17,6 +17,6 @@ public class GuiButtonLanguage extends GuiButton {
          hovered = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
          mcc$drawBackground(getHoverState(hovered), x, y, width, height);

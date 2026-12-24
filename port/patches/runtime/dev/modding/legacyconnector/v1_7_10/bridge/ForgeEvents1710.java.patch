@@ -55,12 +55,3 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ForgeEvents1710.java b/d
          });
  
          game.addListener((net.minecraftforge.event.entity.EntityStruckByLightningEvent e) -> {
-@@ -326,7 +329,7 @@ public final class ForgeEvents1710 {
-             list.add(entry);
-         }
-         var pos = e.getPos();
--        World world = e.getLevel() instanceof net.minecraft.world.level.LevelAccessor l ? World.mcc$wrap(l) : null;
-+        World world = World.mcc$wrap(e.getLevel());
-         var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.world.WorldEvent.PotentialSpawns(world, type, pos.getX(), pos.getY(), pos.getZ(), list);
-         if (forge().post(legacy)) {
-             e.setCanceled(true);

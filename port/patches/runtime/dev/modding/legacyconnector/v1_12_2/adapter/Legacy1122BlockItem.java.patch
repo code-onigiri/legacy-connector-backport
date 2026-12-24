@@ -1,15 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockItem.java b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockItem.java
 --- a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockItem.java
 +++ b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockItem.java
-@@ -259,7 +259,7 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem {
-     @Override
-     public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.Level lcLevel, java.util.List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) { dev.modding.legacyconnector.host.component.TooltipContext context = dev.modding.legacyconnector.host.component.TooltipContext.of(lcLevel);
-         super.appendHoverText(stack, context.level(), lines, flag);
--        if (cb().tooltip) cb().appendHoverText(stack, context, lines, flag);
-+        if (cb().tooltip) cb().appendHoverText(stack, lcLevel, lines, flag);
-     }
- 
-     @Override
 @@ -312,11 +312,11 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem {
  
      /** The enchanting table offers an enchantment as the item's canApplyAtEnchantingTable says, when the mod answers it itself. */

@@ -1,21 +1,8 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DispenserBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/DispenserBridge.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/DispenserBridge.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/DispenserBridge.java
-@@ -6,7 +6,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.Item;
- import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
- import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
- import legacyconnector.v1_7_10.net.minecraft.world.World;
--
-+import net.minecraft.core.BlockSource;
- import net.minecraft.core.dispenser.DispenseItemBehavior;
- import net.minecraft.world.level.block.DispenserBlock;
- 
-@@ -99,40 +99,40 @@ public final class DispenserBridge {
-     }
- 
-     /** The legacy view of the dispenser a behaviour runs for. */
--    private record Source(net.minecraft.core.BlockSource source) implements IBlockSource {
-+    private record Source(BlockSource source) implements IBlockSource {
+@@ -102,37 +102,37 @@ public final class DispenserBridge {
+     private record Source(net.minecraft.core.BlockSource source) implements IBlockSource {
          @Override
          public double getX() {
 -            return source.pos().getX() + 0.5D;

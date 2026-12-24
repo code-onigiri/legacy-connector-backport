@@ -1,24 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/entity/Effects1122.java b/dev/modding/legacyconnector/v1_12_2/entity/Effects1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/entity/Effects1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/entity/Effects1122.java
-@@ -30,7 +30,7 @@ public final class Effects1122 {
-         var name = potion.getRegistryName();
-         if ("minecraft".equals(name.getNamespace())) return;
-         try {
--            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Ids.modernModId(name.getNamespace()), Ids.normalizePath(name.getPath()).replace('/', '_'));
-+            ResourceLocation id = new ResourceLocation(Ids.modernModId(name.getNamespace()), Ids.normalizePath(name.getPath()).replace('/', '_'));
-             LegacyEffect effect = new LegacyEffect(potion);
-             if (effect.ownAttributes) listen();
-             for (var e : potion.getAttributeModifierMap().entrySet()) {
-@@ -45,7 +45,7 @@ public final class Effects1122 {
-                 effect.addAttributeModifier(attribute.value(), dev.modding.legacyconnector.host.Modifiers.uuid(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_" + mod.getID().toString().toLowerCase(java.util.Locale.ROOT))).toString(), mod.getAmount(), operation);
-             }
-             MobEffect registered = LegacyRegistrar.register(BuiltInRegistries.MOB_EFFECT, id, effect);
--            BuiltInRegistries.MOB_EFFECT.getHolder(net.minecraft.resources.ResourceKey.create(BuiltInRegistries.MOB_EFFECT.key(), BuiltInRegistries.MOB_EFFECT.getKey(registered))).ifPresent(h -> EFFECTS.put(potion, h));
-+            BuiltInRegistries.MOB_EFFECT.getResourceKey(registered).flatMap(BuiltInRegistries.MOB_EFFECT::getHolder).ifPresent(h -> EFFECTS.put(potion, h));
-         } catch (RuntimeException | LinkageError e) {
-             LoggerFactory.getLogger("LegacyConnector/Potions").warn("Potion {} could not become a modern effect: {}", name, e.toString());
-         }
 @@ -206,7 +206,7 @@ public final class Effects1122 {
          @Override
          public void addAttributeModifiers(net.minecraft.world.entity.LivingEntity lcEntity, net.minecraft.world.entity.ai.attributes.AttributeMap map, int amplifier) {

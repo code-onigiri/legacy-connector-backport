@@ -17,7 +17,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/StoredEnchantments1122.j
  
  
  /**
-@@ -20,12 +24,33 @@ public final class StoredEnchantments1122 {
+@@ -20,6 +24,30 @@ public final class StoredEnchantments1122 {
      private static final String ENCH = "ench";
      private StoredEnchantments1122() {}
  
@@ -47,15 +47,8 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/StoredEnchantments1122.j
 +
      private static ResourceLocation modernId(Enchantment enchantment) {
          if (enchantment == null || enchantment.getRegistryName() == null) return null;
--        var name = enchantment.getRegistryName();
--        if ("minecraft".equals(name.getNamespace()) && "sweeping".equals(name.getPath()))
--            return ResourceLocation.withDefaultNamespace("sweeping_edge");
--        return Enchantments1122.modernId(name);
-+        return Enchantments1122.modernId(enchantment.getRegistryName());
-     }
- 
-     private static Enchantment legacy(ResourceLocation id) {
-@@ -36,7 +61,27 @@ public final class StoredEnchantments1122 {
+         var name = enchantment.getRegistryName();
+@@ -36,7 +64,27 @@ public final class StoredEnchantments1122 {
          return null;
      }
  
@@ -84,7 +77,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/StoredEnchantments1122.j
      public static boolean toModern(CompoundTag tag, net.minecraft.world.item.ItemStack stack) {
          return toModern(tag, stack, KEY, dev.modding.legacyconnector.host.component.DataComponents.STORED_ENCHANTMENTS);
      }
-@@ -64,7 +109,7 @@ public final class StoredEnchantments1122 {
+@@ -64,7 +112,7 @@ public final class StoredEnchantments1122 {
      private static boolean toModern(CompoundTag tag, net.minecraft.world.item.ItemStack stack, String KEY,
              dev.modding.legacyconnector.host.component.DataComponentType<dev.modding.legacyconnector.host.component.ItemEnchantments> type) {
          if (tag == null || !tag.contains(KEY, 9)) return true;
@@ -93,7 +86,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/StoredEnchantments1122.j
          if (registry == null) return false; // the data-driven registry does not exist before a world or connection
          var old = dev.modding.legacyconnector.host.component.Components.getOrDefault(stack, type, dev.modding.legacyconnector.host.component.ItemEnchantments.EMPTY);
          var result = new dev.modding.legacyconnector.host.component.ItemEnchantments.Mutable(old);
-@@ -129,7 +174,7 @@ public final class StoredEnchantments1122 {
+@@ -129,7 +177,7 @@ public final class StoredEnchantments1122 {
                  nativeLevels.put(numeric, entry.getIntValue());
          }
          java.util.Set<Integer> emitted = new java.util.HashSet<>();

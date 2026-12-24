@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/GrassSeeds1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/GrassSeeds1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/GrassSeeds1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/GrassSeeds1710.java
-@@ -5,13 +5,12 @@ import java.util.List;
+@@ -5,8 +5,9 @@ import java.util.List;
  import java.util.concurrent.ThreadLocalRandom;
  import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
  import net.minecraft.world.entity.item.ItemEntity;
@@ -11,14 +11,8 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/GrassSeeds1710.java b/de
 +import net.minecraftforge.event.level.BlockEvent;
  
  /**
-- * Forge 1.7.10's grass seed list ({@code MinecraftForge.addGrassSeed}): broken tall grass dropped, one time in eight, a seed picked by
-- * weight from the list, which starts with wheat seeds of weight 10. The modern short grass and fern keep their own wheat seed loot;
-- * the mods' seeds (Witchery's crops, ...) are rolled alongside with their share of the list's weight, through the block drops event.
-+ * Forge 1.7.10's grass seed list ({@code MinecraftForge.addGrassSeed}).
-  */
- public final class GrassSeeds1710 {
-     private static final int WHEAT_WEIGHT = 10;
-@@ -28,14 +27,17 @@ public final class GrassSeeds1710 {
+  * Forge 1.7.10's grass seed list ({@code MinecraftForge.addGrassSeed}): broken tall grass dropped, one time in eight, a seed picked by
+@@ -28,14 +29,17 @@ public final class GrassSeeds1710 {
          SEEDS.add(new Seed(seed.copy(), weight));
          if (!listening) {
              listening = true;
@@ -40,16 +34,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/GrassSeeds1710.java b/de
          var random = ThreadLocalRandom.current();
          if (random.nextInt(8) != 0) return;
          ItemStack picked = null;
-@@ -43,7 +45,7 @@ public final class GrassSeeds1710 {
-             int total = WHEAT_WEIGHT;
-             for (Seed s : SEEDS) total += s.weight();
-             int roll = random.nextInt(total) - WHEAT_WEIGHT;
--            if (roll < 0) return; // wheat seeds: the modern loot table's own roll
-+            if (roll < 0) return;
-             for (Seed s : SEEDS) {
-                 roll -= s.weight();
-                 if (roll < 0) {
-@@ -56,6 +58,6 @@ public final class GrassSeeds1710 {
+@@ -56,6 +60,6 @@ public final class GrassSeeds1710 {
          var modern = ItemBridge.toModern(picked.getItem(), Math.max(1, ItemStack.mcc$get$stackSize(picked)), picked.getItemDamage());
          if (modern.isEmpty()) return;
          var pos = event.getPos();

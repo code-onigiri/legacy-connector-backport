@@ -1,15 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/ConnectedTextures1122.java b/dev/modding/legacyconnector/v1_12_2/client/ConnectedTextures1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/ConnectedTextures1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/ConnectedTextures1122.java
-@@ -48,7 +48,7 @@ import dev.modding.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122;
- final class ConnectedTextures1122 {
-     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Models");
-     private static final String FOLDER = "optifine/ctm/legacyconnector";
--    static final ResourceLocation SOURCE = ResourceLocation.fromNamespaceAndPath("legacyconnector", "connected_textures");
-+    static final ResourceLocation SOURCE = new ResourceLocation("legacyconnector", "connected_textures");
-     private static final ModelProperty<Where> WHERE = new ModelProperty<>();
- 
-     private record Where(BlockAndTintGetter level, BlockPos pos, BlockState state) {}
 @@ -64,9 +64,7 @@ final class ConnectedTextures1122 {
  
      /** Announces the atlas source; the generated atlas file names it only after this ran ({@link #sourceRegistered}). */
@@ -30,12 +21,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ConnectedTextures1122.ja
  
          @Override
          public void run(ResourceManager manager, Output output) {
-@@ -124,7 +122,7 @@ final class ConnectedTextures1122 {
-             try (Reader in = file.getValue().openAsReader()) {
-                 Properties p = new Properties();
-                 p.load(in);
--                ResourceLocation match = ResourceLocation.parse(p.getProperty("matchTiles", "").trim());
-+                ResourceLocation match = new ResourceLocation(p.getProperty("matchTiles", "").trim());
-                 TextureAtlasSprite sprite = sprite(sprites, match);
-                 Rule rule = rule(p, file.getKey(), sprites);
-                 if (sprite == null || rule == null) bad++;

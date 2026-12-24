@@ -1,14 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/network/OldServerPinger.java b/legacyconnector/v1_7_10/net/minecraft/client/network/OldServerPinger.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/network/OldServerPinger.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/network/OldServerPinger.java
-@@ -19,13 +19,12 @@ public class OldServerPinger {
-     }
- 
-     public void func_147224_a(ServerData data) throws UnknownHostException {
--        var modern = dev.modding.legacyconnector.host.ClientHost.serverData(String.valueOf(data.serverName), String.valueOf(data.serverIP), dev.modding.legacyconnector.host.ClientHost.ServerType.OTHER);
-+        var modern = new net.minecraft.client.multiplayer.ServerData(String.valueOf(data.serverName), String.valueOf(data.serverIP), false);
-         synchronized (pending) {
-             pending.add(new Object[] {data, modern});
+@@ -25,7 +25,6 @@ public class OldServerPinger {
          }
          try {
              pinger.pingServer(modern, () -> {

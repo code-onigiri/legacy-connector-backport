@@ -1,31 +1,15 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyHosts.java b/dev/modding/legacyconnector/v1_7_10/entity/LegacyHosts.java
 --- a/dev/modding/legacyconnector/v1_7_10/entity/LegacyHosts.java
 +++ b/dev/modding/legacyconnector/v1_7_10/entity/LegacyHosts.java
-@@ -147,9 +147,9 @@ public final class LegacyHosts {
-         }
-         registerFallbacks();
-         Kind kind = kindOf(cls);
--        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(modId, Ids.normalizePath(name).replace('/', '_'));
-+        ResourceLocation id = new ResourceLocation(modId, Ids.normalizePath(name).replace('/', '_'));
-         if (BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
--            id = ResourceLocation.fromNamespaceAndPath(modId, id.getPath() + "_" + Integer.toHexString(cls.getName().hashCode()));
-+            id = new ResourceLocation(modId, id.getPath() + "_" + Integer.toHexString(cls.getName().hashCode()));
-         }
-         EntityType.Builder<?> builder = builder(kind, categoryOf(cls))
-                 .clientTrackingRange(Math.max(4, (trackingRange + 15) / 16))
-@@ -231,25 +231,23 @@ public final class LegacyHosts {
-         }
-     }
+@@ -233,16 +233,14 @@ public final class LegacyHosts {
  
--    /** NeoForge's EntityType asks {@code trackDeltasSupplier} (a final field set by the builder) whether velocity updates are sent. */
-+    /** Forge 1.20.1's EntityType asks {@code velocityUpdateSupplier} (a final field set by the builder) whether velocity updates are sent. */
+     /** NeoForge's EntityType asks {@code trackDeltasSupplier} (a final field set by the builder) whether velocity updates are sent. */
      private static void patchVelocity(EntityType<?> type, boolean velocity) throws ReflectiveOperationException {
 -        java.lang.reflect.Field f = EntityType.class.getDeclaredField("trackDeltasSupplier");
 -        f.setAccessible(true);
 +        java.lang.reflect.Field f = dev.modding.legacyconnector.core.util.SrgReflect.field(EntityType.class, "velocityUpdateSupplier");
          java.util.function.Predicate<EntityType<?>> p = t -> velocity;
--        f.set(type, p);
-+        dev.modding.legacyconnector.compat.jdk.ReflectionCompat.set(f, type, p);
+         f.set(type, p);
      }
  
      private static void patchInt(EntityType<?> type, String field, int value) throws ReflectiveOperationException {
@@ -37,14 +21,6 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyHosts.java b/dev/m
      }
  
      /** Untracked types for legacy entity classes no mod registered (not saved with the world). */
-     public static synchronized void registerFallbacks() {
-         if (!FALLBACK.isEmpty()) return;
-         for (Kind kind : Kind.values()) {
--            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_" + kind.name().toLowerCase(java.util.Locale.ROOT));
-+            ResourceLocation id = new ResourceLocation("legacyconnector", "legacy_" + kind.name().toLowerCase(java.util.Locale.ROOT));
-             EntityType<?> type = builder(kind, kind == Kind.MONSTER ? MobCategory.MONSTER : MobCategory.MISC)
-                     .noSave().clientTrackingRange(8).updateInterval(kind == Kind.ENTITY ? 10 : 3).build(id.toString());
-             FALLBACK.put(kind, type);
 @@ -612,9 +610,10 @@ public final class LegacyHosts {
       * ({@code SpawnerAnimals.canCreatureTypeSpawnAtLocation}: water at the position, no solid block above), one on another list on the ground; one
       * on both (OreSpawn's frogs) accepts either. The lists are read when the first spawn is tried (the mods have registered them by then).
@@ -67,7 +43,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyHosts.java b/dev/m
  
      /**
       * A water-creature position needs no block to stand on: {@code Mob.checkMobSpawnRules} asks the block below to be a valid spawn
-@@ -639,24 +638,28 @@ public final class LegacyHosts {
+@@ -639,17 +638,17 @@ public final class LegacyHosts {
                          legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType.waterCreature);
      }
  
@@ -88,15 +64,3 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyHosts.java b/dev/m
          }
      }
  
-     // ------------------------------------------------------------------ attributes
- 
-     public static void onAttributeCreation(EntityAttributeCreationEvent event) {
--        AttributeSupplier supplier = Monster.createMonsterAttributes().add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.SPAWN_REINFORCEMENTS_CHANCE).value()).add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH).value()).add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.FLYING_SPEED).value(), 0.4).add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).value(), 16.0)
-+        AttributeSupplier supplier = Monster.createMonsterAttributes()
-+                .add(Attributes.SPAWN_REINFORCEMENTS_CHANCE)
-+                .add(Attributes.JUMP_STRENGTH)
-+                .add(Attributes.FLYING_SPEED, 0.4)
-+                .add(Attributes.FOLLOW_RANGE, 16.0)
-                 .build();
-         for (EntityType<?> type : allTypes()) {
-             Info i = BY_TYPE.get(type);

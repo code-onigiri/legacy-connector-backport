@@ -11,7 +11,7 @@ diff --git a/legacyconnector/v1_12_2/morph/avaritia/recipe/NativeExtremeRecipe.j
  import legacyconnector.v1_12_2.morph.avaritia.recipe.extreme.IExtremeRecipe;
  import legacyconnector.v1_12_2.net.minecraft.inventory.InventoryCrafting;
  import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
-@@ -12,44 +8,45 @@ import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
+@@ -12,30 +8,23 @@ import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
  import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
  import legacyconnector.v1_12_2.net.minecraft.world.World;
  import legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry;
@@ -47,9 +47,7 @@ diff --git a/legacyconnector/v1_12_2/morph/avaritia/recipe/NativeExtremeRecipe.j
      }
  
      @Override public ItemStack getRecipeOutput() {
-         var level = AvaritiaRecipeManager.currentLevel();
--        return level == null ? ItemStack.EMPTY : Stacks1122.fromModern(recipe.getResultItem(dev.modding.legacyconnector.host.Registries.access(level.registryAccess())));
-+        return level == null ? ItemStack.EMPTY : Stacks1122.fromModern(recipe.getResultItem(level.registryAccess()));
+@@ -44,12 +33,20 @@ final class NativeExtremeRecipe extends IForgeRegistryEntry.Impl<IExtremeRecipe>
      }
  
      @Override public boolean canFit(int width, int height) { return recipe.canCraftInDimensions(width, height); }

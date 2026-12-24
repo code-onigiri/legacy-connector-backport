@@ -1,23 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacyBlockEntityRenderer.java b/dev/modding/legacyconnector/v1_7_10/client/LegacyBlockEntityRenderer.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/LegacyBlockEntityRenderer.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/LegacyBlockEntityRenderer.java
-@@ -65,6 +65,7 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
-             y = m.m31();
-             z = m.m32();
-         }
-+        int program = dev.modding.legacyconnector.core.glsl.LegacyPrograms.currentId();
-         RenderContext.beginWorld(pose, buffers, light, overlay);
-         boolean pushed = false;
-         try {
-@@ -74,6 +75,7 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
-             renderPasses(te, renderer, x, y, z, partialTick);
-             if (FAILURES.containsKey(renderer.getClass())) FAILURES.remove(renderer.getClass());
-         } catch (RuntimeException | LinkageError e) {
-+            dev.modding.legacyconnector.core.glsl.LegacyPrograms.restoreAfterFailure(program);
-             int n = FAILURES.merge(renderer.getClass(), 1, Integer::sum);
-             RETRY_AT.put(be, System.nanoTime() + RETRY_NANOS);
-             int total = TOTAL.merge(renderer.getClass(), 1, Integer::sum);
-@@ -201,19 +203,18 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
+@@ -201,19 +201,18 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
       * The frustum cull box: the tile entity's {@code getRenderBoundingBox()}, as 1.7.10's RenderGlobal tested it (renderers that
       * draw beyond their block declare a bigger or the infinite box; the block's own cube cut them off whenever it left the view).
       */

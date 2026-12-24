@@ -1,11 +1,8 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DimensionHooks1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/DimensionHooks1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/DimensionHooks1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/DimensionHooks1710.java
-@@ -1,42 +1,24 @@
- package dev.modding.legacyconnector.v1_7_10.bridge;
- 
--import legacyconnector.v1_7_10.net.minecraft.world.World;
--import legacyconnector.v1_7_10.net.minecraft.world.WorldProvider;
+@@ -4,13 +4,8 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
+ import legacyconnector.v1_7_10.net.minecraft.world.WorldProvider;
  import legacyconnector.v1_7_10.net.minecraft.world.WorldServer;
  import net.minecraft.server.level.ServerLevel;
 -import net.minecraft.server.level.ServerPlayer;
@@ -19,23 +16,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DimensionHooks1710.java 
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
- /**
-- * Hooks of a mod's world provider and teleporters that 1.7.10's server called and NeoForge does not:
-- * <ul>
-- *   <li>{@code WorldProvider.canRespawnHere} / {@code getRespawnDimension}: {@code ServerConfigurationManager.respawnPlayer} respawned a player who
-- *       had no valid bed in the dimension they died in when that provider said so (else in {@code getRespawnDimension}, the overworld). Here it is
-- *       NeoForge's {@link PlayerRespawnPositionEvent}, which only decides when the player has no usable respawn block. Beds in a dimension that cannot
-- *       be respawned in explode: the dimension type's {@code bed_works} is the provider's answer (see {@code LegacyDimensions}).</li>
-- *   <li>{@code Teleporter.removeStalePortalLocations}: {@code WorldServer.tick} called it on the world's teleporter and on every teleporter a
-- *       mod passed to a transfer (Forge's {@code customTeleporters}).</li>
-- * </ul>
-+ * Hooks of a mod's world provider and teleporters that 1.7.10's server called.
-  */
- public final class DimensionHooks1710 {
-     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Dimensions");
-     private static volatile int failures;
--    private static int diag;
- 
+@@ -33,10 +28,8 @@ public final class DimensionHooks1710 {
      private DimensionHooks1710() {}
  
      public static void register(IEventBus gameBus) {
@@ -48,7 +29,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DimensionHooks1710.java 
          });
      }
  
-@@ -48,36 +30,4 @@ public final class DimensionHooks1710 {
+@@ -48,36 +41,4 @@ public final class DimensionHooks1710 {
              if (failures++ < 3) LOG.warn("A teleporter's removeStalePortalLocations failed", t);
          }
      }

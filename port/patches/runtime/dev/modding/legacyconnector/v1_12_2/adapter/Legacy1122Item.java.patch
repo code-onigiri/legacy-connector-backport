@@ -60,21 +60,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122Item.java b/d
              }
              return any ? builder.build() : base;
          } catch (RuntimeException | LinkageError e) {
-@@ -471,9 +462,10 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
-     }
- 
-     @Override
--    public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.Level lcLevel, java.util.List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) { dev.modding.legacyconnector.host.component.TooltipContext context = dev.modding.legacyconnector.host.component.TooltipContext.of(lcLevel);
--        super.appendHoverText(stack, context.level(), lines, flag);
--        if (cb().tooltip) cb().appendHoverText(stack, context, lines, flag);
-+    public void appendHoverText(net.minecraft.world.item.ItemStack stack, @javax.annotation.Nullable net.minecraft.world.level.Level level,
-+            java.util.List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) {
-+        super.appendHoverText(stack, level, lines, flag);
-+        if (cb().tooltip) cb().appendHoverText(stack, level, lines, flag);
-     }
- 
-     @Override
-@@ -526,11 +518,11 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
+@@ -526,11 +517,11 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
  
      /** The enchanting table offers an enchantment as the item's canApplyAtEnchantingTable says, when the mod answers it itself. */
      @Override

@@ -1,14 +1,6 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/scoreboard/Score.java b/legacyconnector/v1_12_2/net/minecraft/scoreboard/Score.java
 --- a/legacyconnector/v1_12_2/net/minecraft/scoreboard/Score.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/scoreboard/Score.java
-@@ -1,6 +1,6 @@
- package legacyconnector.v1_12_2.net.minecraft.scoreboard;
- 
--/** One player's (or name's) score on one objective: a view over the modern scoreboard's entry. */
-+/** One player's (or name's) score on one objective: a view over the modern 1.20.1 scoreboard's entry. */
- public class Score {
-     private final net.minecraft.world.scores.Scoreboard scoreboard;
-     private final ScoreObjective objective;
 @@ -12,8 +12,8 @@ public class Score {
          this.scorePlayerName = playerName;
      }

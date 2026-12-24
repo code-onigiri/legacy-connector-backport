@@ -14,7 +14,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Crafting1122.java b/dev/
  import net.minecraft.world.item.crafting.RecipeType;
  
  /**
-@@ -20,24 +21,33 @@ import net.minecraft.world.item.crafting.RecipeType;
+@@ -20,7 +21,17 @@ import net.minecraft.world.item.crafting.RecipeType;
  public final class Crafting1122 {
      private Crafting1122() {}
  
@@ -33,9 +33,9 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Crafting1122.java b/dev/
  
      private static Optional<Match> find(InventoryCrafting inv, World world) {
          var level = Inventories1122.level(world);
-         if (level == null || inv == null) return Optional.empty();
--        List<net.minecraft.world.item.ItemStack> items = new ArrayList<>(inv.getSizeInventory());
--        for (int i = 0; i < inv.getSizeInventory(); i++) items.add(Stacks1122.toModern(inv.getStackInSlot(i)));
+@@ -28,16 +39,17 @@ public final class Crafting1122 {
+         List<net.minecraft.world.item.ItemStack> items = new ArrayList<>(inv.getSizeInventory());
+         for (int i = 0; i < inv.getSizeInventory(); i++) items.add(Stacks1122.toModern(inv.getStackInSlot(i)));
          int w = inv.getWidth(), h = inv.getHeight();
 -        if (w * h != items.size()) return Optional.empty();
 -        var positioned = net.minecraft.world.inventory.CraftingContainer.ofPositioned(w, h, items);
@@ -55,7 +55,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Crafting1122.java b/dev/
                      .orElse(ItemStack.EMPTY);
          } catch (RuntimeException | LinkageError e) {
              return ItemStack.EMPTY;
-@@ -79,13 +89,10 @@ public final class Crafting1122 {
+@@ -79,13 +91,10 @@ public final class Crafting1122 {
              var match = find(inv, world);
              if (match.isEmpty()) return null;
              var m = match.get();

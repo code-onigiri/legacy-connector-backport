@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.java b/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.java
-@@ -1,48 +1,107 @@
+@@ -1,17 +1,64 @@
  package dev.modding.legacyconnector.v1_7_10.entity;
  
 +import java.lang.reflect.Method;
@@ -13,11 +13,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.ja
 -import virtuoel.pehkui.api.ScaleType;
 -import virtuoel.pehkui.api.ScaleTypes;
  
--/** Loaded reflectively by {@link EntitySizes1710} only when the optional Pehkui mod is present. */
-+/**
-+ * Loaded reflectively by {@link EntitySizes1710} only when the optional Pehkui mod is present.
-+ * Invokes Pehkui via reflection so no compile-time Pehkui jar is required on Forge 1.20.1.
-+ */
+ /** Loaded reflectively by {@link EntitySizes1710} only when the optional Pehkui mod is present. */
  public final class PehkuiEntitySizes1710 {
 -    /** Entities whose eye height a legacy mod set explicitly (otherwise it follows the entity height). */
 -    private static final Set<Entity> EXPLICIT_EYE = Collections.newSetFromMap(new com.google.common.collect.MapMaker().weakKeys().<Entity, Boolean>makeMap()); // identity: client and server copies share an id
@@ -75,8 +71,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.ja
  
      private PehkuiEntitySizes1710() {}
  
-     public static void setSize(Entity entity, float width, float height) {
-+        if (GET_SCALE_DATA == null) return;
+@@ -19,12 +66,12 @@ public final class PehkuiEntitySizes1710 {
          EntityDimensions own = entity.getType().getDimensions();
          if (own.width <= 0 || own.height <= 0) return;
          float h = height / own.height;
@@ -92,10 +87,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.ja
      }
  
      public static void setEyeHeight(Entity entity, float eye) {
--        float own = dev.modding.legacyconnector.host.Dimensions.eyeHeight(entity.getType().getDimensions());
-+        if (GET_SCALE_DATA == null) return;
-+        float own = entity.getType().getDimensions().height * 0.85F;
-         if (own <= 0) return;
+@@ -33,16 +80,23 @@ public final class PehkuiEntitySizes1710 {
          float scale = eye / own;
          if (Math.abs(scale - 1.0F) < 1.0E-4F) EXPLICIT_EYE.remove(entity);
          else EXPLICIT_EYE.add(entity);

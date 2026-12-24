@@ -19,30 +19,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java b/
  import dev.modding.legacyconnector.core.Ids;
  import dev.modding.legacyconnector.v1_7_10.bridge.OreDictBridge;
  import org.slf4j.Logger;
-@@ -164,7 +164,7 @@ public final class RecipeBridge1122 {
-         var id = smeltingIds.get(input);
-         if (id == null) return false;
-         var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
--        return server != null && dev.modding.legacyconnector.host.RecipeHolder.byKey(server.getRecipeManager(), id).isEmpty();
-+        return server != null && server.getRecipeManager().byKey(id).isEmpty();
-     }
- 
-     private static void dropped(IRecipe r, String why) {
-@@ -244,7 +244,7 @@ public final class RecipeBridge1122 {
-         JsonElement shown = shownWithNbt(ing);
-         if (shown != null) return shown;
-         if (ing instanceof legacyconnector.v1_12_2.net.minecraftforge.common.crafting.IngredientNBT nbt && nbt.mcc$stack() != null) {
--            // an exact stack with NBT (potions, enchanted books...): a data component ingredient, so only that variant matches
-+            // an exact stack with NBT (potions, enchanted books...): a strict NBT ingredient, so only that variant matches
-             var modern = Stacks1122.toModern(nbt.mcc$stack());
-             if (!modern.isEmpty() && !dev.modding.legacyconnector.host.component.Components.changes(modern).isEmpty()) {
-                 try {
-@@ -271,7 +271,7 @@ public final class RecipeBridge1122 {
-         ids.remove("minecraft:air");
-         // a mod ore's deepslate variant is that ore: recipes take it and it is in the ore's tags
-         for (String id : new java.util.ArrayList<>(ids)) {
--            var twin = TwinOres1122.deepslateForm(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(id)));
-+            var twin = TwinOres1122.deepslateForm(BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation(id)));
-             if (twin != null) ids.add(BuiltInRegistries.ITEM.getKey(twin).toString());
-         }
-         if (ids.isEmpty()) return null;

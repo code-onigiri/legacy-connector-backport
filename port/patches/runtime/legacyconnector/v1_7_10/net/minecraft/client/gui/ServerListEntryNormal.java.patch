@@ -1,15 +1,6 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNormal.java b/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNormal.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNormal.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNormal.java
-@@ -24,7 +24,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
-         return t;
-     });
-     private static final net.minecraft.client.multiplayer.ServerStatusPinger MCC_PINGER = new net.minecraft.client.multiplayer.ServerStatusPinger();
--    private static final net.minecraft.resources.ResourceLocation MCC_UNKNOWN_ICON = net.minecraft.resources.ResourceLocation.withDefaultNamespace(
-+    private static final net.minecraft.resources.ResourceLocation MCC_UNKNOWN_ICON = new net.minecraft.resources.ResourceLocation("minecraft", 
-             "textures/misc/unknown_server.png");
- 
-     protected final GuiMultiplayer field_148303_c;
 @@ -79,7 +79,8 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
              int bars = ms < 150L ? 5 : ms < 300L ? 4 : ms < 600L ? 3 : ms < 1000L ? 2 : 1;
              ping = "server_list/ping_" + bars;
@@ -20,12 +11,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNor
          mcc$updateIcon();
          net.minecraft.resources.ResourceLocation icon = mcc$icon != null && mcc$iconBytes != null ? mcc$icon.textureLocation() : MCC_UNKNOWN_ICON;
          com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-@@ -90,11 +91,11 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
-     private void mcc$ping() {
-         String name = field_148301_e.serverName == null ? "" : field_148301_e.serverName;
-         String ip = field_148301_e.serverIP == null ? "" : field_148301_e.serverIP;
--        mcc$modern = dev.modding.legacyconnector.host.ClientHost.serverData(name, ip, dev.modding.legacyconnector.host.ClientHost.ServerType.OTHER);
-+        mcc$modern = new net.minecraft.client.multiplayer.ServerData(name, ip, false);
+@@ -94,7 +95,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
          var modern = mcc$modern;
          field_148302_b.submit(() -> {
              try {

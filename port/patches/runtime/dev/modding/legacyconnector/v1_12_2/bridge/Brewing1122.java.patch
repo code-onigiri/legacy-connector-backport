@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Brewing1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/Brewing1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/Brewing1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/Brewing1122.java
-@@ -8,58 +8,34 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.brewing.BrewingRecipe;
+@@ -8,7 +8,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.brewing.BrewingRecipe;
  import legacyconnector.v1_12_2.net.minecraftforge.common.brewing.BrewingRecipeRegistry;
  import legacyconnector.v1_12_2.net.minecraftforge.common.brewing.IBrewingRecipe;
  import legacyconnector.v1_12_2.net.minecraftforge.common.brewing.VanillaBrewingRecipe;
@@ -10,12 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Brewing1122.java b/dev/m
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
- /**
-  * Legacy brewing into the modern brewing stand: when the server builds its brewing table, every potion mix of {@link PotionHelper} and every
-- * Forge {@link BrewingRecipeRegistry} recipe a 1.12.2 mod added becomes a modern mix or brewing recipe. Mixes between vanilla potion types are
-- * plain modern mixes; everything else is matched through the legacy objects.
-+ * Forge {@link BrewingRecipeRegistry} recipe a 1.12.2 mod added becomes a modern mix or brewing recipe.
-  */
+@@ -20,46 +20,23 @@ import org.slf4j.LoggerFactory;
  public final class Brewing1122 {
      private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Brewing");
      private static boolean listening;
@@ -68,12 +63,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Brewing1122.java b/dev/m
                  mixes++;
              } catch (RuntimeException | LinkageError e) {
                  LOG.warn("Cannot add a legacy potion mix: {}", e.toString());
-@@ -69,18 +45,18 @@ public final class Brewing1122 {
-             if (recipe instanceof VanillaBrewingRecipe) continue;
-             try {
-                 if (recipe instanceof BrewingRecipe simple && simple.getInput().getMetadata() != 32767 && simple.getIngredient().getMetadata() != 32767) {
--                    // stack to stack: a plain modern recipe (recipe viewers show it); potion inputs match on their components
-                     var input = Stacks1122.toModern(simple.getInput());
+@@ -74,13 +51,14 @@ public final class Brewing1122 {
                      var ingredient = Stacks1122.toModern(simple.getIngredient());
                      var output = Stacks1122.toModern(simple.getOutput());
                      if (!input.isEmpty() && !ingredient.isEmpty() && !output.isEmpty()) {

@@ -1,15 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/JsonBake1122.java b/dev/modding/legacyconnector/v1_12_2/client/JsonBake1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/JsonBake1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/JsonBake1122.java
-@@ -81,7 +81,7 @@ public final class JsonBake1122 {
-             Map<ResourceLocation, BlockModel> cache = new HashMap<>();
-             BlockModel model = BlockModel.fromStream(new java.io.StringReader(json));
-             var rotation = BlockModelRotation.by(Math.floorMod(x, 360), Math.floorMod(y, 360));
--            return bake(ResourceLocation.parse("legacyconnector:variant"), model, cache, legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.defaultTextureGetter(), rotation);
-+            return bake(new ResourceLocation("legacyconnector:variant"), model, cache, legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.defaultTextureGetter(), rotation);
-         } catch (RuntimeException | LinkageError e) {
-             RenderErrors1122.report("baking a blockstate variant model", e);
-             return null;
 @@ -116,8 +116,8 @@ public final class JsonBake1122 {
                      });
              var baked = model.getRootModel() == net.minecraft.client.resources.model.ModelBakery.GENERATION_MARKER
@@ -21,12 +12,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/JsonBake1122.java b/dev/
              return baked == null ? null : Models1122.legacy(baked);
          } catch (RuntimeException | LinkageError e) {
              RenderErrors1122.report("baking the json model " + location + " with a mod's textures", e);
-@@ -150,7 +150,7 @@ public final class JsonBake1122 {
-                 // and the models 1.13 renamed (block/half_slab is block/slab), the table the blockstate translation uses
-                 String renamed = dev.modding.legacyconnector.v1_12_2.Assets1122.renamedVanillaModel(path);
-                 if (renamed != null) path = renamed;
--                if (!path.equals(id.getPath())) resource = Minecraft.getInstance().getResourceManager().getResource(ResourceLocation.withDefaultNamespace(path).withPrefix("models/").withSuffix(".json"));
-+                if (!path.equals(id.getPath())) resource = Minecraft.getInstance().getResourceManager().getResource(new ResourceLocation("minecraft", path).withPrefix("models/").withSuffix(".json"));
-             }
-             if (resource.isEmpty()) return null;
-             try (Reader reader = resource.get().openAsReader()) {

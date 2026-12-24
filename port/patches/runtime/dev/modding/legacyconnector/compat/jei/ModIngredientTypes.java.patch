@@ -10,12 +10,3 @@ diff --git a/dev/modding/legacyconnector/compat/jei/ModIngredientTypes.java b/de
              BRIDGED.put(cls, new Bridged<>(cls, type, modernRenderer));
              LOG.info("1.12.2 JEI ingredient type {}: {} ingredients", cls.getName(), list.size());
          } catch (RuntimeException e) {
-@@ -110,7 +110,7 @@ final class ModIngredientTypes {
- 
-         @Override
-         public ResourceLocation getResourceLocation(V ingredient) {
--            return ResourceLocation.fromNamespaceAndPath(sanitize(legacy.getModId(ingredient)), sanitize(legacy.getResourceId(ingredient)));
-+            return new ResourceLocation(sanitize(legacy.getModId(ingredient)), sanitize(legacy.getResourceId(ingredient)));
-         }
- 
-         @Override

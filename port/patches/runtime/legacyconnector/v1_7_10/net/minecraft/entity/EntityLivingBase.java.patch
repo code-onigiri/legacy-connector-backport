@@ -1,27 +1,6 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/EntityLivingBase.java b/legacyconnector/v1_7_10/net/minecraft/entity/EntityLivingBase.java
 --- a/legacyconnector/v1_7_10/net/minecraft/entity/EntityLivingBase.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/entity/EntityLivingBase.java
-@@ -204,9 +204,9 @@ public abstract class EntityLivingBase extends Entity {
-     protected int getArmSwingAnimationEnd() {
-         if (mcc$entity == null) return 6;
-         var living = mcc$living();
--        var haste = living.getEffect(dev.modding.legacyconnector.host.Holders.effect(net.minecraft.world.effect.MobEffects.DIG_SPEED).value());
-+        var haste = living.getEffect(net.minecraft.world.effect.MobEffects.DIG_SPEED);
-         if (haste != null) return 6 - (1 + haste.getAmplifier());
--        var fatigue = living.getEffect(dev.modding.legacyconnector.host.Holders.effect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN).value());
-+        var fatigue = living.getEffect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN);
-         return fatigue != null ? 6 + (1 + fatigue.getAmplifier()) * 2 : 6;
-     }
- 
-@@ -361,7 +361,7 @@ public abstract class EntityLivingBase extends Entity {
-         } catch (RuntimeException e) {
-             return;   // the override reads a field of the mod's constructor that is not set yet
-         }
--        net.minecraft.world.entity.ai.attributes.AttributeInstance max = l.getAttribute(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).value());
-+        net.minecraft.world.entity.ai.attributes.AttributeInstance max = l.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
-         if (max != null && legacy > 0 && legacy != l.getMaxHealth()) max.setBaseValue(legacy);
-     }
- 
 @@ -702,8 +702,8 @@ public abstract class EntityLivingBase extends Entity {
  
      public EnumCreatureAttribute getCreatureAttribute() {

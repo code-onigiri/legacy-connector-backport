@@ -57,6 +57,7 @@ method net.neoforged.neoforge.fluids.FluidStack#getHoverName() => $this.getDispl
 method net.minecraft.world.item.Item#components() => dev.modding.legacyconnector.host.component.ItemDefaults.of($this)
 method net.minecraft.world.item.Item.Properties#buildAndValidateComponents() => dev.modding.legacyconnector.host.component.ItemDefaults.of($this)
 method net.minecraft.world.item.Item.Properties#validateComponents(DataComponentMap) => $1
+method net.minecraft.world.item.Item.Properties#attributes(ItemAttributeModifiers) => dev.modding.legacyconnector.host.component.ItemDefaults.attributes($this, $1)
 field net.minecraft.world.item.Item#BASE_ATTACK_DAMAGE_ID => dev.modding.legacyconnector.host.Modifiers.ATTACK_DAMAGE
 field net.minecraft.world.item.Item#BASE_ATTACK_SPEED_ID => dev.modding.legacyconnector.host.Modifiers.ATTACK_SPEED
 field net.minecraft.world.item.Item#ABSOLUTE_MAX_STACK_SIZE => net.minecraft.world.item.Item.MAX_STACK_SIZE

@@ -9,15 +9,6 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/client/resources/SkinManager.
  import java.util.HashMap;
  import java.util.Map;
  import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
-@@ -44,7 +43,7 @@ public class SkinManager {
-             case CAPE -> "capes";
-             case ELYTRA -> "elytra";
-         };
--        var modern = net.minecraft.resources.ResourceLocation.withDefaultNamespace(folder + "/" + sha);
-+        var modern = new net.minecraft.resources.ResourceLocation("minecraft", folder + "/" + sha);
-         ResourceLocation legacy = new ResourceLocation(modern.getNamespace(), modern.getPath());
-         Runnable register = () -> {
-             var manager = mc().getTextureManager();
 @@ -84,16 +83,12 @@ public class SkinManager {
          if (profile == null) return out;
          try {

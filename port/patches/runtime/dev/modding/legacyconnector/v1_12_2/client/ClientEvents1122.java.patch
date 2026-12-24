@@ -50,29 +50,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
  
      private ClientEvents1122() {}
  
-@@ -82,8 +81,10 @@ public final class ClientEvents1122 {
-         bus.addListener(ClientEvents1122::onLivingPost);
-         bus.addListener(ClientEvents1122::onPlayerPre);
-         bus.addListener(ClientEvents1122::onPlayerPost);
--        bus.addListener((dev.modding.legacyconnector.host.event.RenderFrameEvent.Pre e) -> frame++);
--        bus.addListener((dev.modding.legacyconnector.host.event.RenderFrameEvent.Post e) -> Minecraft1122.recordFrame());
-+        bus.addListener((net.minecraftforge.event.TickEvent.RenderTickEvent e) -> {
-+            if (e.phase == net.minecraftforge.event.TickEvent.Phase.START) frame++;
-+            else Minecraft1122.recordFrame();
-+        });
-         bus.addListener(ClientEvents1122::onHand);
-         bus.addListener(ClientEvents1122::onBlockOverlay);
-         bus.addListener(ClientEvents1122::onItemInFrame);
-@@ -200,7 +201,7 @@ public final class ClientEvents1122 {
-         if (!wantsHud()) return;
-         RenderContext.beginGui(e.getGuiGraphics());
-         try {
--            if (post(new RenderGameOverlayEvent.Pre(root(dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false)), ElementType.ALL), "HUD")) e.setCanceled(true);
-+            if (post(new RenderGameOverlayEvent.Pre(root(e.getPartialTick()), ElementType.ALL), "HUD")) e.setCanceled(true);
-         } finally {
-             RenderContext.end();
-         }
-@@ -212,9 +213,8 @@ public final class ClientEvents1122 {
+@@ -212,9 +211,8 @@ public final class ClientEvents1122 {
          pose.pushPose();
          pose.translate(0, 0, LEGACY_OVERLAY_Z);
          try {
@@ -84,7 +62,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
                  ArrayList<String> left = new ArrayList<>();
                  ArrayList<String> right = new ArrayList<>();
                  RenderContext.beginGui(graphics);
-@@ -297,10 +297,11 @@ public final class ClientEvents1122 {
+@@ -297,10 +295,11 @@ public final class ClientEvents1122 {
          };
      }
  
@@ -99,7 +77,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
              e.setCanceled(true);
              return;
          }
-@@ -317,8 +318,8 @@ public final class ClientEvents1122 {
+@@ -317,8 +316,8 @@ public final class ClientEvents1122 {
          }
      }
  
@@ -110,43 +88,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
          if (type == null || !wantsHud() || !drawnForMode(type)) return;
          RenderContext.beginGui(e.getGuiGraphics());
          try {
-@@ -335,7 +336,7 @@ public final class ClientEvents1122 {
-         ArrayList<String> right = new ArrayList<>(e.getRight());
-         RenderContext.beginGui(e.getGuiGraphics());
-         try {
--            if (post(new RenderGameOverlayEvent.Text(root(dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false)), left, right), "HUD text")) {
-+            if (post(new RenderGameOverlayEvent.Text(root(e.getPartialTick()), left, right), "HUD text")) {
-                 left.clear();
-                 right.clear();
-             }
-@@ -350,7 +351,7 @@ public final class ClientEvents1122 {
- 
-     private static void onChatPosition(net.minecraftforge.client.event.CustomizeGuiOverlayEvent.Chat e) {
-         if (!wants(RenderGameOverlayEvent.Chat.class)) return;
--        var legacy = new RenderGameOverlayEvent.Chat(root(dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false)), e.getPosX(), e.getPosY());
-+        var legacy = new RenderGameOverlayEvent.Chat(root(e.getPartialTick()), e.getPosX(), e.getPosY());
-         post(legacy, "chat position");
-         e.setPosX(legacy.getPosX());
-         e.setPosY(legacy.getPosY());
-@@ -358,7 +359,7 @@ public final class ClientEvents1122 {
- 
-     private static void onBossBar(net.minecraftforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress e) {
-         if (!wants(RenderGameOverlayEvent.BossInfo.class)) return;
--        var legacy = new RenderGameOverlayEvent.BossInfo(root(dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false)), ElementType.BOSSINFO,
-+        var legacy = new RenderGameOverlayEvent.BossInfo(root(e.getPartialTick()), ElementType.BOSSINFO,
-                 legacyconnector.v1_12_2.net.minecraft.client.gui.BossInfoClient.mcc$of(e.getBossEvent()), e.getX(), e.getY(),
-                 e.getIncrement());
-         RenderContext.beginGui(e.getGuiGraphics());
-@@ -379,7 +380,7 @@ public final class ClientEvents1122 {
-         }
-         if (e.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL || !wants(RenderWorldLastEvent.class)) return;
-         Minecraft mc = Minecraft.getInstance();
--        float partial = dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false);
-+        float partial = e.getPartialTick();
-         var cam = e.getCamera().getPosition();
-         // 1.12 drew this event relative to the view entity's interpolated feet (the camera transform held the eye height and the third-person
-         // distance), and handlers subtract that position themselves (Techguns' particles take lastTickPos + (pos - lastTickPos) * partial):
-@@ -403,7 +404,7 @@ public final class ClientEvents1122 {
+@@ -403,7 +402,7 @@ public final class ClientEvents1122 {
          }
          var buffers = mc.renderBuffers().bufferSource();
          // turned to the camera (only the event's model-view holds the camera rotation at this stage), from the legacy origin
@@ -155,7 +97,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
          pose.translate(origin.x - cam.x, origin.y - cam.y, origin.z - cam.z);
          RenderContext.beginWorld(pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
          try {
-@@ -425,11 +426,9 @@ public final class ClientEvents1122 {
+@@ -425,11 +424,9 @@ public final class ClientEvents1122 {
          if (!wants(DrawBlockHighlightEvent.class) || mc.player == null) return;
          if (!(EntityBridge1122.wrap(mc.player) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return;
          var legacy = new DrawBlockHighlightEvent(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$renderGlobal(legacyMc()), player,
@@ -169,12 +111,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
          var cam = e.getCamera().getPosition();
          var pose = e.getPoseStack();
          pose.pushPose();
-@@ -697,7 +696,7 @@ public final class ClientEvents1122 {
-         var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-         RenderContext.beginWorld(e.getPoseStack(), buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-         try {
--            if (post(new RenderBlockOverlayEvent(player, dev.modding.legacyconnector.host.DeltaTracker.of(Minecraft.getInstance()).getGameTimeDeltaPartialTick(false), type,
-+            if (post(new RenderBlockOverlayEvent(player, net.minecraft.client.Minecraft.getInstance().getFrameTime(), type,
-                     StatesBridge1122.toLegacy(e.getBlockState()), new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(pos.getX(), pos.getY(), pos.getZ())),
-                     "block overlay")) {
-                 e.setCanceled(true);

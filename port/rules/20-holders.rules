@@ -47,3 +47,4 @@ method net.minecraft.world.entity.ai.attributes.AttributeInstance#addOrUpdateTra
 class net.neoforged.neoforge.registries.DeferredHolder => dev.modding.legacyconnector.host.DeferredHolder
 method net.neoforged.neoforge.registries.DeferredRegister#register(String,Supplier) => dev.modding.legacyconnector.host.DeferredHolder.register($this, $1, $2)
 method net.neoforged.neoforge.registries.DeferredRegister#create(Registry,String) => net.minecraftforge.registries.DeferredRegister.create($1.key(), $2)
+method net.minecraft.core.Holder#is(Holder) => ($this.value() == $1.value())

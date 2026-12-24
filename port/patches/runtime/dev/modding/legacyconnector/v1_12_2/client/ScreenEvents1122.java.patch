@@ -9,26 +9,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ScreenEvents1122.java b/
  import dev.modding.legacyconnector.v1_7_10.client.RenderContext;
  
  /**
-@@ -147,8 +146,8 @@ public final class ScreenEvents1122 {
-         polledButton = true;
-     }
- 
--    private static void onFrameEnd(dev.modding.legacyconnector.host.event.RenderFrameEvent.Post e) {
--        if (!polledButton) return;
-+    private static void onFrameEnd(net.minecraftforge.event.TickEvent.RenderTickEvent e) {
-+        if (e.phase != net.minecraftforge.event.TickEvent.Phase.END || !polledButton) return;
-         polledButton = false;
-         legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$setEvent(-1, false);
-     }
-@@ -272,7 +271,7 @@ public final class ScreenEvents1122 {
-     private static boolean screenOpen;
- 
-     /** Forge posted GuiOpenEvent(null) when the last screen closed; handlers reset on it what they remembered about the screens. */
--    private static void onTickAfterScreens(dev.modding.legacyconnector.host.event.ClientTickEvent.Post e) {
-+    private static void onTickAfterScreens(net.minecraftforge.event.TickEvent.ClientTickEvent e) {
-         boolean open = net.minecraft.client.Minecraft.getInstance().screen != null;
-         if (screenOpen && !open && wants(GuiOpenEvent.class)) MinecraftForge.EVENT_BUS.post(new GuiOpenEvent(null));
-         screenOpen = open;
 @@ -342,7 +341,7 @@ public final class ScreenEvents1122 {
      private static void followRecipeBook(Screen screen) {
          if (!(screen instanceof net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener listener)) return;

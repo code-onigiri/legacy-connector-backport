@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java b/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java
-@@ -10,30 +10,29 @@ import net.minecraft.client.Minecraft;
+@@ -10,9 +10,8 @@ import net.minecraft.client.Minecraft;
  import net.minecraft.client.gui.GuiGraphics;
  import net.minecraft.resources.ResourceLocation;
  import net.minecraftforge.client.event.RenderGuiEvent;
@@ -13,8 +13,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java b/dev
  
  /**
   * The 1.7.10 HUD events: {@code ElementType.ALL} around the whole HUD and the per-element types around their vanilla GUI
-- * layers; legacy overlays draw in the Post events through the emulated GL state.
-+ * overlays; legacy overlays draw in the Post events through the emulated GL state.
+@@ -20,20 +19,20 @@ import net.minecraftforge.client.event.RenderGuiLayerEvent;
   */
  public final class HudEvents1710 {
      private static final Map<ResourceLocation, ElementType> LAYERS = Map.ofEntries(
@@ -49,38 +48,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java b/dev
  
      private HudEvents1710() {}
  
-@@ -42,19 +41,21 @@ public final class HudEvents1710 {
- 
-     public static void register() {
-         registerLayers();
--        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW, (dev.modding.legacyconnector.host.event.RenderFrameEvent.Pre e) -> {
--            renderTickEndPosted = false;
--            dev.modding.legacyconnector.v1_7_10.bridge.EventBridge1710.renderTickStart(
--                    e.getPartialTick().getGameTimeDeltaPartialTick(false));
--        });
-+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW,
-+                (net.minecraftforge.event.TickEvent.RenderTickEvent e) -> {
-+                    if (e.phase == net.minecraftforge.event.TickEvent.Phase.START) {
-+                        renderTickEndPosted = false;
-+                        dev.modding.legacyconnector.v1_7_10.bridge.EventBridge1710.renderTickStart(e.renderTickTime);
-+                    } else if (!renderTickEndPosted) {
-+                        renderTickEndPosted = true;
-+                        dev.modding.legacyconnector.v1_7_10.bridge.EventBridge1710.renderTickEndNoGui(e.renderTickTime);
-+                    }
-+                });
-         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((RenderGuiEvent.Pre e) -> {
--            // GuiIngameForge started every frame with the rows above the hotbar at 39; handlers that draw their own rows add to them.
-             legacyconnector.v1_7_10.net.minecraftforge.client.GuiIngameForge.left_height = 39;
-             legacyconnector.v1_7_10.net.minecraftforge.client.GuiIngameForge.right_height = 39;
--            if (wants(RenderGameOverlayEvent.Pre.class)) post(e.getGuiGraphics(), dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false), ElementType.ALL, false);
-+            if (wants(RenderGameOverlayEvent.Pre.class)) post(e.getGuiGraphics(), e.getPartialTick(), ElementType.ALL, false);
-         });
--        // 1.7.10 posted RenderTickEvent END and the ALL overlay after the whole HUD: lowest priority and a raised depth keep legacy
--        // overlays (ChromatiCraft's progress cards, Thaumcraft's warp text) above the HUD of modern mods (minimaps draw at a raised z).
-         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, (RenderGuiEvent.Post e) -> {
-             e.getGuiGraphics().pose().pushPose();
-             e.getGuiGraphics().pose().translate(0, 0, LEGACY_OVERLAY_Z);
-@@ -64,43 +65,27 @@ public final class HudEvents1710 {
+@@ -64,13 +63,6 @@ public final class HudEvents1710 {
                  e.getGuiGraphics().pose().popPose();
              }
          });
@@ -93,34 +61,8 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java b/dev
 -        });
      }
  
--    /** Depth of the legacy end-of-HUD overlays: above modern HUD layers (minimaps translate to 100-300), below screens (which clear depth). */
-     private static final float LEGACY_OVERLAY_Z = 400.0F;
- 
-     private static void postEnd(RenderGuiEvent.Post e) {
--        {
--            renderTickEndPosted = true;
--            dev.modding.legacyconnector.v1_7_10.bridge.EventBridge1710.renderTick(legacyconnector.v1_7_10.cpw.mods.fml.common.gameevent.TickEvent.Phase.END,
--                    dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false), e.getGuiGraphics());
--            float partial = dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false);
--            if (wants(RenderGameOverlayEvent.Text.class)) post(e.getGuiGraphics(), partial, ElementType.TEXT, false);
--            if (wants(RenderGameOverlayEvent.Post.class)) post(e.getGuiGraphics(), partial, ElementType.ALL, true);
--        }
-+        renderTickEndPosted = true;
-+        float partial = e.getPartialTick();
-+        dev.modding.legacyconnector.v1_7_10.bridge.EventBridge1710.renderTick(
-+                legacyconnector.v1_7_10.cpw.mods.fml.common.gameevent.TickEvent.Phase.END, partial, e.getGuiGraphics());
-+        if (wants(RenderGameOverlayEvent.Text.class)) post(e.getGuiGraphics(), partial, ElementType.TEXT, false);
-+        if (wants(RenderGameOverlayEvent.Post.class)) post(e.getGuiGraphics(), partial, ElementType.ALL, true);
-     }
- 
--    /**
--     * A Pre listener may leave the GL matrix pushed and moved until its Post call: the element is drawn through it (Advanced Lightsabers raises
--     * the experience bar by 6 to put its force bar under it). The legacy matrix ends with the event here, so the move is carried over to the
--     * modern layer's pose and taken back when the layer is done.
--     */
-     private static org.joml.Matrix4f preTransform;
--    /** The move of the experience element, also for the level number (a layer of its own now). */
-     private static org.joml.Matrix4f experienceTransform;
+     /** Depth of the legacy end-of-HUD overlays: above modern HUD layers (minimaps translate to 100-300), below screens (which clear depth). */
+@@ -98,9 +90,9 @@ public final class HudEvents1710 {
      private static ResourceLocation transformed;
  
      private static void registerLayers() {
@@ -133,7 +75,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java b/dev
              org.joml.Matrix4f move = null;
              if (type != null && wants(RenderGameOverlayEvent.Pre.class) && drawnForMode(type)) {
                  preTransform = null;
-@@ -110,21 +95,20 @@ public final class HudEvents1710 {
+@@ -110,21 +102,20 @@ public final class HudEvents1710 {
                  }
                  move = preTransform;
                  if (type == ElementType.EXPERIENCE) experienceTransform = move;
@@ -161,33 +103,3 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java b/dev
              if (type != null && drawnForMode(type)) advanceStack(type);
              if (type != null && wants(RenderGameOverlayEvent.Post.class) && drawnForMode(type)) postWithRows(e.getGuiGraphics(), dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false), type, true);
          });
-@@ -202,7 +186,7 @@ public final class HudEvents1710 {
-      * itself, too): an overlay kind nobody listens to is neither built nor posted, each frame and HUD element.
-      */
-     private static boolean wants(Class<? extends RenderGameOverlayEvent> kind) {
--        return MinecraftForge.EVENT_BUS.mcc$hasListeners(kind);
-+        return legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.mcc$hasListeners(kind);
-     }
- 
-     /**
-@@ -236,17 +220,17 @@ public final class HudEvents1710 {
-         RenderContext.beginGui(graphics);
-         try {
-             if (type == ElementType.TEXT && !after) {
--                return MinecraftForge.EVENT_BUS.post(new RenderGameOverlayEvent.Text(root, new ArrayList<>(), new ArrayList<>()));
-+                return legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new RenderGameOverlayEvent.Text(root, new ArrayList<>(), new ArrayList<>()));
-             }
-             if (after) {
-                 // GuiIngameForge drew these elements from icons.png and posted Post with it still bound (the experience bar's level text left the font)
-                 if (fromIcons(type) && type != ElementType.EXPERIENCE) bindIcons();
--                MinecraftForge.EVENT_BUS.post(new RenderGameOverlayEvent.Post(root, type));
-+                legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new RenderGameOverlayEvent.Post(root, type));
-                 return false;
-             }
-             org.joml.Matrix4f start = new org.joml.Matrix4f(graphics.pose().last().pose());
-             if (fromIcons(type)) bindIcons();
--            boolean canceled = MinecraftForge.EVENT_BUS.post(new RenderGameOverlayEvent.Pre(root, type));
-+            boolean canceled = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new RenderGameOverlayEvent.Pre(root, type));
-             org.joml.Matrix4f now = RenderContext.pose().last().pose();
-             if (!canceled && type != ElementType.ALL && !start.equals(now, 1.0e-4f)) preTransform = start.invert().mul(now);
-             return canceled;

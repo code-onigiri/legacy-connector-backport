@@ -1,27 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java b/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java
 --- a/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java
-@@ -104,6 +104,9 @@ public abstract class Entity implements ICommandSender {
-     @Deprecated
-     public boolean isDead;
-     private boolean mcc$local_isDead;
-+    @Deprecated
-+    public boolean invulnerable;
-+    private boolean mcc$local_invulnerable;
-     /** Phantom field: accesses are redirected to {@code mcc$get$addedToChunk}. */
-     @Deprecated
-     public boolean addedToChunk;
-@@ -339,7 +342,8 @@ public abstract class Entity implements ICommandSender {
-             String s = modern.getString("CustomName");
-             if (s.isEmpty()) modern.remove("CustomName");
-             else if (s.charAt(0) != '"' && s.charAt(0) != '{' && s.charAt(0) != '[') {
--                modern.putString("CustomName", net.minecraft.network.chat.Component.Serializer.toJson(net.minecraft.network.chat.Component.literal(s)));
-+                modern.putString("CustomName", net.minecraft.network.chat.Component.Serializer.toJson(
-+                        net.minecraft.network.chat.Component.literal(s)));
-             }
-         }
-     }
-@@ -957,16 +961,16 @@ public abstract class Entity implements ICommandSender {
+@@ -957,8 +957,7 @@ public abstract class Entity implements ICommandSender {
          var m = e.mcc$entity;
          e.mcc$oddStepHeight = m instanceof net.minecraft.world.entity.LivingEntity && (v < 0.0F || v > 10.0F) ? v : Float.NaN;
          if (m instanceof net.minecraft.world.entity.LivingEntity living) {
@@ -29,27 +9,11 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java b/legacyco
 -            var attr = living.getAttribute(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).value());
 +            var attr = living.getAttribute(net.minecraftforge.common.ForgeMod.STEP_HEIGHT_ADDITION.get());
              if (attr != null) {
--                var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_step_height");
--                double wanted = v - attr.getBaseValue();
--                var old = dev.modding.legacyconnector.host.Modifiers.get(attr, id);
-+                var id = UUID.nameUUIDFromBytes("legacyconnector:legacy_step_height".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-+                double wanted = v - living.maxUpStep();
-+                var old = attr.getModifier(id);
-                 if (old != null && old.getAmount() == wanted) return;
--                dev.modding.legacyconnector.host.Modifiers.remove(attr, id);
-+                attr.removeModifier(id);
-                 if (wanted != 0.0D) {
--                    attr.addTransientModifier(dev.modding.legacyconnector.host.Modifiers.create(id, wanted, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
-+                    attr.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, "legacy_step_height", wanted,
-+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
-                 }
-             }
-         } else {
-@@ -1396,11 +1400,10 @@ public abstract class Entity implements ICommandSender {
-     }
- 
+                 var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_step_height");
+                 double wanted = v - attr.getBaseValue();
+@@ -1398,9 +1397,9 @@ public abstract class Entity implements ICommandSender {
      public void setInPortal() {
--        // only the class swap replays it: the game's portal call, with the arguments of the dispatch that reached the mod's override
+         // only the class swap replays it: the game's portal call, with the arguments of the dispatch that reached the mod's override
          var pending = dev.modding.legacyconnector.core.swap.PlayerSwapRuntime.pending(mcc$entity, dev.modding.legacyconnector.core.swap.SwapSlot.PORTAL);
 -        if (pending == null || !(pending[2] instanceof net.minecraft.world.level.block.Portal portal) || !(pending[3] instanceof net.minecraft.core.BlockPos pos)) return;
 +        if (pending == null || !(pending[2] instanceof net.minecraft.core.BlockPos pos)) return;
@@ -59,40 +23,3 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java b/legacyco
          }
      }
  
-@@ -1539,7 +1542,7 @@ public abstract class Entity implements ICommandSender {
-     }
- 
-     public void setFire(int seconds) {
--        if (mcc$entity != null) mcc$entity.setSecondsOnFire(net.minecraft.util.Mth.floor(seconds));
-+        if (mcc$entity != null) mcc$entity.setSecondsOnFire(seconds);
-     }
- 
-     /** Lava contact: lava damage and ten more seconds of fire (1.7.10's Entity.setOnFireFromLava). */
-@@ -1624,8 +1627,17 @@ public abstract class Entity implements ICommandSender {
-         }
-     }
- 
-+    public static boolean mcc$get$invulnerable(Entity e) {
-+        return e.mcc$entity != null ? e.mcc$entity.isInvulnerable() : e.mcc$local_invulnerable;
-+    }
-+
-+    public static void mcc$set$invulnerable(Entity e, boolean value) {
-+        if (e.mcc$entity != null) e.mcc$entity.setInvulnerable(value);
-+        else e.mcc$local_invulnerable = value;
-+    }
-+
-     public boolean isEntityInvulnerable() {
--        return mcc$entity != null && mcc$entity.isInvulnerable();
-+        return mcc$get$invulnerable(this);
-     }
- 
-     public boolean attackEntityFrom(DamageSource source, float amount) {
-@@ -2096,7 +2108,7 @@ public abstract class Entity implements ICommandSender {
-         if (host != null) {
-             host.mcc$superLerpTo(x, y - mcc$yShift(), z, yaw, pitch, increments);
-         } else if (mcc$entity != null) {
--            mcc$entity.lerpTo(x, y - mcc$yShift(), z, yaw, pitch, increments, true);
-+            mcc$entity.lerpTo(x, y - mcc$yShift(), z, yaw, pitch, increments, false);
-         } else {
-             setPosition(x, y, z);
-             setRotation(yaw, pitch);

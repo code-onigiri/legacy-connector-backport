@@ -25,7 +25,7 @@ public final class EnchantmentKeys {
     public static final ResourceKey<Enchantment> KNOCKBACK = key("knockback");
     public static final ResourceKey<Enchantment> FIRE_ASPECT = key("fire_aspect");
     public static final ResourceKey<Enchantment> LOOTING = key("looting");
-    public static final ResourceKey<Enchantment> SWEEPING_EDGE = key("sweeping_edge");
+    public static final ResourceKey<Enchantment> SWEEPING_EDGE = key("sweeping");
     public static final ResourceKey<Enchantment> EFFICIENCY = key("efficiency");
     public static final ResourceKey<Enchantment> SILK_TOUCH = key("silk_touch");
     public static final ResourceKey<Enchantment> UNBREAKING = key("unbreaking");

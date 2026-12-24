@@ -18,18 +18,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
  import net.minecraftforge.fluids.FluidStack;
  import net.minecraftforge.fluids.FluidType;
  import net.minecraftforge.fluids.capability.IFluidHandler;
-@@ -116,8 +118,8 @@ public final class FluidBridge1122 {
-                     var block = legacy.getBlock();
-                     if (block != null && block.getRegistryName() != null) namespace = Ids.modernModId(block.getRegistryName().getNamespace());
-                     String path = Ids.normalizePath(name).replace('/', '_');
--                    ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace, path);
--                    if (BuiltInRegistries.FLUID.containsKey(id)) id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "f1122_" + id.getNamespace() + "_" + id.getPath());
-+                    ResourceLocation id = new ResourceLocation(namespace, path);
-+                    if (BuiltInRegistries.FLUID.containsKey(id)) id = new ResourceLocation("legacyconnector", "f1122_" + id.getNamespace() + "_" + id.getPath());
-                     LegacyFluidType type = new LegacyFluidType(name, legacy);
-                     LegacyRegistrar.register(net.minecraftforge.registries.ForgeRegistries.FLUID_TYPES, id, type);
-                     TYPES.put(type, name);
-@@ -126,13 +128,13 @@ public final class FluidBridge1122 {
+@@ -126,7 +128,7 @@ public final class FluidBridge1122 {
                      var modernBlock = block == null ? null : BlockBridge1122.modern(block);
                      if (modernBlock instanceof Legacy1122FluidBlock fluidBlock && fluidBlock.mcc$fluid() == null) {
                          Binding binding = new Binding(fluidBlock);
@@ -38,14 +27,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
                                  .bucket(() -> bucketOrAir(name));
                          binding.source = new LegacySource(props, binding);
                          binding.flowing = new LegacyFlowing(props, binding);
-                         LegacyRegistrar.register(BuiltInRegistries.FLUID, id, binding.source);
--                        ResourceLocation flowingId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "flowing_" + id.getPath());
--                        if (BuiltInRegistries.FLUID.containsKey(flowingId)) flowingId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_flowing");
-+                        ResourceLocation flowingId = new ResourceLocation(id.getNamespace(), "flowing_" + id.getPath());
-+                        if (BuiltInRegistries.FLUID.containsKey(flowingId)) flowingId = new ResourceLocation(id.getNamespace(), id.getPath() + "_flowing");
-                         LegacyRegistrar.register(BuiltInRegistries.FLUID, flowingId, binding.flowing);
-                         binding.bind(legacy);
-                         NAMES.put(binding.flowing, name);
 @@ -258,7 +260,7 @@ public final class FluidBridge1122 {
       * refill their air while {@code inWater} and drowned in the dimension's swamp water, which is not vanilla water here.
       */
@@ -63,46 +44,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
      }
  
      /**
-@@ -363,8 +366,8 @@ public final class FluidBridge1122 {
-             BUCKET_FLUIDS.put(ownModern, name);
-             return true;
-         }
--        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(fluidId.getNamespace(), fluidId.getPath() + "_bucket");
--        if (BuiltInRegistries.ITEM.containsKey(id)) id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "b1122_" + fluidId.getNamespace() + "_" + fluidId.getPath() + "_bucket");
-+        ResourceLocation id = new ResourceLocation(fluidId.getNamespace(), fluidId.getPath() + "_bucket");
-+        if (BuiltInRegistries.ITEM.containsKey(id)) id = new ResourceLocation("legacyconnector", "b1122_" + fluidId.getNamespace() + "_" + fluidId.getPath() + "_bucket");
-         var bucket = new Legacy1122BucketItem(modern, dev.modding.legacyconnector.core.host.HostProperties.item().stacksTo(1).craftRemainder(Items.BUCKET));
-         LegacyRegistrar.register(BuiltInRegistries.ITEM, id, bucket);
-         BUCKETS.put(name, bucket);
-@@ -385,11 +388,9 @@ public final class FluidBridge1122 {
-         Fluid fluid = MODERN.get(stack.getFluid().getName());
-         if (fluid == null) fluid = STAND_IN_FLUIDS.get(stack.getFluid().getName());
-         if (fluid == null) return FluidStack.EMPTY;
--        var out = new FluidStack(fluid, stack.amount);
--        // the stack's tag rides along (Thermal's potion fluid keeps the potion in it): a recipe viewer or a modern tank that took the
--        // stack without it showed every potion in the default colour and the tanks in the world as water
--        if (stack.tag != null && !stack.tag.mcc$modern().isEmpty())
--            dev.modding.legacyconnector.host.component.Components.set(out, dev.modding.legacyconnector.host.component.DataComponents.CUSTOM_DATA, dev.modding.legacyconnector.host.component.CustomData.of(stack.tag.mcc$modern().copy()));
-+        var out = stack.tag != null && !stack.tag.mcc$modern().isEmpty()
-+                ? new FluidStack(fluid, stack.amount, stack.tag.mcc$modern().copy())
-+                : new FluidStack(fluid, stack.amount);
-         return out;
-     }
- 
-@@ -398,10 +399,10 @@ public final class FluidBridge1122 {
-         var legacy = legacyOf(stack.getFluid());
-         if (legacy == null) legacy = standIn(stack.getFluid());
-         if (legacy == null) return null;
--        var data = dev.modding.legacyconnector.host.component.Components.get(stack, dev.modding.legacyconnector.host.component.DataComponents.CUSTOM_DATA);
-+        var data = stack.getTag();
-         if (data == null || data.isEmpty()) return new legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack(legacy, stack.getAmount());
-         return new legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack(legacy, stack.getAmount(),
--                new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data.copyTag()));
-+                new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data.copy()));
-     }
- 
-     private static final Map<String, Fluid> STAND_IN_FLUIDS = new HashMap<>();
-@@ -529,7 +530,7 @@ public final class FluidBridge1122 {
+@@ -529,7 +532,7 @@ public final class FluidBridge1122 {
      /** The generated buckets and their modern source fluids (item models and colours, creative tab). */
      public static synchronized Map<net.minecraft.world.item.Item, Fluid> generatedBuckets() {
          Map<net.minecraft.world.item.Item, Fluid> out = new LinkedHashMap<>();
@@ -111,7 +53,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
          return out;
      }
  
-@@ -556,20 +557,33 @@ public final class FluidBridge1122 {
+@@ -556,20 +559,33 @@ public final class FluidBridge1122 {
       * Fluid handlers of the buckets: a generated bucket is a {@link net.minecraft.world.item.BucketItem} (NeoForge's own bucket wrapper);
       * a mod's own bucket answers through its legacy capability when it has one, else holds a bucket of its fluid.
       */
@@ -159,16 +101,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
      }
  
      /** A mod's own filled bucket without a legacy fluid capability: a bucket of its fluid, emptied into the vanilla bucket. */
-@@ -621,7 +635,7 @@ public final class FluidBridge1122 {
-         @Override
-         public FluidStack drain(FluidStack resource, FluidAction action) {
-             FluidStack contents = contents();
--            if (contents.isEmpty() || resource.getAmount() < FluidType.BUCKET_VOLUME || !(contents.getFluid() == resource.getFluid())) return FluidStack.EMPTY;
-+            if (contents.isEmpty() || resource.getAmount() < FluidType.BUCKET_VOLUME || !contents.isFluidEqual(resource)) return FluidStack.EMPTY;
-             return drain(FluidType.BUCKET_VOLUME, action);
-         }
- 
-@@ -775,6 +789,7 @@ public final class FluidBridge1122 {
+@@ -775,6 +791,7 @@ public final class FluidBridge1122 {
              return FluidRegistry.getFluid(name);
          }
  
@@ -176,7 +109,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
          // what a legacy script set on the legacy fluid after it was built (core/scripts/ScriptLegacyProperties): every reading asks it
          @Override
          public int getTemperature() {
-@@ -843,8 +858,8 @@ public final class FluidBridge1122 {
+@@ -843,8 +860,8 @@ public final class FluidBridge1122 {
       */
      private static final class Binding {
          final Legacy1122FluidBlock block;
@@ -187,7 +120,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
          final FluidState[] byMeta = new FluidState[16];
          int sourceMeta;
  
-@@ -929,7 +944,7 @@ public final class FluidBridge1122 {
+@@ -929,7 +946,7 @@ public final class FluidBridge1122 {
       * The source and flowing fluid of a legacy fluid block: the legacy block flows by its own ticks, so the modern fluid never ticks or
       * spreads, and no modern fluid replaces it (1.12's liquids did not flow into each other's blocks either).
       */
@@ -196,7 +129,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
          private final Binding binding;
  
          LegacySource(Properties properties, Binding binding) {
-@@ -966,7 +981,7 @@ public final class FluidBridge1122 {
+@@ -966,7 +983,7 @@ public final class FluidBridge1122 {
          }
      }
  
@@ -205,12 +138,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
          private final Binding binding;
  
          LegacyFlowing(Properties properties, Binding binding) {
-@@ -1039,7 +1054,7 @@ public final class FluidBridge1122 {
-         }
- 
-         @Override
--        protected float getExplosionResistance() {
-+        public float getExplosionResistance() {
-             return 0;
-         }
- 

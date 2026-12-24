@@ -1,45 +1,6 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/SharedMonsterAttributes.java b/legacyconnector/v1_7_10/net/minecraft/entity/SharedMonsterAttributes.java
 --- a/legacyconnector/v1_7_10/net/minecraft/entity/SharedMonsterAttributes.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/entity/SharedMonsterAttributes.java
-@@ -85,17 +85,17 @@ public class SharedMonsterAttributes {
-         return null;
-     }
- 
--    public static Holder<Attribute> mcc$modern(IAttribute attribute) {
-+    public static Attribute mcc$modern(IAttribute attribute) {
-         String name = attribute.getAttributeUnlocalizedName();
-         if (name == null) return null;
-         return switch (name) {
--            case "generic.maxHealth" -> dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
--            case "generic.followRange" -> dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
--            case "generic.knockbackResistance" -> dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
--            case "generic.movementSpeed" -> dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
--            case "generic.attackDamage" -> dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
--            case "horse.jumpStrength" -> dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
--            case "zombie.spawnReinforcements" -> dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.SPAWN_REINFORCEMENTS_CHANCE);
-+            case "generic.maxHealth" -> Attributes.MAX_HEALTH;
-+            case "generic.followRange" -> Attributes.FOLLOW_RANGE;
-+            case "generic.knockbackResistance" -> Attributes.KNOCKBACK_RESISTANCE;
-+            case "generic.movementSpeed" -> Attributes.MOVEMENT_SPEED;
-+            case "generic.attackDamage" -> Attributes.ATTACK_DAMAGE;
-+            case "horse.jumpStrength" -> Attributes.JUMP_STRENGTH;
-+            case "zombie.spawnReinforcements" -> Attributes.SPAWN_REINFORCEMENTS_CHANCE;
-             default -> null;
-         };
-     }
-@@ -103,9 +103,9 @@ public class SharedMonsterAttributes {
-     /** Legacy view of the modern instance of a vanilla attribute, or null. */
-     public static IAttributeInstance mcc$instance(LivingEntity entity, IAttribute attribute) {
-         if (entity == null) return null;
--        Holder<Attribute> holder = mcc$modern(attribute);
--        if (holder == null) return null;
--        AttributeInstance instance = entity.getAttribute(holder.value());
-+        Attribute attr = mcc$modern(attribute);
-+        if (attr == null) return null;
-+        AttributeInstance instance = entity.getAttribute(attr);
-         return instance == null ? null : new ModernInstance(attribute, instance);
-     }
- 
 @@ -128,7 +128,7 @@ public class SharedMonsterAttributes {
          @Override
          public Collection<AttributeModifier> func_111130_a(int operation) {
@@ -49,28 +10,3 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/SharedMonsterAttribute
              return out;
          }
  
-@@ -141,13 +141,13 @@ public class SharedMonsterAttributes {
- 
-         @Override
-         public AttributeModifier getModifier(UUID id) {
--            var m = dev.modding.legacyconnector.host.Modifiers.get(modern, AttributeModifier.mcc$id(id));
-+            var m = modern.getModifier(id);
-             return m == null ? null : AttributeModifier.mcc$wrap(m);
-         }
- 
-         @Override
-         public void applyModifier(AttributeModifier modifier) {
--            if ((dev.modding.legacyconnector.host.Modifiers.get(modern, AttributeModifier.mcc$id(modifier.getID())) != null))
-+            if (modern.getModifier(modifier.getID()) != null)
-                 throw new IllegalArgumentException("Modifier is already applied on this attribute!");
-             if (modifier.isSaved()) modern.addPermanentModifier(modifier.mcc$modern());
-             else modern.addTransientModifier(modifier.mcc$modern());
-@@ -155,7 +155,7 @@ public class SharedMonsterAttributes {
- 
-         @Override
-         public void removeModifier(AttributeModifier modifier) {
--            dev.modding.legacyconnector.host.Modifiers.remove(modern, AttributeModifier.mcc$id(modifier.getID()));
-+            modern.removeModifier(modifier.getID());
-         }
- 
-         @Override

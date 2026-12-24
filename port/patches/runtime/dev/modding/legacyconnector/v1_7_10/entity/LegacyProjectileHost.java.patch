@@ -30,12 +30,3 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyProjectileHost.jav
      }
  
      @Override
-@@ -393,7 +393,7 @@ public class LegacyProjectileHost extends net.minecraft.world.entity.projectile.
-     }
- 
-     @Override
--    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean lcTeleport) {
-+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
-         if (legacy != null && LegacyHookState.customLerp(legacy)) legacy.setPositionAndRotation2(x, y + legacy.mcc$yShift(), z, yaw, pitch, steps);
-         else super.lerpTo(x, y, z, yaw, pitch, steps, true);
-     }

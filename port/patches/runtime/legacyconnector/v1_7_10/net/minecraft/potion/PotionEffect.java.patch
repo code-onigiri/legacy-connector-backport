@@ -25,7 +25,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/potion/PotionEffect.java b/le
      // ------------------------------------------------------------------ modern
  
      public static PotionEffect mcc$wrap(MobEffectInstance modern) {
-@@ -210,13 +200,16 @@ public class PotionEffect {
+@@ -210,12 +200,14 @@ public class PotionEffect {
      }
  
      public MobEffectInstance mcc$modern() {
@@ -42,7 +42,5 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/potion/PotionEffect.java b/le
 +                    if (!m.isEmpty()) cures.add(m);
 +                }
              }
-+            instance.setCurativeItems(cures);
          }
          return instance;
-     }

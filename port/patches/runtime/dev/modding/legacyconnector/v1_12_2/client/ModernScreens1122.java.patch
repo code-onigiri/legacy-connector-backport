@@ -1,23 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/ModernScreens1122.java b/dev/modding/legacyconnector/v1_12_2/client/ModernScreens1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/ModernScreens1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/ModernScreens1122.java
-@@ -88,11 +88,11 @@ public final class ModernScreens1122 {
-                 return;
-             }
-             net.minecraft.resources.ResourceLocation wanted = switch (type.getName()) {
--                case "default" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("normal");
--                case "flat" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("flat");
--                case "largeBiomes" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("large_biomes");
--                case "amplified" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("amplified");
--                case "debug_all_block_states" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("debug_all_block_states");
-+                case "default" -> new net.minecraft.resources.ResourceLocation("minecraft", "normal");
-+                case "flat" -> new net.minecraft.resources.ResourceLocation("minecraft", "flat");
-+                case "largeBiomes" -> new net.minecraft.resources.ResourceLocation("minecraft", "large_biomes");
-+                case "amplified" -> new net.minecraft.resources.ResourceLocation("minecraft", "amplified");
-+                case "debug_all_block_states" -> new net.minecraft.resources.ResourceLocation("minecraft", "debug_all_block_states");
-                 default -> type.mcc$owner == null ? null : type.mcc$presetId();
-             };
-             var state = create.getUiState();
 @@ -161,7 +161,7 @@ public final class ModernScreens1122 {
      /** The world list a create-world screen was opened from (a new one when there is none: the first world). */
      static Screen worldListOf(Screen createWorld) {

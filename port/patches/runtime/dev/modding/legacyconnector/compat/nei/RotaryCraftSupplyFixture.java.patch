@@ -10,12 +10,9 @@ diff --git a/dev/modding/legacyconnector/compat/nei/RotaryCraftSupplyFixture.jav
  import net.minecraftforge.items.IItemHandler;
  
  /**
-@@ -64,10 +64,11 @@ final class RotaryCraftSupplyFixture {
-             if (freezing != null) {
-                 // a machine that freezes what it holds (the crystallizer): ice on every free side and dry ice in its coolant slot, as
+@@ -66,8 +66,9 @@ final class RotaryCraftSupplyFixture {
                  // players cool it (ice alone only reaches the freezing point of water in a temperate biome)
--                var dry = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rotarycraft", "dryice"));
-+                var dry = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation("rotarycraft", "dryice"));
+                 var dry = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rotarycraft", "dryice"));
                  if (dry != net.minecraft.world.item.Items.AIR) {
 +                    var be = level.getBlockEntity(at);
                      for (Direction d : Direction.values()) {

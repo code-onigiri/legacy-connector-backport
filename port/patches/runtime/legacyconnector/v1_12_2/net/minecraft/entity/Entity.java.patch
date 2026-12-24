@@ -1,12 +1,8 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/Entity.java b/legacyconnector/v1_12_2/net/minecraft/entity/Entity.java
 --- a/legacyconnector/v1_12_2/net/minecraft/entity/Entity.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/entity/Entity.java
-@@ -760,13 +760,11 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
-         return m != null ? m.maxUpStep() : e.mcc$local_stepHeight;
-     }
- 
--    /** The modern step height is an attribute of living entities: a mod's value becomes its base. */
-+    /** Sets step height on the modern entity (1.20.1 uses maxUpStep / LegacyStepHeight). */
+@@ -763,10 +763,8 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
+     /** The modern step height is an attribute of living entities: a mod's value becomes its base. */
      public static void mcc$set$stepHeight(Entity e, float v) {
          e.mcc$local_stepHeight = v;
 -        if (e.mcc$entity instanceof net.minecraft.world.entity.LivingEntity l) {
@@ -18,12 +14,9 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/Entity.java b/legacyco
              dev.modding.legacyconnector.core.LegacyStepHeight.set(e.mcc$entity, v);
          }
      }
-@@ -843,39 +841,29 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
-         else e.mcc$local_fire = v;
-     }
+@@ -845,21 +843,15 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
  
--    /** inPortal / portalCounter / lastPortalPos: the modern portal process (entered this tick, ticks inside, entry block). */
-+    /** inPortal / portalCounter / lastPortalPos: stored locally in 1.20.1 (no PortalProcess). */
+     /** inPortal / portalCounter / lastPortalPos: the modern portal process (entered this tick, ticks inside, entry block). */
      public static boolean mcc$get$inPortal(Entity e) {
 -        var m = e.mcc$entity;
 -        if (m == null) return e.mcc$local_inPortal;
@@ -46,8 +39,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/Entity.java b/legacyco
      }
  
      public static void mcc$set$portalCounter(Entity e, int v) {
--        if (e.mcc$entity == null) e.mcc$local_portalCounter = v;
-+        e.mcc$local_portalCounter = v;
+@@ -867,15 +859,11 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
      }
  
      public static legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos mcc$get$lastPortalPos(Entity e) {
@@ -65,29 +57,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/Entity.java b/legacyco
      }
  
      public static int mcc$get$rideCooldown(Entity e) {
-@@ -1529,7 +1517,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
-         if (host != null) {
-             host.mcc$superLerpTo(x, y, z, yaw, pitch, increments);
-         } else if (mcc$entity != null) {
--            mcc$entity.lerpTo(x, y, z, yaw, pitch, increments, true);
-+            mcc$entity.lerpTo(x, y, z, yaw, pitch, increments, false);
-         } else {
-             setPosition(x, y, z);
-             setRotation(yaw, pitch);
-@@ -1994,6 +1982,12 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
-             case 3 -> setSprinting(value);
-             case 5 -> setInvisible(value);
-             case 6 -> setGlowing(value);
-+            case 7 -> {
-+                if (mcc$entity instanceof net.minecraft.world.entity.player.Player player) {
-+                    if (value) player.startFallFlying();
-+                    else player.stopFallFlying();
-+                }
-+            }
-             default -> {
-             }
-         }
-@@ -2216,9 +2210,9 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
+@@ -2216,9 +2204,9 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
          if (pos == null) return;
          // a class swap's override reached the game's portal call: replay it with the arguments of the dispatch
          var pending = dev.modding.legacyconnector.core.swap.PlayerSwapRuntime.pending(mcc$entity, dev.modding.legacyconnector.core.swap.SwapSlot.PORTAL);
@@ -99,7 +69,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/Entity.java b/legacyco
              }
              return;
          }
-@@ -2861,10 +2855,12 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
+@@ -2861,10 +2849,12 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
      /** After a hit: the target's thorns and the attacker's weapon enchantments act (the modern post-attack enchantment effects). */
      protected void applyEnchantments(EntityLivingBase attacker, Entity target) {
          if (attacker == null || target == null || attacker.mcc$entity == null || target.mcc$entity == null) return;

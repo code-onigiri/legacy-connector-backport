@@ -12,15 +12,6 @@ diff --git a/dev/modding/legacyconnector/core/SilentFailureChecks.java b/dev/mod
  import net.minecraftforge.event.server.ServerStartedEvent;
  import dev.modding.legacyconnector.core.network.LegacyPayload;
  import org.slf4j.Logger;
-@@ -41,7 +41,7 @@ public final class SilentFailureChecks {
-     public static void register() {
-         if (!Flags.ENTITY_SELF_TEST.on()) return;
-         dev.modding.legacyconnector.core.degraded.LedgerSummary.register();
--        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
-+        MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
-             try {
-                 new SilentFailureChecks().runAll();
-             } catch (RuntimeException | LinkageError ex) {
 @@ -60,9 +60,7 @@ public final class SilentFailureChecks {
          check("1.7.10 forge hooks: onLivingAttack is true only when an attack was cancelled", this::livingAttackHook);
          check("1.7.10 entity tracker: an entity removed this tick can still be looked up", this::trackerRemovedEntity);
@@ -55,15 +46,6 @@ diff --git a/dev/modding/legacyconnector/core/SilentFailureChecks.java b/dev/mod
      private List<String> oreTagsPerSubtype() {
          List<String> out = new ArrayList<>();
          Map<net.minecraft.world.item.Item, Map<Integer, String>> byModern = new LinkedHashMap<>();
-@@ -105,7 +119,7 @@ public final class SilentFailureChecks {
-                 if (modern.isEmpty()) continue;
-                 expected.add(modern.getItem());
-                 addTwin(expected, modern.getItem());
--                if (dev.modding.legacyconnector.host.component.Components.get(modern, dev.modding.legacyconnector.core.data.CompatComponents.legacyMeta()) == null && s.getItem().mcc$variants.size() > 1) {
-+                if (!dev.modding.legacyconnector.core.data.CompatComponents.hasLegacyMeta(modern) && s.getItem().mcc$variants.size() > 1) {
-                     byModern.computeIfAbsent(modern.getItem(), k -> new LinkedHashMap<>()).putIfAbsent(damage, name);
-                     if (!inTag.contains(modern.getItem())) out.add(name + " lacks its own subtype " + BuiltInRegistries.ITEM.getKey(modern.getItem()) + " (damage " + damage + ")");
-                 }
 @@ -131,81 +145,6 @@ public final class SilentFailureChecks {
          return out;
      }
@@ -146,7 +128,7 @@ diff --git a/dev/modding/legacyconnector/core/SilentFailureChecks.java b/dev/mod
      private void check(String name, Supplier<List<String>> body) {
          List<String> problems;
          try {
-@@ -308,68 +247,38 @@ public final class SilentFailureChecks {
+@@ -308,33 +247,27 @@ public final class SilentFailureChecks {
          if (!DefaultAttributes.hasSupplier(living)) return List.of(name + " has no default attribute map");
          AttributeSupplier map = DefaultAttributes.getSupplier(living);
          List<String> out = new ArrayList<>();
@@ -192,40 +174,11 @@ diff --git a/dev/modding/legacyconnector/core/SilentFailureChecks.java b/dev/mod
          if (!(v > 0) || Double.isInfinite(v)) out.add(name + " attribute " + key + " = " + v);
      }
  
-     // ---------------------------------------------------------------- network
- 
--    /**
--     * Legacy channels travel as the play-phase payload. The one payload meant for another phase is Forge's login wrapper ({@code LoginExchange}): it
--     * carries the login payloads of legacy channels in the configuration phase, where NeoForge 1.21.1 put what Forge sent as login queries.
--     */
-     static boolean configurationPayloadExpected(String phase, ResourceLocation id) {
--        return phase.equals("CONFIGURATION") && id.equals((net.minecraft.resources.ResourceLocation) null);
-+        return false;
+@@ -348,7 +281,6 @@ public final class SilentFailureChecks {
+         return phase.equals("CONFIGURATION") && id.equals((net.minecraft.resources.ResourceLocation) null);
      }
  
 -    @SuppressWarnings("unchecked")
      private List<String> networkPhases() {
--        List<String> out = new ArrayList<>();
--        try {
--            Field f = Class.forName("net.minecraftforge.network.registration.NetworkRegistry").getDeclaredField("PAYLOAD_REGISTRATIONS");
--            f.setAccessible(true);
--            Map<Object, Map<ResourceLocation, ?>> regs = (Map<Object, Map<ResourceLocation, ?>>) f.get(null);
--            boolean playSeen = false;
--            for (var proto : regs.entrySet()) {
--                for (ResourceLocation id : proto.getValue().keySet()) {
--                    if (!id.getNamespace().equals("legacyconnector")) continue;
--                    String phase = String.valueOf(proto.getKey());
--                    if (phase.equals("PLAY")) playSeen = true;
--                    else if (!configurationPayloadExpected(phase, id)) out.add("payload " + id + " registered for the " + phase + " phase");
--                }
--            }
--            if (!playSeen) out.add("the play-phase LegacyPayload is not registered at all");
--        } catch (ReflectiveOperationException ex) {
--            // NeoForge changed its internals: do not fail the run for that, but say so
--            LOG.warn("network phase check skipped, NetworkRegistry internals not readable: {}", ex.toString());
--        }
--        return out;
-+        return List.of();
-     }
- 
-     private List<String> payloadIdempotent() {
+         List<String> out = new ArrayList<>();
+         try {

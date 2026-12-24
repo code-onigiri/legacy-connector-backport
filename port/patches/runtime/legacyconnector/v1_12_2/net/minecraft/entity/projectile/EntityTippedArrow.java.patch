@@ -1,46 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/projectile/EntityTippedArrow.java b/legacyconnector/v1_12_2/net/minecraft/entity/projectile/EntityTippedArrow.java
 --- a/legacyconnector/v1_12_2/net/minecraft/entity/projectile/EntityTippedArrow.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/entity/projectile/EntityTippedArrow.java
-@@ -40,21 +40,19 @@ public class EntityTippedArrow extends EntityArrow {
-     /** Takes the effects (and colour) of a tipped arrow item; a plain arrow item clears them. */
-     public void setPotionEffect(ItemStack stack) {
-         var modern = Stacks1122.toModern(stack);
--        var contents = dev.modding.legacyconnector.host.component.Components.get(modern, dev.modding.legacyconnector.host.component.DataComponents.POTION_CONTENTS);
-+        var effects = net.minecraft.world.item.alchemy.PotionUtils.getMobEffects(modern);
-         var a = mcc$modernArrow();
-         if (a != null) {
--            if (contents != null) for (var e : contents.getAllEffects()) a.addEffect(new net.minecraft.world.effect.MobEffectInstance(e));
-+            for (var e : effects) a.addEffect(new net.minecraft.world.effect.MobEffectInstance(e));
-             return;
-         }
-         customPotionEffects.clear();
-         mcc$color = -1;
--        if (contents != null) {
--            for (var e : contents.getAllEffects()) {
--                var legacy = PotionEffect.mcc$fromModern(e);
--                if (legacy != null) customPotionEffects.add(legacy);
--            }
--            if (contents.hasEffects()) mcc$color = contents.getColor();
-+        for (var e : effects) {
-+            var legacy = PotionEffect.mcc$fromModern(e);
-+            if (legacy != null) customPotionEffects.add(legacy);
-         }
-+        if (!effects.isEmpty()) mcc$color = net.minecraft.world.item.alchemy.PotionUtils.getColor(modern);
-     }
- 
-     public void addEffect(PotionEffect effect) {
-@@ -75,8 +73,8 @@ public class EntityTippedArrow extends EntityArrow {
- 
-     /** The colour a tipped arrow item shows (its custom colour, else its effects' mix). */
-     public static int getCustomColor(ItemStack stack) {
--        var contents = dev.modding.legacyconnector.host.component.Components.get(Stacks1122.toModern(stack), dev.modding.legacyconnector.host.component.DataComponents.POTION_CONTENTS);
--        return contents == null ? -1 : contents.getColor();
-+        var modern = Stacks1122.toModern(stack);
-+        return modern.isEmpty() ? -1 : net.minecraft.world.item.alchemy.PotionUtils.getColor(modern);
-     }
- 
-     @Override
-@@ -88,7 +86,7 @@ public class EntityTippedArrow extends EntityArrow {
+@@ -88,7 +88,7 @@ public class EntityTippedArrow extends EntityArrow {
      @Override
      protected ItemStack getArrowStack() {
          var a = mcc$modernArrow();
@@ -49,14 +10,3 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/projectile/EntityTippe
          if (customPotionEffects.isEmpty()) return new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.ARROW);
          var modern = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TIPPED_ARROW);
          java.util.List<net.minecraft.world.effect.MobEffectInstance> effects = new java.util.ArrayList<>();
-@@ -96,8 +94,8 @@ public class EntityTippedArrow extends EntityArrow {
-             var m = e.mcc$toModern();
-             if (m != null) effects.add(m);
-         }
--        dev.modding.legacyconnector.host.component.Components.set(modern, dev.modding.legacyconnector.host.component.DataComponents.POTION_CONTENTS, new dev.modding.legacyconnector.host.component.PotionContents(java.util.Optional.empty(),
--                mcc$color == -1 ? java.util.Optional.empty() : java.util.Optional.of(mcc$color), effects));
-+        net.minecraft.world.item.alchemy.PotionUtils.setCustomEffects(modern, effects);
-+        if (mcc$color != -1) modern.getOrCreateTag().putInt("CustomPotionColor", mcc$color);
-         return Stacks1122.fromModern(modern);
-     }
- 

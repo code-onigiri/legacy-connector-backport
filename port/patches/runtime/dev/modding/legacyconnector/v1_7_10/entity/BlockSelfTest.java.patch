@@ -1,33 +1,11 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/entity/BlockSelfTest.java b/dev/modding/legacyconnector/v1_7_10/entity/BlockSelfTest.java
 --- a/dev/modding/legacyconnector/v1_7_10/entity/BlockSelfTest.java
 +++ b/dev/modding/legacyconnector/v1_7_10/entity/BlockSelfTest.java
-@@ -17,10 +17,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
+@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  import net.minecraft.world.level.block.state.BlockState;
  import net.minecraft.world.phys.BlockHitResult;
  import net.minecraft.world.phys.Vec3;
 -
  import net.minecraftforge.common.util.FakePlayerFactory;
  import net.minecraftforge.event.server.ServerStartedEvent;
--
-+import net.minecraftforge.event.TickEvent;
- import dev.modding.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter;
- import dev.modding.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
- import dev.modding.legacyconnector.v1_7_10.bridge.BlockBridge;
-@@ -117,7 +116,7 @@ public final class BlockSelfTest {
-     public static void register() {
-         if (!dev.modding.legacyconnector.core.flags.SelfTests.on("blocks")) return;
-         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> start(e.getServer()));
--        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((dev.modding.legacyconnector.host.event.ServerTickEvent.Post e) -> {
-+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
-             if (SelfTestClock.ran()) tick(e.getServer());
-         });
-         // Other dev fixtures stop the server early (the fixture mod after its own test): report what there is.
-@@ -342,7 +341,7 @@ public final class BlockSelfTest {
-         for (StackTraceElement e : root.getStackTrace()) {
-             String c = e.getClassName();
-             if (c.startsWith("net.minecraft.") || c.startsWith("java.") || c.startsWith("jdk.") || c.startsWith("com.mojang.")
--                    || c.startsWith("net.minecraftforge.") || c.startsWith("cpw.") || c.startsWith("org.objectweb") || c.startsWith("sun.")) continue;
-+                    || c.startsWith("net.neoforged.") || c.startsWith("cpw.") || c.startsWith("org.objectweb") || c.startsWith("sun.")) continue;
-             where.append(frames == 0 ? " at " : " < ").append(c.substring(c.lastIndexOf('.') + 1)).append('.').append(e.getMethodName())
-                     .append(':').append(e.getLineNumber());
-             if (++frames == 5) break;
+ 

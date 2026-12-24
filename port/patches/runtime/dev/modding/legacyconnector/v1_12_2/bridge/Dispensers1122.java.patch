@@ -1,15 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Dispensers1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/Dispensers1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/Dispensers1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/Dispensers1122.java
-@@ -10,7 +10,7 @@ import legacyconnector.v1_12_2.net.minecraft.dispenser.IBlockSource;
- import legacyconnector.v1_12_2.net.minecraft.item.Item;
- import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
- import legacyconnector.v1_12_2.net.minecraft.util.registry.RegistryDefaulted;
--
-+import net.minecraft.core.BlockSource;
- import net.minecraft.core.dispenser.DispenseItemBehavior;
- import net.minecraft.server.level.ServerLevel;
- import net.minecraft.world.level.block.DispenserBlock;
 @@ -40,11 +40,20 @@ public final class Dispensers1122 {
              IBehaviorDispenseItem own = registryObjects.get(item);
              if (own != null) return own;
@@ -33,21 +24,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Dispensers1122.java b/de
                      }
                  }
              }
-@@ -111,7 +120,7 @@ public final class Dispensers1122 {
- 
-         @Override
-         public ItemStack dispense(IBlockSource source, ItemStack stack) {
--            net.minecraft.core.BlockSource modernSource = modernSource(source);
-+            BlockSource modernSource = modernSource(source);
-             if (modernSource == null || stack == null || stack.isEmpty()) return stack;
-             try {
-                 return Stacks1122.fromModern(modern.dispense(modernSource, Stacks1122.toModern(stack)));
-@@ -123,7 +132,7 @@ public final class Dispensers1122 {
-     }
- 
-     /** The modern dispenser source at a legacy source's position (its block entity null unless it is a real dispenser), or null. */
--    public static net.minecraft.core.BlockSource modernSource(IBlockSource source) {
-+    public static BlockSource modernSource(IBlockSource source) {
-         var level = source == null || source.getWorld() == null ? null : source.getWorld().mcc$level();
-         if (!(level instanceof ServerLevel server)) return null;
-         var p = source.getBlockPos();

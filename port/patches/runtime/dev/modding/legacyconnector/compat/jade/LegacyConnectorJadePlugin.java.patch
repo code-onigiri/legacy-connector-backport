@@ -1,17 +1,6 @@
 diff --git a/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.java b/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.java
 --- a/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.java
 +++ b/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.java
-@@ -39,8 +39,8 @@ import snownee.jade.api.config.IPluginConfig;
-  */
- @WailaPlugin
- public final class LegacyConnectorJadePlugin implements IWailaPlugin {
--    private static final ResourceLocation BLOCKS = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_blocks");
--    private static final ResourceLocation ENTITIES = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_entities");
-+    private static final ResourceLocation BLOCKS = new ResourceLocation("legacyconnector", "legacy_waila_blocks");
-+    private static final ResourceLocation ENTITIES = new ResourceLocation("legacyconnector", "legacy_waila_entities");
- 
-     @Override
-     public void registerClient(IWailaClientRegistration registration) {
 @@ -51,13 +51,11 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
              if (!(accessor instanceof EntityAccessor entity)) return;
              String owner = dev.modding.legacyconnector.v1_7_10.entity.LegacyHosts.fallbackOwnerName(entity.getEntity());
@@ -49,15 +38,6 @@ diff --git a/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.j
          double limit = reach * reach;
          if (current != null && current.getHitResult() != null) limit = Math.min(limit, current.getHitResult().getLocation().distanceToSqr(eye));
          Vec3 end = eye.add(mc.player.getViewVector(1.0F).scale(reach));
-@@ -142,7 +140,7 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
-     }
- 
-     private static final String DATA_KEY = "mcc_waila_1710";
--    private static final ResourceLocation BLOCK_DATA = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_block_data");
-+    private static final ResourceLocation BLOCK_DATA = new ResourceLocation("legacyconnector", "legacy_waila_block_data");
- 
-     /** Waila's synced tile data: the legacy NBT providers (machine progress, owner, ...) run on the server. */
-     private static final class BlockData implements snownee.jade.api.IServerDataProvider<BlockAccessor> {
 @@ -170,7 +168,6 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
              }
          }

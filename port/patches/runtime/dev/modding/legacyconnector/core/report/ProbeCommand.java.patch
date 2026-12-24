@@ -1,24 +1,6 @@
 diff --git a/dev/modding/legacyconnector/core/report/ProbeCommand.java b/dev/modding/legacyconnector/core/report/ProbeCommand.java
 --- a/dev/modding/legacyconnector/core/report/ProbeCommand.java
 +++ b/dev/modding/legacyconnector/core/report/ProbeCommand.java
-@@ -31,7 +31,7 @@ import net.minecraft.world.phys.EntityHitResult;
- import net.minecraft.world.phys.HitResult;
- import net.minecraft.world.phys.Vec3;
- import net.minecraftforge.fml.loading.FMLPaths;
--
-+import net.minecraftforge.common.MinecraftForge;
- import net.minecraftforge.event.RegisterCommandsEvent;
- import dev.modding.legacyconnector.core.degraded.Degraded;
- import dev.modding.legacyconnector.core.degraded.DegradedOwners;
-@@ -52,7 +52,7 @@ public final class ProbeCommand {
-     private ProbeCommand() {}
- 
-     public static void register() {
--        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> e.getDispatcher().register(Commands.literal("legacyconnector")
-+        MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> e.getDispatcher().register(Commands.literal("legacyconnector")
-                 .then(Commands.literal("probe").requires(ProbeCommand::allowed).executes(ProbeCommand::run))));
-         startSampler();
-     }
 @@ -193,7 +193,7 @@ public final class ProbeCommand {
          if (e instanceof LivingEntity le) {
              b.append("Attributes:");
@@ -37,12 +19,3 @@ diff --git a/dev/modding/legacyconnector/core/report/ProbeCommand.java b/dev/mod
              f.setAccessible(true);
              var sel = (net.minecraft.world.entity.ai.goal.GoalSelector) f.get(mob);
              b.append(label).append(':');
-@@ -255,7 +255,7 @@ public final class ProbeCommand {
-         try {
-             b.append("Components: ").append(ProbeText.truncate(String.valueOf(dev.modding.legacyconnector.host.component.Components.all(s)), NBT_CHARS)).append('\n');
-         } catch (RuntimeException | LinkageError e) {
--            b.append("Components: failed: ").append(e).append('\n');
-+            b.append("Tag: failed: ").append(e).append('\n');
-         }
-         try {
-             var lines = s.getTooltipLines(player, net.minecraft.world.item.TooltipFlag.ADVANCED);

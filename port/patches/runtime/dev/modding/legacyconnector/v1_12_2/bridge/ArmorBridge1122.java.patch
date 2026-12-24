@@ -41,7 +41,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ArmorBridge1122.java b/d
      }
  
      private static Item legacy(LivingEntity entity, EquipmentSlot slot) {
-@@ -74,37 +76,33 @@ public final class ArmorBridge1122 {
+@@ -74,32 +76,28 @@ public final class ArmorBridge1122 {
          if (view != null) Stacks1122.flushViews();
      }
  
@@ -82,9 +82,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ArmorBridge1122.java b/d
          for (var slot : SLOTS) {
              Item item = legacy(player, slot);
              var stack = player.getItemBySlot(slot);
-             if (item instanceof ItemArmor && !(item instanceof ISpecialArmor) && stack.isDamageableItem())
--                dev.modding.legacyconnector.host.Items.hurtAndBreak(stack, dev.modding.legacyconnector.v1_7_10.bridge.EventBridge1710.cappedWear(stack, amount), player, slot);
-+                stack.hurtAndBreak(dev.modding.legacyconnector.v1_7_10.bridge.EventBridge1710.cappedWear(stack, amount), player, p -> p.broadcastBreakEvent(slot));
-         }
-     }
- }

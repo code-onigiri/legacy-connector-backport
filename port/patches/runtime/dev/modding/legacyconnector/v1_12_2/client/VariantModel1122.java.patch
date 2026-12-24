@@ -15,12 +15,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/VariantModel1122.java b/
          BlockModelRotation rotation = BlockModelRotation.by(x, y);
          if (rotation == null) rotation = BlockModelRotation.X0_Y0;
          BakedModel baked = baker.bake(model, new Variant(model, rotation.getRotation(), uvlock, 1), spriteGetter);
-@@ -79,7 +79,7 @@ public record VariantModel1122(ResourceLocation model, int x, int y, boolean uvl
-         @Override
-         public VariantModel1122 read(JsonObject json, JsonDeserializationContext context) throws JsonParseException {
-             if (!json.has("model")) throw new JsonParseException("variant1122 model without a \"model\"");
--            ResourceLocation model = ResourceLocation.parse(json.get("model").getAsString());
-+            ResourceLocation model = new ResourceLocation(json.get("model").getAsString());
-             int x = json.has("x") ? json.get("x").getAsInt() : 0;
-             int y = json.has("y") ? json.get("y").getAsInt() : 0;
-             boolean uvlock = json.has("uvlock") && json.get("uvlock").getAsBoolean();

@@ -1,21 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/ai/attributes/AttributeModifier.java b/legacyconnector/v1_7_10/net/minecraft/entity/ai/attributes/AttributeModifier.java
 --- a/legacyconnector/v1_7_10/net/minecraft/entity/ai/attributes/AttributeModifier.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/entity/ai/attributes/AttributeModifier.java
-@@ -65,7 +65,7 @@ public class AttributeModifier {
-     // ------------------------------------------------------------------ modern conversion
- 
-     public static ResourceLocation mcc$id(UUID id) {
--        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy/" + id);
-+        return new ResourceLocation("legacyconnector", "legacy/" + id);
-     }
- 
-     public net.minecraft.world.entity.ai.attributes.AttributeModifier mcc$modern() {
-@@ -74,21 +74,10 @@ public class AttributeModifier {
-             case 2 -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL;
-             default -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION;
-         };
--        return dev.modding.legacyconnector.host.Modifiers.create(mcc$id(id), amount, op);
-+        return new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, name != null ? name : "", amount, op);
+@@ -78,17 +78,6 @@ public class AttributeModifier {
      }
  
      public static AttributeModifier mcc$wrap(net.minecraft.world.entity.ai.attributes.AttributeModifier m) {

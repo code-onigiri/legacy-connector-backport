@@ -1,15 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/Achievements1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/Achievements1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/Achievements1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/Achievements1710.java
-@@ -88,7 +88,7 @@ public final class Achievements1710 {
-         if (mods.isEmpty()) return;
-         Map<Achievement, AchievementPage> pageOf = new HashMap<>();
-         for (AchievementPage page : AchievementPage.getAchievementPages()) {
--            for (Achievement a : page.getAchievements()) pageOf.putIfAbsent(a, page);
-+            for (Achievement a : page.mcc$registeredAchievements()) pageOf.putIfAbsent(a, page);
-         }
-         List<Entry> entries = new ArrayList<>();
-         for (Achievement a : mods) {
 @@ -149,7 +149,7 @@ public final class Achievements1710 {
          }
          String icon = stack == null || stack.isEmpty() ? "minecraft:barrier" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();

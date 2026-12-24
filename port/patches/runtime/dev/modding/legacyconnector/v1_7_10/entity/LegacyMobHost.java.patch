@@ -1,24 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java b/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java
 --- a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java
 +++ b/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java
-@@ -22,7 +22,7 @@ import net.minecraft.world.entity.PathfinderMob;
- import net.minecraft.world.entity.Pose;
- import net.minecraft.world.entity.player.Player;
- import net.minecraft.world.level.Level;
--
-+import net.minecraftforge.entity.IEntityAdditionalSpawnData;
- import dev.modding.legacyconnector.v1_7_10.bridge.EntityBridge;
- import dev.modding.legacyconnector.v1_7_10.bridge.SoundBridge;
- 
-@@ -31,7 +31,7 @@ import dev.modding.legacyconnector.v1_7_10.bridge.SoundBridge;
-  * movement/look/jump control, attributes, equipment, combat and despawning; the legacy object's overrides run in
-  * their place (tick -> onUpdate, aiStep -> onLivingUpdate, AI step -> updateAITasks / updateEntityActionState, ...).
-  */
--public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, dev.modding.legacyconnector.core.LimbSwing.Touch, net.minecraftforge.entity.IEntityAdditionalSpawnData,
-+public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, dev.modding.legacyconnector.core.LimbSwing.Touch, IEntityAdditionalSpawnData,
-         net.minecraft.world.entity.monster.RangedAttackMob {
-     static final EntityDataAccessor<CompoundTag> WATCHER = SynchedEntityData.defineId(LegacyMobHost.class, EntityDataSerializers.COMPOUND_TAG);
- 
 @@ -93,9 +93,9 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
      }
  
@@ -50,7 +32,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java b/dev
      }
  
      /**
-@@ -453,17 +444,17 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+@@ -453,13 +444,13 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
      }
  
      @Override
@@ -67,11 +49,6 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java b/dev
          dropSource = source;
          dropRecentlyHit = recentlyHit;
          try {
--            l.mcc$dropLoot(recentlyHit, 0);
-+            l.mcc$dropLoot(recentlyHit, looting);
-         } finally {
-             dropLevel = null;
-             dropSource = null;
 @@ -472,12 +463,12 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
  
      @Override
@@ -88,15 +65,6 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java b/dev
      }
  
      @Override
-@@ -609,7 +600,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
-     }
- 
-     @Override
--    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean lcTeleport) {
-+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
-         // the legacy method records the target for mobs that walk there themselves and, unless overridden, comes back as mcc$superLerpTo
-         if (legacy != null) legacy.setPositionAndRotation2(x, y + legacy.mcc$yShift(), z, yaw, pitch, steps);
-         else super.lerpTo(x, y, z, yaw, pitch, steps, true);
 @@ -694,7 +685,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
      @Override
      public boolean canDrownInFluidType(net.minecraftforge.fluids.FluidType type) {
@@ -106,17 +74,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java b/dev
          return super.canDrownInFluidType(type);
      }
  
-@@ -786,7 +777,8 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
-      */
-     @Override
-     @SuppressWarnings("deprecation")
--    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType type, net.minecraft.world.entity.SpawnGroupData data, net.minecraft.nbt.CompoundTag lcTag) {
-+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty,
-+            net.minecraft.world.entity.MobSpawnType type, net.minecraft.world.entity.SpawnGroupData data, net.minecraft.nbt.CompoundTag tag) {
-         net.minecraft.world.entity.SpawnGroupData modern = super.finalizeSpawn(level, difficulty, type, data instanceof Group ? null : data, null);
-         if (!(legacy instanceof EntityLiving l)) return modern;
-         // during chunk generation `level` is the generation region, not the entity's level
-@@ -914,14 +906,8 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+@@ -914,14 +905,8 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
      }
  
      @Override

@@ -19,6 +19,8 @@ public final class ItemDefaults {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Changed defaults without a field. Only the converted sources know them, the game does not. */
     private static final Map<Item, Map<DataComponentType<?>, Optional<?>>> CHANGED = new ConcurrentHashMap<>();
+    /** The attribute modifiers given to properties, until the item is made from them. 1.20.1's properties have no place for them. */
+    private static final Map<Item.Properties, ItemAttributeModifiers> GIVEN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static final Set<DataComponentType<?>> REPORTED = ConcurrentHashMap.newKeySet();
 
     private ItemDefaults() {
@@ -45,6 +47,25 @@ public final class ItemDefaults {
         return out.build();
     }
 
+    /** {@code Item.Properties.attributes}: the item made from {@code p} gives its stacks these modifiers. */
+    public static Item.Properties attributes(Item.Properties p, ItemAttributeModifiers modifiers) {
+        GIVEN.put(p, modifiers);
+        return p;
+    }
+
+    /** Called at the end of the item's constructor (ItemDefaultAttributesMixin). */
+    public static void made(Item item, Item.Properties p) {
+        ItemAttributeModifiers given = GIVEN.isEmpty() ? null : GIVEN.get(p);
+        if (given != null) change(item, DataComponents.ATTRIBUTE_MODIFIERS, given);
+    }
+
+    /** The modifiers set for the item itself, for the game to read; null when the class of the item decides. */
+    public static ItemAttributeModifiers ownAttributes(Item item) {
+        Map<DataComponentType<?>, Optional<?>> changed = CHANGED.isEmpty() ? null : CHANGED.get(item);
+        Optional<?> own = changed == null ? null : changed.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        return own == null ? null : own.map(m -> (ItemAttributeModifiers) m).orElse(ItemAttributeModifiers.EMPTY);
+    }
+
     /** Makes {@code map} the item's defaults. */
     public static void set(Item item, DataComponentMap map) {
         DataComponentMap now = of(item);
@@ -66,7 +87,7 @@ public final class ItemDefaults {
         else if (type == DataComponents.ITEM_NAME && value instanceof Component c && c.getContents() instanceof TranslatableContents t && t.getArgs().length == 0) item.descriptionId = t.getKey();
         else if (type != DataComponents.DAMAGE) {
             CHANGED.computeIfAbsent(item, i -> new IdentityHashMap<>()).put(type, Optional.ofNullable(value));
-            if (REPORTED.add(type)) LOGGER.warn("Default component {} of {} has no counterpart in Minecraft 1.20.1; the game does not see it", type, item);
+            if (type != DataComponents.ATTRIBUTE_MODIFIERS && REPORTED.add(type)) LOGGER.warn("Default component {} of {} has no counterpart in Minecraft 1.20.1; the game does not see it", type, item);
         }
     }
 }

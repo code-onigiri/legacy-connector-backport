@@ -1,15 +1,6 @@
 diff --git a/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java b/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java
 --- a/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java
 +++ b/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java
-@@ -68,7 +68,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
- 
-     @Override
-     public ResourceLocation getPluginUid() {
--        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "jei1122_bridge");
-+        return new ResourceLocation("legacyconnector", "jei1122_bridge");
-     }
- 
-     private void loadPlugins() {
 @@ -525,8 +525,8 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
                  LOG.debug("JEI refused a 1.12.2 brewing recipe: {}", e.toString());
              }

@@ -9,17 +9,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/InputEvents1122.java b/d
  import dev.modding.legacyconnector.v1_12_2.bridge.EntityBridge1122;
  
  /**
-@@ -113,7 +112,8 @@ final class InputEvents1122 {
-      * Forge 1.12 posted MouseEvent for plain mouse movement too (button -1, dx/dy the movement since the last event, positive y up): Sync's
-      * radial menu sums them. The modern client has no such event, so the cursor travel since the last frame is posted while no screen is open.
-      */
--    private static void onMouseMove(dev.modding.legacyconnector.host.event.RenderFrameEvent.Pre e) {
-+    private static void onMouseMove(net.minecraftforge.event.TickEvent.RenderTickEvent e) {
-+        if (e.phase != net.minecraftforge.event.TickEvent.Phase.START) return;
-         var mc = Minecraft.getInstance();
-         var mh = mc.mouseHandler;
-         double x = mh.xpos(), y = mh.ypos();
-@@ -129,7 +129,7 @@ final class InputEvents1122 {
+@@ -129,7 +128,7 @@ final class InputEvents1122 {
      }
  
      private static void onScroll(net.minecraftforge.client.event.InputEvent.MouseScrollingEvent e) {

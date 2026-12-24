@@ -18,15 +18,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/TintedGlint1122.java b/d
      private static final class Tint implements dev.modding.legacyconnector.host.render.VertexConsumer {
          private final VertexConsumer delegate;
          private final int argb, r, g, b, a;
-@@ -137,7 +136,6 @@ public final class TintedGlint1122 extends RenderType {
-         @Override
-         public VertexConsumer addVertex(float x, float y, float z) {
-             delegate.vertex(x, y, z);
--            delegate.color(r, g, b, a);
-             return this;
-         }
- 
-@@ -148,12 +146,14 @@ public final class TintedGlint1122 extends RenderType {
+@@ -148,12 +147,14 @@ public final class TintedGlint1122 extends RenderType {
  
          @Override
          public VertexConsumer setColor(int red, int green, int blue, int alpha) {
@@ -42,7 +34,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/TintedGlint1122.java b/d
              return this;
          }
  
-@@ -174,5 +174,10 @@ public final class TintedGlint1122 extends RenderType {
+@@ -174,5 +175,10 @@ public final class TintedGlint1122 extends RenderType {
              delegate.normal(x, y, z);
              return this;
          }

@@ -1,19 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java
-@@ -86,10 +86,10 @@ public final class Vanilla1122 {
-     private Vanilla1122() {}
- 
-     private static ResourceLocation find(net.minecraft.core.Registry<?> registry, String path) {
--        ResourceLocation id = ResourceLocation.withDefaultNamespace(path);
-+        ResourceLocation id = new ResourceLocation("minecraft", path);
-         if (registry.containsKey(id)) return id;
-         for (String prefix : new String[] {"oak_", "white_"}) {
--            id = ResourceLocation.withDefaultNamespace(prefix + path);
-+            id = new ResourceLocation("minecraft", prefix + path);
-             if (registry.containsKey(id)) return id;
-         }
-         return null;
 @@ -251,14 +251,14 @@ public final class Vanilla1122 {
              if (modern instanceof net.minecraft.world.item.ShovelItem) return new VanillaSpade(m);
              if (modern instanceof net.minecraft.world.item.HoeItem) return new VanillaHoe(m);
@@ -23,10 +10,10 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java b/dev/m
              // vanilla armor as ItemArmor with its 1.12 material (EpicFight reads the damage reduction of each piece)
              var mat = armor.getMaterial();
              legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial m =
--                    mat.is(net.minecraft.world.item.ArmorMaterials.LEATHER) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.LEATHER
--                    : mat.is(net.minecraft.world.item.ArmorMaterials.CHAIN) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.CHAIN
--                    : mat.is(net.minecraft.world.item.ArmorMaterials.IRON) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.IRON
--                    : mat.is(net.minecraft.world.item.ArmorMaterials.GOLD) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.GOLD
+-                    (mat.value() == net.minecraft.world.item.ArmorMaterials.LEATHER.value()) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.LEATHER
+-                    : (mat.value() == net.minecraft.world.item.ArmorMaterials.CHAIN.value()) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.CHAIN
+-                    : (mat.value() == net.minecraft.world.item.ArmorMaterials.IRON.value()) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.IRON
+-                    : (mat.value() == net.minecraft.world.item.ArmorMaterials.GOLD.value()) ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.GOLD
 +                    mat == net.minecraft.world.item.ArmorMaterials.LEATHER ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.LEATHER
 +                    : mat == net.minecraft.world.item.ArmorMaterials.CHAIN ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.CHAIN
 +                    : mat == net.minecraft.world.item.ArmorMaterials.IRON ? legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.IRON
@@ -34,18 +21,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java b/dev/m
                      : legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.DIAMOND; // diamond, netherite, turtle
              var slot = switch (armor.getType()) {
                  case HELMET -> legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.HEAD;
-@@ -278,9 +278,8 @@ public final class Vanilla1122 {
-         if (typed != null) return typed;
-         var food = modern == null ? null : dev.modding.legacyconnector.host.component.ItemDefaults.of(modern).get(dev.modding.legacyconnector.host.component.DataComponents.FOOD);
-         if (food != null) {
--            // mods cast vanilla food to ItemFood (Project Vibrant Journeys); 1.12 kept the modifier, 1.21 the absolute saturation
-             int nutrition = food.getNutrition();
--            return new VanillaFood(nutrition, nutrition == 0 ? 0F : dev.modding.legacyconnector.host.Items.saturation(food) / (nutrition * 2F));
-+            return new VanillaFood(nutrition, food.getSaturationModifier());
-         }
-         return new VanillaItem();
-     }
-@@ -420,7 +419,7 @@ public final class Vanilla1122 {
+@@ -420,7 +420,7 @@ public final class Vanilla1122 {
          var name = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("minecraft", oldId == null ? field.toLowerCase(java.util.Locale.ROOT).replace('_', '.') : oldId);
          var sound = new legacyconnector.v1_12_2.net.minecraft.util.SoundEvent(name);
          sound.setRegistryName(name);
@@ -54,21 +30,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java b/dev/m
          return sound;
      }
  
-@@ -469,7 +468,7 @@ public final class Vanilla1122 {
-             for (String[] rule : SOUND_RENAMES) {
-                 if (!c.startsWith(rule[0])) continue;
-                 String id = rule[1] + c.substring(rule[0].length());
--                if (BuiltInRegistries.SOUND_EVENT.containsKey(ResourceLocation.withDefaultNamespace(id))) return id;
-+                if (BuiltInRegistries.SOUND_EVENT.containsKey(new ResourceLocation("minecraft", id))) return id;
-             }
-         }
-         return null;
-@@ -478,7 +477,7 @@ public final class Vanilla1122 {
-     /** Tries "." and "_" between the remaining words until the result is a sound that exists. */
-     private static String joinSound(String[] words, int index, String soFar) {
-         if (index == words.length) {
--            return BuiltInRegistries.SOUND_EVENT.containsKey(ResourceLocation.withDefaultNamespace(soFar)) ? soFar : null;
-+            return BuiltInRegistries.SOUND_EVENT.containsKey(new ResourceLocation("minecraft", soFar)) ? soFar : null;
-         }
-         String r = joinSound(words, index + 1, soFar + "." + words[index]);
-         return r != null ? r : joinSound(words, index + 1, soFar + "_" + words[index]);
