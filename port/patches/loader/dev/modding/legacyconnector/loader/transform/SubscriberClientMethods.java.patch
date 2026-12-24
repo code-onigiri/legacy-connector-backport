@@ -1,0 +1,21 @@
+diff --git a/dev/modding/legacyconnector/loader/transform/SubscriberClientMethods.java b/dev/modding/legacyconnector/loader/transform/SubscriberClientMethods.java
+--- a/dev/modding/legacyconnector/loader/transform/SubscriberClientMethods.java
++++ b/dev/modding/legacyconnector/loader/transform/SubscriberClientMethods.java
+@@ -15,7 +15,7 @@ import org.objectweb.asm.tree.MethodNode;
+  * class not restricted to the client) are marked {@code @OnlyIn(CLIENT)}, so the server strips them, as it strips the event method that calls them.
+  */
+ final class SubscriberClientMethods {
+-    static final String SUBSCRIBER = "Lnet/minecraftforge/fml/common/EventBusSubscriber;";
++    static final String SUBSCRIBER = "Lnet/minecraftforge/fml/common/Mod$EventBusSubscriber;";
+     static final String ONLY_IN = "Lnet/minecraftforge/api/distmarker/OnlyIn;";
+     static final String DIST = "Lnet/minecraftforge/api/distmarker/Dist;";
+ 
+@@ -97,7 +97,7 @@ final class SubscriberClientMethods {
+         return null;
+     }
+ 
+-    /** A class NeoForge marks client-only (its dist cleaner refuses it on a server). */
++    /** A class Forge marks client-only (its dist cleaner refuses it on a server). */
+     static boolean clientClass(String internalName) {
+         return internalName.startsWith("net/minecraft/client/") || internalName.startsWith("com/mojang/blaze3d/")
+                 || internalName.startsWith("net/minecraftforge/client/");

@@ -1,0 +1,121 @@
+diff --git a/dev/modding/legacyconnector/loader/HostedDependencyRules.java b/dev/modding/legacyconnector/loader/HostedDependencyRules.java
+--- a/dev/modding/legacyconnector/loader/HostedDependencyRules.java
++++ b/dev/modding/legacyconnector/loader/HostedDependencyRules.java
+@@ -12,7 +12,6 @@ import net.minecraftforge.forgespi.language.IModInfo;
+ import net.minecraftforge.forgespi.locating.IDependencyLocator;
+ 
+ import net.minecraftforge.forgespi.locating.IModFile;
+-import net.minecraftforge.forgespi.locating.IOrderedProvider;
+ 
+ 
+ import org.apache.maven.artifact.versioning.ArtifactVersion;
+@@ -28,9 +27,9 @@ import org.slf4j.LoggerFactory;
+  * above; currently jei is 9.7.2"). Here, after every mod file is known and before FML sorts and checks them:
+  * <ul>
+  *   <li>a required or optional dependency on a hosted id whose range leaves the hosted version out accepts any version (a required one still needs
+- *   the mod present);</li>
+- *   <li>an incompatible or discouraged rule on a hosted id whose range takes the hosted version in is dropped.</li>
++ *   the mod present).</li>
+  * </ul>
++ * Forge 1.20.1 has no incompatible or discouraged rules.
+  * FML reads each mod list a second time in its first validation ({@code ModFile.identifyMods}); the native file's parser is wrapped so that copy is
+  * relaxed too. Each relaxed rule is logged once at INFO (native mod, target, range, hosted version). Rules on ids no hosted mod provides, and mandatory presence,
+  * are untouched.
+@@ -49,20 +48,36 @@ public final class HostedDependencyRules implements IDependencyLocator {
+         }
+     }
+ 
+-    /** After the other dependency locators (jar-in-jar), so the native mods they add are seen too. */
+     @Override
+-    public int getPriority() {
+-        return IOrderedProvider.LOWEST_SYSTEM_PRIORITY - 1;
++    public String name() {
++        return "legacyconnector_rules";
+     }
+ 
+     @Override
+-    public void scanMods(List<IModFile> loadedMods, dev.modding.legacyconnector.loader.host.IDiscoveryPipeline pipeline) {
++    public void initArguments(Map<String, ?> arguments) {
++    }
++
++    @Override
++    public void scanFile(IModFile file, java.util.function.Consumer<java.nio.file.Path> pathConsumer) {
++    }
++
++    @Override
++    public boolean isValid(IModFile file) {
++        return true;
++    }
++
++    /** Listed after {@link LegacyModLocator}: Forge asks the dependency locators in that order and gives each the files of those before it. */
++    @Override
++    public List<IModFile> scanMods(Iterable<IModFile> loadedMods) {
+         try {
+-            for (String line : apply(loadedMods)) LOG.info("Legacy Connector: {}", line);
++            List<IModFile> mods = new ArrayList<>();
++            loadedMods.forEach(mods::add);
++            for (String line : apply(mods)) LOG.info("Legacy Connector: {}", line);
+         } catch (RuntimeException | LinkageError e) {
+             // never stop discovery: FML then reports the rules as it would have
+             LOG.warn("Legacy Connector: could not relax native mods' version rules on hosted mods: {}", e.toString());
+         }
++        return List.of();
+     }
+ 
+     /** Relaxes the rules in place (the mods' dependency lists) and answers one report line per relaxed rule. */
+@@ -130,8 +145,7 @@ public final class HostedDependencyRules implements IDependencyLocator {
+     }
+ 
+     private static boolean isHosted(IModFile file) {
+-        var attributes = file.getDiscoveryAttributes();
+-        return attributes != null && attributes.locator() instanceof LegacyModLocator;
++        return file.getProvider() instanceof LegacyModLocator;
+     }
+ 
+     /**
+@@ -148,28 +162,14 @@ public final class HostedDependencyRules implements IDependencyLocator {
+                 out.add(d);
+                 continue;
+             }
+-            boolean inRange = range == null || range.containsVersion(version);
+-            switch (d.getType()) {
+-                case REQUIRED, OPTIONAL -> {
+-                    if (!inRange) {
+-                        out.add(new Relaxed(d, ANY));
+-                        changed = true;
+-                        report.add("native mod " + owner + " asks for " + d.getModId() + " " + range + "; the hosted legacy " + d.getModId() + " " + version
+-                                + " is accepted (the range describes the native builds)");
+-                        continue;
+-                    }
+-                }
+-                case INCOMPATIBLE, DISCOURAGED -> {
+-                    if (inRange) {
+-                        changed = true;
+-                        report.add("native mod " + owner + " marks " + d.getModId() + " " + (range == null ? "(any)" : range) + " as "
+-                                + d.getType().name().toLowerCase(java.util.Locale.ROOT) + "; the rule is left out for the hosted legacy " + d.getModId()
+-                                + " " + version + " (the range describes the native builds)");
+-                        continue;
+-                    }
+-                }
++            if (range == null || range.containsVersion(version)) {
++                out.add(d);
++                continue;
+             }
+-            out.add(d);
++            out.add(new Relaxed(d, ANY));
++            changed = true;
++            report.add("native mod " + owner + " asks for " + d.getModId() + " " + range + "; the hosted legacy " + d.getModId() + " " + version
++                    + " is accepted (the range describes the native builds)");
+         }
+         return changed ? List.copyOf(out) : null;
+     }
+@@ -196,8 +196,7 @@ public final class HostedDependencyRules implements IDependencyLocator {
+     record Relaxed(IModInfo.ModVersion original, VersionRange range) implements IModInfo.ModVersion {
+         @Override public String getModId() { return original.getModId(); }
+         @Override public VersionRange getVersionRange() { return range; }
+-        @Override public IModInfo.DependencyType getType() { return original.getType(); }
+-        @Override public Optional<String> getReason() { return original.getReason(); }
++        @Override public boolean isMandatory() { return original.isMandatory(); }
+         @Override public IModInfo.Ordering getOrdering() { return original.getOrdering(); }
+         @Override public IModInfo.DependencySide getSide() { return original.getSide(); }
+         @Override public void setOwner(IModInfo owner) { original.setOwner(owner); }

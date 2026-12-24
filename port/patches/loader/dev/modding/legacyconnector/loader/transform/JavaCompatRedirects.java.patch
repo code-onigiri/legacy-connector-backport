@@ -1,0 +1,114 @@
+diff --git a/dev/modding/legacyconnector/loader/transform/JavaCompatRedirects.java b/dev/modding/legacyconnector/loader/transform/JavaCompatRedirects.java
+--- a/dev/modding/legacyconnector/loader/transform/JavaCompatRedirects.java
++++ b/dev/modding/legacyconnector/loader/transform/JavaCompatRedirects.java
+@@ -24,6 +24,17 @@ import org.objectweb.asm.tree.VarInsnNode;
+ public final class JavaCompatRedirects {
+     private static final String COMPAT = "dev/modding/legacyconnector/compat/jdk/";
+ 
++    private static final String FASTUTIL_COMPAT = "dev/modding/legacyconnector/compat/fastutil/";
++
++    /**
++     * Descriptor of a map's unboxed {@code forEach} (after relocation) -> the map interface that declares it. Matched without the owner, which
++     * is the mod's own class when it extends a fastutil map (as GregTech's {@code MaterialsIDMap} does).
++     */
++    private static final Map<String, String> FASTUTIL_FOR_EACH = Map.of(
++            "(L" + FASTUTIL_COMPAT + "LongObjectBiConsumer;)V", "it/unimi/dsi/fastutil/longs/Long2ObjectMap",
++            "(L" + FASTUTIL_COMPAT + "ObjectLongBiConsumer;)V", "it/unimi/dsi/fastutil/objects/Object2LongMap",
++            "(L" + FASTUTIL_COMPAT + "ObjectBooleanBiConsumer;)V", "it/unimi/dsi/fastutil/objects/Object2BooleanMap");
++
+     /** Key: {@code owner.name+desc} as it appears after relocation. */
+     private static final Map<String, MethodInsnNode> INVOKES = new HashMap<>();
+ 
+@@ -100,6 +111,7 @@ public final class JavaCompatRedirects {
+         virtualToStatic("java/lang/ClassLoader", "getResourceAsStream", "(Ljava/lang/String;)Ljava/io/InputStream;", COMPAT + "ResourceCompat");
+         virtualToStatic("java/lang/ClassLoader", "getResources", "(Ljava/lang/String;)Ljava/util/Enumeration;", COMPAT + "ResourceCompat");
+         virtualToStatic("java/security/CodeSource", "getLocation", "()Ljava/net/URL;", COMPAT + "ResourceCompat");
++        virtualToStatic("java/net/URI", "getPath", "()Ljava/lang/String;", COMPAT + "ResourceCompat");
+         // Network calls without timeouts stall the loading thread as long as a dead host takes to give up (NetCompat).
+         // Real and canonical paths take a file system lookup per folder on Windows; mods resolve the same folders per chunk (FileCompat).
+         virtualToStatic("java/nio/file/Path", "toRealPath", "([Ljava/nio/file/LinkOption;)Ljava/nio/file/Path;", COMPAT + "FileCompat");
+@@ -148,10 +160,33 @@ public final class JavaCompatRedirects {
+         staticToStatic("org/apache/logging/log4j/core/layout/PatternLayout", "createLayout",
+                 "(Ljava/lang/String;Lorg/apache/logging/log4j/core/config/Configuration;Lorg/apache/logging/log4j/core/pattern/RegexReplacement;"
+                         + "Ljava/lang/String;Ljava/lang/String;)Lorg/apache/logging/log4j/core/layout/PatternLayout;", COMPAT + "Log4jCompat", "createLayout");
++        staticToStatic("org/apache/logging/log4j/core/appender/rolling/OnStartupTriggeringPolicy", "createPolicy", "()Lorg/apache/logging/log4j/core/appender/rolling/OnStartupTriggeringPolicy;",
++                COMPAT + "Log4jCompat", "createPolicy");
++        staticToStatic("org/apache/logging/log4j/core/appender/rolling/DefaultRolloverStrategy", "createStrategy",
++                "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/apache/logging/log4j/core/config/Configuration;)"
++                        + "Lorg/apache/logging/log4j/core/appender/rolling/DefaultRolloverStrategy;", COMPAT + "Log4jCompat", "createStrategy");
++        staticToStatic("org/apache/logging/log4j/core/appender/RollingRandomAccessFileAppender", "createAppender",
++                "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;"
++                        + "Lorg/apache/logging/log4j/core/appender/rolling/TriggeringPolicy;"
++                        + "Lorg/apache/logging/log4j/core/appender/rolling/RolloverStrategy;Lorg/apache/logging/log4j/core/Layout;"
++                        + "Lorg/apache/logging/log4j/core/Filter;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;"
++                        + "Lorg/apache/logging/log4j/core/config/Configuration;)Lorg/apache/logging/log4j/core/appender/RollingRandomAccessFileAppender;",
++                COMPAT + "Log4jCompat", "createAppender");
+         staticToStatic("org/apache/logging/log4j/core/appender/RandomAccessFileAppender", "createAppender",
+                 "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/apache/logging/log4j/core/Layout;"
+                         + "Lorg/apache/logging/log4j/core/Filter;Ljava/lang/String;Ljava/lang/String;Lorg/apache/logging/log4j/core/config/Configuration;)"
+                         + "Lorg/apache/logging/log4j/core/appender/RandomAccessFileAppender;", COMPAT + "Log4jCompat", "createAppender");
++        // the rolling log files GregTech 5 (GTLog) opens with beta9 factories that later versions gave one more argument
++        String rolling = "org/apache/logging/log4j/core/appender/rolling/";
++        staticToStatic(rolling + "OnStartupTriggeringPolicy", "createPolicy", "()L" + rolling + "OnStartupTriggeringPolicy;",
++                COMPAT + "Log4jCompat", "onStartupPolicy");
++        staticToStatic(rolling + "DefaultRolloverStrategy", "createStrategy", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;"
++                + "Lorg/apache/logging/log4j/core/config/Configuration;)L" + rolling + "DefaultRolloverStrategy;", COMPAT + "Log4jCompat", "rolloverStrategy");
++        staticToStatic("org/apache/logging/log4j/core/appender/RollingRandomAccessFileAppender", "createAppender",
++                "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;L" + rolling + "TriggeringPolicy;L" + rolling
++                        + "RolloverStrategy;Lorg/apache/logging/log4j/core/Layout;Lorg/apache/logging/log4j/core/Filter;Ljava/lang/String;Ljava/lang/String;"
++                        + "Ljava/lang/String;Lorg/apache/logging/log4j/core/config/Configuration;)"
++                        + "Lorg/apache/logging/log4j/core/appender/RollingRandomAccessFileAppender;", COMPAT + "Log4jCompat", "rollingAppender");
+         // authlib 6: MinecraftTexturesPayload became a record (getTimestamp/getProfileId/getProfileName/isPublic/getTextures -> component names)
+         for (String[] m : new String[][] {{"getTimestamp", "timestamp", "()J"}, {"getProfileId", "profileId", "()Ljava/util/UUID;"},
+                 {"getProfileName", "profileName", "()Ljava/lang/String;"}, {"getTextures", "textures", "()Ljava/util/Map;"}}) {
+@@ -216,6 +251,8 @@ public final class JavaCompatRedirects {
+                 "(Lcom/google/common/util/concurrent/ListenableFuture;Lcom/google/common/util/concurrent/FutureCallback;)V", COMPAT + "GuavaCompat", "addCallback");
+         // fastutil 8: no boxed get(Integer) on int-keyed maps.
+         virtualToStatic("it/unimi/dsi/fastutil/ints/Int2ObjectOpenHashMap", "get", "(Ljava/lang/Integer;)Ljava/lang/Object;", COMPAT + "LibraryCompat");
++        staticToStatic("it/unimi/dsi/fastutil/objects/Object2LongMap", "entry", "(Ljava/lang/Object;J)Lit/unimi/dsi/fastutil/objects/Object2LongMap$Entry;",
++                FASTUTIL_COMPAT + "FastutilCompat", "entry");
+         virtualToStatic("it/unimi/dsi/fastutil/bytes/ByteArrayList", "rem", "(Ljava/lang/Object;)Z", COMPAT + "LibraryCompat");
+         // authlib 6: getTextures(profile) returns a record; the old (profile, requireSecure) form returned a map by type.
+         virtualToStatic("com/mojang/authlib/minecraft/MinecraftSessionService", "getTextures",
+@@ -491,6 +528,10 @@ public final class JavaCompatRedirects {
+ 
+     /** @return number of rewritten call sites */
+     public static int apply(ClassNode node) {
++        return apply(node, null);
++    }
++
++    static int apply(ClassNode node, Hierarchy hierarchy) {
+         if (runsOutsideTheGame(node.name)) return 0;
+         int count = guardDeserialization(node);
+         for (MethodNode method : node.methods) {
+@@ -504,6 +545,15 @@ public final class JavaCompatRedirects {
+                     count++;
+                     continue;
+                 }
++                if (insn instanceof MethodInsnNode call && call.name.equals("forEach") && call.getOpcode() != Opcodes.INVOKESTATIC
++                        && FASTUTIL_FOR_EACH.containsKey(call.desc)) {
++                    MethodInsnNode replacement = new MethodInsnNode(Opcodes.INVOKESTATIC, FASTUTIL_COMPAT + "FastutilCompat", "forEach",
++                            "(L" + FASTUTIL_FOR_EACH.get(call.desc) + ";" + call.desc.substring(1), false);
++                    insns.set(call, replacement);
++                    insn = replacement;
++                    count++;
++                    continue;
++                }
+                 if (insn instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKEVIRTUAL && call.name.equals("printStackTrace")
+                         && call.desc.equals("()V") && isThrowableType(call.owner)) {
+                     // a legacy mod printing the same stack trace every tick (a tile entity's caught error) floods the log: the trace prints a few
+@@ -515,6 +565,14 @@ public final class JavaCompatRedirects {
+                     continue;
+                 }
+                 if (insn instanceof MethodInsnNode call) {
++                    // Older fastutil maps inherit Map.forEach; the primitive callback also implements BiConsumer.
++                    if (call.name.equals("forEach") && call.desc.equals("(L" + COMPAT + "IntObjectBiConsumer;)V")
++                            && hierarchy != null && (hierarchy.isSubclassOf(call.owner, "it/unimi/dsi/fastutil/ints/Int2ObjectMap")
++                            || hierarchy.isSubclassOf(call.owner, "it/unimi/dsi/fastutil/ints/Int2ObjectOpenHashMap"))) {
++                        call.desc = "(Ljava/util/function/BiConsumer;)V";
++                        count++;
++                        continue;
++                    }
+                     MethodInsnNode target = INVOKES.get(call.owner + "." + call.name + call.desc);
+                     // Only virtual call sites are rewritten for virtual methods; super calls stay intact.
+                     if (target != null && (call.getOpcode() != Opcodes.INVOKESPECIAL || call.owner.equals("org/apache/logging/log4j/core/Logger"))) {

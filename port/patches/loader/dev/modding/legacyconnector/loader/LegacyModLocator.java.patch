@@ -1,0 +1,92 @@
+diff --git a/dev/modding/legacyconnector/loader/LegacyModLocator.java b/dev/modding/legacyconnector/loader/LegacyModLocator.java
+--- a/dev/modding/legacyconnector/loader/LegacyModLocator.java
++++ b/dev/modding/legacyconnector/loader/LegacyModLocator.java
+@@ -27,7 +27,7 @@ import java.util.stream.Stream;
+ import java.util.zip.ZipEntry;
+ import java.util.Locale;
+ import java.util.zip.ZipFile;
+-import net.minecraftforge.fml.ModLoadingIssue;
++import dev.modding.legacyconnector.loader.host.ModLoadingIssue;
+ import net.minecraftforge.fml.loading.FMLPaths;
+ 
+ 
+@@ -49,7 +49,7 @@ import org.slf4j.LoggerFactory;
+  * folder via {@link ILaunchContext#addLocated(Path)} so FML does not reject it as "made for an older Forge",
+  * translates it into a cached NeoForge jar and submits that instead. The original jar is never modified.</p>
+  */
+-public final class LegacyModLocator implements dev.modding.legacyconnector.loader.host.CandidateLocator {
++public final class LegacyModLocator extends dev.modding.legacyconnector.loader.host.CandidateLocator {
+     private static final Logger LOG = LoggerFactory.getLogger("Legacy Connector");
+     /** Nested runtime (shim) mod inside the distributed loader jar. Absent in development. */
+     static final String EMBEDDED_RUNTIME = "/META-INF/legacyconnector/runtime";
+@@ -466,13 +466,32 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
+         return LibraryBridges.forge1201On(modsDir);
+     }
+ 
+-    @Override
+-    public int getPriority() {
+-        return 100; // before ModsFolderLocator (0)
++    /**
++     * Before Forge reads the mods folder ({@link NativeCrossCallsCoreMod#initialize}): legacy jars directly in it are moved into the folder of their
++     * version, as Forge reports a file it cannot read before this locator is asked.
++     */
++    static void sortModsEarly() {
++        Path modsDir = FMLPaths.MODSDIR.get();
++        if (modsDir == null || !Files.isDirectory(modsDir) || !autoSortMods(modsDir)) return;
++        List<Path> archives;
++        try (Stream<Path> files = Files.list(modsDir)) {
++            archives = files.filter(LegacyModLocator::isModArchive).sorted().toList();
++        } catch (IOException e) {
++            LOG.debug("Legacy Connector: could not list the mods folder before Forge reads it", e);
++            return;
++        }
++        for (Path p : archives) {
++            try {
++                LegacyJar jar = LegacyJarInspector.inspect(p);
++                if (jar != null && jar.version != null) moveIntoVersionFolder(p, modsDir, jar.sourceVersion != null ? jar.sourceVersion : jar.version);
++            } catch (IOException | RuntimeException | LinkageError e) {
++                LOG.debug("Legacy Connector: could not look at {} before Forge reads it", p.getFileName(), e);
++            }
++        }
+     }
+ 
+     @Override
+-    public void findCandidates(dev.modding.legacyconnector.loader.host.ILaunchContext context, dev.modding.legacyconnector.loader.host.IDiscoveryPipeline pipeline) {
++    protected void findCandidates(dev.modding.legacyconnector.loader.host.ILaunchContext context, dev.modding.legacyconnector.loader.host.IDiscoveryPipeline pipeline) {
+         Path gameDir = FMLPaths.GAMEDIR.get();
+         dev.modding.legacyconnector.loader.transform.compat.MixinAdmissionPolicy.configure(gameDir);
+         dev.modding.legacyconnector.loader.transform.MixinToggleConfigs.configure(gameDir);
+@@ -524,7 +543,7 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
+             unreadableNotes.clear();
+             notSupportedNotes.clear();
+             List<LegacyJar> legacy = new ArrayList<>();
+-            List<Path> nativeModArchives = new ArrayList<>();
++            List<Path> nativeModArchives = new ArrayList<>(context.modArchives());
+             java.util.Set<String> seenNames = new java.util.HashSet<>();
+             // FML also loaded mods/<minecraft version>/ (where dependency downloaders such as CodeChickenCore's put
+             // CodeChickenLib); a jar present in both places is taken from mods/. These folders are also where jars that ship
+@@ -695,13 +714,7 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
+             }
+             SplitPackageResolver.PackageConflicts moduleConflicts = new SplitPackageResolver.PackageConflicts(List.of(), Set.of());
+             SplitPackageResolver.nativeLibraries(nativeModArchives);
+-            if (runtimeJar != null && !nativeModArchives.isEmpty()) {
+-                try {
+-                    moduleConflicts = SplitPackageResolver.findConflicts(runtimeJar, nativeModArchives);
+-                } catch (IOException e) {
+-                    LOG.debug("Legacy Connector: could not inspect native mod packages for module conflicts", e);
+-                }
+-            }
++            // 1.21.1 resolves packages the runtime shares with native mods by serving changed copies of those; Forge has taken their jars already
+             if (legacy.isEmpty()) {
+                 if (runtimeJar == null) return;
+                 if (moduleConflicts.jars().isEmpty()) {
+@@ -1477,7 +1490,8 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
+             List<Path> splitInputs;
+             if (moduleConflicts.jars().isEmpty() || runtimeJar == null) {
+                 if (runtimeJar != null) pipeline.addPath(runtimeJar, dev.modding.legacyconnector.loader.host.ModFileDiscoveryAttributes.DEFAULT, dev.modding.legacyconnector.loader.host.IncompatibleFileReporting.ERROR);
+-                splitInputs = translated;
++                splitInputs = new ArrayList<>(translated);
++                splitInputs.addAll(libraries.extended());
+                 split = SplitPackageResolver.resolve(splitInputs, cacheDir, ownerKeeping, Set.copyOf(proofScratch.values()));
+             } else {
+                 List<Path> moduleJars = new ArrayList<>();

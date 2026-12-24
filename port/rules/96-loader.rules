@@ -1,0 +1,8 @@
+# loader の Mod 検出。1.21.1 の候補の追加の仕組みは port/compat-loader の host パッケージで代える
+class net.neoforged.neoforgespi.ILaunchContext => dev.modding.legacyconnector.loader.host.ILaunchContext
+class net.neoforged.neoforgespi.locating.IDiscoveryPipeline => dev.modding.legacyconnector.loader.host.IDiscoveryPipeline
+class net.neoforged.neoforgespi.locating.IModFileCandidateLocator => dev.modding.legacyconnector.loader.host.CandidateLocator
+class net.neoforged.neoforgespi.locating.IncompatibleFileReporting => dev.modding.legacyconnector.loader.host.IncompatibleFileReporting
+class net.neoforged.neoforgespi.locating.ModFileDiscoveryAttributes => dev.modding.legacyconnector.loader.host.ModFileDiscoveryAttributes
+class net.neoforged.neoforgespi.locating.ModFileInfoParser => net.minecraftforge.forgespi.locating.ModFileFactory.ModFileInfoParser
+class net.neoforged.neoforgespi.locating.InvalidModFileException => net.minecraftforge.fml.loading.moddiscovery.InvalidModFileException

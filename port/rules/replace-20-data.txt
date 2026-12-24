@@ -1,6 +1,11 @@
 # データファイルの置き場所と、データの中の名前。ファイルの中身の書式は host.pack.DataFiles が変える
 
 # 共通タグ。NeoForge の c: に当たるものは Forge 1.20.1 では forge: で、一部は名前も違う
+# Forge に同じ物が無いバイオームのタグ。無い物は、元の表と同じく対応なしにする
+@path /LegacyEntitySpawns\.java
+Map\.entry\("\w+", "c:is_(birch_forest|shallow_ocean|aquatic_icy|snowy_plains|stony_shores)"\),[ \n]* => (nothing)
+"c:is_windswept" => "minecraft:is_hill"
+@path
 "(#?)c:is_(forest|taiga|river|deep_ocean|beach|jungle|savanna|badlands|nether|end)" => "$1minecraft:is_$2"
 "(#?)c:(cobblestone|stone|sand|gravel|obsidian|netherrack|gunpowder|leather|string)s" => "$1forge:$2"
 "(#?)c:slime_balls" => "$1forge:slimeballs"
@@ -20,10 +25,11 @@ ns\.equals\("c"\) => ns.equals("forge")
 @path
 
 # フォルダ名
-(["/])recipe/(?=[^"\n]*") => $1recipes/
-(["/])loot_table/(?=[^"\n]*") => $1loot_tables/
-(["/])advancement/(?=[^"\n]*") => $1advancements/
-(["/])tags/(item|block|entity_type|fluid|game_event)(?=[/"]) => $1tags/$2s
+# 文字列の先頭か data/ の下だけ (クラス名にも /recipe/ がある)
+"(data/[^"\n]*/|/)?recipe/(?=[^"\n]*") => "$1recipes/
+"(data/[^"\n]*/|/)?loot_table/(?=[^"\n]*") => "$1loot_tables/
+"(data/[^"\n]*/|/)?advancement/(?=[^"\n]*") => "$1advancements/
+"(data/[^"\n]*/|/)?tags/(item|block|entity_type|fluid|game_event)(?=[/"]) => "$1tags/$2s
 = "/tags/" + kind + "/" => "/tags/" + dev.modding.legacyconnector.host.pack.DataFiles.tagFolder(kind) + "/"
 (listResources\([^\n"]*"minecraft", )"recipe" => $1"recipes"
 (?:net\.minecraft\.server\.packs\.repository\.)?ServerPacksSource\.createVanillaPackSource\(\) => dev.modding.legacyconnector.host.pack.DataFiles.vanillaPack()
@@ -39,7 +45,10 @@ neoforge:attachments => ForgeCaps
 neoforge:(?=[a-z]) => forge:
 /neoforge/(biome_modifier|structure_modifier)/ => /forge/$1/
 data/neoforge/ => data/forge/
+# NeoForge の Mod かどうかを見分けている所はそのまま
+@path ^(?!.*/(LegacyJarInspector|MixinOnlyJars)\.java)
 META-INF/neoforge\.mods\.toml => META-INF/mods.toml
+@path
 mezz/jei/neoforge/ => mezz/jei/forge/
 "neoforge" => "forge"
 "neoforge_render_last" => "forge_render_last"

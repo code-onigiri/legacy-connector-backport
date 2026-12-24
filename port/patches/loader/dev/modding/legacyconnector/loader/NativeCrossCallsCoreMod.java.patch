@@ -36,7 +36,7 @@ diff --git a/dev/modding/legacyconnector/loader/NativeCrossCallsCoreMod.java b/d
 +
 +    @Override
 +    public void initialize(IEnvironment environment) {
-+        LegacyModLocator.earlyAutoSortMods();
++        LegacyModLocator.sortModsEarly();
 +    }
 +
 +    @Override

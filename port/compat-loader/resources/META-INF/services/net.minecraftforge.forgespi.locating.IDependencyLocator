@@ -1,0 +1,3 @@
+dev.modding.legacyconnector.loader.LegacyModLocator
+# after the one above, whose mods it looks for
+dev.modding.legacyconnector.loader.HostedDependencyRules

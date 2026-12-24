@@ -37,7 +37,7 @@ compile() { # name upstream-src converted-dir patched-dir classpath extra-source
 what="${*:-runtime loader}"
 for w in $what; do
     case $w in
-        loader) compile loader "${UPSTREAM:-upstream}/loader/src/main/java" "${OUT}loader/build/converted/java" "${OUT}loader/build/patched/java" loader/build/classpath.txt "" & ;;
+        loader) compile loader "${UPSTREAM:-upstream}/loader/src/main/java" "${OUT}loader/build/converted/java" "${OUT}loader/build/patched/java" loader/build/classpath.txt port/compat-loader/src & ;;
         runtime) compile runtime "${UPSTREAM:-upstream}/src/main/java" "${OUT}build/converted/java" "${OUT}build/patched/java" build/classpath.txt port/compat/src & ;;
     esac
 done

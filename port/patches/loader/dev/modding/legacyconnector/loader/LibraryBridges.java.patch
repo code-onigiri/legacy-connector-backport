@@ -1,0 +1,14 @@
+diff --git a/dev/modding/legacyconnector/loader/LibraryBridges.java b/dev/modding/legacyconnector/loader/LibraryBridges.java
+--- a/dev/modding/legacyconnector/loader/LibraryBridges.java
++++ b/dev/modding/legacyconnector/loader/LibraryBridges.java
+@@ -163,9 +163,7 @@ public final class LibraryBridges {
+      * {@code experimental.forge1201=false} (config) or {@code -Dlegacyconnector.forge1201=false} turns it off.
+      */
+     static boolean forge1201On(Path modsDir) {
+-        String prop = LoaderFlags.FORGE1201.get();
+-        if (prop != null && !prop.isBlank()) return Boolean.parseBoolean(prop.trim());
+-        return !"false".equalsIgnoreCase(readConfig(modsDir).getProperty("experimental.forge1201", "true").trim());
++        return false; // the game is 1.20.1: Forge loads those mods itself
+     }
+ 
+     /** {@code experimental.forge1201.softlink} (default on): references to 1.21.1 symbols that do not exist become stand-ins that throw when executed. */

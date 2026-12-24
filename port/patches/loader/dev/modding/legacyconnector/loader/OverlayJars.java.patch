@@ -1,0 +1,88 @@
+diff --git a/dev/modding/legacyconnector/loader/OverlayJars.java b/dev/modding/legacyconnector/loader/OverlayJars.java
+--- a/dev/modding/legacyconnector/loader/OverlayJars.java
++++ b/dev/modding/legacyconnector/loader/OverlayJars.java
+@@ -1,10 +1,9 @@
+ package dev.modding.legacyconnector.loader;
+ 
+-import cpw.mods.jarhandling.JarContents;
+-import cpw.mods.jarhandling.JarContentsBuilder;
++import cpw.mods.jarhandling.SecureJar;
+ import cpw.mods.niofs.union.UnionFileSystemProvider;
+-import cpw.mods.niofs.union.UnionPathFilter;
+ import java.io.IOException;
++import java.util.function.BiPredicate;
+ import java.io.InputStream;
+ import java.nio.charset.StandardCharsets;
+ import java.nio.file.FileSystem;
+@@ -56,14 +55,14 @@ public final class OverlayJars {
+ 
+     private OverlayJars() {}
+ 
+-    /** The switch: {@code perf.classOnlyCache} in the config file (default on); {@code -Dlegacyconnector.classOnlyCache} overrides it. */
++    /** The switch: {@code perf.classOnlyCache} in the config file (default false on Forge 1.20.1 whole-jar mode); {@code -Dlegacyconnector.classOnlyCache} overrides it. */
+     public static boolean enabled(Path modsDir) {
+         String property = LoaderFlags.CLASS_ONLY_CACHE.get();
+-        if (property != null && !property.isBlank()) return !"false".equalsIgnoreCase(property.trim());
++        if (property != null && !property.isBlank()) return "true".equalsIgnoreCase(property.trim());
+         try {
+-            return !"false".equalsIgnoreCase(LibraryBridges.readConfig(modsDir).getProperty("perf.classOnlyCache", "true").trim());
++            return "true".equalsIgnoreCase(LibraryBridges.readConfig(modsDir).getProperty("perf.classOnlyCache", "false").trim());
+         } catch (RuntimeException e) {
+-            return true;
++            return false;
+         }
+     }
+ 
+@@ -295,7 +294,7 @@ public final class OverlayJars {
+      * else of the original (its classes, manifest and signature files stay hidden), then the files it lists under another name
+      * ({@link RenamedFiles}). Lookups are hash-set and hash-map checks.
+      */
+-    public static JarContents contents(Path translated, Path original) throws IOException {
++    public static SecureJar contents(Path translated, Path original) throws IOException {
+         Map<String, Listed> served = served(translated);
+         if (served == null) throw new IOException(translated + " is not a class-only translation");
+         Set<String> inPlace = new HashSet<>();
+@@ -304,10 +303,8 @@ public final class OverlayJars {
+             if (l.source().equals(name)) inPlace.add(name);
+             else renamed.put(name, l.source());
+         });
+-        JarContentsBuilder builder = new JarContentsBuilder().pathFilter(new Filter(original, inPlace));
+-        // always last: the view also serves the translation's manifest, which securejarhandler reads from the last base path (RenamedFiles.root)
+-        builder.paths(translated, original, RenamedFiles.root(original, renamed, translated));
+-        return builder.build();
++        Path[] paths = new Path[] {translated, original, RenamedFiles.root(original, renamed, translated)};
++        return SecureJar.from(new Filter(original, inPlace), paths);
+     }
+ 
+     /**
+@@ -394,13 +391,15 @@ public final class OverlayJars {
+     }
+ 
+     /** Hides every entry of the original that the translated jar's index does not list; the translated jar passes unfiltered. */
+-    public static final class Filter implements UnionPathFilter {
++    public static final class Filter implements BiPredicate<String, String> {
+         private final Path original;
++        private final String originalKey;
+         private final Set<String> files;
+         private final Set<String> dirs = new HashSet<>();
+ 
+         Filter(Path original, Set<String> files) {
+             this.original = original;
++            this.originalKey = original.toAbsolutePath().normalize().toString().replace('\\', '/');
+             this.files = Set.copyOf(files);
+             dirs.add("/");
+             dirs.add("");
+@@ -410,9 +409,10 @@ public final class OverlayJars {
+         }
+ 
+         @Override
+-        public boolean test(String entry, Path basePath) {
+-            if (!original.equals(basePath)) return true;
+-            return entry.endsWith("/") ? dirs.contains(entry) : files.contains(entry);
++        public boolean test(String entry, String basePath) {
++            if (basePath == null || !basePath.replace('\\', '/').equals(originalKey)) return true;
++            String normalized = entry.startsWith("/") ? entry.substring(1) : entry;
++            return normalized.endsWith("/") ? dirs.contains(normalized) : files.contains(normalized);
+         }
+ 
+         /** The user's jar this view reads from. */

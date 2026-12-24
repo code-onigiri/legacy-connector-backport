@@ -1,21 +1,22 @@
 diff --git a/dev/modding/legacyconnector/loader/LegacyDependencies.java b/dev/modding/legacyconnector/loader/LegacyDependencies.java
 --- a/dev/modding/legacyconnector/loader/LegacyDependencies.java
 +++ b/dev/modding/legacyconnector/loader/LegacyDependencies.java
-@@ -8,7 +8,6 @@ import java.util.Locale;
+@@ -8,7 +8,7 @@ import java.util.Locale;
  import java.util.Map;
  import java.util.Optional;
  import java.util.Set;
 -import net.minecraftforge.fml.ModLoadingIssue;
++import dev.modding.legacyconnector.loader.host.ModLoadingIssue;
  import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
  import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
  import org.apache.maven.artifact.versioning.VersionRange;
-@@ -189,59 +188,35 @@ public final class LegacyDependencies {
-      * shown as is, with the arguments filled in. No apostrophes or braces other than the placeholders.
+@@ -190,11 +190,11 @@ public final class LegacyDependencies {
       */
      public static String issueKey(Problem p) {
--        if (p.modernMod() == null && nativeLibrary(p) != null) {
+         if (p.modernMod() == null && nativeLibrary(p) != null) {
 -            return "{0} ({1}) requires {2}{3}, which is not installed: install the NeoForge 1.21.1 build of {4}. {0} may fail to load or miss features without it.";
--        }
++            return "{0} ({1}) requires {2}{3}, which is not installed: install the Forge 1.20.1 build of {4}. {0} may fail to load or miss features without it.";
+         }
          return p.modernMod() == null
                  ? "{0} ({1}) requires {2}{3}, which is not installed. Put its jar for Minecraft {1} into mods/{1}/. {0} may fail to load or miss features without it."
 -                : "{0} ({1}) requires {2}{3} (provided on 1.21.1 by {4}): install {4}. {0} may fail to load or miss features without it.";
@@ -23,69 +24,24 @@ diff --git a/dev/modding/legacyconnector/loader/LegacyDependencies.java b/dev/mo
      }
  
      /** Arguments of {@link #issueKey}: mod name, Minecraft version, dependency, " <version range>" or empty, modern mod. */
-     public static Object[] issueArgs(Problem p, String minecraftVersion) {
--        NativeLibraries1201.Library lib = p.modernMod() == null ? nativeLibrary(p) : null;
-         return new Object[] {displayName(p.mod()), minecraftVersion, p.dep().id(), p.dep().range().isEmpty() ? "" : " " + p.dep().range(),
--                p.modernMod() != null ? p.modernMod() : lib != null ? lib.name() : ""};
-+                p.modernMod() != null ? p.modernMod() : ""};
-     }
- 
--    /**
--     * Standard NeoForge missing-dependency error ({@code fml.modloadingissue.missingdependency}), so missing dependencies of legacy mods open
--     * the same Forge missing-dependency screen as any modern mod.
--     */
--    public static ModLoadingIssue missingDependencyIssue(Problem p, LegacyJar owner) {
-+    public static String formatMissingDependency(Problem p, LegacyJar owner) {
+@@ -212,9 +212,9 @@ public final class LegacyDependencies {
          String mc = owner != null && owner.version != null ? owner.version.id() : "";
          String hint;
          if (p.modernMod() != null) {
 -            hint = "Provided on 1.21.1 by " + p.modernMod() + " (install " + p.modernMod() + ")";
--        } else if (nativeLibrary(p) != null) {
--            hint = "Install the NeoForge 1.21.1 build of " + nativeLibrary(p).name();
 +            hint = "Provided on 1.20.1 by " + p.modernMod() + " (install " + p.modernMod() + ")";
+         } else if (nativeLibrary(p) != null) {
+-            hint = "Install the NeoForge 1.21.1 build of " + nativeLibrary(p).name();
++            hint = "Install the Forge 1.20.1 build of " + nativeLibrary(p).name();
          } else if (!mc.isEmpty()) {
              hint = "Put its jar for Minecraft " + mc + " into mods/" + mc + "/";
          } else {
-             hint = "";
-         }
--        return missingDependencyIssue(p.dep().id(), displayName(p.mod()), p.dep().range(), hint, owner != null ? owner.path : null);
-+        return formatMissingDependency(p.dep().id(), displayName(p.mod()), p.dep().range(), hint);
-     }
- 
--    /**
--     * Builds NeoForge's standard {@code fml.modloadingissue.missingdependency} issue as a {@code WARNING}:
--     * {@code Mod {1} requires {0} {2,vr} / Currently, {0} is not installed / Reason for the dependency: {4}}.
--     *
--     * <p>Severity is {@code WARNING} rather than {@code ERROR}: NeoForge still opens {@code LoadingErrorScreen} with every missing
--     * dependency listed (plus a Proceed button for the rest of the pack), whereas {@code ERROR} skips mod setup and causes client mods
--     * whose {@code buildInitialScreens} hooks expect setup to have run to crash before {@code LoadingErrorScreen} can even open.
--     */
--    public static ModLoadingIssue missingDependencyIssue(String depId, String ownerMod, String rangeSpec, String reason, Path affectedPath) {
--        ModLoadingIssue issue = ModLoadingIssue.warning("fml.modloadingissue.missingdependency",
--                depId,
--                ownerMod,
--                parseVersionRange(rangeSpec),
--                new DefaultArtifactVersion("null"),
--                reason == null || reason.isBlank() ? Optional.empty() : Optional.of(reason));
--        return affectedPath != null ? issue.withAffectedPath(affectedPath) : issue;
-+    public static String formatMissingDependency(String depId, String ownerMod, String rangeSpec, String reason) {
-+        String range = (rangeSpec == null || rangeSpec.isBlank() || "*".equals(rangeSpec.trim())) ? "" : " " + rangeSpec.trim();
-+        return ownerMod + " requires " + depId + range + (reason == null || reason.isBlank() ? "" : " (" + reason + ")");
-     }
- 
--    /** Parses a Maven version range for NeoForge's {@code {2,vr}} formatter, falling back to unbounded ({@code any}). */
-     static VersionRange parseVersionRange(String spec) {
-         if (spec != null && !spec.isBlank() && !"*".equals(spec.trim())) {
-             try {
-@@ -257,11 +232,6 @@ public final class LegacyDependencies {
+@@ -257,7 +257,7 @@ public final class LegacyDependencies {
          }
      }
  
 -    /** The 1.20.1 library (with a NeoForge 1.21.1 build) a missing dependency is, or null. */
--    static NativeLibraries1201.Library nativeLibrary(Problem p) {
--        return NativeLibraries1201.table().get(p.dep().id().toLowerCase(Locale.ROOT));
--    }
--
-     private static String displayName(LegacyModDecl mod) {
-         return mod.name != null && !mod.name.isBlank() ? mod.name : mod.legacyId;
++    /** The 1.20.1 library (with a Forge 1.20.1 build) a missing dependency is, or null. */
+     static NativeLibraries1201.Library nativeLibrary(Problem p) {
+         return NativeLibraries1201.table().get(p.dep().id().toLowerCase(Locale.ROOT));
      }

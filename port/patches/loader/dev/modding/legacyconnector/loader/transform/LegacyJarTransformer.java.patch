@@ -1,0 +1,91 @@
+diff --git a/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.java b/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.java
+--- a/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.java
++++ b/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.java
+@@ -222,7 +222,7 @@ public final class LegacyJarTransformer {
+         // the mod's calls of its own accessor/invoker mixin interfaces on vanilla classes access the vanilla class directly
+         if (LegacyMixinConfigs.handles(jar.version)) c.notes.addAll(AccessorCalls.rewrite(c.classes, c.other));
+         // 1.12.2 mixins on vanilla classes: their @Shadow fields become accesses of the vanilla class, translated like the mod's own code
+-        if (jar.version == LegacyVersion.V1_12_2) c.notes.addAll(LegacyMixinConfigs.retargetShadowFields(c.classes));
++        if (LegacyMixinConfigs.handles(jar.version)) c.notes.addAll(LegacyMixinConfigs.retargetShadowFields(c.classes));
+         // Beta 1.7.3 jars are obfuscated: named first, then relocated like the other families
+         if (jar.version == LegacyVersion.VB1_7_3) c.notes.addAll(BetaDeobfuscator.apply(jar, c.classes,shim));
+         // Minecraft 1.2.5 jars (opt-in) are renamed to 1.4.7's obfuscation first and are 1.4.7 jars from here on
+@@ -863,6 +863,7 @@ public final class LegacyJarTransformer {
+             if (dev.modding.legacyconnector.loader.transform.compat.UpdateCheckFix.apply(node) > 0) hierarchy.addLocal(ClassInfo.of(node));
+         }
+         for (ClassNode node : nodes.values()) CofhWorldProxyFix.apply(node);
++        if (version == LegacyVersion.V1_7_10) for (ClassNode node : nodes.values()) ThermalExpansionFix.apply(node);
+         for (ClassNode node : nodes.values()) dev.modding.legacyconnector.loader.transform.compat.FatalErrorScreenFix.apply(node);
+         for (ClassNode node : nodes.values()) Am2SpellIconFix.apply(node);
+         for (ClassNode node : nodes.values()) Am2SpellEffectsFix.apply(node);
+@@ -872,6 +873,7 @@ public final class LegacyJarTransformer {
+         for (ClassNode node : nodes.values()) Am2SpellBookFix.apply(node);
+         for (ClassNode node : nodes.values()) Am2LecternFix.apply(node);
+         if (version == LegacyVersion.V1_7_10) for (ClassNode node : nodes.values()) dev.modding.legacyconnector.loader.transform.compat.PoolCatalystFix.apply(node);
++        if (version == LegacyVersion.V1_7_10) for (ClassNode node : nodes.values()) dev.modding.legacyconnector.loader.transform.compat.ReplicatorAspectsFix.apply(node);
+         int downgraded = 0;
+         for (ClassNode node : nodes.values()) downgraded += JvmDowngraderStubs.apply(node);
+         if (downgraded > 0) result.notes.add(downgraded + " JVM Downgrader stub call(s) turned back into the Java 21 methods they replace");
+@@ -919,7 +921,7 @@ public final class LegacyJarTransformer {
+                 // an ASM4 method visitor may have gained methods (its super helper and the 5-argument override): the link check must see them
+                 hierarchy.addLocal(ClassInfo.of(node));
+             }
+-            result.compatRedirects += JavaCompatRedirects.apply(node);
++            result.compatRedirects += JavaCompatRedirects.apply(node, hierarchy);
+             int superWrappers = SuperWrappers.apply(node);
+             if (superWrappers > 0) result.notes.add(superWrappers + " SuperWrapper placeholder(s) in " + node.name.replace('/', '.') + " call the target class's own method");
+             if (jar.sourceVersion == LegacyVersion.V1_2_5) result.compatRedirects += SingleWorldRemote.apply(node);
+@@ -947,6 +949,7 @@ public final class LegacyJarTransformer {
+             dropsMeta += DropsMetaParameter.apply(node, version);
+             dev.modding.legacyconnector.loader.transform.compat.BuildCraftChestPairing.apply(node, version);
+             if (dev.modding.legacyconnector.loader.transform.compat.Ic2MinerDepth.apply(node, version) > 0) result.notes.add("The mining machine digs down to the bottom of the world, not only to y=0");
++            dev.modding.legacyconnector.loader.transform.compat.Ic2SteamTanks.apply(node, version);
+             dev.modding.legacyconnector.loader.transform.compat.AtumKilnRecipeIds.apply(node, version);
+             dev.modding.legacyconnector.loader.transform.compat.MagicBeesRailcraftRemaps1122.apply(node);
+             dev.modding.legacyconnector.loader.transform.compat.RailcraftOriginalCertificate.apply(node, version);
+@@ -1025,8 +1028,14 @@ public final class LegacyJarTransformer {
+         if (LegacyMixinConfigs.handles(version) && jar.hasMods()) {
+             jar.mixinConfigResources.clear();
+             java.util.Set<String> droppedMixins = new java.util.HashSet<>();
++            List<ClassNode> rewritten = new ArrayList<>();
+             result.notes.addAll(LegacyMixinConfigs.apply(jar, outResources, nodes, hierarchy, droppedMixins, remapper::map,
+-                    id -> presentMods.contains(id.toLowerCase(java.util.Locale.ROOT))));
++                    id -> presentMods.contains(id.toLowerCase(java.util.Locale.ROOT)), rewritten::add));
++            for (ClassNode node : rewritten) {
++                ClassWriter writer = new ClassWriter(0);
++                node.accept(writer);
++                outClasses.put(node.name + ".class", writer.toByteArray());
++            }
+             // a mixin that is not applied is never loaded: what it references of the legacy API is not a placeholder in use
+             result.links.forgetReferencesFrom(droppedMixins);
+         }
+@@ -1048,10 +1057,12 @@ public final class LegacyJarTransformer {
+         if (!jar.hasMods() && jar.containerMod != null) {
+             // a coremod's mod container listed as a mod (CoreModContainers): a mod file, so NeoForge registers its mixin configs; no legacy lifecycle
+             outResources.put("META-INF/mods.toml", ModMetadataGenerator.modsToml(jar));
++            outResources.put("pack.mcmeta", ModMetadataGenerator.packMcmeta(jar));
+             outClasses.put(ModMetadataGenerator.entrypointName(jar.containerMod) + ".class", ModMetadataGenerator.entrypointClass(jar, jar.containerMod));
+         }
+         if (jar.hasMods()) {
+             outResources.put("META-INF/mods.toml", ModMetadataGenerator.modsToml(jar));
++            outResources.put("pack.mcmeta", ModMetadataGenerator.packMcmeta(jar));
+             outResources.put(ModMetadataGenerator.LEGACY_JSON, ModMetadataGenerator.legacyJson(jar));
+             for (LegacyModDecl mod : jar.mods) {
+                 outClasses.put(ModMetadataGenerator.entrypointName(mod) + ".class", ModMetadataGenerator.entrypointClass(jar, mod));
+@@ -1147,7 +1158,7 @@ public final class LegacyJarTransformer {
+             // the client ships JOrbis/JOgg (sound); mods that bundle them for their own sound code (MTS) would split the package
+             "com/jcraft/jorbis/", "com/jcraft/jogg/");
+ 
+-    static boolean isPlatformLibrary(String className) {
++    public static boolean isPlatformLibrary(String className) {
+         for (String prefix : PLATFORM_LIBRARIES) {
+             if (className.startsWith(prefix)) return true;
+         }
+@@ -1238,6 +1249,7 @@ public final class LegacyJarTransformer {
+         }
+         attrs.putValue("LegacyConnector-Legacy-Version", jar.version.id());
+         attrs.putValue("LegacyConnector-Source", jar.fileName());
++        if (!jar.mixinConfigResources.isEmpty()) attrs.putValue("MixinConfigs", String.join(",", jar.mixinConfigResources));
+         if (!jar.hasMods() && jar.containerMod == null) attrs.putValue("FMLModType", "GAMELIBRARY");
+         return out;
+     }
