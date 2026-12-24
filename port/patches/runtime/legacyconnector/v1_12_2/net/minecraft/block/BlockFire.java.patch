@@ -12,7 +12,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/block/BlockFire.java b/legacy
 +        try {
 +            java.lang.reflect.Method m = mcc$setFlammableMethod;
 +            if (m == null) {
-+                m = dev.modding.legacyconnector.core.util.SrgReflect.method(net.minecraft.world.level.block.FireBlock.class, "setFlammable", net.minecraft.world.level.block.Block.class, int.class, int.class);
++                m = dev.modding.legacyconnector.core.util.SrgReflect.open(dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredMethod(net.minecraft.world.level.block.FireBlock.class, "setFlammable", net.minecraft.world.level.block.Block.class, int.class, int.class));
 +                mcc$setFlammableMethod = m;
 +            }
 +            m.invoke(net.minecraft.world.level.block.Blocks.FIRE, block, encouragement, flammability);

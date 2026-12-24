@@ -15,8 +15,8 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/RandomValu
 -            return java.util.Optional.of(new RandomValueRange(min.value(), max.value(), provider, modernPool));
 +        if (provider instanceof net.minecraft.world.level.storage.loot.providers.number.UniformGenerator u) {
 +            try {
-+                var minF = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.class, "min");
-+                var maxF = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.class, "max");
++                var minF = dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.class, "min");
++                var maxF = dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.class, "max");
 +                minF.setAccessible(true);
 +                maxF.setAccessible(true);
 +                if (minF.get(u) instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue min

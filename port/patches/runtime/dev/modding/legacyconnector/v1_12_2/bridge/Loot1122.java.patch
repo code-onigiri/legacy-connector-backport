@@ -16,8 +16,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Loot1122.java b/dev/modd
  
 -    @SuppressWarnings("unchecked")
      private static List<LootPoolEntryContainer> entries(net.minecraft.world.level.storage.loot.LootPool pool) throws ReflectiveOperationException {
--        var f = net.minecraft.world.level.storage.loot.LootPool.class.getDeclaredField("entries");
-+        var f = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.world.level.storage.loot.LootPool.class, "entries");
+         var f = dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(net.minecraft.world.level.storage.loot.LootPool.class, "entries");
          f.setAccessible(true);
 -        return (List<LootPoolEntryContainer>) f.get(pool);
 +        return java.util.Arrays.asList((LootPoolEntryContainer[]) f.get(pool));
@@ -38,7 +37,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Loot1122.java b/dev/modd
 +        }
 +        if (entry instanceof net.minecraft.world.level.storage.loot.entries.LootTableReference ref) {
 +            try {
-+                var f = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.world.level.storage.loot.entries.LootTableReference.class, "name");
++                var f = dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(net.minecraft.world.level.storage.loot.entries.LootTableReference.class, "name");
 +                f.setAccessible(true);
 +                Object v = f.get(ref);
 +                return v != null ? v.toString() : null;
@@ -48,18 +47,15 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Loot1122.java b/dev/modd
          return null;
      }
  
-@@ -243,17 +251,9 @@ public final class Loot1122 {
-     }
- 
+@@ -245,15 +253,7 @@ public final class Loot1122 {
      private static void setEntries(net.minecraft.world.level.storage.loot.LootPool pool, List<LootPoolEntryContainer> entries) throws ReflectiveOperationException {
--        var f = net.minecraft.world.level.storage.loot.LootPool.class.getDeclaredField("entries");
-+        var f = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.world.level.storage.loot.LootPool.class, "entries");
+         var f = dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(net.minecraft.world.level.storage.loot.LootPool.class, "entries");
          f.setAccessible(true);
 -        try {
 -            f.set(pool, entries);
 -        } catch (IllegalAccessException e) {
 -            // final field: through Unsafe
--            var u = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+-            var u = dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(sun.misc.Unsafe.class, "theUnsafe");
 -            u.setAccessible(true);
 -            var unsafe = (sun.misc.Unsafe) u.get(null);
 -            unsafe.putObject(pool, unsafe.objectFieldOffset(f), entries);

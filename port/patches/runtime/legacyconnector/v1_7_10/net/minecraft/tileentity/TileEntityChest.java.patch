@@ -12,7 +12,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/tileentity/TileEntityChest.ja
 +        if (mcc$inv instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity r) {
 +            boolean hasLoot = false;
 +            try {
-+                var f = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity.class, "lootTable");
++                var f = dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity.class, "lootTable");
 +                f.setAccessible(true);
 +                hasLoot = f.get(r) != null;
 +            } catch (ReflectiveOperationException ignored) {

@@ -10,7 +10,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayer.ja
      }
  
      public legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult interactOn(Entity entity, legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand) {
-@@ -1072,17 +1072,17 @@ public abstract class EntityPlayer extends EntityLivingBase {
+@@ -1071,17 +1071,17 @@ public abstract class EntityPlayer extends EntityLivingBase {
          if (ids == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
          java.util.List<net.minecraft.resources.ResourceLocation> list = new java.util.ArrayList<>();
          for (var id : ids) if (id != null) list.add(id.mcc$modern());
@@ -31,7 +31,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayer.ja
          }
          sp.resetRecipes(holders);
      }
-@@ -1090,7 +1090,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
+@@ -1089,7 +1089,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
      /** Sends the client the "combat started" message of the death screen's combat log. */
      public void sendEnterCombat() {
          if (mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp && sp.connection != null) {
@@ -40,7 +40,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayer.ja
          }
      }
  
-@@ -1119,7 +1119,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
+@@ -1118,7 +1118,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
          for (var r : recipes) {
              if (r != null && r.getRegistryName() != null) ids.add(r.getRegistryName().mcc$modern());
          }

@@ -152,12 +152,15 @@ final class TypedRewriter {
     private final class Unit {
         private final CompilationUnitTree unit;
         private final String source;
+        /** The path of the file, for rules that are for some files only. */
+        private final String file;
         private final SourcePositions positions = trees.getSourcePositions();
         private final List<Edit> edits = new ArrayList<>();
 
         Unit(CompilationUnitTree unit) throws IOException {
             this.unit = unit;
             this.source = unit.getSourceFile().getCharContent(true).toString();
+            this.file = Path.of(unit.getSourceFile().toUri()).toString().replace('\\', '/');
         }
 
         String rewrite() {
@@ -347,7 +350,7 @@ final class TypedRewriter {
 
             private void field(Tree node, VariableElement v, ExpressionTree qualifier) {
                 if (!(v.getEnclosingElement() instanceof TypeElement)) return;
-                String key = owner(v) + "#" + v.getSimpleName(), rule = rules.member("field", key, owner(v) + "#*");
+                String key = owner(v) + "#" + v.getSimpleName(), rule = rules.member("field", key, owner(v) + "#*", file);
                 if (rule == null) return;
                 String to = rule.replace("$name", v.getSimpleName());
                 // a case label of an enum switch has to stay a simple name
@@ -380,8 +383,8 @@ final class TypedRewriter {
                         String base = owner(x) + "#" + x.getSimpleName(), key = base + parameters(x);
                         if (rules.chains.containsKey(base) && !finished.contains(node) && m.getReturnType().getKind() != TypeKind.VOID && !isInside((TypeElement) x.getEnclosingElement()))
                             open(node, "not a statement");
-                        String own = rules.members.containsKey(key + "@own") && isInside((TypeElement) x.getEnclosingElement()) ? rules.member("method", key + "@own", null) : null;
-                        String to = own != null ? own : rules.member("method", key, base + "(..)");
+                        String own = rules.members.containsKey(key + "@own") && isInside((TypeElement) x.getEnclosingElement()) ? rules.member("method", key + "@own", null, file) : null;
+                        String to = own != null ? own : rules.member("method", key, base + "(..)", file);
                         if (to == null) continue;
                         edit(start(node), end(node), "method " + key,
                                 () -> fill(to, () -> implicit != null ? implicit : self(x, qualifier), node.getArguments(), null));
@@ -408,7 +411,7 @@ final class TypedRewriter {
                 if (e instanceof ExecutableElement m && m.getKind() == ElementKind.METHOD) {
                     for (ExecutableElement x : withOverridden(m)) {
                         String base = owner(x) + "#" + x.getSimpleName(), key = base + parameters(x);
-                        String to = rules.member("method", key, base + "(..)");
+                        String to = rules.member("method", key, base + "(..)", file);
                         if (to == null) continue;
                         boolean isStatic = x.getModifiers().contains(Modifier.STATIC);
                         boolean unbound = !isStatic && trees.getElement(new TreePath(getCurrentPath(), node.getQualifierExpression())) instanceof TypeElement;

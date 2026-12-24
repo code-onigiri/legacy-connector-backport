@@ -17,7 +17,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/item/EntityItem.java b
 -        java.util.UUID target = mcc$item().getTarget();
 +        java.util.UUID target = null;
 +        try {
-+            var f = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.world.entity.item.ItemEntity.class, "target");
++            var f = dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(net.minecraft.world.entity.item.ItemEntity.class, "target");
 +            f.setAccessible(true);
 +            target = (java.util.UUID) f.get(mcc$item());
 +        } catch (ReflectiveOperationException ignored) {

@@ -13,10 +13,10 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesSprite.java 
 -        if (list.isEmpty()) for (int i = 0; i < frames; i++) list.add(new AnimationFrame(i));
 -        return new AnimationMetadataSection(list, w, h, time);
 +        try {
-+            Object animated = dev.modding.legacyconnector.core.util.SrgReflect.field(
-+                    net.minecraft.client.renderer.texture.SpriteContents.class, "animatedTexture").get(contents);
++            Object animated = dev.modding.legacyconnector.core.util.SrgReflect.open(dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(
++                    net.minecraft.client.renderer.texture.SpriteContents.class, "animatedTexture")).get(contents);
 +            if (animated == null) return null;
-+            Object rawFrames = dev.modding.legacyconnector.core.util.SrgReflect.field(animated.getClass(), "frames").get(animated);
++            Object rawFrames = dev.modding.legacyconnector.core.util.SrgReflect.open(dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(animated.getClass(), "frames")).get(animated);
 +            if (!(rawFrames instanceof List<?> frameInfos) || frameInfos.isEmpty()) return null;
 +            List<AnimationFrame> list = new ArrayList<>(frameInfos.size());
 +            int defaultTime = 1;
@@ -26,8 +26,8 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesSprite.java 
 +                Object fi = frameInfos.get(i);
 +                if (fi == null) continue;
 +                if (indexField == null) {
-+                    indexField = dev.modding.legacyconnector.core.util.SrgReflect.field(fi.getClass(), "index");
-+                    timeField = dev.modding.legacyconnector.core.util.SrgReflect.field(fi.getClass(), "time");
++                    indexField = dev.modding.legacyconnector.core.util.SrgReflect.open(dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(fi.getClass(), "index"));
++                    timeField = dev.modding.legacyconnector.core.util.SrgReflect.open(dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(fi.getClass(), "time"));
 +                }
 +                int idx = indexField.getInt(fi);
 +                int time = timeField.getInt(fi);

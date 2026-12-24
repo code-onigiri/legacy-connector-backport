@@ -70,7 +70,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ForeignEnergy1710.java b
 +            if (electric == null) return null;
              try {
 -                Class<?> facade = Class.forName("ic2.api.item.ElectricItem", false, item.getClass().getClassLoader());
--                e.defaultManager = facade.getField("manager").get(null);
+-                e.defaultManager = dev.modding.legacyconnector.core.util.SrgReflect.getField(facade, "manager").get(null);
 -            } catch (ReflectiveOperationException | LinkageError ex) {
 -                // only a special item's own manager is available
 +                var loader = electric.getClassLoader();

@@ -39,7 +39,7 @@ diff --git a/dev/modding/legacyconnector/compat/jdk/LibraryCompat.java b/dev/mod
 -                // a legacy callback: fall through to the old signature
 -            }
 -            try {
--                java.lang.reflect.Method old = delegate.getClass().getMethod("onProfileLookupFailed", GameProfile.class, Exception.class);
+-                java.lang.reflect.Method old = dev.modding.legacyconnector.core.util.SrgReflect.getMethod(delegate.getClass(), "onProfileLookupFailed", GameProfile.class, Exception.class);
 -                old.setAccessible(true);
 -                old.invoke(delegate, new GameProfile(GameProfileCompat.id(null, name), GameProfileCompat.name(name)), exception);
 -            } catch (ReflectiveOperationException | RuntimeException e) {

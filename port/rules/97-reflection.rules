@@ -1,0 +1,12 @@
+# Outside the development environment the members of Minecraft have SRG names on 1.20.1; the loader reflects on none of them
+@path ^(?!.*/loader/src/)
+method java.lang.Class#getDeclaredField(String) => dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField($this, $1)
+method java.lang.Class#getField(String) => dev.modding.legacyconnector.core.util.SrgReflect.getField($this, $1)
+method java.lang.Class#getDeclaredMethod(String,Class[]) => dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredMethod($this, $*)
+method java.lang.Class#getMethod(String,Class[]) => dev.modding.legacyconnector.core.util.SrgReflect.getMethod($this, $*)
+method java.lang.invoke.MethodHandles.Lookup#findVarHandle(Class,String,Class) => $this.findVarHandle($1, dev.modding.legacyconnector.core.util.SrgReflect.fieldName($1, $2), $3)
+method net.neoforged.fml.util.ObfuscationReflectionHelper#findField(Class,String) => dev.modding.legacyconnector.core.util.SrgReflect.findField($*)
+method net.neoforged.fml.util.ObfuscationReflectionHelper#findMethod(Class,String,Class[]) => dev.modding.legacyconnector.core.util.SrgReflect.findMethod($*)
+method net.neoforged.fml.util.ObfuscationReflectionHelper#getPrivateValue(Class,Object,String) => dev.modding.legacyconnector.core.util.SrgReflect.getPrivateValue($*)
+method net.neoforged.fml.util.ObfuscationReflectionHelper#setPrivateValue(Class,Object,Object,String) => dev.modding.legacyconnector.core.util.SrgReflect.setPrivateValue($*)
+@path

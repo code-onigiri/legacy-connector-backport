@@ -1,213 +1,156 @@
 package dev.modding.legacyconnector.core.util;
 
-import dev.modding.legacyconnector.compat.jdk.ReflectionCompat;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 
 /**
- * Thread-safe, cached reflection lookup for Minecraft 1.20.1 classes across both development (Mojang/Parchment)
- * and production Forge (SRG {@code f_xxxxx_} / {@code m_xxxxx_}) runtime environments.
+ * The lookups of {@link Class} and {@link ObfuscationReflectionHelper} for members of Minecraft by their Mojang names. Forge 1.20.1 has these
+ * names in the development environment only, outside of it the members have SRG names: a name that is not there is tried once more as those.
+ * The conversion puts these methods in the place of the original ones.
  */
 public final class SrgReflect {
-    private static final String TABLE_RESOURCE = "/META-INF/legacyconnector/srg-members.tsv";
-
-    private static final Map<String, Map<String, String>> FIELD_SRG;
-    private static final Map<String, Map<String, Set<String>>> METHOD_SRG;
-
-    private record FieldKey(Class<?> owner, String name) {}
-    private record MethodKey(Class<?> owner, String name, List<Class<?>> parameterTypes) {}
-
-    private static final ConcurrentHashMap<FieldKey, Field> FIELD_CACHE = new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<MethodKey, Method> METHOD_CACHE = new ConcurrentHashMap<>();
-
-    static {
-        Map<String, Map<String, String>> fields = new HashMap<>();
-        Map<String, Map<String, Set<String>>> methods = new HashMap<>();
-        try (InputStream in = SrgReflect.class.getResourceAsStream(TABLE_RESOURCE)) {
-            if (in != null) {
-                try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
-                    String line;
-                    while ((line = reader.readLine()) != null) {
-                        if (line.isEmpty() || line.charAt(0) == '#') continue;
-                        String[] parts = line.split("\t");
-                        if (parts.length < 4) continue;
-                        String kind = parts[0];
-                        String owner = parts[1];
-                        String mojang = parts[2];
-                        String srg = parts[3];
-                        if ("F".equals(kind)) {
-                            fields.computeIfAbsent(owner, k -> new HashMap<>()).put(mojang, srg);
-                        } else if ("M".equals(kind)) {
-                            methods.computeIfAbsent(owner, k -> new HashMap<>())
-                                    .computeIfAbsent(mojang, k -> new LinkedHashSet<>())
-                                    .add(srg);
-                        }
-                    }
-                }
-            }
-        } catch (IOException ignored) {
-        }
-        FIELD_SRG = Collections.unmodifiableMap(fields);
-        METHOD_SRG = Collections.unmodifiableMap(methods);
-    }
-
     private SrgReflect() {}
 
-    /**
-     * Resolves and caches a field by Mojang (or SRG) name on {@code owner} or its superclasses,
-     * automatically falling back to its Minecraft 1.20.1 SRG field name in production environments.
-     */
-    public static Field field(Class<?> owner, String name) throws NoSuchFieldException {
-        Objects.requireNonNull(owner, "owner");
-        Objects.requireNonNull(name, "name");
-        FieldKey key = new FieldKey(owner, name);
-        Field cached = FIELD_CACHE.get(key);
-        if (cached != null) return cached;
+    /** Read on the first name that is not there; the development environment has no table. */
+    private static final class Table {
+        /** Owner (binary name), then Mojang name, to the SRG names. */
+        static final Map<String, Map<String, Set<String>>> FIELDS = new HashMap<>(), METHODS = new HashMap<>();
 
-        Field found = findFieldHierarchy(owner, name);
-        if (found == null) {
-            throw new NoSuchFieldException(owner.getName() + "." + name);
-        }
-        makeAccessible(found);
-        Field prev = FIELD_CACHE.putIfAbsent(key, found);
-        return prev != null ? prev : found;
-    }
-
-    /**
-     * Resolves and caches a method by Mojang (or SRG) name and exact parameter signature on {@code owner},
-     * its superclasses, or implemented interfaces, automatically falling back to all candidate SRG method names.
-     */
-    public static Method method(Class<?> owner, String name, Class<?>... parameterTypes) throws NoSuchMethodException {
-        Objects.requireNonNull(owner, "owner");
-        Objects.requireNonNull(name, "name");
-        Class<?>[] params = parameterTypes == null ? new Class<?>[0] : parameterTypes;
-        MethodKey key = new MethodKey(owner, name, List.of(params));
-        Method cached = METHOD_CACHE.get(key);
-        if (cached != null) return cached;
-
-        Method found = findMethodHierarchy(owner, name, params);
-        if (found == null) {
-            throw new NoSuchMethodException(owner.getName() + "." + name + Arrays.toString(params));
-        }
-        makeAccessible(found);
-        Method prev = METHOD_CACHE.putIfAbsent(key, found);
-        return prev != null ? prev : found;
-    }
-
-    /**
-     * Returns {@code true} if {@code candidate} itself (not its superclasses) declares {@code mojangName}
-     * (or any SRG alias mapped on {@code baseOwner}) with the exact {@code parameterTypes}.
-     */
-    public static boolean declaresMethod(Class<?> candidate, Class<?> baseOwner, String mojangName, Class<?>... parameterTypes) {
-        Objects.requireNonNull(candidate, "candidate");
-        Objects.requireNonNull(baseOwner, "baseOwner");
-        Objects.requireNonNull(mojangName, "mojangName");
-        Class<?>[] params = parameterTypes == null ? new Class<?>[0] : parameterTypes;
-        try {
-            candidate.getDeclaredMethod(mojangName, params);
-            return true;
-        } catch (NoSuchMethodException | LinkageError ignored) {
-        }
-        Map<String, Set<String>> map = METHOD_SRG.get(baseOwner.getName().replace('.', '/'));
-        if (map != null) {
-            Set<String> srgs = map.get(mojangName);
-            if (srgs != null) {
-                for (String srg : srgs) {
-                    try {
-                        candidate.getDeclaredMethod(srg, params);
-                        return true;
-                    } catch (NoSuchMethodException | LinkageError ignored) {
+        static {
+            try (InputStream in = SrgReflect.class.getResourceAsStream("/META-INF/legacyconnector/srg-members.tsv")) {
+                if (in != null) {
+                    var reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+                    for (String line; (line = reader.readLine()) != null;) {
+                        String[] p = line.split("\t"); // F or M, owner, Mojang name, SRG name
+                        if (p.length == 4) (p[0].equals("F") ? FIELDS : METHODS).computeIfAbsent(p[1], k -> new HashMap<>())
+                                .computeIfAbsent(p[2], k -> new LinkedHashSet<>()).add(p[3]);
                     }
                 }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
             }
         }
-        return false;
     }
 
-    private static Field findFieldHierarchy(Class<?> owner, String name) {
-        for (Class<?> c = owner; c != null; c = c.getSuperclass()) {
-            try {
-                return c.getDeclaredField(name);
-            } catch (NoSuchFieldException ignored) {
-            }
-            Map<String, String> map = FIELD_SRG.get(c.getName().replace('.', '/'));
-            if (map != null) {
-                String srg = map.get(name);
-                if (srg != null && !srg.equals(name)) {
-                    try {
-                        return c.getDeclaredField(srg);
-                    } catch (NoSuchFieldException ignored) {
-                    }
+    /** The SRG names a member of {@code owner} can have: the ones of the types it inherits from too, as an override has the name of what it overrides. */
+    private static Set<String> names(Map<String, Map<String, Set<String>>> table, Class<?> owner, String name) {
+        if (table.isEmpty()) return Set.of();
+        Set<String> out = new LinkedHashSet<>();
+        collect(table, owner, name, out);
+        return out;
+    }
+
+    private static void collect(Map<String, Map<String, Set<String>>> table, Class<?> c, String name, Set<String> out) {
+        for (; c != null && c != Object.class; c = c.getSuperclass()) {
+            out.addAll(table.getOrDefault(c.getName(), Map.of()).getOrDefault(name, Set.of()));
+            for (Class<?> i : c.getInterfaces()) collect(table, i, name, out);
+        }
+    }
+
+    public static Field getDeclaredField(Class<?> owner, String name) throws NoSuchFieldException {
+        try {
+            return owner.getDeclaredField(name);
+        } catch (NoSuchFieldException e) {
+            for (String srg : Table.FIELDS.getOrDefault(owner.getName(), Map.of()).getOrDefault(name, Set.of())) {
+                try {
+                    return owner.getDeclaredField(srg);
+                } catch (NoSuchFieldException next) {
+                    // the exception of the name asked for says more
                 }
             }
+            throw e;
         }
-        return null;
     }
 
-    private static Method findMethodHierarchy(Class<?> owner, String name, Class<?>[] params) {
-        for (Class<?> c = owner; c != null; c = c.getSuperclass()) {
-            Method m = findDeclaredMethod(c, name, params);
-            if (m != null) return m;
-        }
-        for (Class<?> c = owner; c != null; c = c.getSuperclass()) {
-            for (Class<?> iface : c.getInterfaces()) {
-                Method m = findInterfaceMethod(iface, name, params);
-                if (m != null) return m;
-            }
-        }
-        return null;
-    }
-
-    private static Method findInterfaceMethod(Class<?> iface, String name, Class<?>[] params) {
-        Method m = findDeclaredMethod(iface, name, params);
-        if (m != null) return m;
-        for (Class<?> parent : iface.getInterfaces()) {
-            m = findInterfaceMethod(parent, name, params);
-            if (m != null) return m;
-        }
-        return null;
-    }
-
-    private static Method findDeclaredMethod(Class<?> c, String name, Class<?>[] params) {
+    public static Field getField(Class<?> owner, String name) throws NoSuchFieldException {
         try {
-            return c.getDeclaredMethod(name, params);
-        } catch (NoSuchMethodException ignored) {
-        }
-        Map<String, Set<String>> map = METHOD_SRG.get(c.getName().replace('.', '/'));
-        if (map != null) {
-            Set<String> srgs = map.get(name);
-            if (srgs != null) {
-                for (String srg : srgs) {
-                    if (srg.equals(name)) continue;
-                    try {
-                        return c.getDeclaredMethod(srg, params);
-                    } catch (NoSuchMethodException ignored) {
-                    }
+            return owner.getField(name);
+        } catch (NoSuchFieldException e) {
+            for (String srg : names(Table.FIELDS, owner, name)) {
+                try {
+                    return owner.getField(srg);
+                } catch (NoSuchFieldException next) {
+                    // as above
                 }
             }
+            throw e;
         }
-        return null;
     }
 
-    private static void makeAccessible(java.lang.reflect.AccessibleObject member) {
+    public static Method getDeclaredMethod(Class<?> owner, String name, Class<?>... parameters) throws NoSuchMethodException {
         try {
-            member.setAccessible(true);
-        } catch (RuntimeException e) {
-            ReflectionCompat.setAccessible(member, true);
+            return owner.getDeclaredMethod(name, parameters);
+        } catch (NoSuchMethodException e) {
+            for (String srg : names(Table.METHODS, owner, name)) {
+                try {
+                    return owner.getDeclaredMethod(srg, parameters);
+                } catch (NoSuchMethodException next) {
+                    // as above
+                }
+            }
+            throw e;
         }
+    }
+
+    public static Method getMethod(Class<?> owner, String name, Class<?>... parameters) throws NoSuchMethodException {
+        try {
+            return owner.getMethod(name, parameters);
+        } catch (NoSuchMethodException e) {
+            for (String srg : names(Table.METHODS, owner, name)) {
+                try {
+                    return owner.getMethod(srg, parameters);
+                } catch (NoSuchMethodException next) {
+                    // as above
+                }
+            }
+            throw e;
+        }
+    }
+
+    /** For a use of the member on the spot. */
+    public static <T extends java.lang.reflect.AccessibleObject> T open(T member) {
+        member.setAccessible(true);
+        return member;
+    }
+
+    /** The name a field has in this environment; the given one when there is no such field. */
+    public static String fieldName(Class<?> owner, String name) {
+        try {
+            return getDeclaredField(owner, name).getName();
+        } catch (NoSuchFieldException e) {
+            return name;
+        }
+    }
+
+    public static <T> Field findField(Class<? super T> owner, String name) {
+        return ObfuscationReflectionHelper.findField(owner, fieldName(owner, name));
+    }
+
+    public static Method findMethod(Class<?> owner, String name, Class<?>... parameters) {
+        try {
+            name = getDeclaredMethod(owner, name, parameters).getName();
+        } catch (NoSuchMethodException e) {
+            // reported by the call below
+        }
+        return ObfuscationReflectionHelper.findMethod(owner, name, parameters);
+    }
+
+    public static <T, E> T getPrivateValue(Class<? super E> owner, E instance, String name) {
+        return ObfuscationReflectionHelper.getPrivateValue(owner, instance, fieldName(owner, name));
+    }
+
+    public static <T, E> void setPrivateValue(Class<? super T> owner, T instance, E value, String name) {
+        ObfuscationReflectionHelper.setPrivateValue(owner, instance, value, fieldName(owner, name));
     }
 }

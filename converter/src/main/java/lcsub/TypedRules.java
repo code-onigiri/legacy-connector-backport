@@ -38,6 +38,7 @@ import java.util.stream.Stream;
  * public a.b.C => *                         declarations that override protected methods of the type become public
  * compare a.b.C => expression               == and != where a side is of the type (a.b.* for a package) and none is null: $1, $2
  * </pre>
+ * A line {@code @path regex} limits the member rules below it to source files whose path matches, {@code @path} alone ends that.
  * Parameter types are the simple names of the erased types. Calls of an overriding method follow the rule of the overridden one.
  */
 final class TypedRules {
@@ -57,6 +58,8 @@ final class TypedRules {
     /** Names of methods with a rule, to skip the search through supertypes for all others. */
     final Set<String> methodNames = new LinkedHashSet<>();
     final Set<String> unused = new LinkedHashSet<>();
+    /** Member rules for some source files only. */
+    private final Map<String, Pattern> paths = new HashMap<>();
 
     private static final Pattern LINE = Pattern.compile("(class|super|field|method|new|override|compare|chain|public)\\s+(.+?)\\s+=>\\s+(.+)");
     private static final Pattern OVERRIDE = Pattern.compile("(?:(.+?)\\s+)?(\\w+)\\((.*?)\\)\\s*(?:\\{(.*)})?");
@@ -69,9 +72,14 @@ final class TypedRules {
         }
         for (Path f : files) {
             int n = 0;
+            Pattern path = null;
             for (String line : Files.readAllLines(f)) {
                 n++;
                 if (line.isBlank() || line.startsWith("#")) continue;
+                if (line.startsWith("@path")) {
+                    path = line.strip().equals("@path") ? null : Pattern.compile(line.substring(6).strip());
+                    continue;
+                }
                 Matcher m = LINE.matcher(line.strip());
                 if (!m.matches()) throw new IOException(f + ":" + n + ": not a rule: " + line);
                 String key = m.group(2).replace(" ", ""), value = m.group(3).strip();
@@ -101,6 +109,10 @@ final class TypedRules {
                     default -> r.members.put(key, value);
                 };
                 if (old != null) throw new IOException(f + ":" + n + ": second rule for " + key);
+                if (path != null) {
+                    if (!m.group(1).equals("method") && !m.group(1).equals("field")) throw new IOException(f + ":" + n + ": @path is for method and field rules");
+                    r.paths.put(key, path);
+                }
                 r.unused.add(m.group(1) + " " + key);
             }
         }
@@ -161,6 +173,13 @@ final class TypedRules {
     /** The rule for == between values of a type, or null. */
     String compare(String type) {
         return member("compare", type, type.substring(0, type.lastIndexOf('.') + 1) + "*");
+    }
+
+    /** The rule of a method or field for a source file. */
+    String member(String kind, String key, String anyParameters, String file) {
+        Pattern p = paths.get(key), any = anyParameters == null ? null : paths.get(anyParameters);
+        if (p != null && !p.matcher(file).find()) return null;
+        return member(kind, key, any != null && !any.matcher(file).find() ? null : anyParameters);
     }
 
     String member(String kind, String key, String anyParameters) {

@@ -1,15 +1,6 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/world/storage/SaveHandler.java b/legacyconnector/v1_12_2/net/minecraft/world/storage/SaveHandler.java
 --- a/legacyconnector/v1_12_2/net/minecraft/world/storage/SaveHandler.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/world/storage/SaveHandler.java
-@@ -91,7 +91,7 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
-         var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
-         if (server == null) return null;
-         try {
--            var f = net.minecraft.server.MinecraftServer.class.getDeclaredField("playerDataStorage");
-+            var f = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.server.MinecraftServer.class, "playerDataStorage");
-             f.setAccessible(true);
-             return (net.minecraft.world.level.storage.PlayerDataStorage) f.get(server);
-         } catch (ReflectiveOperationException | RuntimeException e) {
 @@ -109,13 +109,13 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
      public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound readPlayerData(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
          var storage = mcc$playerStorage();

@@ -1,15 +1,6 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/network/NetHandlerPlayServer.java b/legacyconnector/v1_12_2/net/minecraft/network/NetHandlerPlayServer.java
 --- a/legacyconnector/v1_12_2/net/minecraft/network/NetHandlerPlayServer.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/network/NetHandlerPlayServer.java
-@@ -59,7 +59,7 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
- 
-     private static java.lang.reflect.Field aboveGroundField() throws ReflectiveOperationException {
-         if (aboveGround == null) {
--            java.lang.reflect.Field f = net.minecraft.server.network.ServerGamePacketListenerImpl.class.getDeclaredField("aboveGroundTickCount");
-+            java.lang.reflect.Field f = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.server.network.ServerGamePacketListenerImpl.class, "aboveGroundTickCount");
-             f.setAccessible(true);
-             aboveGround = f;
-         }
 @@ -183,7 +183,7 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
      public NetworkManager getNetworkManager() {
          if (mcc$manager != null) return mcc$manager;

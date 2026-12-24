@@ -12,12 +12,3 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/RenderContext.java b/dev
      };
  
      private static final ResourceLocation UNKNOWN_TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
-@@ -1347,7 +1351,7 @@ public final class RenderContext {
-         if (shaderLightsMissing) return null;
-         try {
-             if (shaderLights == null) {
--                java.lang.reflect.Field f = RenderSystem.class.getDeclaredField("shaderLightDirections");
-+                java.lang.reflect.Field f = dev.modding.legacyconnector.core.util.SrgReflect.field(RenderSystem.class, "shaderLightDirections");
-                 f.setAccessible(true);
-                 shaderLights = f;
-             }

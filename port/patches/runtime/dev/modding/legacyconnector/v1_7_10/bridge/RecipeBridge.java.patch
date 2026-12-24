@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java
-@@ -454,17 +454,8 @@ public final class RecipeBridge {
+@@ -453,17 +453,8 @@ public final class RecipeBridge {
      private static Replacement compare(net.minecraft.server.MinecraftServer server, ResourceLocation id) {
          var holder = dev.modding.legacyconnector.host.RecipeHolder.byKey(server.getRecipeManager(), id);
          if (holder.isEmpty()) return new Replacement(null);
@@ -21,7 +21,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/
      }
  
  
-@@ -749,6 +740,7 @@ public final class RecipeBridge {
+@@ -748,6 +739,7 @@ public final class RecipeBridge {
          CommonTags blockTags = new CommonTags();
          Set<String> oreItems = new LinkedHashSet<>();
          Map<String, Set<String>> oreNamesOf = new LinkedHashMap<>();
@@ -29,7 +29,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/
          for (var e : tags.entrySet()) {
              var tag = OreDictBridge.tagFor(e.getKey());
              boolean ore = tag.toString().equals("forge:ores") || tag.toString().startsWith("forge:ores/");
-@@ -765,14 +757,14 @@ public final class RecipeBridge {
+@@ -764,14 +756,14 @@ public final class RecipeBridge {
                  for (String id : e.getValue()) oreNamesOf.computeIfAbsent(id, k -> new LinkedHashSet<>()).add(e.getKey());
              }
              if (BlockTagMirror.mirrored(tag)) {
@@ -48,7 +48,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/
      }
  
      /**
-@@ -795,8 +787,9 @@ public final class RecipeBridge {
+@@ -794,8 +786,9 @@ public final class RecipeBridge {
       * it), and the ground of the ores that have a deepslate form: those are stone ores, their twins deepslate ores. Each subtype is a block
       * of its own ({@link BlockFlattening1710}), so every one is asked.
       */
@@ -60,7 +60,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/
          Set<String> stone = new LinkedHashSet<>();
          Set<String> deepslate = new LinkedHashSet<>();
          for (var t : TwinOreItems1710.all()) {
-@@ -818,12 +811,12 @@ public final class RecipeBridge {
+@@ -817,12 +810,12 @@ public final class RecipeBridge {
          }
          soft.forEach((ground, ids) -> {
              items.add("forge:ores_in_ground/" + ground, ids);

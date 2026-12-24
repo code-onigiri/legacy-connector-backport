@@ -5,8 +5,8 @@ diff --git a/dev/modding/legacyconnector/core/SelfTestWatchdogGuard.java b/dev/m
      private static void start(MinecraftServer server) {
          final Field field;
          try {
--            field = MinecraftServer.class.getDeclaredField("nextTickTimeNanos");
-+            field = MinecraftServer.class.getDeclaredField("nextTickTime");
+-            field = dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(MinecraftServer.class, "nextTickTimeNanos");
++            field = dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(MinecraftServer.class, "nextTickTime");
              field.setAccessible(true);
          } catch (ReflectiveOperationException | RuntimeException ex) {
              LOG.warn("Self-test watchdog guard unavailable ({}); a slow self test can trip the 60 s server watchdog (use max-tick-time=-1)", ex.toString());
