@@ -19,26 +19,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java b/
  import dev.modding.legacyconnector.core.Ids;
  import dev.modding.legacyconnector.v1_7_10.bridge.OreDictBridge;
  import org.slf4j.Logger;
-@@ -96,7 +96,7 @@ public final class RecipeBridge1122 {
-                 String ns = Ids.modernModId(name.getNamespace());
-                 String path = Ids.normalizePath(name.getPath()).replace('/', '_') + "_code";
-                 byte[] bytes = GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
--                out.put("data/" + ns + "/recipe/" + path + ".json", () -> bytes);
-+                out.put("data/" + ns + "/recipes/" + path + ".json", () -> bytes);
-             } catch (RuntimeException e) {
-                 // A recipe whose result item does not exist: the mod's blocks and items did not register (a required library is missing, the load
-                 // report says which): one summary line instead of one per recipe.
-@@ -133,8 +133,8 @@ public final class RecipeBridge1122 {
-                 String base = "smelting_1122/" + outId.getNamespace() + "/" + outId.getPath();
-                 String path = base;
-                 for (int k = 2; !used.add(path); k++) path = base + "_" + k;
--                out.put("data/legacyconnector/recipe/" + path + ".json", () -> bytes);
--                ids.put(s[0], net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", path));
-+                out.put("data/legacyconnector/recipes/" + path + ".json", () -> bytes);
-+                ids.put(s[0], new net.minecraft.resources.ResourceLocation("legacyconnector", path));
-             } catch (RuntimeException e) {
-                 dev.modding.legacyconnector.core.degraded.Ledgers.swallowed("1.12.2 furnace recipe conversion", null, e);
-                 LOG.warn("Could not translate a legacy furnace recipe: {}", e.toString());
 @@ -164,7 +164,7 @@ public final class RecipeBridge1122 {
          var id = smeltingIds.get(input);
          if (id == null) return false;

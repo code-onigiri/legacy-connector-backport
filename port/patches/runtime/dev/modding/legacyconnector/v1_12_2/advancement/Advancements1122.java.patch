@@ -9,12 +9,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/advancement/Advancements1122.ja
  import dev.modding.legacyconnector.compat.patchouli.Ids1122;
  import dev.modding.legacyconnector.core.Ids;
  import dev.modding.legacyconnector.core.LegacyModRecord;
-@@ -230,7 +229,7 @@ public final class Advancements1122 {
-             String key = entry.getKey();
-             int colon = key.indexOf(':');
-             byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
--            out.put("data/" + key.substring(0, colon) + "/advancement/" + key.substring(colon + 1) + ".json", () -> bytes);
-+            out.put("data/" + key.substring(0, colon) + "/advancements/" + key.substring(colon + 1) + ".json", () -> bytes);
-             CONVERTED.add(key);
-         }
-         for (var kind : kinds.entrySet()) {

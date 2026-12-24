@@ -46,17 +46,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
                          LegacyRegistrar.register(BuiltInRegistries.FLUID, flowingId, binding.flowing);
                          binding.bind(legacy);
                          NAMES.put(binding.flowing, name);
-@@ -221,8 +223,8 @@ public final class FluidBridge1122 {
-             if (pair != null) for (Fluid f : pair) values.add(BuiltInRegistries.FLUID.getKey(f).toString());
-             else values.add(BuiltInRegistries.FLUID.getKey(e.getValue()).toString());
-         }
--        tag(out, "data/minecraft/tags/fluid/water.json", water);
--        tag(out, "data/minecraft/tags/fluid/lava.json", lava);
-+        tag(out, "data/minecraft/tags/fluids/water.json", water);
-+        tag(out, "data/minecraft/tags/fluids/lava.json", lava);
-     }
- 
-     private static void tag(Map<String, java.util.function.Supplier<byte[]>> out, String path, com.google.gson.JsonArray values) {
 @@ -258,7 +260,7 @@ public final class FluidBridge1122 {
       * refill their air while {@code inWater} and drowned in the dimension's swamp water, which is not vanilla water here.
       */

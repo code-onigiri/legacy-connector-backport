@@ -1,0 +1,19 @@
+diff --git a/dev/modding/legacyconnector/api/internal/RecipeRewrites.java b/dev/modding/legacyconnector/api/internal/RecipeRewrites.java
+--- a/dev/modding/legacyconnector/api/internal/RecipeRewrites.java
++++ b/dev/modding/legacyconnector/api/internal/RecipeRewrites.java
+@@ -228,10 +228,12 @@ public final class RecipeRewrites {
+     static boolean swapResult(JsonObject recipe, Map<String, String> results) {
+         if (!recipe.has("result") || !recipe.get("result").isJsonObject()) return false;
+         JsonObject result = recipe.getAsJsonObject("result");
+-        if (!result.has("id") || !result.get("id").isJsonPrimitive()) return false;
+-        String to = results.get(result.get("id").getAsString());
++        String key = result.has("item") ? "item" : "id";
++        if (!result.has(key) || !result.get(key).isJsonPrimitive()) return false;
++        String to = results.get(result.get(key).getAsString());
+         if (to == null) return false;
+-        result.addProperty("id", to);
++        result.addProperty(key, to);
++        result.remove("nbt");
+         result.remove("components");
+         return true;
+     }

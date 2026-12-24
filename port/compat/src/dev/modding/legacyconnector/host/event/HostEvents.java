@@ -17,6 +17,7 @@ public final class HostEvents {
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.registries.IdMappingEvent e) -> dev.modding.legacyconnector.host.Aliases.restore());
         modBus.addListener((net.minecraftforge.registries.NewRegistryEvent e) -> dev.modding.legacyconnector.host.recipe.IngredientType.createRegistry(e));
         modBus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, (net.minecraftforge.registries.RegisterEvent e) -> dev.modding.legacyconnector.host.recipe.IngredientType.registered(e));
+        modBus.addListener((net.minecraftforge.registries.RegisterEvent e) -> dev.modding.legacyconnector.host.world.AddStructureSpawns.register(e));
         modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> modBus.post(new ModifyDefaultComponentsEvent())));
     }
 

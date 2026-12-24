@@ -70,7 +70,7 @@ diff --git a/dev/modding/legacyconnector/core/pack/GeneratedPack.java b/dev/modd
              GeneratedTranslations.contribute(files);
 @@ -93,7 +80,7 @@ public final class GeneratedPack implements PackResources {
                  type == PackType.SERVER_DATA ? "data" : "asset", (System.nanoTime() - started) / 1_000_000, slow.isEmpty() ? " none" : slow);
-         dump();
+         files.replaceAll(dev.modding.legacyconnector.host.pack.DataFiles::convert); dump();
          if (SPILL && !files.isEmpty()) {
 -            PackSpill spill = new PackSpill(location.id());
 +            PackSpill spill = new PackSpill(id);

@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/mixinplugin/LegacyMixinPlugin.java b/dev/modding/legacyconnector/mixinplugin/LegacyMixinPlugin.java
+--- a/dev/modding/legacyconnector/mixinplugin/LegacyMixinPlugin.java
++++ b/dev/modding/legacyconnector/mixinplugin/LegacyMixinPlugin.java
+@@ -351,7 +351,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
+     private static final Map<String, String> LEGACY_COPIES = Map.of(
+             "net/minecraft/world/entity/ai/behavior/InteractWithDoor", LEGACY_INTERACT_WITH_DOOR,
+             "dev/modding/legacyconnector/v1_16_5/migrate/FolderPackResources1165", LEGACY_FOLDER_PACK,
+-            "net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection$RebuildTask", LEGACY_REBUILD_TASK,
++            "net/minecraft/client/renderer/chunk/ChunkRenderDispatcher$RenderChunk$RebuildTask", LEGACY_REBUILD_TASK,
+             "net/minecraft/client/renderer/texture/SpriteLoader", LEGACY_SPRITE_LOADER,
+             "net/minecraft/client/renderer/texture/TextureAtlas", LEGACY_TEXTURE_ATLAS);
+ 

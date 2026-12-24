@@ -33,12 +33,3 @@ diff --git a/dev/modding/legacyconnector/core/ModernNames.java b/dev/modding/leg
          }
          return added;
      }
-@@ -199,7 +199,7 @@ public final class ModernNames {
-                 json.append("{\"id\":\"").append(e.getValue().get(i)).append("\",\"required\":false}");
-             }
-             byte[] bytes = json.append("]}").toString().getBytes(StandardCharsets.UTF_8);
--            out.put("data/" + e.getKey().getNamespace() + "/tags/item/" + e.getKey().getPath() + ".json", () -> bytes);
-+            out.put("data/" + e.getKey().getNamespace() + "/tags/items/" + e.getKey().getPath() + ".json", () -> bytes);
-         }
-     }
- 

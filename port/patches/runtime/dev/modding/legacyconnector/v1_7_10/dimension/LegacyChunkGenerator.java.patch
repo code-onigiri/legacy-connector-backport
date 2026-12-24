@@ -27,24 +27,6 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/dimension/LegacyChunkGenerator.
      }
  
      /** Whether a level's terrain comes from a legacy chunk provider. */
-@@ -404,7 +403,7 @@ public class LegacyChunkGenerator extends ChunkGenerator {
-         protected Boolean computeValue(Class<?> type) {
-             try {
-                 Class<?> declaring = type.getMethod("findClosestStructure", World.class, String.class, int.class, int.class, int.class).getDeclaringClass();
--                return !declaring.getName().startsWith("legacyconnector.") && !declaring.getName().startsWith("org.kylepitcock.");
-+                return !declaring.getName().startsWith("legacyconnector.") && !declaring.getName().startsWith("dev.modding.legacyconnector.");
-             } catch (ReflectiveOperationException | LinkageError e) {
-                 return false;
-             }
-@@ -421,7 +420,7 @@ public class LegacyChunkGenerator extends ChunkGenerator {
-         protected Boolean computeValue(Class<?> type) {
-             try {
-                 Class<?> declaring = type.getMethod("getSeed").getDeclaringClass();
--                return !declaring.getName().startsWith("legacyconnector.") && !declaring.getName().startsWith("org.kylepitcock.");
-+                return !declaring.getName().startsWith("legacyconnector.") && !declaring.getName().startsWith("dev.modding.legacyconnector.");
-             } catch (ReflectiveOperationException | LinkageError e) {
-                 return false;
-             }
 @@ -461,8 +460,8 @@ public class LegacyChunkGenerator extends ChunkGenerator {
              }
              if (queue.size() < RECREATE_QUEUE_MAX) queue.add(e.getChunk().getPos().toLong());
@@ -56,12 +38,3 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/dimension/LegacyChunkGenerator.
              java.util.Queue<Long> queue;
              synchronized (RECREATE) {
                  queue = RECREATE.get(level);
-@@ -486,7 +485,7 @@ public class LegacyChunkGenerator extends ChunkGenerator {
-             boolean own = false;
-             try {
-                 Class<?> declaring = provider.getClass().getMethod("recreateStructures", int.class, int.class).getDeclaringClass();
--                own = !declaring.getName().startsWith("legacyconnector.") && !declaring.getName().startsWith("org.kylepitcock.");
-+                own = !declaring.getName().startsWith("legacyconnector.") && !declaring.getName().startsWith("dev.modding.legacyconnector.");
-             } catch (ReflectiveOperationException | LinkageError ignored) {
-                 // no such method: nothing to call
-             }

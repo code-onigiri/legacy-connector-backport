@@ -29,6 +29,13 @@ public final class StackCodecs {
     private StackCodecs() {
     }
 
+    /** An item stack in the form of 1.21.1 ({@code id}, {@code components}) as recipes and icons of 1.20.1 name it. */
+    public static JsonObject convert(JsonObject stack) {
+        JsonObject o = write(read(stack, true));
+        if (stack.has("count")) o.add("count", stack.get("count"));
+        return o;
+    }
+
     static ItemStack read(JsonElement json, boolean counted) {
         if (json.isJsonPrimitive()) return new ItemStack(item(json.getAsString()));
         JsonObject o = GsonHelper.convertToJsonObject(json, "item");

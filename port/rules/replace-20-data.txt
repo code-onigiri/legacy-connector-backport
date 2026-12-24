@@ -1,0 +1,79 @@
+# データファイルの置き場所と、データの中の名前。ファイルの中身の書式は host.pack.DataFiles が変える
+
+# 共通タグ。NeoForge の c: に当たるものは Forge 1.20.1 では forge: で、一部は名前も違う
+"(#?)c:is_(forest|taiga|river|deep_ocean|beach|jungle|savanna|badlands|nether|end)" => "$1minecraft:is_$2"
+"(#?)c:(cobblestone|stone|sand|gravel|obsidian|netherrack|gunpowder|leather|string)s" => "$1forge:$2"
+"(#?)c:slime_balls" => "$1forge:slimeballs"
+"(#?)c:sandstone/blocks" => "$1forge:sandstone"
+"(#?)c:glass_blocks => "$1forge:glass
+"(#?)c:bricks/normal" => "$1forge:ingots/brick"
+"(#?)c:bricks/nether" => "$1forge:ingots/nether_brick"
+"(#?)c:tools/shear" => "$1forge:shears"
+"(#?)c:tools/knife" => "$1forge:tools/knives"
+"(#?)c:tools/(bow|shield|fishing_rod)" => "$1forge:tools/$2s"
+"(#?)c:(?=[a-z]) => "$1forge:
+"c:" => "forge:"
+"data/c/tags/item/tools/knife\.json" => "data/forge/tags/items/tools/knives.json"
+"data/c/ => "data/forge/
+@path /OreDictBridge\.java
+ns\.equals\("c"\) => ns.equals("forge")
+@path
+
+# フォルダ名
+(["/])recipe/(?=[^"\n]*") => $1recipes/
+(["/])loot_table/(?=[^"\n]*") => $1loot_tables/
+(["/])advancement/(?=[^"\n]*") => $1advancements/
+(["/])tags/(item|block|entity_type|fluid|game_event)(?=[/"]) => $1tags/$2s
+= "/tags/" + kind + "/" => "/tags/" + dev.modding.legacyconnector.host.pack.DataFiles.tagFolder(kind) + "/"
+(listResources\([^\n"]*"minecraft", )"recipe" => $1"recipes"
+(?:net\.minecraft\.server\.packs\.repository\.)?ServerPacksSource\.createVanillaPackSource\(\) => dev.modding.legacyconnector.host.pack.DataFiles.vanillaPack()
+
+# neoforge の名前
+@path /LootPoolProvenance1122\.java
+neoforge:conditions => forge:conditions
+@path /LegacyEntitySpawns\.java
+"neoforge:add_spawns"(\);\n\s*json\.addProperty\("structures") => "legacyconnector:add_spawns"$1
+@path
+neoforge:conditions => conditions
+neoforge:attachments => ForgeCaps
+neoforge:(?=[a-z]) => forge:
+/neoforge/(biome_modifier|structure_modifier)/ => /forge/$1/
+data/neoforge/ => data/forge/
+META-INF/neoforge\.mods\.toml => META-INF/mods.toml
+mezz/jei/neoforge/ => mezz/jei/forge/
+"neoforge" => "forge"
+"neoforge_render_last" => "forge_render_last"
+"net\.neoforged\." => "net.minecraftforge."
+
+# 1.20.3 で変わったブロック名
+(["/])short_grass" => $1grass"
+
+# この層のクラス名の先頭 (replace-10 が変えるのは org.kyle….legacyconnector だけ)
+org\.kyle(?:pitcock|beep)\.(?!legacyconnector) => dev.modding.legacyconnector.
+org/kyle(?:pitcock|beep)/(?!legacyconnector) => dev/modding/legacyconnector/
+
+# 生成したパックの出口で、中身を 1.20.1 の書式に変える
+@path /core/pack/GeneratedPack\.java
+^        dump\(\);$ =>         files.replaceAll(dev.modding.legacyconnector.host.pack.DataFiles::convert); dump();
+@path
+
+# 1.20.2 で部品に分かれた GUI の画像。1.20.1 にはまだ元の 1 枚がある
+@path /v1_7_10/client/Legacy(Widgets|Icons|ToastSheet|CreativeTabs)\.java
+^    public static void ensure\(\) \{$ =>     public static void ensure() {} private static void compose() {
+@path /v1_7_10/client/LegacyGuiTextures\.java
+^    public static void toasts\((.*)\) \{$ =>     public static void toasts($1) {} private static void composeToasts($1) {
+LegacySprites\.vanillaTexture\(path\) => dev.modding.legacyconnector.host.render.GuiSprites.read(path, LegacySprites::vanillaTexture)
+@path /LegacyConnector\.java
+^.*LegacyGuiIcons\.register\(\);$ => (nothing)
+@path
+
+# エンチャントは 1.20.1 ではデータではなく登録する物 (host.LegacyEnchantments)
+@path /v1_(7_10|12_2)/Data1\d+\.java
+^.*Enchantments1\d+\.contribute\(out\);$ => (nothing)
+@path /v1_12_2/Platform1122\.java
+^(.*bridge\.SubtypeBlocks1122\.finish\(\);)$ => $1 dev.modding.legacyconnector.host.LegacyEnchantments.register1122();
+@path /v1_7_10/Platform1710\.java
+^(.*bridge\.FluidBridge\.register\(\);)$ => $1 dev.modding.legacyconnector.host.LegacyEnchantments.register1710();
+@path /v1_7_10/bridge/ItemBridge\.java
+private static final (Map<String, Integer> ENCHANT_IDS) => public static final $1
+@path

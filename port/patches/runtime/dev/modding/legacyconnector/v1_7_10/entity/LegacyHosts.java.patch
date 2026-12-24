@@ -45,15 +45,6 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyHosts.java b/dev/m
              EntityType<?> type = builder(kind, kind == Kind.MONSTER ? MobCategory.MONSTER : MobCategory.MISC)
                      .noSave().clientTrackingRange(8).updateInterval(kind == Kind.ENTITY ? 10 : 3).build(id.toString());
              FALLBACK.put(kind, type);
-@@ -517,7 +515,7 @@ public final class LegacyHosts {
-     private static boolean scanOverrides(Class<?> cls, String name, Class<?>[] params) {
-         for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
-             String cn = c.getName();
--            if (cn.startsWith("legacyconnector.") || cn.startsWith("legacyconnector_synth.") || cn.startsWith("org.kylepitcock.")) return false;
-+            if (cn.startsWith("legacyconnector.") || cn.startsWith("legacyconnector_synth.") || cn.startsWith("dev.modding.legacyconnector.")) return false;
-             try {
-                 c.getDeclaredMethod(name, params);
-                 return true;
 @@ -612,9 +610,10 @@ public final class LegacyHosts {
       * ({@code SpawnerAnimals.canCreatureTypeSpawnAtLocation}: water at the position, no solid block above), one on another list on the ground; one
       * on both (OreSpawn's frogs) accepts either. The lists are read when the first spawn is tried (the mods have registered them by then).

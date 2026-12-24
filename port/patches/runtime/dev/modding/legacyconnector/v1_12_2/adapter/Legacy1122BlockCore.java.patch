@@ -1,6 +1,15 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.java b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.java
 --- a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.java
 +++ b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.java
+@@ -639,7 +639,7 @@ public final class Legacy1122BlockCore {
+             done = legacy.onBlockActivated(world(level), pos(pos), state(state, level, pos), p, hand == InteractionHand.OFF_HAND ? EnumHand.OFF_HAND : EnumHand.MAIN_HAND,
+                     EnumFacing.mcc$of(hit.getDirection()), (float) (h.x - pos.getX()), (float) (h.y - pos.getY()), (float) (h.z - pos.getZ()));
+         } catch (RuntimeException | LinkageError e) {
+-            LegacyCall.failed("useItemOn", legacy, e, null);
++            LegacyCall.failed("use", legacy, e, null);
+             failure("onBlockActivated", e);
+             done = false;
+         } finally {
 @@ -1299,7 +1299,7 @@ public final class Legacy1122BlockCore {
              try {
                  float hardness = legacy.getBlockHardness(state(state), world(level), pos(pos));
