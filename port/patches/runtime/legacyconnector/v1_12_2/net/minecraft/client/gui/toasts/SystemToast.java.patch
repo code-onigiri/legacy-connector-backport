@@ -1,0 +1,12 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/client/gui/toasts/SystemToast.java b/legacyconnector/v1_12_2/net/minecraft/client/gui/toasts/SystemToast.java
+--- a/legacyconnector/v1_12_2/net/minecraft/client/gui/toasts/SystemToast.java
++++ b/legacyconnector/v1_12_2/net/minecraft/client/gui/toasts/SystemToast.java
+@@ -137,7 +137,7 @@ public class SystemToast implements IToast {
+             owner.firstDrawTime = shownAt;
+             owner.newDisplay = false;
+             var font = toasts.getMinecraft().font;
+-            gui.blitSprite(BACKGROUND, 0, 0, width(), height());
++            gui.blit(new net.minecraft.resources.ResourceLocation("minecraft", "textures/gui/toasts.png"), 0, 0, 0, 0, width(), height());
+             if (subtitle == null) {
+                 gui.drawString(font, title, 8, 12, -256, false);
+             } else {

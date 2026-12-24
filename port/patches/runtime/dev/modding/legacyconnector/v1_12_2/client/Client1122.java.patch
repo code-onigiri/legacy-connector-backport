@@ -10,31 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Client1122.java b/dev/mo
  import dev.modding.legacyconnector.core.LegacyMods;
  import dev.modding.legacyconnector.core.pack.GeneratedPack;
  import dev.modding.legacyconnector.v1_12_2.bridge.TileEntityBridge1122;
-@@ -20,6 +20,23 @@ import dev.modding.legacyconnector.v1_12_2.bridge.TileEntityBridge1122;
- public final class Client1122 {
-     private Client1122() {}
- 
-+    // Forge asks for extensions during Item construction, before the render dispatchers exist.
-+    public static final IClientItemExtensions ITEM_EXTENSIONS = new IClientItemExtensions() {
-+        private LegacyItemStackRenderer1122 renderer;
-+
-+        @Override
-+        public LegacyItemStackRenderer1122 getCustomRenderer() {
-+            if (renderer == null) renderer = new LegacyItemStackRenderer1122();
-+            return renderer;
-+        }
-+
-+        /** The font of the item's tooltip and count (Forge's {@code Item.getFontRenderer}). */
-+        @Override
-+        public net.minecraft.client.gui.Font getFont(net.minecraft.world.item.ItemStack stack, FontContext context) {
-+            return LegacyFont1122.forItem(stack);
-+        }
-+    };
-+
-     public static void register(IEventBus modBus) {
-         // coremod hook sites that need mod-bus registrations before the render buffers exist (tinted item glint)
-         CoremodSitesR8A1122.register(modBus);
-@@ -79,11 +96,11 @@ public final class Client1122 {
+@@ -79,11 +79,11 @@ public final class Client1122 {
              }
              Sprites1122.contribute(out);
          });
@@ -48,7 +24,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Client1122.java b/dev/mo
              } catch (RuntimeException | LinkageError ex) {
                  RenderErrors1122.report("posting TextureStitchEvent.Post", ex);
              } finally {
-@@ -142,40 +159,36 @@ public final class Client1122 {
+@@ -142,7 +142,7 @@ public final class Client1122 {
          modBus.addListener(Client1122::onModifyBaking);
          // the models of states beyond the metadata are blockstate variants baked on their own (rotation with uvlock)
          modBus.addListener((net.minecraftforge.client.event.ModelEvent.RegisterGeometryLoaders e) ->
@@ -57,12 +33,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Client1122.java b/dev/mo
          // model predicates of mod items (Item.addPropertyOverride)
          modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> {
              if (present()) ItemProperties1122.register();
-         }));
--        // status icons of mod potions (the modern effect sprites do not exist for them)
--        modBus.addListener((net.minecraftforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
--            if (present()) EffectIcons1122.register(e);
--        });
-         // plain model locations mods asked ModelLoaderRegistry for are baked as standalone models
+@@ -155,27 +155,27 @@ public final class Client1122 {
          modBus.addListener((net.minecraftforge.client.event.ModelEvent.RegisterAdditional e) -> {
              if (!present()) return;
              for (var model : dev.modding.legacyconnector.v1_12_2.Assets1122.collidingItemModels().values()) {
@@ -96,7 +67,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Client1122.java b/dev/mo
          LegacyParticles1122.register();
          ParticleDraw1122.install();
          ScreenEvents1122.register();
-@@ -200,24 +213,28 @@ public final class Client1122 {
+@@ -200,24 +200,28 @@ public final class Client1122 {
      }
  
      /** ModelBakeEvent: mods look up and replace baked models by legacy location. */
@@ -131,7 +102,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Client1122.java b/dev/mo
          var meshesBefore = DynamicItemMeshes1122.registered();
          try {
              MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ModelBakeEvent(
-@@ -229,22 +246,22 @@ public final class Client1122 {
+@@ -229,22 +233,22 @@ public final class Client1122 {
          CustomModels1122.setBaking(null);
          Sprites1122.setBaking(null);
          try {

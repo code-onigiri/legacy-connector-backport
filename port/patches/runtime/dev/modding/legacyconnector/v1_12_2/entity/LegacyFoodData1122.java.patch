@@ -1,0 +1,21 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/entity/LegacyFoodData1122.java b/dev/modding/legacyconnector/v1_12_2/entity/LegacyFoodData1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/entity/LegacyFoodData1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/entity/LegacyFoodData1122.java
+@@ -51,17 +51,6 @@ public final class LegacyFoodData1122 extends FoodData {
+         }
+     }
+ 
+-    /** 1.12 ate an item through {@code addStats(food, modifier)}: the modern saturation is food * modifier * 2. */
+-    @Override
+-    public void eat(FoodProperties food) {
+-        if (!ownAddStats || inLegacy) {
+-            super.eat(food);
+-            return;
+-        }
+-        int n = food.getNutrition();
+-        eat(n, n > 0 ? dev.modding.legacyconnector.host.Items.saturation(food) / (n * 2.0F) : 0.0F);
+-    }
+-
+     @Override
+     public void tick(Player player) {
+         if (!ownUpdate || inLegacy || !(dev.modding.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(player)

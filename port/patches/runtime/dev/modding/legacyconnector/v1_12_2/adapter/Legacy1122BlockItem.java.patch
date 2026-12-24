@@ -1,28 +1,16 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockItem.java b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockItem.java
 --- a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockItem.java
 +++ b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockItem.java
-@@ -21,6 +21,11 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem {
-         this.meta = meta;
-     }
- 
-+    @Override
-+    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
-+        consumer.accept(dev.modding.legacyconnector.v1_12_2.client.Client1122.ITEM_EXTENSIONS);
-+    }
-+
-     public int meta() {
-         return meta;
-     }
-@@ -165,7 +170,7 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem {
+@@ -259,7 +259,7 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem {
+     @Override
+     public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.Level lcLevel, java.util.List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) { dev.modding.legacyconnector.host.component.TooltipContext context = dev.modding.legacyconnector.host.component.TooltipContext.of(lcLevel);
+         super.appendHoverText(stack, context.level(), lines, flag);
+-        if (cb().tooltip) cb().appendHoverText(stack, context, lines, flag);
++        if (cb().tooltip) cb().appendHoverText(stack, lcLevel, lines, flag);
      }
  
      @Override
--    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
-+    public int getUseDuration(ItemStack stack) {
-         int modern = super.getUseDuration(stack);
-         return cb().useDuration ? cb().useDuration(stack, modern) : modern;
-     }
-@@ -312,11 +317,11 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem {
+@@ -312,11 +312,11 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem {
  
      /** The enchanting table offers an enchantment as the item's canApplyAtEnchantingTable says, when the mod answers it itself. */
      @Override

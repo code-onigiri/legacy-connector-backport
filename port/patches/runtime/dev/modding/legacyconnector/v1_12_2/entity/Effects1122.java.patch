@@ -10,13 +10,8 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/Effects1122.java b/dev/m
              LegacyEffect effect = new LegacyEffect(potion);
              if (effect.ownAttributes) listen();
              for (var e : potion.getAttributeModifierMap().entrySet()) {
-@@ -42,11 +42,11 @@ public final class Effects1122 {
-                     case 2 -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL;
-                     default -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION;
-                 };
--                effect.addAttributeModifier(attribute, ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_" + mod.getID().toString().toLowerCase(java.util.Locale.ROOT)),
-+                effect.addAttributeModifier(attribute.value(), mod.getID().toString(),
-                         mod.getAmount(), operation);
+@@ -45,7 +45,7 @@ public final class Effects1122 {
+                 effect.addAttributeModifier(attribute.value(), dev.modding.legacyconnector.host.Modifiers.uuid(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_" + mod.getID().toString().toLowerCase(java.util.Locale.ROOT))).toString(), mod.getAmount(), operation);
              }
              MobEffect registered = LegacyRegistrar.register(BuiltInRegistries.MOB_EFFECT, id, effect);
 -            BuiltInRegistries.MOB_EFFECT.getHolder(net.minecraft.resources.ResourceKey.create(BuiltInRegistries.MOB_EFFECT.key(), BuiltInRegistries.MOB_EFFECT.getKey(registered))).ifPresent(h -> EFFECTS.put(potion, h));
@@ -24,26 +19,21 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/Effects1122.java b/dev/m
          } catch (RuntimeException | LinkageError e) {
              LoggerFactory.getLogger("LegacyConnector/Potions").warn("Potion {} could not become a modern effect: {}", name, e.toString());
          }
-@@ -163,19 +163,18 @@ public final class Effects1122 {
-         }
- 
+@@ -206,7 +206,7 @@ public final class Effects1122 {
          @Override
--        public boolean applyEffectTick(net.minecraft.world.entity.LivingEntity entity, int amplifier) {
-+        public void applyEffectTick(net.minecraft.world.entity.LivingEntity entity, int amplifier) {
-             EntityLivingBase target = view(entity);
--            if (target == null) return true;
-+            if (target == null) return;
-             try {
-                 potion.performEffect(target, amplifier);
-             } catch (RuntimeException | LinkageError e) {
-                 Hosts1122.failed(potion.getClass(), "performEffect", e);
+         public void addAttributeModifiers(net.minecraft.world.entity.LivingEntity lcEntity, net.minecraft.world.entity.ai.attributes.AttributeMap map, int amplifier) {
+             if (!ownAttributes) {
+-                super.addAttributeModifiers(map, amplifier);
++                super.addAttributeModifiers(lcEntity, map, amplifier);
+                 return;
              }
--            return true;
-         }
- 
+             EntityLivingBase target = view(owner(map));
+@@ -222,7 +222,7 @@ public final class Effects1122 {
          @Override
--        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-+        public boolean isDurationEffectTick(int duration, int amplifier) {
-             try {
-                 return potion.isReady(duration, amplifier);
-             } catch (RuntimeException | LinkageError e) {
+         public void removeAttributeModifiers(net.minecraft.world.entity.LivingEntity lcEntity, net.minecraft.world.entity.ai.attributes.AttributeMap map, int lcAmplifier) {
+             if (!ownAttributes) {
+-                super.removeAttributeModifiers(map);
++                super.removeAttributeModifiers(lcEntity, map, lcAmplifier);
+                 return;
+             }
+             var owner = owner(map);

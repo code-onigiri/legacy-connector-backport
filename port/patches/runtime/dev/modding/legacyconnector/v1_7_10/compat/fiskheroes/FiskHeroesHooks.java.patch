@@ -10,12 +10,3 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/compat/fiskheroes/FiskHeroesHoo
          if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) FiskHeroesClient.register(gameBus);
      }
  
-@@ -58,7 +58,7 @@ public final class FiskHeroesHooks {
-             float rate = Math.max(1.0F, Math.min(100.0F, 1000.0F / mspt));
-             if (Math.abs(rate - lastTickrate) > 0.01F) {
-                 lastTickrate = rate;
--                server.tickRateManager().setTickRate(rate);
-+                // 1.20.1 has no TickRateManager
-             }
-         } catch (ReflectiveOperationException | RuntimeException e) {
-             if (failures++ < 3) LOG.warn("Fisk's Heroes' tick rate hook failed", e);

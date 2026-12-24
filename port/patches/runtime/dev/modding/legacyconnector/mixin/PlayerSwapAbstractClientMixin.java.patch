@@ -6,7 +6,7 @@ diff --git a/dev/modding/legacyconnector/mixin/PlayerSwapAbstractClientMixin.jav
      }
  
 -    @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true, require = 0)
--    private void legacyconnector$swapGetSkin(CallbackInfoReturnable<net.minecraft.client.resources.PlayerSkin> cir) {
+-    private void legacyconnector$swapGetSkin(CallbackInfoReturnable<dev.modding.legacyconnector.host.PlayerSkin> cir) {
 +    @Inject(method = "getCloakTextureLocation", at = @At("RETURN"), cancellable = true, require = 0)
 +    private void legacyconnector$swapGetSkin(CallbackInfoReturnable<net.minecraft.resources.ResourceLocation> cir) {
          if (!ClassSwaps.ACTIVE || !PlayerSwapRuntime.wants(this, SwapSlot.CAPE)) return;
@@ -14,7 +14,7 @@ diff --git a/dev/modding/legacyconnector/mixin/PlayerSwapAbstractClientMixin.jav
 -        if (!(result instanceof net.minecraft.resources.ResourceLocation cape)) return;
 -        var skin = cir.getReturnValue();
 -        if (skin != null && !cape.equals(skin.capeTexture())) {
--            cir.setReturnValue(new net.minecraft.client.resources.PlayerSkin(skin.texture(), skin.textureUrl(), cape, skin.elytraTexture(), skin.model(), skin.secure()));
+-            cir.setReturnValue(new dev.modding.legacyconnector.host.PlayerSkin(skin.texture(), skin.textureUrl(), cape, skin.elytraTexture(), skin.model(), skin.secure()));
 +        if (result instanceof net.minecraft.resources.ResourceLocation cape && !cape.equals(cir.getReturnValue())) {
 +            cir.setReturnValue(cape);
          }

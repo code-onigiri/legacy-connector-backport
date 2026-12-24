@@ -66,7 +66,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
      }
  
      /** Whether the entity is in water in 1.12 terms (see {@link #isWaterType}). */
-@@ -285,13 +287,14 @@ public final class FluidBridge1122 {
+@@ -285,6 +287,7 @@ public final class FluidBridge1122 {
  
      public static void register(net.minecraftforge.eventbus.api.IEventBus game) {
          game.addListener(FluidBridge1122::onEntityTick);
@@ -74,14 +74,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
      }
  
      /**
-      * The modern game plays the splash and swimming sounds only for water itself ({@code isInWater} is the water fluid type): a 1.12 fluid with the
-      * water material (Candy World's liquid chocolate, oil) splashed and sounded like water there, so the sounds are played for it here.
-      */
--    private static void onEntityTick(net.minecraftforge.event.tick.EntityTickEvent.Post event) {
-+    private static void onEntityTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent event) {
-         if (WATER_LIKE.isEmpty() && LAVA_LIKE.isEmpty()) return;
-         var entity = event.getEntity();
-         if (entity.level().isClientSide()) return;
 @@ -363,8 +366,8 @@ public final class FluidBridge1122 {
              BUCKET_FLUIDS.put(ownModern, name);
              return true;
@@ -187,39 +179,15 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
              return drain(FluidType.BUCKET_VOLUME, action);
          }
  
-@@ -794,6 +808,31 @@ public final class FluidBridge1122 {
-             return legacy == null ? super.getViscosity() : Math.max(1, legacy.getViscosity());
+@@ -775,6 +789,7 @@ public final class FluidBridge1122 {
+             return FluidRegistry.getFluid(name);
          }
  
-+        @Override
-+        public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions> consumer) {
-+            // Forge calls this from FluidType's constructor, before name is assigned.
-+            consumer.accept(dev.modding.legacyconnector.v1_12_2.client.Fluids1122.extensionsFor(this::legacy));
-+        }
 +
-+        // what a legacy script set on the legacy fluid after it was built (core/scripts/ScriptLegacyProperties): every reading asks it
-+        @Override
-+        public int getTemperature() {
-+            var legacy = legacy();
-+            return legacy == null ? super.getTemperature() : legacy.getTemperature();
-+        }
-+
-+        @Override
-+        public int getDensity() {
-+            var legacy = legacy();
-+            return legacy == null ? super.getDensity() : legacy.getDensity();
-+        }
-+
-+        @Override
-+        public int getViscosity() {
-+            var legacy = legacy();
-+            return legacy == null ? super.getViscosity() : Math.max(1, legacy.getViscosity());
-+        }
-+
+         // what a legacy script set on the legacy fluid after it was built (core/scripts/ScriptLegacyProperties): every reading asks it
          @Override
-         public net.minecraft.network.chat.Component getDescription(FluidStack stack) {
-             var legacy = legacy();
-@@ -843,8 +882,8 @@ public final class FluidBridge1122 {
+         public int getTemperature() {
+@@ -843,8 +858,8 @@ public final class FluidBridge1122 {
       */
      private static final class Binding {
          final Legacy1122FluidBlock block;
@@ -230,7 +198,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
          final FluidState[] byMeta = new FluidState[16];
          int sourceMeta;
  
-@@ -929,7 +968,7 @@ public final class FluidBridge1122 {
+@@ -929,7 +944,7 @@ public final class FluidBridge1122 {
       * The source and flowing fluid of a legacy fluid block: the legacy block flows by its own ticks, so the modern fluid never ticks or
       * spreads, and no modern fluid replaces it (1.12's liquids did not flow into each other's blocks either).
       */
@@ -239,7 +207,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
          private final Binding binding;
  
          LegacySource(Properties properties, Binding binding) {
-@@ -966,7 +1005,7 @@ public final class FluidBridge1122 {
+@@ -966,7 +981,7 @@ public final class FluidBridge1122 {
          }
      }
  
@@ -248,7 +216,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
          private final Binding binding;
  
          LegacyFlowing(Properties properties, Binding binding) {
-@@ -1039,7 +1078,7 @@ public final class FluidBridge1122 {
+@@ -1039,7 +1054,7 @@ public final class FluidBridge1122 {
          }
  
          @Override

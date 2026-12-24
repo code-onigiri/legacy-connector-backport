@@ -47,12 +47,3 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/LegacyFishingLoot.java b
          ItemStack caught = generatedLoot.get(0);
          try {
              var legacy = FishingHooks.mcc$rollAdded(category(caught), new Random(context.getRandom().nextLong()));
-@@ -63,7 +63,7 @@ public final class LegacyFishingLoot extends LootModifier {
-     }
- 
-     @Override
--    public MapCodec<? extends IGlobalLootModifier> codec() {
-+    public Codec<? extends IGlobalLootModifier> codec() {
-         return CODEC;
-     }
- }

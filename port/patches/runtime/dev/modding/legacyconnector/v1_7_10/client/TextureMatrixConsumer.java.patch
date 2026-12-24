@@ -1,15 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/TextureMatrixConsumer.java b/dev/modding/legacyconnector/v1_7_10/client/TextureMatrixConsumer.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/TextureMatrixConsumer.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/TextureMatrixConsumer.java
-@@ -22,7 +22,7 @@ final class TextureMatrixConsumer implements dev.modding.legacyconnector.host.re
- 
-     @Override
-     public VertexConsumer addVertex(float x, float y, float z) {
--        dev.modding.legacyconnector.host.render.Vertex.add(delegate, x, y, z);
-+        delegate.vertex(x, y, z);
-         return this;
-     }
- 
 @@ -56,4 +56,9 @@ final class TextureMatrixConsumer implements dev.modding.legacyconnector.host.re
          delegate.normal(x, y, z);
          return this;

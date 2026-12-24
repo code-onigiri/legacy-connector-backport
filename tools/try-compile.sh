@@ -11,6 +11,12 @@ mkdir -p "$T"
 # 変換器は 1.21.1 側を解析するので、本家と同じ JDK 21 で動かす
 JDK21="${JDK21:-/c/Program Files/Java/jdk-21}"
 "$JDK21/bin/javac" -encoding UTF-8 -d "$T/tool" converter/src/main/java/lcsub/*.java || exit 1
+# 互換クラスと変換後のソースが使う 1.20.1 側の非公開メンバーを広げた写し。クラスパスの先頭に置く
+if [ ! -f build/at-classes/.done ] || [ port/at/extra.txt -nt build/at-classes/.done ] || [ tools/Widen.java -nt build/at-classes/.done ]; then
+    FORGE="$(tr ';' '\n' < build/classpath.txt | grep '[\\/]forge-1\.20\.1.*_mapped_official_1\.20\.1\.jar' | head -1)"
+    [ -n "$FORGE" ] || { echo "no Forge jar in build/classpath.txt"; exit 1; }
+    "$JDK/bin/java" tools/Widen.java "$FORGE" port/at/extra.txt build/at-classes && touch build/at-classes/.done || exit 1
+fi
 compile() { # name upstream-src converted-dir patched-dir classpath extra-source-dir
     # TRY_SKIP_CONVERT=1: keep the converted and patched sources as they are (compat classes, class path or patched files edited by hand)
     if [ -z "${TRY_SKIP_CONVERT:-}" ]; then
@@ -20,7 +26,7 @@ compile() { # name upstream-src converted-dir patched-dir classpath extra-source
         case $? in 0|3) ;; *) return 1 ;; esac
     fi
     find "$4" $6 -name '*.java' | sed 's/.*/"&"/' > "$T/$1.sources"
-    { echo '-cp'; echo "\"$(sed 's|\\|/|g' "$5")\""; } > "$T/$1.cp"
+    { echo '-cp'; echo "\"$(pwd -W)/build/at-classes;$(sed 's|\\|/|g' "$5")\""; } > "$T/$1.cp"
     rm -rf "$T/$1-classes"; mkdir -p "$T/$1-classes"
     "$JDK/bin/javac" -J-Xmx4g -J-Duser.language=en -J-Dstderr.encoding=UTF-8 -encoding UTF-8 --release 21 -proc:none -nowarn \
         -Xmaxerrs 100000 -Xmaxwarns 1 -XDshould-stop.ifError=FLOW -d "$T/$1-classes" "@$T/$1.cp" "@$T/$1.sources" 2> "$T/$1.log"

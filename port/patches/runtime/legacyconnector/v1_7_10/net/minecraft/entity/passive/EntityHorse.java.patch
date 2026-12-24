@@ -18,15 +18,6 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityHorse.ja
              else h.getSlot(400).set(net.minecraft.world.item.ItemStack.EMPTY); // slot 400: the saddle
          } else {
              setHorseWatchableBoolean(4, saddled);
-@@ -455,7 +455,7 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
-     public void setHorseArmorStack(ItemStack armor) {
-         var h = mcc$horse();
-         if (h != null) {
--            h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.BODY, armor == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(armor));
-+            h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, armor == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(armor));
-         } else {
-             int type = armor == null || armor.getItem() == null ? 0 : armor.getItem() == Items.iron_horse_armor ? 1 : armor.getItem() == Items.golden_horse_armor ? 2
-                     : armor.getItem() == Items.diamond_horse_armor ? 3 : 0;
 @@ -472,7 +472,7 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
      public int func_110241_cb() {
          var h = mcc$horse();

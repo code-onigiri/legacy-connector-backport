@@ -32,6 +32,8 @@ public final class HostEvents {
 
     /** The mod bus's part of the client. */
     public static void registerModClient(IEventBus modBus) {
+        // the first client event after the registries are filled
+        modBus.addListener((net.minecraftforge.client.event.RegisterClientReloadListenersEvent e) -> modBus.post(new RegisterClientExtensionsEvent()));
         modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() -> modBus.post(new RegisterRenderBuffersEvent())));
     }
 

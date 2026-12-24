@@ -1,0 +1,23 @@
+diff --git a/dev/modding/legacyconnector/compat/jei/Jei1122Screens.java b/dev/modding/legacyconnector/compat/jei/Jei1122Screens.java
+--- a/dev/modding/legacyconnector/compat/jei/Jei1122Screens.java
++++ b/dev/modding/legacyconnector/compat/jei/Jei1122Screens.java
+@@ -80,7 +80,7 @@ final class Jei1122Screens {
+         bookmarking = legacy;
+         try {
+             var event = new net.minecraftforge.client.event.ScreenEvent.KeyPressed.Pre(screen, keyCode, scanCode, modifiers);
+-            return net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event).isCanceled();
++            return net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
+         } finally {
+             bookmarking = before;
+         }
+@@ -137,8 +137,8 @@ final class Jei1122Screens {
+                 screen.width, screen.height);
+     }
+ 
+-    private record Properties(Class<? extends Screen> screenClass, int guiLeft, int guiTop, int guiXSize, int guiYSize, int screenWidth,
+-            int screenHeight) implements IGuiProperties {
++    private record Properties(Class<? extends Screen> getScreenClass, int getGuiLeft, int getGuiTop, int getGuiXSize, int getGuiYSize, int getScreenWidth,
++            int getScreenHeight) implements IGuiProperties {
+     }
+ 
+     /** A legacy global handler as the modern one. */

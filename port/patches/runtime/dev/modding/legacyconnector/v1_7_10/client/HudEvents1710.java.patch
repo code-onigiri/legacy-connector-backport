@@ -159,7 +159,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java b/dev
 -            ElementType type = LAYERS.get(e.getName());
 +            ElementType type = LAYERS.get(id);
              if (type != null && drawnForMode(type)) advanceStack(type);
-             if (type != null && wants(RenderGameOverlayEvent.Post.class) && drawnForMode(type)) postWithRows(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false), type, true);
+             if (type != null && wants(RenderGameOverlayEvent.Post.class) && drawnForMode(type)) postWithRows(e.getGuiGraphics(), dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false), type, true);
          });
 @@ -202,7 +186,7 @@ public final class HudEvents1710 {
       * itself, too): an overlay kind nobody listens to is neither built nor posted, each frame and HUD element.

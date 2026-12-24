@@ -10,12 +10,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/HeldFluids1122.java b/de
  import net.minecraftforge.event.level.ChunkDataEvent;
  import net.minecraftforge.event.level.ChunkEvent;
  import net.minecraftforge.event.level.ChunkWatchEvent;
-@@ -264,7 +264,7 @@ public final class HeldFluids1122 {
-     }
- 
-     /** A player got a chunk: its held fluids follow (the payload comes after the chunk on the same connection). */
--    private static void onSent(ChunkWatchEvent.Sent event) {
-+    private static void onSent(ChunkWatchEvent.Watch event) {
-         Long2ObjectMap<FluidState> map = map(event.getChunk());
-         if (map == null || map.isEmpty()) return;
-         List<Entry> entries = new ArrayList<>(map.size());

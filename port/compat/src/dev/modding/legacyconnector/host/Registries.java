@@ -39,4 +39,9 @@ public final class Registries {
             return level == null ? null : level.registryAccess();
         }
     }
+
+    /** Who gets the data of a sync event: the player who joined, or everybody after a reload. */
+    public static java.util.stream.Stream<net.minecraft.server.level.ServerPlayer> receivers(net.minecraftforge.event.OnDatapackSyncEvent event) {
+        return event.getPlayer() != null ? java.util.stream.Stream.of(event.getPlayer()) : event.getPlayerList().getPlayers().stream();
+    }
 }

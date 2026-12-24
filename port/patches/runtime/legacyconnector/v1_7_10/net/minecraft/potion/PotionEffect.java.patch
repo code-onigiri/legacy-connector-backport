@@ -25,21 +25,12 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/potion/PotionEffect.java b/le
      // ------------------------------------------------------------------ modern
  
      public static PotionEffect mcc$wrap(MobEffectInstance modern) {
-@@ -201,7 +191,7 @@ public class PotionEffect {
- 
-     /** A legacy view of an effect; with {@code owner}, changes to it are applied to the owner's effect. */
-     public static PotionEffect mcc$wrap(MobEffectInstance modern, LivingEntity owner) {
--        int id = PotionBridge.idOf(dev.modding.legacyconnector.host.Holders.effect(modern.getEffect()));
-+        int id = PotionBridge.idOf(modern.getEffect());
-         if (id < 0) return null;
-         PotionEffect e = new PotionEffect(id, modern.getDuration(), modern.getAmplifier(), modern.isAmbient());
-         e.isPotionDurationMax = modern.isInfiniteDuration();
 @@ -210,13 +200,16 @@ public class PotionEffect {
      }
  
      public MobEffectInstance mcc$modern() {
 -        MobEffectInstance instance = new net.minecraft.world.effect.MobEffectInstance(PotionBridge.effect(potionID).value(), duration, amplifier, isAmbient, true);
-+        MobEffectInstance instance = new MobEffectInstance(PotionBridge.effect(potionID), duration, amplifier, isAmbient, true);
++        MobEffectInstance instance = new MobEffectInstance(PotionBridge.effect(potionID).value(), duration, amplifier, isAmbient, true);
          if (curativeItems != null) {
 -            instance.getCures().remove(EffectCures.MILK); // the legacy list decides about milk; modern cures (totem, honey) stay
 +            java.util.List<net.minecraft.world.item.ItemStack> cures = new java.util.ArrayList<>();
@@ -55,12 +46,3 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/potion/PotionEffect.java b/le
          }
          return instance;
      }
-@@ -226,7 +219,7 @@ public class PotionEffect {
-         LivingEntity owner = mcc$owner;
-         if (owner == null || owner.level().isClientSide()) return;
-         var holder = PotionBridge.effectOrNull(potionID);
--        if (holder == null || !owner.hasEffect(holder.value())) return;
-+        if (holder == null || !owner.hasEffect(holder)) return;
-         owner.forceAddEffect(mcc$modern(), null);
-     }
- }

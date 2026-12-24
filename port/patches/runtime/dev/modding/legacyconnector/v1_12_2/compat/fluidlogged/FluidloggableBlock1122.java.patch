@@ -1,30 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/compat/fluidlogged/FluidloggableBlock1122.java b/dev/modding/legacyconnector/v1_12_2/compat/fluidlogged/FluidloggableBlock1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/compat/fluidlogged/FluidloggableBlock1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/compat/fluidlogged/FluidloggableBlock1122.java
-@@ -58,12 +58,12 @@ public class FluidloggableBlock1122 extends Legacy1122PlainBlock implements Simp
-     }
- 
-     @Override
--    protected net.minecraft.world.level.material.FluidState getFluidState(BlockState state) {
-+    public net.minecraft.world.level.material.FluidState getFluidState(BlockState state) {
-         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
-     }
- 
-     @Override
--    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-         if (state.getValue(WATERLOGGED)) level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-         return super.updateShape(state, direction, neighbor, level, pos, neighborPos);
-     }
-@@ -82,7 +82,7 @@ public class FluidloggableBlock1122 extends Legacy1122PlainBlock implements Simp
-      * state it replaces itself with (a metadata change), unless the bridge itself drained it.
-      */
-     @Override
--    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
-+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
-         super.onPlace(state, level, pos, oldState, moving);
-         if (level.isClientSide || state.getValue(WATERLOGGED) || FluidloggedBridge1122.explicit()) return;
-         boolean water = oldState.is(this) ? oldState.getValue(WATERLOGGED) : oldState.getFluidState().isSourceOfType(Fluids.WATER);
 @@ -93,8 +93,8 @@ public class FluidloggableBlock1122 extends Legacy1122PlainBlock implements Simp
      }
  

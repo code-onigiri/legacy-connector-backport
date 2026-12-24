@@ -28,13 +28,11 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacyContainerScreen.ja
              java.util.List<legacyconnector.v1_7_10.net.minecraft.inventory.Slot> dragged = new java.util.ArrayList<>();
              for (var slot : quickCraftSlots) {
                  if (slot instanceof dev.modding.legacyconnector.v1_7_10.gui.LegacySlot ls) dragged.add(ls.legacy());
-@@ -172,8 +183,8 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
-      * size-0 stack as empty and drew nothing, #359). Such a GUI gets its override called; the rest keep the modern drawing.
+@@ -173,7 +184,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
       */
      @Override
--    protected void renderSlot(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot) {
+     public void renderSlot(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot) {
 -        if (!customSlotDraw || slotDrawFailed || failed || !(slot instanceof dev.modding.legacyconnector.v1_7_10.gui.LegacySlot ls)) {
-+    public void renderSlot(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot) {
 +        if (!customSlotDraw || slotDrawFailed || failed || drawingSlot != null || !(slot instanceof dev.modding.legacyconnector.v1_7_10.gui.LegacySlot ls)) {
              super.renderSlot(graphics, slot);
              return;

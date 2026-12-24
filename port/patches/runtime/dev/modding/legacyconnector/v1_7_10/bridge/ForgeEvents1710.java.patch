@@ -55,23 +55,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ForgeEvents1710.java b/d
          });
  
          game.addListener((net.minecraftforge.event.entity.EntityStruckByLightningEvent e) -> {
-@@ -256,14 +259,7 @@ public final class ForgeEvents1710 {
-             if (forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.EntityStruckByLightningEvent(entity, bolt))) e.setCanceled(true);
-         });
- 
--        game.addListener((net.minecraftforge.event.tick.EntityTickEvent.Post e) -> {
--            if (!(e.getEntity() instanceof net.minecraft.world.entity.vehicle.AbstractMinecart cart) || cart.level().isClientSide()) return;
--            if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.minecart.MinecartUpdateEvent.class)) return;
--            if (!(EntityBridge.wrap(cart) instanceof legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecart legacy)) return;
--            int x = net.minecraft.util.Mth.floor(cart.getX()), y = net.minecraft.util.Mth.floor(cart.getY()), z = net.minecraft.util.Mth.floor(cart.getZ());
--            if (net.minecraft.world.level.block.BaseRailBlock.isRail(cart.level(), new net.minecraft.core.BlockPos(x, y - 1, z))) y--;
--            forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.minecart.MinecartUpdateEvent(legacy, x, y, z));
--        });
-+        // Forge 1.20.1 does not have NeoForge 1.21 EntityTickEvent.Post for non-living minecart entities.
-     }
- 
-     /** The legacy command a command line runs: a mod's own, or a stand-in for a modern command. */
-@@ -326,7 +322,7 @@ public final class ForgeEvents1710 {
+@@ -326,7 +329,7 @@ public final class ForgeEvents1710 {
              list.add(entry);
          }
          var pos = e.getPos();

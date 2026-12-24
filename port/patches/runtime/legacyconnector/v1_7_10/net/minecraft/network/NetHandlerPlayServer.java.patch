@@ -21,7 +21,15 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/network/NetHandlerPlayServer.
      }
  
      public NetHandlerPlayServer(legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer server, NetworkManager manager, EntityPlayerMP player) {
-@@ -102,7 +106,7 @@ public class NetHandlerPlayServer implements legacyconnector.v1_7_10.net.minecra
+@@ -94,15 +98,11 @@ public class NetHandlerPlayServer implements legacyconnector.v1_7_10.net.minecra
+         dev.modding.legacyconnector.v1_6_4.bridge.HandlerOverrides164.superCall(packet);
+     }
+ 
+-    /** Phantom field: read and written through {@link #mcc$get$floatingTickCount} (reflection by name too: Smart Moving resets it while climbing). */
+-    @Deprecated
+-    public int floatingTickCount;
+-
+     private static java.lang.reflect.Field mcc$aboveGround;
  
      private static java.lang.reflect.Field mcc$aboveGroundField() throws ReflectiveOperationException {
          if (mcc$aboveGround == null) {
@@ -30,20 +38,3 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/network/NetHandlerPlayServer.
              f.setAccessible(true);
              mcc$aboveGround = f;
          }
-@@ -162,14 +166,14 @@ public class NetHandlerPlayServer implements legacyconnector.v1_7_10.net.minecra
-             if (tag == null) return;
-             var be = player.level().getBlockEntity(new net.minecraft.core.BlockPos(s35.getX(), s35.getY(), s35.getZ()));
-             if (be == null) return;
--            player.connection.send(net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(be, (b, registries) -> tag));
-+            player.connection.send(net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(be, b -> tag));
-         } else if (packet instanceof legacyconnector.v1_7_10.net.minecraft.network.play.server.S35PacketUpdateTileEntity s35 && s35.getNbtCompound() != null) {
-             var pos = new net.minecraft.core.BlockPos(s35.getX(), s35.getY(), s35.getZ());
-             var be = player.level().getBlockEntity(pos);
-             if (be == null) return;
-             net.minecraft.nbt.CompoundTag tag = s35.getNbtCompound().mcc$modern().copy();
-             tag.putInt("mcc$type", s35.getTileEntityType());
--            player.connection.send(net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(be, (b, registries) -> tag));
-+            player.connection.send(net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(be, b -> tag));
-         } else if (packet instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.network.internal.FMLProxyPacket fml) {
-             dev.modding.legacyconnector.v1_7_10.bridge.FmlChannelBridge.send(fml,
-                     legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLOutboundHandler.OutboundTarget.PLAYER, playerEntity);

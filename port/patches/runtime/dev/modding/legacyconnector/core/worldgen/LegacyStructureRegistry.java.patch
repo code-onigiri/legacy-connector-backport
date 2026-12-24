@@ -1,11 +1,13 @@
 diff --git a/dev/modding/legacyconnector/core/worldgen/LegacyStructureRegistry.java b/dev/modding/legacyconnector/core/worldgen/LegacyStructureRegistry.java
 --- a/dev/modding/legacyconnector/core/worldgen/LegacyStructureRegistry.java
 +++ b/dev/modding/legacyconnector/core/worldgen/LegacyStructureRegistry.java
-@@ -74,10 +74,10 @@ public final class LegacyStructureRegistry {
+@@ -73,11 +73,11 @@ public final class LegacyStructureRegistry {
+         if (registered || !enabled() || !LegacyLifecycle.isRegistrationOpen()) return;
          registered = true;
          try {
-             StructureType<LegacyStructure> type = () -> LegacyStructure.CODEC;
+-            StructureType<LegacyStructure> type = () -> LegacyStructure.CODEC;
 -            LegacyRegistrar.register(BuiltInRegistries.STRUCTURE_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_structure"), type);
++            StructureType<LegacyStructure> type = () -> dev.modding.legacyconnector.host.Codecs.codec(LegacyStructure.CODEC);
 +            LegacyRegistrar.register(BuiltInRegistries.STRUCTURE_TYPE, new ResourceLocation("legacyconnector", "legacy_structure"), type);
              LegacyStructure.TYPE = type;
              StructurePieceType.ContextlessType piece = LegacyStructurePiece::new;

@@ -1,0 +1,28 @@
+diff --git a/dev/modding/legacyconnector/core/registry/LegacyRegistrar.java b/dev/modding/legacyconnector/core/registry/LegacyRegistrar.java
+--- a/dev/modding/legacyconnector/core/registry/LegacyRegistrar.java
++++ b/dev/modding/legacyconnector/core/registry/LegacyRegistrar.java
+@@ -33,6 +33,24 @@ public final class LegacyRegistrar {
+         return Registry.register(registry, id, value);
+     }
+ 
++    public static <T> T register(java.util.function.Supplier<net.minecraftforge.registries.IForgeRegistry<T>> registrySupplier, ResourceLocation id, T value) {
++        var registry = registrySupplier.get();
++        if (registry != null && !registry.containsKey(id)) {
++            if (registry instanceof net.minecraftforge.registries.ForgeRegistry<T> forgeRegistry
++                    && forgeRegistry.isLocked() && LegacyLifecycle.isRegistrationOpen()) {
++                forgeRegistry.unfreeze();
++                try {
++                    forgeRegistry.register(id, value);
++                } finally {
++                    forgeRegistry.freeze();
++                }
++            } else {
++                registry.register(id, value);
++            }
++        }
++        return value;
++    }
++
+     /**
+      * Blocks/items a legacy mod constructed but never got registered (the mod failed half-way, or registered a
+      * duplicate name) still own an "intrusive holder", and 1.21 refuses to freeze a registry with orphans. Drop the

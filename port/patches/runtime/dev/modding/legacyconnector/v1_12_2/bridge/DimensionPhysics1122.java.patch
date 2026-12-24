@@ -1,17 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/DimensionPhysics1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/DimensionPhysics1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/DimensionPhysics1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/DimensionPhysics1122.java
-@@ -40,8 +40,8 @@ public final class DimensionPhysics1122 {
-         gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) -> applyGravity(e.getEntity(), e.getEntity().level()));
-         gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> applyGravity(e.getEntity(), e.getEntity().level()));
-         // items and falling blocks have no gravity attribute (a fixed 0.04 in Entity.getDefaultGravity): the weaker gravity is given back after their tick
--        gameBus.addListener((net.minecraftforge.event.tick.EntityTickEvent.Post e) -> {
--            var entity = e.getEntity();
-+        gameBus.addListener((net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) -> {
-+            net.minecraft.world.entity.Entity entity = e.getEntity();
-             if (!(entity instanceof net.minecraft.world.entity.item.ItemEntity) && !(entity instanceof net.minecraft.world.entity.item.FallingBlockEntity)) return;
-             if (entity.onGround() || entity.isNoGravity() || entity.isInWater() || entity.isInLava()) return;
-             Float reduction = reductionCached(entity.level());
 @@ -56,7 +56,7 @@ public final class DimensionPhysics1122 {
      }
  

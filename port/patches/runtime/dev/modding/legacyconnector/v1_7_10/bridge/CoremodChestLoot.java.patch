@@ -31,12 +31,3 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodChestLoot.java b/
      public static final String MODIFIER_JSON = "{\"type\":\"legacyconnector:coremod_chest_hooks\",\"conditions\":[]}";
  
      /** The 1.7.10 class that filled each vanilla chest table (as many slots as the chest had). */
-@@ -72,7 +72,7 @@ public final class CoremodChestLoot extends LootModifier {
-     }
- 
-     @Override
--    public MapCodec<? extends IGlobalLootModifier> codec() {
-+    public Codec<? extends IGlobalLootModifier> codec() {
-         return CODEC;
-     }
- 

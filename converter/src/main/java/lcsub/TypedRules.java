@@ -32,13 +32,17 @@ import java.util.stream.Stream;
  *                                           a declaration that overrides the method: parameters to keep (or literal new ones),
  *                                           dropped parameters become local variables with the given value;
  *                                           "public name(...)" also widens the access, "Type name(...)" changes the return type,
- *                                           { return = $r.x() } wraps what the method returns
+ *                                           { return = $r.x() } wraps what the method returns, "void name(...)" drops it;
+ *                                           { member = declaration } adds one to the class (or "none") and makes this an ordinary method;
+ *                                           $1 in a value is the name of the parameter; "delete" takes the declaration out
+ * public a.b.C => *                         declarations that override protected methods of the type become public
  * compare a.b.C => expression               == and != where a side is of the type (a.b.* for a package) and none is null: $1, $2
  * </pre>
  * Parameter types are the simple names of the erased types. Calls of an overriding method follow the rule of the overridden one.
  */
 final class TypedRules {
-    record Override(String name, List<String> parameters, Map<Integer, String> locals, String returnType, boolean isPublic, String result) {
+    record Override(String name, List<String> parameters, Map<Integer, String> locals, String returnType, boolean isPublic, String result,
+            String member, boolean delete) {
     }
 
     final Map<String, String> classes = new HashMap<>();
@@ -46,13 +50,15 @@ final class TypedRules {
     final Map<String, String> members = new HashMap<>();
     final Map<String, Override> overrides = new HashMap<>();
     final Map<String, String> chains = new HashMap<>();
+    /** Types whose protected methods are public in the target version. */
+    final Set<String> publics = new LinkedHashSet<>();
     /** Types whose new type takes no arguments. */
     final Set<String> raw = new LinkedHashSet<>();
     /** Names of methods with a rule, to skip the search through supertypes for all others. */
     final Set<String> methodNames = new LinkedHashSet<>();
     final Set<String> unused = new LinkedHashSet<>();
 
-    private static final Pattern LINE = Pattern.compile("(class|super|field|method|new|override|compare|chain)\\s+(.+?)\\s+=>\\s+(.+)");
+    private static final Pattern LINE = Pattern.compile("(class|super|field|method|new|override|compare|chain|public)\\s+(.+?)\\s+=>\\s+(.+)");
     private static final Pattern OVERRIDE = Pattern.compile("(?:(.+?)\\s+)?(\\w+)\\((.*?)\\)\\s*(?:\\{(.*)})?");
 
     static TypedRules read(Path dir) throws IOException {
@@ -90,6 +96,7 @@ final class TypedRules {
                         r.methodNames.add(key.substring(key.indexOf('#') + 1, key.indexOf('(')));
                         yield r.members.put(key, value);
                     }
+                    case "public" -> publics(r, key);
                     case "new", "compare" -> r.members.put(m.group(1) + " " + key, value);
                     default -> r.members.put(key, value);
                 };
@@ -100,14 +107,21 @@ final class TypedRules {
         return r;
     }
 
+    private static String publics(TypedRules r, String type) {
+        return r.publics.add(type) ? null : type;
+    }
+
     private static Override override(String where, String value) throws IOException {
+        if (value.equals("delete")) return new Override(null, List.of(), Map.of(), null, false, null, null, true);
         Matcher m = OVERRIDE.matcher(value);
         if (!m.matches()) throw new IOException(where + ": not an override: " + value);
         List<String> parameters = new ArrayList<>();
         for (String p : m.group(3).split(",")) if (!p.isBlank()) parameters.add(p.strip());
         Map<Integer, String> locals = new LinkedHashMap<>();
-        String result = null;
-        if (m.group(4) != null) {
+        String result = null, member = null;
+        if (m.group(4) != null && m.group(4).strip().startsWith("member =")) {
+            member = m.group(4).strip().substring(8).strip();
+        } else if (m.group(4) != null) {
             for (String l : m.group(4).split(";")) {
                 if (l.isBlank()) continue;
                 if (l.strip().startsWith("return ")) {
@@ -123,7 +137,7 @@ final class TypedRules {
         String type = m.group(1);
         boolean isPublic = type != null && (type.equals("public") || type.startsWith("public "));
         if (isPublic) type = type.equals("public") ? null : type.substring(7);
-        return new Override(m.group(2), parameters, locals, type, isPublic, result);
+        return new Override(m.group(2), parameters, locals, type, isPublic, result, member, false);
     }
 
     /** The name a type gets, or null when it keeps its own. */

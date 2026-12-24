@@ -99,14 +99,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
              e.setCanceled(true);
              return;
          }
-@@ -311,18 +312,18 @@ public final class ClientEvents1122 {
-         if (!wantsHud() || !drawnForMode(type)) return;
-         RenderContext.beginGui(e.getGuiGraphics());
-         try {
--            if (post(new RenderGameOverlayEvent.Pre(root(e.getPartialTick().getGameTimeDeltaPartialTick(false)), type), "HUD")) e.setCanceled(true);
-+            if (post(new RenderGameOverlayEvent.Pre(root(e.getPartialTick()), type), "HUD")) e.setCanceled(true);
-         } finally {
-             RenderContext.end();
+@@ -317,8 +318,8 @@ public final class ClientEvents1122 {
          }
      }
  
@@ -117,11 +110,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
          if (type == null || !wantsHud() || !drawnForMode(type)) return;
          RenderContext.beginGui(e.getGuiGraphics());
          try {
--            post(new RenderGameOverlayEvent.Post(root(e.getPartialTick().getGameTimeDeltaPartialTick(false)), type), "HUD");
-+            post(new RenderGameOverlayEvent.Post(root(e.getPartialTick()), type), "HUD");
-         } finally {
-             RenderContext.end();
-         }
 @@ -335,7 +336,7 @@ public final class ClientEvents1122 {
          ArrayList<String> right = new ArrayList<>(e.getRight());
          RenderContext.beginGui(e.getGuiGraphics());
@@ -181,15 +169,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
          var cam = e.getCamera().getPosition();
          var pose = e.getPoseStack();
          pose.pushPose();
-@@ -604,7 +603,7 @@ public final class ClientEvents1122 {
-         var manager = legacyMc().getRenderManager();
-         if (manager == null) return null;
-         String type = player instanceof net.minecraft.client.player.AbstractClientPlayer p
--                && p.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? "slim" : "default";
-+                && "slim".equals(p.getModelName()) ? "slim" : "default";
-         try {
-             return manager.getSkinMap().get(type);
-         } catch (RuntimeException | LinkageError e) {
 @@ -697,7 +696,7 @@ public final class ClientEvents1122 {
          var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
          RenderContext.beginWorld(e.getPoseStack(), buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);

@@ -10,7 +10,27 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CreativeTabBridge1122.ja
              synchronized (CreativeTabBridge1122.class) {
                  TAB_IDS.put(tab, id);
              }
-@@ -228,7 +228,7 @@ public final class CreativeTabBridge1122 {
+@@ -137,8 +137,6 @@ public final class CreativeTabBridge1122 {
+ 
+     /** A tab title the mod's getTranslatedTabLabel answers each time it is drawn (never serialized: a creative tab title is local). */
+     private record LazyTitle(CreativeTabs tab, String first) implements net.minecraft.network.chat.ComponentContents {
+-        private static final Type<LazyTitle> TYPE = new Type<>(com.mojang.serialization.MapCodec.unit(() -> new LazyTitle(null, "")), "legacyconnector_lazy_title");
+-
+         private String text() {
+             String key = first;
+             try {
+@@ -149,10 +147,6 @@ public final class CreativeTabBridge1122 {
+             return key == null ? "" : net.minecraft.locale.Language.getInstance().getOrDefault(key);
+         }
+ 
+-        @Override
+-        public Type<?> type() {
+-            return TYPE;
+-        }
+ 
+         @Override
+         public <T> java.util.Optional<T> visit(net.minecraft.network.chat.FormattedText.ContentConsumer<T> consumer) {
+@@ -228,7 +222,7 @@ public final class CreativeTabBridge1122 {
          if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
              for (var bucket : FluidBridge1122.generatedBuckets().keySet()) {
                  var stack = new net.minecraft.world.item.ItemStack(bucket);
@@ -19,7 +39,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CreativeTabBridge1122.ja
                  try {
                      event.accept(stack);
                  } catch (IllegalArgumentException | IllegalStateException duplicate) {
-@@ -241,7 +241,7 @@ public final class CreativeTabBridge1122 {
+@@ -241,7 +235,7 @@ public final class CreativeTabBridge1122 {
          if (event.getTabKey().equals(CreativeModeTabs.SPAWN_EGGS)) {
              for (var id : dev.modding.legacyconnector.v1_12_2.entity.Hosts1122.spawnEggIds()) {
                  var stack = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id));
@@ -28,7 +48,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CreativeTabBridge1122.ja
                  try {
                      event.accept(stack);
                  } catch (IllegalArgumentException | IllegalStateException duplicate) {
-@@ -265,7 +265,7 @@ public final class CreativeTabBridge1122 {
+@@ -265,7 +259,7 @@ public final class CreativeTabBridge1122 {
              }
              for (var s : list) {
                  var modern = Stacks1122.toModern(s);

@@ -31,3 +31,4 @@ method com.mojang.blaze3d.vertex.VertexFormatElement#register(int,int,Type,Usage
 method com.mojang.blaze3d.vertex.VertexFormatElement#byId(int) => dev.modding.legacyconnector.host.render.Formats.byId($1)
 field com.mojang.blaze3d.vertex.VertexFormatElement#MAX_COUNT => dev.modding.legacyconnector.host.render.Formats.MAX_COUNT
 class net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent => dev.modding.legacyconnector.host.event.RegisterRenderBuffersEvent
+method net.minecraft.client.renderer.RenderType#sortOnUpload() => $this.sortOnUpload

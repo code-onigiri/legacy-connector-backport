@@ -18,21 +18,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/dimension/LegacyChunkGenerator1
              Codec.INT.fieldOf("dimension").forGetter(g -> g.dimension),
              BiomeSource.CODEC.fieldOf("biome_source").forGetter(g -> g.biomeSource),
              Codec.STRING.optionalFieldOf("world_type", "").forGetter(g -> g.worldType)).apply(i, LegacyChunkGenerator1122::new));
-@@ -111,7 +110,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator {
-     }
- 
-     @Override
--    protected MapCodec<? extends ChunkGenerator> codec() {
-+    protected Codec<? extends ChunkGenerator> codec() {
-         return CODEC;
-     }
- 
-@@ -315,7 +314,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator {
-     }
- 
-     @Override
--    public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
-+    public CompletableFuture<ChunkAccess> fillFromNoise(java.util.concurrent.Executor executor, Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
-         return CompletableFuture.supplyAsync(() -> {
-             IChunkGenerator generator = legacy();
-             if (generator == null) return chunk;

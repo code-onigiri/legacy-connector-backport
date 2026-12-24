@@ -88,7 +88,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/StoredEnchantments1122.j
      private static boolean toModern(CompoundTag tag, net.minecraft.world.item.ItemStack stack, String KEY,
              dev.modding.legacyconnector.host.component.DataComponentType<dev.modding.legacyconnector.host.component.ItemEnchantments> type) {
          if (tag == null || !tag.contains(KEY, 9)) return true;
--        var registry = dev.modding.legacyconnector.v1_20_1.migrate.MigrateContext.registries().registry(Registries.ENCHANTMENT).orElse(null);
+-        var registry = java.util.Optional.empty().orElse(null);
 +        var registry = BuiltInRegistries.ENCHANTMENT;
          if (registry == null) return false; // the data-driven registry does not exist before a world or connection
          var old = dev.modding.legacyconnector.host.component.Components.getOrDefault(stack, type, dev.modding.legacyconnector.host.component.ItemEnchantments.EMPTY);
@@ -97,7 +97,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/StoredEnchantments1122.j
                  nativeLevels.put(numeric, entry.getIntValue());
          }
          java.util.Set<Integer> emitted = new java.util.HashSet<>();
--        var registry = dev.modding.legacyconnector.v1_20_1.migrate.MigrateContext.registries().registry(Registries.ENCHANTMENT).orElse(null);
+-        var registry = java.util.Optional.empty().orElse(null);
 +        var registry = BuiltInRegistries.ENCHANTMENT;
          if (data.contains(KEY, 9)) {
              ListTag old = data.getList(KEY, 10);

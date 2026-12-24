@@ -39,12 +39,19 @@ public final class Modifiers {
         return slot.test(event.getSlotType()) && event.addModifier(attribute.value(), modifier);
     }
 
-    private static UUID uuid(ResourceLocation id) {
+    public static UUID uuid(ResourceLocation id) {
         if (id.equals(ATTACK_DAMAGE)) return ATTACK_DAMAGE_UUID;
         if (id.equals(ATTACK_SPEED)) return ATTACK_SPEED_UUID;
         if (id.getNamespace().equals("legacyconnector") && id.getPath().startsWith(OF_UUID)) {
             try {
                 return UUID.fromString(id.getPath().substring(OF_UUID.length()));
+            } catch (IllegalArgumentException notOneOfOurs) {
+                // a name like any other
+            }
+        }
+        if (id.getNamespace().equals("minecraft") && id.getPath().length() == 36) {
+            try {
+                return UUID.fromString(id.getPath()); // what id(AttributeModifier) made of a UUID
             } catch (IllegalArgumentException notOneOfOurs) {
                 // a name like any other
             }

@@ -32,5 +32,5 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientGui1122.java b/dev
 -            case "GuiVideoSettings" -> new net.minecraft.client.gui.screens.VideoSettingsScreen(parent, mc, mc.options);
 +            case "GuiVideoSettings" -> new net.minecraft.client.gui.screens.VideoSettingsScreen(parent, mc.options);
              case "GuiControls" -> new net.minecraft.client.gui.screens.controls.ControlsScreen(parent, mc.options);
-             case "GuiCustomizeSkin" -> new net.minecraft.client.gui.screens.options.SkinCustomizationScreen(parent, mc.options);
+             case "GuiCustomizeSkin" -> new net.minecraft.client.gui.screens.SkinCustomizationScreen(parent, mc.options);
              case "ScreenChatOptions" -> new net.minecraft.client.gui.screens.ChatOptionsScreen(parent, mc.options);

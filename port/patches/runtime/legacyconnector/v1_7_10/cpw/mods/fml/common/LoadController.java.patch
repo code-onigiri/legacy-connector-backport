@@ -1,0 +1,24 @@
+diff --git a/legacyconnector/v1_7_10/cpw/mods/fml/common/LoadController.java b/legacyconnector/v1_7_10/cpw/mods/fml/common/LoadController.java
+--- a/legacyconnector/v1_7_10/cpw/mods/fml/common/LoadController.java
++++ b/legacyconnector/v1_7_10/cpw/mods/fml/common/LoadController.java
+@@ -23,9 +23,20 @@ public class LoadController {
+         return MASTER;
+     }
+ 
++    /**
++     * FML's list of the mods it sends lifecycle events to, null until a mod replaces it. GregTech puts a list with itself at the end here in
++     * preInit, so that its init runs after its addons' (BartWorks registers the fluids GregTech's bee recipes use).
++     */
++    private java.util.List<ModContainer> activeModList;
++
+     public LoadController() {
+     }
+ 
++    public java.util.List<ModContainer> getActiveModList() {
++        if (activeModList == null) activeModList = Loader.instance().getModList();
++        return activeModList;
++    }
++
+     /**
+      * Phantom: FML's per-mod lifecycle channels (mod id -> the Guava bus each mod's own state events were posted to). Libraries
+      * subscribe to every channel by reflection to hear each mod's preInit (WeaponMod's bundled MCLib); see {@link #mcc$get$eventChannels}.

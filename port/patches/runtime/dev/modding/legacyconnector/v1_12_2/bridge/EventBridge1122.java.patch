@@ -79,7 +79,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/d
      }
  
      private static net.minecraft.world.InteractionResult result(legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult r) {
-@@ -257,45 +262,33 @@ public final class EventBridge1122 {
+@@ -257,49 +262,34 @@ public final class EventBridge1122 {
      }
  
      private static void registerLiving(IEventBus bus) {
@@ -140,9 +140,13 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/d
 +            if (post(event)) e.setCanceled(true);
 +            else e.setAmount(event.getAmount());
          });
-         // a mod's maxHurtResistantTime: the window a full hit starts (the modern hurt reads it only on that branch, as 1.12 set it)
-         bus.addListener((net.minecraftforge.event.entity.living.LivingIncomingDamageEvent e) -> e.getContainer().setPostAttackInvulnerabilityTicks(
-@@ -376,6 +369,7 @@ public final class EventBridge1122 {
+-        // a mod's maxHurtResistantTime: the window a full hit starts (the modern hurt reads it only on that branch, as 1.12 set it)
+-        bus.addListener((net.minecraftforge.event.entity.living.LivingIncomingDamageEvent e) -> e.getContainer().setPostAttackInvulnerabilityTicks(
+-                legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$hurtWindow(e.getEntity(), e.getContainer().getPostAttackInvulnerabilityTicks())));
+         bus.addListener((net.minecraftforge.event.entity.living.LivingDeathEvent e) -> {
+             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingDeathEvent.class)) return;
+             var entity = living(e.getEntity());
+@@ -376,6 +366,7 @@ public final class EventBridge1122 {
              if (player == null) return;
              var at = e.getPosition().map(EventBridge1122::pos).orElse(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.ORIGIN);
              var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed(player, StatesBridge1122.toLegacy(e.getState()), e.getOriginalSpeed(), at);
@@ -150,7 +154,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/d
              if (post(event)) e.setCanceled(true);
              else e.setNewSpeed(event.getNewSpeed());
          });
-@@ -411,8 +405,8 @@ public final class EventBridge1122 {
+@@ -411,8 +402,8 @@ public final class EventBridge1122 {
                  e.setCancellationResult(result(event.getCancellationResult()));
                  return;
              }
@@ -161,7 +165,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/d
          });
          bus.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem e) -> {
              if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem.class)) return;
-@@ -435,8 +429,8 @@ public final class EventBridge1122 {
+@@ -435,8 +426,8 @@ public final class EventBridge1122 {
                  e.setCanceled(true);
                  return;
              }
@@ -172,7 +176,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/d
          });
          bus.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
              if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract.class)) return;
-@@ -484,48 +478,30 @@ public final class EventBridge1122 {
+@@ -484,48 +475,30 @@ public final class EventBridge1122 {
                      legacyState, player(e.getPlayer()));
              if (post(event)) e.setCanceled(true);
          });
@@ -241,7 +245,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/d
      }
  
      private static int dimension(net.minecraft.server.MinecraftServer server, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> key) {
-@@ -694,13 +670,12 @@ public final class EventBridge1122 {
+@@ -694,13 +667,12 @@ public final class EventBridge1122 {
              if (LOG.isInfoEnabled()) LOG.info("ItemTossEvent: canceled by a legacy handler={}", canceled);
              if (canceled) e.setCanceled(true);
          });

@@ -5,7 +5,7 @@ diff --git a/dev/modding/legacyconnector/mixin/AbstractClientPlayerRender1122Mix
  package dev.modding.legacyconnector.mixin;
  
  import net.minecraft.client.player.AbstractClientPlayer;
--import net.minecraft.client.resources.PlayerSkin;
+-
 +import net.minecraft.resources.ResourceLocation;
  import dev.modding.legacyconnector.mixinplugin.CoremodHook;
  import dev.modding.legacyconnector.v1_12_2.client.CoremodSitesRender1122;
@@ -21,12 +21,12 @@ diff --git a/dev/modding/legacyconnector/mixin/AbstractClientPlayerRender1122Mix
  @Mixin(AbstractClientPlayer.class)
  public abstract class AbstractClientPlayerRender1122Mixin {
 -    @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true, require = 0)
--    private void legacyconnector$coremodRender1122Cape(CallbackInfoReturnable<PlayerSkin> cir) {
+-    private void legacyconnector$coremodRender1122Cape(CallbackInfoReturnable<dev.modding.legacyconnector.host.PlayerSkin> cir) {
 +    @Inject(method = "getCloakTextureLocation", at = @At("RETURN"), cancellable = true, require = 0)
 +    private void legacyconnector$coremodRender1122Cape(CallbackInfoReturnable<ResourceLocation> cir) {
          if (!CoremodSitesRender1122.CAPE.listed()) return;
--        PlayerSkin skin = cir.getReturnValue();
--        PlayerSkin changed = CoremodSitesRender1122.cape((AbstractClientPlayer) (Object) this, skin);
+-        dev.modding.legacyconnector.host.PlayerSkin skin = cir.getReturnValue();
+-        dev.modding.legacyconnector.host.PlayerSkin changed = CoremodSitesRender1122.cape((AbstractClientPlayer) (Object) this, skin);
 -        if (changed != skin) cir.setReturnValue(changed);
 +        ResourceLocation cape = cir.getReturnValue();
 +        ResourceLocation changed = CoremodSitesRender1122.cape((AbstractClientPlayer) (Object) this, cape);

@@ -40,3 +40,47 @@ method net.minecraft.world.entity.EntityDimensions#eyeHeight() => dev.modding.le
 method net.minecraft.world.entity.EntityDimensions#withEyeHeight(float) => dev.modding.legacyconnector.host.Dimensions.withEyeHeight($this, $1)
 method net.neoforged.neoforge.event.entity.EntityEvent.Size#getNewSize() => dev.modding.legacyconnector.host.Dimensions.newSize($this)
 method net.neoforged.neoforge.event.entity.EntityEvent.Size#setNewSize(EntityDimensions) => dev.modding.legacyconnector.host.Dimensions.setNewSize($this, $1)
+
+# ブロックのメソッド。1.21.1 で protected になったものは 1.20.1 では public
+public net.minecraft.world.level.block.state.BlockBehaviour => *
+class net.minecraft.world.ItemInteractionResult => dev.modding.legacyconnector.host.block.ItemInteractionResult
+# クリックは 1.21.1 では持っている物の有無で 2 つに分かれ、1.20.1 では use だけ
+override net.minecraft.world.level.block.state.BlockBehaviour#useItemOn(ItemStack,BlockState,Level,BlockPos,Player,InteractionHand,BlockHitResult) => public useItemOn($1, $2, $3, $4, $5, $6, $7) { member = public net.minecraft.world.InteractionResult use(net.minecraft.world.level.block.state.BlockState lcState, net.minecraft.world.level.Level lcLevel, net.minecraft.core.BlockPos lcPos, net.minecraft.world.entity.player.Player lcPlayer, net.minecraft.world.InteractionHand lcHand, net.minecraft.world.phys.BlockHitResult lcHit) { return useItemOn(lcPlayer.getItemInHand(lcHand), lcState, lcLevel, lcPos, lcPlayer, lcHand, lcHit).result(); } }
+override net.minecraft.world.level.block.state.BlockBehaviour#useWithoutItem(BlockState,Level,BlockPos,Player,BlockHitResult) => public useWithoutItem($1, $2, $3, $4, $5) { member = none }
+method net.minecraft.world.level.block.state.BlockBehaviour#useItemOn(ItemStack,BlockState,Level,BlockPos,Player,InteractionHand,BlockHitResult) => dev.modding.legacyconnector.host.block.ItemInteractionResult.of($this.use($2, $3, $4, $5, $6, $7))
+method net.minecraft.world.level.block.state.BlockBehaviour#useWithoutItem(BlockState,Level,BlockPos,Player,BlockHitResult) => $this.use($1, $2, $3, $4, net.minecraft.world.InteractionHand.MAIN_HAND, $5)
+method net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#useItemOn(ItemStack,Level,Player,InteractionHand,BlockHitResult) => dev.modding.legacyconnector.host.block.ItemInteractionResult.of($this.use($2, $3, $4, $5))
+method net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#useWithoutItem(Level,Player,BlockHitResult) => $this.use($1, $2, net.minecraft.world.InteractionHand.MAIN_HAND, $3)
+override net.minecraft.world.level.block.Block#playerWillDestroy(Level,BlockPos,BlockState,Player) => void playerWillDestroy($1, $2, $3, $4)
+method net.minecraft.world.level.block.Block#playerWillDestroy(Level,BlockPos,BlockState,Player) => dev.modding.legacyconnector.host.block.Blocks.destroyed($3, () -> $this.playerWillDestroy($1, $2, $3, $4))
+override net.neoforged.neoforge.common.extensions.IBlockExtension#getBeaconColorMultiplier(BlockState,LevelReader,BlockPos,BlockPos) => float[] getBeaconColorMultiplier($1, $2, $3, $4) { return = dev.modding.legacyconnector.host.block.Blocks.beaconColor($r) }
+method net.neoforged.neoforge.common.extensions.IBlockExtension#getBeaconColorMultiplier(BlockState,LevelReader,BlockPos,BlockPos) => dev.modding.legacyconnector.host.block.Blocks.beaconColor($this.getBeaconColorMultiplier($1, $2, $3, $4))
+method net.neoforged.neoforge.common.extensions.IBlockStateExtension#getBeaconColorMultiplier(LevelReader,BlockPos,BlockPos) => dev.modding.legacyconnector.host.block.Blocks.beaconColor($this.getBeaconColorMultiplier($1, $2, $3))
+override net.neoforged.neoforge.common.extensions.IBlockExtension#canSustainPlant(BlockState,BlockGetter,BlockPos,Direction,BlockState) => boolean canSustainPlant($1, $2, $3, $4, net.minecraftforge.common.IPlantable lcPlant) { $5 = dev.modding.legacyconnector.host.block.Blocks.plant(lcPlant, $2, $3, $4); return = dev.modding.legacyconnector.host.block.Blocks.sustains($r, () -> super.canSustainPlant($1, $2, $3, $4, lcPlant)) }
+method net.neoforged.neoforge.common.extensions.IBlockExtension#canSustainPlant(BlockState,BlockGetter,BlockPos,Direction,BlockState) => dev.modding.legacyconnector.host.TriState.of($this.canSustainPlant($1, $2, $3, $4, dev.modding.legacyconnector.host.block.Blocks.plantable($5)))
+method net.neoforged.neoforge.common.extensions.IBlockStateExtension#canSustainPlant(BlockGetter,BlockPos,Direction,BlockState) => dev.modding.legacyconnector.host.TriState.of($this.canSustainPlant($1, $2, $3, dev.modding.legacyconnector.host.block.Blocks.plantable($4)))
+override net.neoforged.neoforge.common.extensions.IBlockExtension#getCloneItemStack(BlockState,HitResult,LevelReader,BlockPos,Player) => getCloneItemStack($1, $2, net.minecraft.world.level.BlockGetter lcLevel, $4, $5) { $3 = (net.minecraft.world.level.LevelReader) lcLevel }
+override net.neoforged.neoforge.common.extensions.IBlockExtension#getExpDrop(BlockState,LevelAccessor,BlockPos,BlockEntity,Entity,ItemStack) => getExpDrop($1, net.minecraft.world.level.LevelReader lcLevel, net.minecraft.util.RandomSource lcRandom, $3, int lcFortune, int lcSilkTouch) { $2 = dev.modding.legacyconnector.host.block.Blocks.accessor(lcLevel); $4 = lcLevel.getBlockEntity($3); $5 = null; $6 = dev.modding.legacyconnector.host.block.Blocks.tool(lcFortune, lcSilkTouch) }
+method net.neoforged.neoforge.common.extensions.IBlockExtension#getExpDrop(BlockState,LevelAccessor,BlockPos,BlockEntity,Entity,ItemStack) => $this.getExpDrop($1, $2, $2.getRandom(), $3, dev.modding.legacyconnector.host.block.Blocks.fortune($6), dev.modding.legacyconnector.host.block.Blocks.silkTouch($6))
+override net.minecraft.world.level.block.BonemealableBlock#isValidBonemealTarget(LevelReader,BlockPos,BlockState) => isValidBonemealTarget($1, $2, $3, boolean lcClient)
+method net.minecraft.world.level.block.BonemealableBlock#isValidBonemealTarget(LevelReader,BlockPos,BlockState) => $this.isValidBonemealTarget($1, $2, $3, $1.isClientSide())
+override net.minecraft.world.level.block.state.BlockBehaviour#codec() => delete
+method net.minecraft.world.level.block.state.BlockBehaviour#properties() => $this.properties
+# アイテムのメソッド
+override net.minecraft.world.item.Item#getUseDuration(ItemStack,LivingEntity) => getUseDuration($1) { $2 = null }
+override net.neoforged.neoforge.common.extensions.IItemExtension#onEntitySwing(ItemStack,LivingEntity,InteractionHand) => onEntitySwing($1, $2) { $3 = $2.swingingArm }
+method net.neoforged.neoforge.common.extensions.IItemExtension#onEntitySwing(ItemStack,LivingEntity,InteractionHand) => $this.onEntitySwing($1, $2)
+override net.neoforged.neoforge.common.extensions.IItemExtension#canEquip(ItemStack,EquipmentSlot,LivingEntity) => canEquip($1, $2, net.minecraft.world.entity.Entity lcEntity) { $3 = dev.modding.legacyconnector.host.block.Blocks.living(lcEntity) }
+# ブロックエンティティの更新は 1.20.1 ではレジストリを渡さない
+override net.neoforged.neoforge.common.extensions.IBlockEntityExtension#onDataPacket(Connection,ClientboundBlockEntityDataPacket,Provider) => onDataPacket($1, $2) { $3 = dev.modding.legacyconnector.host.Registries.current() }
+method net.neoforged.neoforge.common.extensions.IBlockEntityExtension#onDataPacket(Connection,ClientboundBlockEntityDataPacket,Provider) => $this.onDataPacket($1, $2)
+override net.neoforged.neoforge.common.extensions.IBlockEntityExtension#handleUpdateTag(CompoundTag,Provider) => handleUpdateTag($1) { $2 = dev.modding.legacyconnector.host.Registries.current() }
+method net.neoforged.neoforge.common.extensions.IBlockEntityExtension#handleUpdateTag(CompoundTag,Provider) => $this.handleUpdateTag($1)
+# エンティティ
+method net.minecraft.world.entity.Entity#getRandom() => $this.random
+override net.minecraft.world.entity.Entity#ignoreExplosion(Explosion) => ignoreExplosion() { $1 = null }
+method net.minecraft.world.level.Explosion#radius() => $this.radius
+method net.neoforged.neoforge.common.extensions.ILevelExtension#invalidateCapabilities(BlockPos) => dev.modding.legacyconnector.host.block.Blocks.invalidateCapabilities($this, $1)
+# 1.20.1 は光る強さを状態ごとに毎回尋ねるので、この宣言は要らない
+override net.neoforged.neoforge.common.extensions.IBlockExtension#hasDynamicLightEmission(BlockState) => hasDynamicLightEmission($1) { member = none }
+method net.neoforged.neoforge.common.extensions.IBlockExtension#hasDynamicLightEmission(BlockState) => false

@@ -164,20 +164,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/ForgeEvents1122.java b/d
          });
          game.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
              if (!(e.getTarget() instanceof net.minecraft.world.entity.vehicle.AbstractMinecart)
-@@ -418,15 +411,7 @@ public final class ForgeEvents1122 {
-                 e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
-             }
-         });
--        game.addListener((net.minecraftforge.event.tick.EntityTickEvent.Post e) -> {
--            if (!(e.getEntity() instanceof net.minecraft.world.entity.vehicle.AbstractMinecart modern) || modern.level().isClientSide()
--                    || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.minecart.MinecartUpdateEvent.class)) {
--                return;
--            }
--            if (entity(modern) instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecart cart) {
--                post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.minecart.MinecartUpdateEvent(cart, BlockPos.mcc$of(modern.blockPosition())));
--            }
--        });
-+        // Forge 1.20.1 does not fire MinecartUpdateEvent on the Forge event bus
-     }
- 
-     /** ForgeHooks.getLootingLevel: the looting level of a kill after the 1.12 handlers changed it. */

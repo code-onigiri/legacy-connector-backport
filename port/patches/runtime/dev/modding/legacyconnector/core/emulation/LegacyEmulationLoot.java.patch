@@ -37,12 +37,3 @@ diff --git a/dev/modding/legacyconnector/core/emulation/LegacyEmulationLoot.java
      public static final String MODIFIER_JSON = "{\"type\":\"legacyconnector:legacy_emulation\",\"conditions\":[]}";
  
      public LegacyEmulationLoot(LootItemCondition[] conditions) {
-@@ -47,7 +47,7 @@ public final class LegacyEmulationLoot extends LootModifier {
-     }
- 
-     @Override
--    public MapCodec<? extends IGlobalLootModifier> codec() {
-+    public Codec<? extends IGlobalLootModifier> codec() {
-         return CODEC;
-     }
- }

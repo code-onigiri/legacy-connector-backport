@@ -1,15 +1,6 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122Item.java b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122Item.java
 --- a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122Item.java
 +++ b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122Item.java
-@@ -121,7 +121,7 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
-     }
- 
-     @Override
--    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
-+    public int getUseDuration(ItemStack stack) {
-         int modern = super.getUseDuration(stack);
-         return cb().useDuration ? cb().useDuration(stack, modern) : modern;
-     }
 @@ -222,38 +222,29 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
       * hit like a fist.
       */
@@ -69,18 +60,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122Item.java b/d
              }
              return any ? builder.build() : base;
          } catch (RuntimeException | LinkageError e) {
-@@ -303,9 +294,9 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
-         }
-     }
- 
--    /** Forge's Item.onEntitySwing: NeoForge's swing hook calls it with the swinging entity; true cancels the swing. */
-+    /** Forge's Item.onEntitySwing: true cancels the swing. */
-     @Override
--    public boolean onEntitySwing(ItemStack stack, net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.InteractionHand hand) {
-+    public boolean onEntitySwing(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
-         return cb().swing && cb().entitySwing(stack, entity);
-     }
- 
 @@ -471,9 +462,10 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
      }
  

@@ -1,0 +1,87 @@
+# 分野をまたぐ残りの違い
+# ---- 値と小さなメソッド
+class net.minecraft.core.RegistrationInfo => com.mojang.serialization.Lifecycle
+field net.minecraft.core.RegistrationInfo#BUILT_IN => com.mojang.serialization.Lifecycle.stable()
+method com.google.gson.JsonObject#isEmpty() => ($this.size() == 0)
+class net.minecraft.network.chat.contents.PlainTextContents => net.minecraft.network.chat.contents.LiteralContents
+class net.minecraft.client.gui.screens.options.SkinCustomizationScreen => net.minecraft.client.gui.screens.SkinCustomizationScreen
+method net.minecraft.client.gui.components.ChatComponent#refreshTrimmedMessages() => $this.refreshTrimmedMessage()
+method net.minecraft.client.resources.sounds.SimpleSoundInstance#forJukeboxSong(SoundEvent,Vec3) => net.minecraft.client.resources.sounds.SimpleSoundInstance.forRecord($1, $2)
+field net.minecraft.core.particles.ParticleTypes#DUST_PILLAR => net.minecraft.core.particles.ParticleTypes.BLOCK
+field net.minecraft.world.entity.EquipmentSlot#BODY => net.minecraft.world.entity.EquipmentSlot.CHEST
+method net.minecraft.world.inventory.Slot#isFake() => false
+method com.mojang.blaze3d.vertex.VertexFormatElement.Type#size() => $this.getSize()
+method net.minecraft.world.level.storage.WorldData#isAllowCommands() => $this.getAllowCommands()
+method net.minecraft.world.level.BaseSpawner#getOrCreateDisplayEntity(Level,BlockPos) => $this.getOrCreateDisplayEntity($1, $1.getRandom(), $2)
+field net.minecraft.world.level.block.LiquidBlock#fluid => $this.getFluid()
+new net.minecraft.core.dispenser.BlockSource(ServerLevel,BlockPos,BlockState,DispenserBlockEntity) => new net.minecraft.core.BlockSourceImpl($1, $2)
+field net.minecraft.client.renderer.ViewArea#sections => $this.chunks
+method dev.latvian.mods.rhino.Context#javaToJS(Object,Scriptable) => dev.latvian.mods.rhino.Context.javaToJS($this, $1, $2)
+# ---- 通信
+field net.minecraft.network.protocol.status.ServerboundStatusRequestPacket#INSTANCE => new net.minecraft.network.protocol.status.ServerboundStatusRequestPacket()
+method net.minecraft.network.protocol.ping.ClientboundPongResponsePacket#time() => $this.getTime()
+new net.minecraft.network.protocol.game.ServerboundUseItemPacket(InteractionHand,int,float,float) => new net.minecraft.network.protocol.game.ServerboundUseItemPacket($1, $2)
+method net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket#containerId() => $this.getContainerId()
+method net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket#buttonId() => $this.getButtonId()
+method net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket#create(BlockEntity,BiFunction) => dev.modding.legacyconnector.host.block.Blocks.dataPacket($1, $2)
+method net.neoforged.neoforge.event.OnDatapackSyncEvent#getRelevantPlayers() => dev.modding.legacyconnector.host.Registries.receivers($this)
+# ---- イベント
+class net.neoforged.neoforge.event.tick.EntityTickEvent => dev.modding.legacyconnector.host.event.EntityTickEvent
+class net.neoforged.neoforge.event.tick.EntityTickEvent.Pre => dev.modding.legacyconnector.host.event.EntityTickEvent.Pre
+class net.neoforged.neoforge.event.tick.EntityTickEvent.Post => dev.modding.legacyconnector.host.event.EntityTickEvent.Post
+class net.neoforged.neoforge.event.level.ChunkWatchEvent.Sent => net.minecraftforge.event.level.ChunkWatchEvent.Watch
+class net.neoforged.neoforge.client.event.SelectMusicEvent => dev.modding.legacyconnector.host.event.SelectMusicEvent
+class net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent => dev.modding.legacyconnector.host.event.RegisterClientExtensionsEvent
+method net.neoforged.neoforge.client.event.RenderGuiLayerEvent#getPartialTick() => dev.modding.legacyconnector.host.DeltaTracker.of($this.getPartialTick())
+method net.neoforged.neoforge.client.event.ScreenEvent.MouseScrolled#getScrollDeltaY() => $this.getScrollDelta()
+# ---- 効果
+method net.minecraft.world.effect.MobEffect#applyEffectTick(LivingEntity,int) => dev.modding.legacyconnector.host.Entities.effectTick($this, $1, $2)
+method net.minecraft.world.effect.MobEffect#shouldApplyEffectTickThisTick(int,int) => $this.isDurationEffectTick($1, $2)
+override net.minecraft.world.effect.MobEffect#applyEffectTick(LivingEntity,int) => void applyEffectTick($1, $2)
+override net.minecraft.world.effect.MobEffect#shouldApplyEffectTickThisTick(int,int) => isDurationEffectTick($1, $2)
+override net.minecraft.world.effect.MobEffect#addAttributeModifiers(AttributeMap,int) => addAttributeModifiers(net.minecraft.world.entity.LivingEntity lcEntity, $1, $2)
+override net.minecraft.world.effect.MobEffect#removeAttributeModifiers(AttributeMap) => removeAttributeModifiers(net.minecraft.world.entity.LivingEntity lcEntity, $1, int lcAmplifier)
+# ---- アイテム
+method net.minecraft.world.item.Item#getAttackDamageBonus(Entity,float,DamageSource) => 0.0F
+override net.minecraft.world.item.Item#getAttackDamageBonus(Entity,float,DamageSource) => getAttackDamageBonus($1, $2, $3) { member = none }
+# ---- 画面
+override net.minecraft.client.gui.screens.inventory.AbstractContainerScreen#renderSlot(GuiGraphics,Slot) => public renderSlot($1, $2)
+# ---- 描画
+method com.mojang.blaze3d.vertex.MeshData#sortQuads(ByteBufferBuilder,VertexSorting) => $this = dev.modding.legacyconnector.host.render.Meshes.sorted($1, $this, $2)
+method net.minecraft.client.model.geom.ModelPart.Cube#compile(Pose,VertexConsumer,int,int,int) => dev.modding.legacyconnector.host.Rendering.compile($this, $1, $2, $3, $4, $5)
+# ---- ワールド生成。1.20.1 の登録は Codec で、生成の処理は Executor を先頭に取る
+override net.minecraft.world.level.chunk.ChunkGenerator#codec() => com.mojang.serialization.Codec<? extends net.minecraft.world.level.chunk.ChunkGenerator> codec() { return = dev.modding.legacyconnector.host.Codecs.codec($r) }
+override net.minecraft.world.level.biome.BiomeSource#codec() => com.mojang.serialization.Codec<? extends net.minecraft.world.level.biome.BiomeSource> codec() { return = dev.modding.legacyconnector.host.Codecs.codec($r) }
+override net.neoforged.neoforge.common.loot.IGlobalLootModifier#codec() => com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier> codec() { return = dev.modding.legacyconnector.host.Codecs.codec($r) }
+override net.minecraft.world.level.chunk.ChunkGenerator#getTypeNameForDataFixer() => delete
+override net.minecraft.world.level.chunk.ChunkGenerator#refreshFeaturesPerStep() => delete
+override net.minecraft.world.level.chunk.ChunkGenerator#validate() => delete
+method net.minecraft.world.level.chunk.ChunkGenerator#refreshFeaturesPerStep() => dev.modding.legacyconnector.host.Codecs.nothing()
+method net.minecraft.world.level.chunk.ChunkGenerator#validate() => dev.modding.legacyconnector.host.Codecs.nothing()
+override net.minecraft.world.level.chunk.ChunkGenerator#createBiomes(RandomState,Blender,StructureManager,ChunkAccess) => createBiomes(java.util.concurrent.Executor lcExecutor, $1, $2, $3, $4)
+override net.minecraft.world.level.chunk.ChunkGenerator#fillFromNoise(Blender,RandomState,StructureManager,ChunkAccess) => fillFromNoise(java.util.concurrent.Executor lcExecutor, $1, $2, $3, $4)
+method net.minecraft.world.level.chunk.ChunkGenerator#createBiomes(RandomState,Blender,StructureManager,ChunkAccess) => $this.createBiomes(net.minecraft.Util.backgroundExecutor(), $1, $2, $3, $4)
+method net.minecraft.world.level.chunk.ChunkGenerator#fillFromNoise(Blender,RandomState,StructureManager,ChunkAccess) => $this.fillFromNoise(net.minecraft.Util.backgroundExecutor(), $1, $2, $3, $4)
+# ---- JEI
+class mezz.jei.api.neoforge.NeoForgeTypes => mezz.jei.api.forge.ForgeTypes
+method net.minecraft.world.level.chunk.ProtoChunk#setPersistedStatus(ChunkStatus) => $this.setStatus($1)
+method net.minecraft.world.damagesource.CombatRules#getDamageAfterAbsorb(LivingEntity,float,DamageSource,float,float) => net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb($2, $4, $5)
+method net.minecraft.server.MinecraftServer#tickRateManager() => dev.modding.legacyconnector.host.TickRate.of($this)
+class mezz.jei.api.gui.builder.IClickableIngredientFactory => dev.modding.legacyconnector.host.jei.IClickableIngredientFactory
+override mezz.jei.api.gui.handlers.IGuiContainerHandler#getClickableIngredientUnderMouse(IClickableIngredientFactory,AbstractContainerScreen,double,double) => java.util.Optional<mezz.jei.api.runtime.IClickableIngredient<?>> getClickableIngredientUnderMouse($2, $3, $4) { $1 = dev.modding.legacyconnector.host.jei.IClickableIngredientFactory.INSTANCE; return = (java.util.Optional<mezz.jei.api.runtime.IClickableIngredient<?>>) (java.util.Optional<?>) $r }
+override mezz.jei.api.gui.handlers.IGlobalGuiHandler#getClickableIngredientUnderMouse(IClickableIngredientFactory,double,double) => java.util.Optional<mezz.jei.api.runtime.IClickableIngredient<?>> getClickableIngredientUnderMouse($2, $3) { $1 = dev.modding.legacyconnector.host.jei.IClickableIngredientFactory.INSTANCE; return = (java.util.Optional<mezz.jei.api.runtime.IClickableIngredient<?>>) (java.util.Optional<?>) $r }
+class net.neoforged.neoforge.common.extensions.IBlockExtension => net.minecraftforge.common.extensions.IForgeBlock
+method net.minecraft.client.Camera#getPartialTickTime() => net.minecraft.client.Minecraft.getInstance().getFrameTime()
+method net.minecraft.world.effect.MobEffect#createModifiers(int,BiConsumer) => dev.modding.legacyconnector.host.Entities.effectModifiers($this, $1, $2)
+method net.minecraft.world.effect.MobEffect#addAttributeModifier(Holder,ResourceLocation,Operation,Int2DoubleFunction) => dev.modding.legacyconnector.host.Entities.effectCurve($this, $1, $2, $3, $4)
+method net.minecraft.world.effect.MobEffect#addAttributeModifier(Holder,ResourceLocation,double,Operation) => $this.addAttributeModifier($1.value(), dev.modding.legacyconnector.host.Modifiers.uuid($2).toString(), $3, $4)
+method net.minecraft.client.resources.SkinManager#getInsecureSkin(GameProfile) => dev.modding.legacyconnector.host.PlayerSkin.of($1)
+method net.minecraft.client.player.AbstractClientPlayer#getSkin() => dev.modding.legacyconnector.host.PlayerSkin.of($this)
+class net.minecraft.client.resources.PlayerSkin => dev.modding.legacyconnector.host.PlayerSkin
+method net.minecraft.client.multiplayer.PlayerInfo#getSkin() => dev.modding.legacyconnector.host.PlayerSkin.of($this)
+method net.minecraft.client.renderer.blockentity.SpawnerRenderer#renderEntityInSpawner(float,PoseStack,MultiBufferSource,int,Entity,EntityRenderDispatcher,double,double) => dev.modding.legacyconnector.host.Rendering.entityInSpawner($1, $2, $3, $4, $5, $6, $7, $8)
+method net.minecraft.client.resources.DefaultPlayerSkin#get(UUID) => dev.modding.legacyconnector.host.PlayerSkin.of($1)
+method net.minecraft.client.resources.DefaultPlayerSkin#getDefaultTexture() => net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin()
+method net.minecraft.client.renderer.entity.ItemEntityRenderer#getSeedForItemStack(ItemStack) => dev.modding.legacyconnector.host.Rendering.pileSeed($1)
+method net.minecraft.client.renderer.entity.ItemEntityRenderer#renderMultipleFromCount(ItemRenderer,PoseStack,MultiBufferSource,int,ItemStack,BakedModel,boolean,RandomSource) => dev.modding.legacyconnector.host.Rendering.pile($1, $2, $3, $4, $5, $6, $7, $8)
+method net.minecraft.client.renderer.RenderType#draw(MeshData) => dev.modding.legacyconnector.host.render.Meshes.draw($this, $1)

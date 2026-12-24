@@ -1,0 +1,11 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketResourcePackSend.java b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketResourcePackSend.java
+--- a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketResourcePackSend.java
++++ b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketResourcePackSend.java
+@@ -46,6 +46,6 @@ public class SPacketResourcePackSend implements Packet<INetHandlerPlayClient> {
+     public net.minecraft.network.protocol.Packet<?> mcc$modern() {
+         if (url == null) return null;
+         var id = java.util.UUID.nameUUIDFromBytes(url.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+-        return new net.minecraft.network.protocol.game.ClientboundResourcePackPacket(url, hash == null ? "" : hash, false, java.util.Optional.empty().orElse(null));
++        return new net.minecraft.network.protocol.game.ClientboundResourcePackPacket(url, hash == null ? "" : hash, false, null);
+     }
+ }

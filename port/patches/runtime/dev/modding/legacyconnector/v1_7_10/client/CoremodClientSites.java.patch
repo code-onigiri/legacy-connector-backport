@@ -19,15 +19,15 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/CoremodClientSites.java 
                  // 1.7.10's startGame, last thing: the first tick on which the mods' classes can be called
                  if (started || !CoremodSites.Client.GAME_STARTED.active()) return;
                  started = true;
-@@ -85,7 +85,7 @@ public final class CoremodClientSites {
-         if (!(EntityBridge.wrap(player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer legacy)) return;
-         var renderer = legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager.instance.mcc$playerRenderer();
-         RenderContext.beginWorld(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
--        RenderContext.bindTexture(player.getSkin().texture()); // renderItemInFirstPerson bound the skin before renderFirstPersonArm
-+        RenderContext.bindTexture(player.getSkinTextureLocation()); // renderItemInFirstPerson bound the skin before renderFirstPersonArm
-         try {
-             if (CoremodSites.Client.FIRST_PERSON_ARM.active() && CoremodSites.Client.FIRST_PERSON_ARM.cancels(renderer, legacy)) {
-                 e.setCanceled(true);
+@@ -61,7 +61,7 @@ public final class CoremodClientSites {
+      */
+     private static void wrapBowPull() {
+         var id = net.minecraft.resources.ResourceLocation.withDefaultNamespace("pull");
+-        var original = net.minecraft.client.renderer.item.ItemProperties.getProperty(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW), id);
++        var original = net.minecraft.client.renderer.item.ItemProperties.getProperty(net.minecraft.world.item.Items.BOW, id);
+         if (original == null) return;
+         net.minecraft.client.renderer.item.ItemProperties.register(net.minecraft.world.item.Items.BOW, id, (stack, level, entity, seed) -> {
+             float pull = original.call(stack, level, entity, seed);
 @@ -153,10 +153,10 @@ public final class CoremodClientSites {
      public static void worldStage(net.minecraftforge.client.event.RenderLevelStageEvent e) {
          if (!CoremodSites.Client.BEFORE_PARTICLES.active() || handFailures > 5) return;

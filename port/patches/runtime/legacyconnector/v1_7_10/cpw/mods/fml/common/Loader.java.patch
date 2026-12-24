@@ -1,0 +1,143 @@
+diff --git a/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java b/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java
+--- a/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java
++++ b/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java
+@@ -63,7 +63,7 @@ public class Loader {
+     public static void mcc$registerCoreModBus(ModContainer container) {
+         try {
+             com.google.common.eventbus.EventBus bus = new com.google.common.eventbus.EventBus(container.getModId());
+-            if (container.registerBus(bus, new LoadController())) MCC$CORE_BUSES.add(bus);
++            if (container.registerBus(bus, INSTANCE.modController)) MCC$CORE_BUSES.add(bus);
+         } catch (RuntimeException | LinkageError e) {
+             org.slf4j.LoggerFactory.getLogger("LegacyConnector/CoreMods").warn("Coremod container {} could not register its event bus: {}", container.getModId(), e.toString());
+         }
+@@ -116,8 +116,6 @@ public class Loader {
+         for (ModContainer c : MCC$CORE_CONTAINERS) if (modname.equals(c.getModId())) return true;
+         String lower = modname.toLowerCase(Locale.ROOT);
+         if (lower.equals("forge") || lower.equals("fml") || lower.equals("mcp") || lower.equals("minecraft")) return true;
+-        // a declared version bridge: a hosted release of the mod for another version answers this version's add-ons (by data)
+-        if (dev.modding.legacyconnector.core.crossversion.VersionBridges.loaded("1.7.10", modname)) return true;
+         // a mod of the same name for another legacy version is not this one (its integration would crash on it), unless its API is the same there:
+         // then every call links through the cross-version bridge
+         if (LegacyMods.onlyOtherVersions(modname, "1.7.10")) return LegacyMods.crossVersionLinkable(modname, "1.7.10");
+@@ -135,44 +133,9 @@ public class Loader {
+         }
+         // A modern mod of the same id is not the legacy one: legacy integrations call the legacy API (ChromatiCraft registered its
+         // Forestry bee frame for ATM10's modern Forestry and failed on the missing forestry.api classes). Bridged APIs are above.
+-        // Last: a loaded mod's display name, which FML never matched (see ModDisplayNames: the layer deliberately differs here).
+-        String byName = mcc$idForDisplayName(modname);
+-        if (byName != null && !byName.equals(modname)) {
+-            var active = LegacyModContainer1710.active();
+-            dev.modding.legacyconnector.v1_7_10.bridge.ModDisplayNames.logMatch(active == null ? null : active.getModId(), modname, byName);
+-            return isModLoaded(byName);
+-        }
+         return false;
+     }
+ 
+-    /** Display name -> mod id of the mods hosted on this shim and the coremods' containers, rebuilt when that set changes. */
+-    private static volatile Map<String, String> mcc$namesIndex = Map.of();
+-    private static volatile long mcc$namesStamp = -1L;
+-
+-    /**
+-     * The mod id of the one loaded mod (hosted on this shim, or a coremod's container) whose display name is exactly {@code name}; null when
+-     * none or several carry it. O(1) once the mods are constructed (mods look up thousands of absent names).
+-     */
+-    private static String mcc$idForDisplayName(String name) {
+-        // the containers appear while the mods are constructed: until then the index is rebuilt on each call, afterwards once per state
+-        LoaderState state = mcc$state;
+-        long stamp = ((long) state.ordinal() << 32) | MCC$CORE_CONTAINERS.size();
+-        Map<String, String> index = mcc$namesIndex;
+-        if (stamp != mcc$namesStamp || state.ordinal() <= LoaderState.CONSTRUCTING.ordinal()) {
+-            Map<String, String> idToName = new LinkedHashMap<>();
+-            for (LegacyModRecord r : LegacyMods.ordered()) {
+-                if (r.platformData instanceof LegacyModContainer1710) idToName.putIfAbsent(r.legacyId, r.name());
+-            }
+-            for (ModContainer c : MCC$CORE_CONTAINERS) if (c.getModId() != null) idToName.putIfAbsent(c.getModId(), c.getName());
+-            index = dev.modding.legacyconnector.v1_7_10.bridge.ModDisplayNames.index(idToName);
+-            mcc$namesIndex = index;
+-            mcc$namesStamp = stamp;
+-        }
+-        // an id match was answered by the checks before isModLoaded's fallback: only a display-name match counts here
+-        String id = dev.modding.legacyconnector.v1_7_10.bridge.ModDisplayNames.resolve(name, java.util.Set.of(), index);
+-        return id == null || id.equalsIgnoreCase(name) ? null : id;
+-    }
+-
+     /** Minecraft's entry in the mod list. */
+     public MinecraftDummyContainer getMinecraftModContainer() {
+         return (MinecraftDummyContainer) pseudo("Minecraft");
+@@ -199,7 +162,22 @@ public class Loader {
+     }
+ 
+     public List<ModContainer> getActiveModList() {
+-        return getModList();
++        return modController.getActiveModList();
++    }
++
++    /** Reorder only the 1.7 slots in a phase snapshot. Deferred mods and other versions keep their own lifecycle. */
++    public static void mcc$orderPhase(List<LegacyModRecord> phase) {
++        if (phase.stream().noneMatch(m -> m.platformData instanceof LegacyModContainer1710)) return;
++        var remaining = new java.util.LinkedHashSet<LegacyModRecord>();
++        for (var m : phase) if (m.platformData instanceof LegacyModContainer1710) remaining.add(m);
++        var ordered = new ArrayList<LegacyModRecord>(remaining.size());
++        for (var c : INSTANCE.getActiveModList()) {
++            if (c instanceof LegacyModContainer1710 mod && remaining.remove(mod.record())) ordered.add(mod.record());
++        }
++        ordered.addAll(remaining);
++        for (int i = 0, next = 0; i < phase.size(); i++) {
++            if (phase.get(i).platformData instanceof LegacyModContainer1710) phase.set(i, ordered.get(next++));
++        }
+     }
+ 
+     private static final Map<String, ModContainer> PSEUDO = new java.util.concurrent.ConcurrentHashMap<>();
+@@ -248,11 +226,7 @@ public class Loader {
+             ModContainer c = super.get(key);
+             if (c != null || !(key instanceof String s)) return c;
+             for (var e : entrySet()) if (e.getKey().equalsIgnoreCase(s)) return e.getValue();
+-            if (!isModLoaded(s)) return null;
+-            // a display name isModLoaded accepted: the named mod's own container
+-            String byName = mcc$idForDisplayName(s);
+-            ModContainer named = byName == null ? null : super.get(byName);
+-            return named != null ? named : pseudo(s);
++            return isModLoaded(s) ? pseudo(s) : null;
+         }
+ 
+         @Override
+@@ -279,32 +253,15 @@ public class Loader {
+         return out;
+     }
+ 
++    /** The mod whose code runs: the one being loaded or, as FML's {@code findActiveContainerFromStack}, that of the nearest mod class on the stack. */
+     public ModContainer activeModContainer() {
+         ModContainer active = LegacyModContainer1710.active();
+-        return active != null ? active : mcc$otherVersionActive();
+-    }
+-
+-    private static final java.util.Map<dev.modding.legacyconnector.core.LegacyModRecord, ModContainer> MCC_OTHER_VERSION =
+-            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+-
+-    /**
+-     * No 1.7.10 mod is active, but a legacy mod of another version is in its lifecycle step (a 1.12.2 add-on whose preInit starts the API of
+-     * a hosted 1.7.10 mod): Forge answered the mod that ran the code, so the 1.7.10 view of it is answered (its id, name and version).
+-     */
+-    private static ModContainer mcc$otherVersionActive() {
+-        var running = dev.modding.legacyconnector.core.LegacyLifecycle.activeOutside("1.7.10");
+-        if (running == null) return null;
+-        return MCC_OTHER_VERSION.computeIfAbsent(running, r -> {
+-            ModMetadata md = new ModMetadata();
+-            md.modId = r.legacyId;
+-            md.name = r.name();
+-            try {
+-                md.version = r.modVersion();
+-            } catch (RuntimeException e) {
+-                md.version = ""; // no version known: the answer must never throw into the code that asked (a static initializer)
+-            }
+-            return new DummyModContainer(md);
+-        });
++        if (active != null) return active;
++        String id = dev.modding.legacyconnector.core.degraded.Ledgers.ownerFromStack();
++        for (LegacyModRecord r : LegacyMods.ordered()) {
++            if (r.legacyId.equals(id) && r.platformData instanceof LegacyModContainer1710 c) return c;
++        }
++        return null;
+     }
+ 
+     public String getMCVersionString() {

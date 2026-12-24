@@ -10,25 +10,13 @@ diff --git a/dev/modding/legacyconnector/compat/jei/LegacyConnectorJeiPlugin.jav
      }
  
      /**
-@@ -267,10 +267,9 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
- 
-                     /** Fluid gauges the GUI draws, and what an NEI object handler shows under the mouse: R and U on them, as on a slot. */
-                     @Override
--                    public java.util.Optional<? extends mezz.jei.api.runtime.IClickableIngredient<?>> getClickableIngredientUnderMouse(
--                            mezz.jei.api.gui.builder.IClickableIngredientFactory factory,
-+                    public java.util.Optional<mezz.jei.api.runtime.IClickableIngredient<?>> getClickableIngredientUnderMouse(
-                             dev.modding.legacyconnector.v1_7_10.client.LegacyContainerScreen screen, double mouseX, double mouseY) {
--                        return LegacyGuiIngredients.under(factory, screen.legacy(), screen.getGuiLeft(), screen.getGuiTop(), mouseX, mouseY);
-+                        return LegacyGuiIngredients.under(jeiRuntime, screen.legacy(), screen.getGuiLeft(), screen.getGuiTop(), mouseX, mouseY);
-                     }
-                 });
-         // 1.12.2 machine GUIs: the fluid gauges answer R and U like a JEI tab's fluid does
-@@ -556,7 +555,7 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
-             var slot = builder.addSlot(role, s.x(), s.y() - shift);
-             if (!s.stacks().isEmpty()) slot.addItemStacks(s.stacks());
-             if (!s.fluids().isEmpty()) {
--                slot.addIngredients(mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK, s.fluids());
-+                slot.addIngredients(mezz.jei.api.forge.ForgeTypes.FLUID_STACK, s.fluids());
-                 slot.setFluidRenderer(Math.max(1000, s.fluids().get(0).getAmount()), false, 16, 16);
-             }
+@@ -477,7 +477,8 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
+             return;
          }
+         int first = index - index % perPage;
+-        try (var buffer = new dev.modding.legacyconnector.host.render.ByteBufferBuilder(1536)) {
++        var buffer = new com.mojang.blaze3d.vertex.BufferBuilder(1536);
++        {
+             GuiGraphics graphics = new GuiGraphics(net.minecraft.client.Minecraft.getInstance(),
+                     net.minecraft.client.renderer.MultiBufferSource.immediate(buffer));
+             dev.modding.legacyconnector.v1_7_10.client.RenderContext.beginGui(graphics);

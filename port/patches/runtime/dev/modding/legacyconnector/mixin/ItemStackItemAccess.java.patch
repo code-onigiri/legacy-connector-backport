@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ItemStackItemAccess.java b/dev/modding/legacyconnector/mixin/ItemStackItemAccess.java
 --- a/dev/modding/legacyconnector/mixin/ItemStackItemAccess.java
 +++ b/dev/modding/legacyconnector/mixin/ItemStackItemAccess.java
-@@ -7,14 +7,12 @@ import org.spongepowered.asm.mixin.Mixin;
+@@ -7,14 +7,16 @@ import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.Mutable;
  import org.spongepowered.asm.mixin.gen.Accessor;
  
@@ -17,6 +17,10 @@ diff --git a/dev/modding/legacyconnector/mixin/ItemStackItemAccess.java b/dev/mo
 +    @Mutable
 +    @Accessor("item")
 +    void legacyconnector$setItem(Item item);
++
++    @Mutable
++    @Accessor(value = "delegate", remap = false)
++    void legacyconnector$setDelegate(net.minecraft.core.Holder.Reference<Item> delegate);
  
      @Mutable @Accessor("components") void legacyconnector$setComponents(dev.modding.legacyconnector.host.component.PatchedDataComponentMap components);
  }

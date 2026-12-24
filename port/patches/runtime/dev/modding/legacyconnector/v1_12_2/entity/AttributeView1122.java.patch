@@ -1,0 +1,65 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/entity/AttributeView1122.java b/dev/modding/legacyconnector/v1_12_2/entity/AttributeView1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/entity/AttributeView1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/entity/AttributeView1122.java
+@@ -2,6 +2,7 @@ package dev.modding.legacyconnector.v1_12_2.entity;
+ 
+ import java.util.Collection;
+ import java.util.UUID;
++import legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AbstractAttributeMap;
+ import legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AttributeModifier;
+ import legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.IAttribute;
+ import legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.IAttributeInstance;
+@@ -11,15 +12,18 @@ public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecra
+     private final IAttribute attribute;
+     private final net.minecraft.world.entity.ai.attributes.AttributeInstance modern;
+ 
+-    public AttributeView1122(IAttribute attribute, net.minecraft.world.entity.ai.attributes.AttributeInstance modern) {
+-        // a ModifiableAttributeInstance (1.12's AttributeMap hands those out) whose state is all the modern instance's
+-        super(null, attribute);
++    public interface Holder {
++        AttributeView1122 legacyconnector$attribute1122(AbstractAttributeMap map, IAttribute attribute);
++    }
++
++    public AttributeView1122(AbstractAttributeMap map, IAttribute attribute, net.minecraft.world.entity.ai.attributes.AttributeInstance modern) {
++        super(map, attribute);
+         this.attribute = attribute;
+         this.modern = modern;
+     }
+ 
+     private static net.minecraft.resources.ResourceLocation id(UUID id) {
+-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "modifier/" + id);
++        return new net.minecraft.resources.ResourceLocation("legacyconnector", "modifier/" + id);
+     }
+ 
+     private static final UUID BASE_ATTACK_DAMAGE = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
+@@ -49,16 +53,14 @@ public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecra
+      * a second, permanent id, and the weapon's speed penalty stayed on the player.
+      */
+     private AttributeModifier legacy(net.minecraft.world.entity.ai.attributes.AttributeModifier m) {
+-        return new AttributeModifier(uuidOf(dev.modding.legacyconnector.host.Modifiers.id(m)), dev.modding.legacyconnector.host.Modifiers.id(m).toString(), m.getAmount(), m.getOperation().ordinal())
++        if (m instanceof AttributeModifier.Live live) return live.legacy;
++        return new AttributeModifier(m.getId(), m.getName(), m.getAmount(), m.getOperation().ordinal())
+                 .mcc$readFrom(m, ModernAccess1122.isPermanent(modern, dev.modding.legacyconnector.host.Modifiers.id(m)));
+     }
+ 
+     /** The applied modern modifier standing for this legacy UUID (own id first, then item-sourced ids), or null. */
+     private net.minecraft.world.entity.ai.attributes.AttributeModifier find(UUID id) {
+-        var exact = dev.modding.legacyconnector.host.Modifiers.get(modern, id(id));
+-        if (exact != null) return exact;
+-        for (var m : modern.getModifiers()) if (uuidOf(dev.modding.legacyconnector.host.Modifiers.id(m)).equals(id)) return m;
+-        return null;
++        return id == null ? null : modern.getModifier(id);
+     }
+ 
+     @Override
+@@ -130,8 +132,8 @@ public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecra
+     public void removeModifier(UUID id) {
+         var m = find(id);
+         if (m == null) return;
+-        dev.modding.legacyconnector.host.Modifiers.remove(modern, dev.modding.legacyconnector.host.Modifiers.id(m));
+-        if (!dev.modding.legacyconnector.host.Modifiers.id(m).getNamespace().equals("legacyconnector") && !dev.modding.legacyconnector.host.Modifiers.id(m).getPath().startsWith("modifier/")) {
++        modern.removeModifier(m.getId());
++        if (!(m instanceof AttributeModifier.Live) && (m.getName() == null || !m.getName().startsWith("legacyconnector:modifier/"))) {
+             synchronized (TAKEN) {
+                 TAKEN.computeIfAbsent(modern, k -> new java.util.HashMap<>()).put(id, m);
+             }

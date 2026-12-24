@@ -18,15 +18,6 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/client/resources/SkinManager.
          ResourceLocation legacy = new ResourceLocation(modern.getNamespace(), modern.getPath());
          Runnable register = () -> {
              var manager = mc().getTextureManager();
-@@ -55,7 +54,7 @@ public class SkinManager {
-             java.nio.file.Path root = mc().gameDirectory.toPath().resolve("assets").resolve("skins");
-             java.io.File file = root.resolve(sha.length() > 2 ? sha.substring(0, 2) : "xx").resolve(sha).toFile();
-             manager.register(modern, new net.minecraft.client.renderer.texture.HttpTexture(file, texture.getUrl(),
--                    net.minecraft.client.resources.DefaultPlayerSkin.getDefaultTexture(), type == MinecraftProfileTexture.Type.SKIN, () -> {
-+                    net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin(), type == MinecraftProfileTexture.Type.SKIN, () -> {
-                         if (callback != null) callback.skinAvailable(type, legacy, texture);
-                     }));
-         };
 @@ -84,16 +83,12 @@ public class SkinManager {
          if (profile == null) return out;
          try {

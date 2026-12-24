@@ -22,15 +22,6 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/EntityLivingBase.java 
          if (max != null && legacy > 0 && legacy != l.getMaxHealth()) max.setBaseValue(legacy);
      }
  
-@@ -544,7 +544,7 @@ public abstract class EntityLivingBase extends Entity {
-     public legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect getActivePotionEffect(legacyconnector.v1_7_10.net.minecraft.potion.Potion potion) {
-         if (mcc$entity == null || potion == null) return null;
-         var holder = dev.modding.legacyconnector.v1_7_10.bridge.PotionBridge.effectOrNull(potion.id);
--        var modern = holder == null ? null : mcc$living().getEffect(holder.value());
-+        var modern = holder == null ? null : mcc$living().getEffect(holder);
-         return modern == null ? null : legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.mcc$wrap(modern, mcc$living());
-     }
- 
 @@ -702,8 +702,8 @@ public abstract class EntityLivingBase extends Entity {
  
      public EnumCreatureAttribute getCreatureAttribute() {

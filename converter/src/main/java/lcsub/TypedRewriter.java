@@ -125,7 +125,8 @@ final class TypedRewriter {
 
     /** The method itself, then the methods of supertypes it overrides. */
     private List<ExecutableElement> withOverridden(ExecutableElement m) {
-        if (!rules.methodNames.contains(m.getSimpleName().toString()) || m.getEnclosingElement().getKind() == ElementKind.PACKAGE) return List.of(m);
+        boolean widen = !rules.publics.isEmpty() && m.getModifiers().contains(Modifier.PROTECTED);
+        if (!widen && !rules.methodNames.contains(m.getSimpleName().toString()) || m.getEnclosingElement().getKind() == ElementKind.PACKAGE) return List.of(m);
         return overridden.computeIfAbsent(m, k -> {
             List<ExecutableElement> l = new ArrayList<>(List.of(k));
             if (k.getModifiers().contains(Modifier.STATIC)) return l;
@@ -715,18 +716,34 @@ final class TypedRewriter {
 
             @java.lang.Override
             public Void visitMethod(MethodTree node, Void p) {
+                boolean widened = false;
                 if (trees.getElement(getCurrentPath()) instanceof ExecutableElement m && m.getKind() == ElementKind.METHOD) {
                     for (ExecutableElement x : withOverridden(m)) {
                         if (x == m) continue;
                         String key = owner(x) + "#" + x.getSimpleName() + parameters(x);
+                        if (rules.publics.contains(owner(x)) && !widened && m.getModifiers().contains(Modifier.PROTECTED)) {
+                            rules.used("public " + owner(x));
+                            widened = true;
+                            int access = source.indexOf("protected ", start(node));
+                            if (!(rules.overrides.get(key) instanceof TypedRules.Override o && (o.isPublic() || o.delete()))) edit(access, access + 9, "public " + owner(x), () -> "public");
+                        }
                         TypedRules.Override o = rules.overrides.get(key);
                         if (o == null) continue;
                         rules.used("override " + key);
+                        if (o.delete()) {
+                            edit(start(node), end(node), "override " + key, () -> "");
+                            return null;
+                        }
                         declaration(node, o, "override " + key);
                         break;
                     }
                 }
                 return super.visitMethod(node, p);
+            }
+
+            /** A rule's text with the names of the parameters for $1 and so on. */
+            private String names(String value, List<? extends VariableTree> ps) {
+                return Pattern.compile("\\$(\\d+)").matcher(value).replaceAll(m -> java.util.regex.Matcher.quoteReplacement(ps.get(Integer.parseInt(m.group(1)) - 1).getName().toString()));
             }
 
             private void declaration(MethodTree node, TypedRules.Override o, String rule) {
@@ -738,8 +755,35 @@ final class TypedRewriter {
                 int access = source.indexOf("protected ", start(node));
                 if (o.isPublic() && access >= 0 && access < nameAt) edit(access, access + 9, rule, () -> "public");
                 if (o.returnType() != null) edit(start(node.getReturnType()), end(node.getReturnType()), rule, o::returnType);
+                if (o.member() != null) {
+                    for (AnnotationTree a : node.getModifiers().getAnnotations()) {
+                        if (a.getAnnotationType().toString().endsWith("Override")) edit(start(a), end(a), rule, () -> "");
+                    }
+                    edit(end(node), end(node), rule, () -> o.member().equals("none") ? "" : "\n\n    @Override\n    " + o.member());
+                }
+                if (node.getBody() != null && "void".equals(o.returnType())) {
+                    new TreeScanner<Void, Void>() {
+                        @java.lang.Override
+                        public Void visitReturn(ReturnTree r, Void q) {
+                            edit(start(r), start(r.getExpression()), rule, () -> "{ Object lcResult = ");
+                            edit(end(r.getExpression()), end(r), rule, () -> "; return; }");
+                            return null;
+                        }
+
+                        @java.lang.Override
+                        public Void visitLambdaExpression(LambdaExpressionTree l, Void q) {
+                            return null;
+                        }
+
+                        @java.lang.Override
+                        public Void visitClass(ClassTree c, Void q) {
+                            return null;
+                        }
+                    }.scan(node.getBody(), null);
+                }
                 if (node.getBody() != null && o.result() != null) {
-                    String before = o.result().substring(0, o.result().indexOf("$r")), after = o.result().substring(o.result().indexOf("$r") + 2);
+                    String wrap = names(o.result(), ps);
+                    String before = wrap.substring(0, wrap.indexOf("$r")), after = wrap.substring(wrap.indexOf("$r") + 2);
                     new TreeScanner<Void, Void>() {
                         @java.lang.Override
                         public Void visitReturn(ReturnTree r, Void q) {
@@ -765,7 +809,7 @@ final class TypedRewriter {
                     int at = start(node.getBody()) + 1;
                     edit(at, at, rule, () -> {
                         StringBuilder b = new StringBuilder();
-                        o.locals().forEach((i, v) -> b.append(' ').append(text(ps.get(i - 1))).append(" = ").append(v).append(';'));
+                        o.locals().forEach((i, v) -> b.append(' ').append(text(ps.get(i - 1))).append(" = ").append(names(v, ps)).append(';'));
                         return b.toString();
                     });
                 }

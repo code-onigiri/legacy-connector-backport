@@ -18,15 +18,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/dimension/LegacyBiomeSource1122
              Codec.INT.fieldOf("dimension").forGetter(s -> s.dimension),
              Biome.LIST_CODEC.fieldOf("biomes").forGetter(s -> s.biomes)).apply(i, LegacyBiomeSource1122::new));
  
-@@ -51,7 +50,7 @@ public class LegacyBiomeSource1122 extends BiomeSource {
-     }
- 
-     @Override
--    protected MapCodec<? extends BiomeSource> codec() {
-+    protected Codec<? extends BiomeSource> codec() {
-         return CODEC;
-     }
- 
 @@ -80,7 +79,7 @@ public class LegacyBiomeSource1122 extends BiomeSource {
      private Holder<Biome> fallback() {
          Holder<Biome> f = fallback;

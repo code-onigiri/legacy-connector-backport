@@ -1,45 +1,16 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSites.java b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSites.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSites.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSites.java
-@@ -1960,35 +1960,15 @@ public final class CoremodSites {
-                 if (ENTITY_REMOVED.active()) ENTITY_REMOVED.fire(legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(e.getLevel()), EntityBridge.wrap(entity));
+@@ -1977,7 +1977,7 @@ public final class CoremodSites {
              });
          }
--        if (ARROW_TICK.listed()) gameBus.addListener((net.minecraftforge.event.tick.EntityTickEvent.Pre e) -> {
--            if (e.getEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow && ARROW_TICK.active()) ARROW_TICK.fire(EntityBridge.wrap(e.getEntity()));
--        });
--        if (TICK_MILLIS.listed()) {
--            float[] last = {20.0F};
--            gameBus.addListener((dev.modding.legacyconnector.host.event.ServerTickEvent.Post e) -> {
--                if (!TICK_MILLIS.active()) return;
--                long millis = ((Number) TICK_MILLIS.modify(0, 50L)).longValue();
--                if (millis <= 0) return;
--                float rate = Math.max(1.0F, Math.min(100.0F, 1000.0F / millis));
--                if (Math.abs(rate - last[0]) > 0.01F) { // only changes are applied, so /tick rate keeps working while the mods ask for the normal length
--                    last[0] = rate;
--                    e.getServer().tickRateManager().setTickRate(rate);
--                }
--            });
--        }
-+        // ARROW_TICK, TICK_MILLIS, XP_ORB_TICK: Forge 1.20.1 lacks EntityTickEvent for non-living entities and tickRateManager()
          if (PLAYER_DAMAGE.listed()) {
 -            gameBus.addListener((net.minecraftforge.event.entity.living.LivingIncomingDamageEvent e) -> {
 +            gameBus.addListener((net.minecraftforge.event.entity.living.LivingHurtEvent e) -> {
                  if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player player) || !PLAYER_DAMAGE.active()) return;
                  float amount = e.getAmount();
                  float changed = ((Number) PLAYER_DAMAGE.modify(2, EntityBridge.wrap(player), EventBridge1710.legacySource(e.getSource()), amount)).floatValue();
-                 if (changed != amount) e.setAmount(changed);
-             });
-         }
--        if (XP_ORB_TICK.listed()) {
--            gameBus.addListener((net.minecraftforge.event.tick.EntityTickEvent.Post e) -> {
--                if (e.getEntity() instanceof net.minecraft.world.entity.ExperienceOrb orb && XP_ORB_TICK.active()) XP_ORB_TICK.fire(EntityBridge.wrap(orb));
--            });
--        }
-         if (FARMLAND_TRAMPLE.listed()) {
-             gameBus.addListener((net.minecraftforge.event.level.BlockEvent.FarmlandTrampleEvent e) -> {
-                 if (!(e.getLevel() instanceof net.minecraft.world.level.Level level) || !FARMLAND_TRAMPLE.active()) return;
-@@ -2000,15 +1980,15 @@ public final class CoremodSites {
+@@ -2000,10 +2000,10 @@ public final class CoremodSites {
              });
          }
          if (FAR_DESPAWN.listed()) {
@@ -52,13 +23,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSites.java b/dev/
                  }
              });
          }
-         if (SQUID_TICK.listed()) {
--            gameBus.addListener((net.minecraftforge.event.tick.EntityTickEvent.Post e) -> {
-+            gameBus.addListener((net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) -> {
-                 if (e.getEntity() instanceof net.minecraft.world.entity.animal.Squid squid && SQUID_TICK.active()) SQUID_TICK.fire(EntityBridge.wrap(squid));
-             });
-         }
-@@ -2021,9 +2001,9 @@ public final class CoremodSites {
+@@ -2021,9 +2021,9 @@ public final class CoremodSites {
              });
          }
          if (IN_BED.listed()) {

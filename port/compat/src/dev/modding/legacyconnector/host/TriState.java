@@ -26,6 +26,10 @@ public enum TriState {
         };
     }
 
+    public static TriState of(boolean value) {
+        return value ? TRUE : FALSE;
+    }
+
     public static TriState of(Event.Result result) {
         return switch (result) {
             case ALLOW -> TRUE;

@@ -80,12 +80,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockEntity.java 
          try {
              te.validate();
          } catch (RuntimeException | LinkageError e) {
-@@ -375,10 +394,22 @@ public class LegacyBlockEntity extends BlockEntity implements dev.modding.legacy
-     }
- 
-     @Override
--    public void load(CompoundTag tag) { HolderLookup.Provider registries = dev.modding.legacyconnector.host.Registries.current();
-+    public void load(CompoundTag tag) {
+@@ -379,6 +398,18 @@ public class LegacyBlockEntity extends BlockEntity implements dev.modding.legacy
          super.load(tag);
          if (tag.contains("legacy")) {
              CompoundTag data = atThisPosition(tag.getCompound("legacy"));
@@ -104,15 +99,6 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockEntity.java 
              lastGood = data;
              if (legacy != null) {
                  try {
-@@ -423,7 +454,7 @@ public class LegacyBlockEntity extends BlockEntity implements dev.modding.legacy
-     }
- 
-     @Override
--    protected void saveAdditional(CompoundTag tag) { HolderLookup.Provider registries = dev.modding.legacyconnector.host.Registries.current();
-+    protected void saveAdditional(CompoundTag tag) {
-         super.saveAdditional(tag);
-         TileEntity te = legacy();
-         if (te != null) {
 @@ -470,25 +501,12 @@ public class LegacyBlockEntity extends BlockEntity implements dev.modding.legacy
          if (p instanceof S35PacketUpdateTileEntity s35 && s35.getNbtCompound() != null) {
              CompoundTag tag = s35.getNbtCompound().mcc$modern().copy();
@@ -139,29 +125,11 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockEntity.java 
          if (p instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.network.internal.FMLProxyPacket fml) {
              // Mods like Iron Chest return a custom-channel packet here; carry its bytes inside the BE update.
              CompoundTag tag = new CompoundTag();
-@@ -525,23 +543,30 @@ public class LegacyBlockEntity extends BlockEntity implements dev.modding.legacy
-     @Override
-     public Packet<ClientGamePacketListener> getUpdatePacket() {
-         CompoundTag tag = descriptionTag();
--        return tag == null ? null : ClientboundBlockEntityDataPacket.create(this, (be, reg) -> tag);
-+        return tag == null ? null : ClientboundBlockEntityDataPacket.create(this, be -> tag);
+@@ -540,8 +558,15 @@ public class LegacyBlockEntity extends BlockEntity implements dev.modding.legacy
      }
  
      @Override
--    public CompoundTag getUpdateTag() { HolderLookup.Provider registries = dev.modding.legacyconnector.host.Registries.current();
-+    public CompoundTag getUpdateTag() {
-         CompoundTag tag = descriptionTag();
-         return tag == null ? new CompoundTag() : tag;
-     }
- 
-     @Override
--    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider registries) {
-+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-         deliver(pkt.getTag());
-     }
- 
-     @Override
--    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+-    public void handleUpdateTag(CompoundTag tag) { HolderLookup.Provider registries = dev.modding.legacyconnector.host.Registries.current();
 -        if (!tag.isEmpty()) deliver(tag);
 +    public void handleUpdateTag(CompoundTag tag) {
 +        if (tag.isEmpty()) return;

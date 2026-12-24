@@ -1,7 +1,33 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java b/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java
-@@ -395,6 +395,10 @@ public final class DeferredGenWrites {
+@@ -151,24 +151,7 @@ public final class DeferredGenWrites {
+     }
+ 
+     /** Called after the original populator has finished filling its retained stand-ins. */
+-    public static void snapshotInterceptedTiles(ServerLevel level){
+-        var data=(Object) null;var tiles=TILES.get(level);
+-        if((Object) null==null)return;
+-        var current=java.util.List.of();
+-        var snapshots=new java.util.LinkedHashMap<BlockPos,net.minecraft.nbt.CompoundTag>();
+-        if(tiles!=null)for(var position:current){Object tile=tiles.get(position);
+-            if(false&&false){
+-                var tag=null;
+-                snapshots.put(position,(net.minecraft.nbt.CompoundTag) null);
+-            }
+-        }
+-        var positions=java.util.List.of();
+-        if(!positions.isEmpty())later(level,()->{
+-            var byChunk=PENDING.get(level);if(byChunk==null)return;
+-            for(long key:new java.util.ArrayList<>(byChunk.keySet()))
+-                if(level.getChunkSource().getChunkNow(ChunkPos.getX(key),ChunkPos.getZ(key))!=null)apply(level,key);
+-        });
+-    }
++    public static void snapshotInterceptedTiles(ServerLevel level){}
+ 
+     /** The stand-in tile entity of a deferred block, or null. */
+     public static Object standIn(ServerLevel level, BlockPos pos) {
+@@ -395,6 +378,10 @@ public final class DeferredGenWrites {
                      Map<BlockPos, BlockState> states = STATES.get(level);
                      if (states != null) states.remove(write.pos, write.state);
                  }
@@ -12,7 +38,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java b
                  return;
              }
          }
-@@ -438,8 +442,8 @@ public final class DeferredGenWrites {
+@@ -438,8 +425,8 @@ public final class DeferredGenWrites {
      /**
       * Keeps the pending writes of each level in a file of its own ({@code data/legacyconnector_deferred.nbt} in the dimension's folder):
       * saved with the level, restored when it loads. Without it a tree or a building that reached into a chunk nobody had generated yet was
@@ -23,7 +49,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java b
       */
      public static synchronized void install() {
          if (installed) return;
-@@ -467,12 +471,27 @@ public final class DeferredGenWrites {
+@@ -467,12 +454,27 @@ public final class DeferredGenWrites {
              var f = file(level);
              var palette = new java.util.LinkedHashMap<BlockState, Integer>();
              var data = new java.util.ArrayList<int[]>();
@@ -51,7 +77,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java b
                      }
                  }
              }
-@@ -485,6 +504,7 @@ public final class DeferredGenWrites {
+@@ -485,6 +487,7 @@ public final class DeferredGenWrites {
              var list = new net.minecraft.nbt.ListTag();
              for (BlockState st : palette.keySet()) list.add(net.minecraft.nbt.NbtUtils.writeBlockState(st));
              tag.put("palette", list);
@@ -59,7 +85,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java b
              int[] flat = new int[data.size() * 4];
              for (int i = 0; i < data.size(); i++) System.arraycopy(data.get(i), 0, flat, i * 4, 4);
              tag.putIntArray("writes", flat);
-@@ -514,9 +534,25 @@ public final class DeferredGenWrites {
+@@ -514,9 +517,25 @@ public final class DeferredGenWrites {
                  Write w = v >= 0 ? (v < palette.length ? new Write(pos, palette[v], -1, null, false, 0L, "restored") : null)
                          : new Write(pos, null, -1 - v, null, false, 0L, "restored");
                  if (w == null) continue;
@@ -85,7 +111,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java b
              SAVED.put(level, VERSION.get());
              LOG.info("Restored {} pending legacy generation writes of {}", n, level.dimension().location());
          } catch (java.io.IOException | RuntimeException e) {
-@@ -626,7 +662,7 @@ public final class DeferredGenWrites {
+@@ -626,7 +645,7 @@ public final class DeferredGenWrites {
                  if(w.durable!=0){applyIntercepted(level,level,w,key);continue;}
                  if (w.meta == REDSTONE_UPDATE) {
                      BlockState there = level.getBlockState(w.pos);

@@ -35,7 +35,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ShiftedChunkViewSelfTest
 -        var cache = StaticCache2D.<GenerationChunkHolder>create(cx, cz, Math.max(4, step.directDependencies().getRadius()), (x, z) -> {
 -            var pos = new ChunkPos(x, z);
 -            var chunk = new ProtoChunk(pos, UpgradeData.EMPTY, level, biomes, null);
--            chunk.setPersistedStatus(net.minecraft.world.level.chunk.ChunkStatus.CARVERS);
+-            chunk.setStatus(net.minecraft.world.level.chunk.ChunkStatus.CARVERS);
 -            chunks.put(pos, chunk);
 -            return new GenerationChunkHolder(pos) {
 -                @Override public int getTicketLevel() { return 33; }

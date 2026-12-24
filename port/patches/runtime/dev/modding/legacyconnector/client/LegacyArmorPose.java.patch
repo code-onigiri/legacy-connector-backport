@@ -1,29 +1,12 @@
 diff --git a/dev/modding/legacyconnector/client/LegacyArmorPose.java b/dev/modding/legacyconnector/client/LegacyArmorPose.java
 --- a/dev/modding/legacyconnector/client/LegacyArmorPose.java
 +++ b/dev/modding/legacyconnector/client/LegacyArmorPose.java
-@@ -6,7 +6,6 @@ import net.minecraft.client.model.HumanoidModel;
- import net.minecraft.client.model.geom.ModelPart;
- import net.minecraft.client.player.AbstractClientPlayer;
- import net.minecraft.client.renderer.entity.LivingEntityRenderer;
--import net.minecraft.client.resources.PlayerSkin;
- import net.minecraft.world.entity.Entity;
- import org.joml.Quaternionf;
- 
-@@ -33,7 +32,7 @@ public final class LegacyArmorPose {
+@@ -33,7 +33,7 @@ public final class LegacyArmorPose {
          if (entity == null) return null;
          var renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
          // a legacy mob is drawn by the layer's own renderer, whose modern model is never posed: that armor keeps its legacy pose
 -        if (renderer.getClass().getName().startsWith("org.kylepitcock.")) return null;
 +        if (renderer.getClass().getName().startsWith("dev.modding.legacyconnector.")) return null;
          return renderer instanceof LivingEntityRenderer<?, ?> living && living.getModel() instanceof HumanoidModel<?> humanoid ? humanoid : null;
-     }
- 
-@@ -56,7 +55,7 @@ public final class LegacyArmorPose {
-         MODERN[3] = modern.leftArm;
-         MODERN[4] = modern.rightLeg;
-         MODERN[5] = modern.leftLeg;
--        slim = wearer instanceof AbstractClientPlayer player && player.getSkin().model() == PlayerSkin.Model.SLIM;
-+        slim = wearer instanceof AbstractClientPlayer player && "slim".equals(player.getModelName());
-         active = true;
      }
  

@@ -6,3 +6,16 @@ net.minecraft.server.ServerAdvancementManager advancements
 net.minecraft.client.multiplayer.ClientAdvancements progress
 net.minecraft.advancements.CriterionTrigger$Listener advancement criterion trigger
 net.minecraft.client.renderer.MultiBufferSource$BufferSource fixedBuffers
+net.minecraft.world.level.block.state.BlockBehaviour properties
+net.minecraft.world.entity.Entity random
+net.minecraft.world.level.Explosion radius
+net.minecraft.client.renderer.RenderType sortOnUpload
+net.minecraft.world.item.Item renderProperties
+net.minecraft.world.level.block.Block renderProperties
+net.minecraftforge.fluids.FluidType renderProperties
+net.minecraft.world.effect.MobEffect effectRenderer
+net.minecraft.world.level.block.DispenserBlock DISPENSER_REGISTRY
+net.minecraft.client.renderer.LevelRenderer renderChunkLayer
+net.minecraft.client.renderer.ViewArea getRenderChunkAt
+net.minecraft.client.gui.components.ChatComponent refreshTrimmedMessage
+net.minecraft.world.damagesource.DamageSources source

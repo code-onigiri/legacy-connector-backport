@@ -42,7 +42,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Dispensers1122.java b/de
              if (modernSource == null || stack == null || stack.isEmpty()) return stack;
              try {
                  return Stacks1122.fromModern(modern.dispense(modernSource, Stacks1122.toModern(stack)));
-@@ -123,12 +132,12 @@ public final class Dispensers1122 {
+@@ -123,7 +132,7 @@ public final class Dispensers1122 {
      }
  
      /** The modern dispenser source at a legacy source's position (its block entity null unless it is a real dispenser), or null. */
@@ -51,9 +51,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Dispensers1122.java b/de
          var level = source == null || source.getWorld() == null ? null : source.getWorld().mcc$level();
          if (!(level instanceof ServerLevel server)) return null;
          var p = source.getBlockPos();
-         var pos = new net.minecraft.core.BlockPos(p.getX(), p.getY(), p.getZ());
-         DispenserBlockEntity be = server.getBlockEntity(pos) instanceof DispenserBlockEntity d ? d : null;
--        return new net.minecraft.core.BlockSource(server, pos, server.getBlockState(pos), be);
-+        return new net.minecraft.core.BlockSourceImpl(server, pos);
-     }
- }

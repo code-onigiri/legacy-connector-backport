@@ -54,28 +54,19 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java b
          for (net.minecraft.world.item.ItemStack armor : entity.getArmorSlots()) level = Math.max(level, armor.getEnchantmentLevel(fp.value()));
          if (!(FIRE_PROTECTION.modify(0, level, legacy) instanceof Number n) || n.intValue() == level) return factor;
 @@ -683,11 +692,11 @@ public final class CoremodSitesWorld {
-         boolean dark = net.minecraft.world.entity.monster.Monster.isDarkEnoughToSpawn(sl, pos, mob.getRandom());
+         boolean dark = net.minecraft.world.entity.monster.Monster.isDarkEnoughToSpawn(sl, pos, mob.random);
          if (!(SPAWN_LIGHT.modify(0, dark, legacy) instanceof Boolean hooked) || hooked == dark) return;
          if (!hooked) {
 -            e.setResult(net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
 +            e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
          } else if (sl.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL
-                 && net.minecraft.world.entity.Mob.checkMobSpawnRules(mobType(mob), sl, e.getSpawnType(), pos, mob.getRandom())
+                 && net.minecraft.world.entity.Mob.checkMobSpawnRules(mobType(mob), sl, e.getSpawnType(), pos, mob.random)
                  && mob.checkSpawnObstruction(sl)) {
 -            e.setResult(net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.SUCCEED);
 +            e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
          }
      }
  
-@@ -731,7 +740,7 @@ public final class CoremodSitesWorld {
-     }
- 
-     /** {@link #ENTITY_UPDATE}: the hook's event posted on the legacy bus before an entity ticks; canceled, the tick is left out. */
--    private static void entityUpdate(net.minecraftforge.event.tick.EntityTickEvent.Pre e) {
-+    private static void entityUpdate(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) {
-         var entity = e.getEntity();
-         if (!ENTITY_UPDATE.active() || !sameThread(entity.level())) return;
-         Object legacy = EntityBridge.wrap(entity);
 @@ -912,19 +921,18 @@ public final class CoremodSitesWorld {
          if (!ARMOR_PIECE.active() || !(entity.level() instanceof ServerLevel sl) || !ownThread(sl)) return value;
          double delta = 0;

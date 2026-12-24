@@ -1,0 +1,16 @@
+diff --git a/legacyconnector/v1_6_4/net/minecraft/network/packet/Packet9Respawn.java b/legacyconnector/v1_6_4/net/minecraft/network/packet/Packet9Respawn.java
+--- a/legacyconnector/v1_6_4/net/minecraft/network/packet/Packet9Respawn.java
++++ b/legacyconnector/v1_6_4/net/minecraft/network/packet/Packet9Respawn.java
+@@ -55,7 +55,10 @@ public class Packet9Respawn extends Packet {
+ 
+     @Override
+     public void mcc$send(ServerPlayer player) {
+-        player.connection.send(new net.minecraft.network.protocol.game.ClientboundRespawnPacket(
+-                player.createCommonSpawnInfo(player.serverLevel()), net.minecraft.network.protocol.game.ClientboundRespawnPacket.KEEP_ALL_DATA));
++        var level = player.serverLevel();
++        player.connection.send(new net.minecraft.network.protocol.game.ClientboundRespawnPacket(level.dimensionTypeId(), level.dimension(),
++                net.minecraft.world.level.biome.BiomeManager.obfuscateSeed(level.getSeed()), player.gameMode.getGameModeForPlayer(),
++                player.gameMode.getPreviousGameModeForPlayer(), level.isDebug(), level.isFlat(),
++                net.minecraft.network.protocol.game.ClientboundRespawnPacket.KEEP_ALL_DATA, player.getLastDeathLocation(), player.getPortalCooldown()));
+     }
+ }

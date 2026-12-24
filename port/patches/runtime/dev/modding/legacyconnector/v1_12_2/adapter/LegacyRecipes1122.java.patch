@@ -1,0 +1,15 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/LegacyRecipes1122.java b/dev/modding/legacyconnector/v1_12_2/adapter/LegacyRecipes1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/adapter/LegacyRecipes1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/adapter/LegacyRecipes1122.java
+@@ -105,6 +105,11 @@ public final class LegacyRecipes1122 {
+     }
+ 
+     /** The grid as the legacy code expects it: a crafting table's 3x3 (or larger), the trimmed input at the given offset (upper left by default). */
++    /** The grid as a 1.12.2 crafting matrix, for the event of a crafted item. */
++    public static InventoryCrafting craftMatrix(net.minecraft.world.inventory.CraftingContainer input) {
++        return grid(input, 0, 0);
++    }
++
+     private static InventoryCrafting grid(net.minecraft.world.inventory.CraftingContainer input, int offsetX, int offsetY) {
+         InventoryCrafting grid = new InventoryCrafting((Container) null, Math.max(3, input.getWidth() + offsetX), Math.max(3, input.getHeight() + offsetY));
+         for (int y = 0; y < input.getHeight(); y++) {

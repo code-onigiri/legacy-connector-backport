@@ -20,15 +20,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ScreenEvents1122.java b/
          polledButton = false;
          legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$setEvent(-1, false);
      }
-@@ -191,7 +190,7 @@ public final class ScreenEvents1122 {
-     }
- 
-     private static void onMouseScrolled(ScreenEvent.MouseScrolled.Pre e) {
--        int wheel = (int) Math.round(e.getScrollDeltaY() * 120.0D);
-+        int wheel = (int) Math.round(e.getScrollDelta() * 120.0D);
-         if (wheel != 0 && mouseInput(e.getScreen(), e.getMouseX(), e.getMouseY(), -1, false, wheel, true)) e.setCanceled(true);
-     }
- 
 @@ -272,7 +271,7 @@ public final class ScreenEvents1122 {
      private static boolean screenOpen;
  
