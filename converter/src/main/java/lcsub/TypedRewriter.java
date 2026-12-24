@@ -13,7 +13,13 @@ import javax.lang.model.type.*;
 import javax.lang.model.util.*;
 import javax.tools.*;
 
-/** Attributes the upstream sources against Minecraft 1.21.1 and rewrites the uses of members and types that have a rule. */
+/**
+ * Attributes the upstream sources against Minecraft 1.21.1 and rewrites the uses of members and types that have a rule.
+ *
+ * <p>It also takes out what the sources do with the classes of a layer that is left out and declared absent. A statement that calls such a
+ * class, or hands an object, a field or a method of it to a call (a registration), goes. A value of it becomes the neutral one: the argument
+ * of the same type that went in, else false, 0, an empty collection or null. Its types become Object. {@link #absentUses} lists every place.
+ */
 final class TypedRewriter {
     private record Edit(int start, int end, java.util.function.Supplier<String> text) {
     }
@@ -26,8 +32,23 @@ final class TypedRewriter {
     int errors;
     final Map<String, Integer> applied = new TreeMap<>();
 
-    TypedRewriter(TypedRules rules) {
+    /** file:line, what stood there, what it became. */
+    final List<String> absentUses = new ArrayList<>();
+    /** The members of classes that are neither converted nor absent, with the files that use them. */
+    final Map<String, Set<String>> missing = new TreeMap<>();
+    private final java.util.function.UnaryOperator<String> names;
+    private final java.util.function.Predicate<String> excluded, absent;
+    private final Map<String, String> renamed = new HashMap<>();
+    /** By top-level class: 0 converted or not of upstream, 1 excluded, 2 absent. */
+    private final Map<TypeElement, Integer> layers = new HashMap<>();
+
+    /** {@code names} gives the converted name of an upstream class, which {@code excluded} and {@code absent} and the rules go by. */
+    TypedRewriter(TypedRules rules, java.util.function.UnaryOperator<String> names, java.util.function.Predicate<String> excluded,
+            java.util.function.Predicate<String> absent) {
         this.rules = rules;
+        this.names = names;
+        this.excluded = excluded;
+        this.absent = absent;
     }
 
     /** The rewritten text of every file that changes. {@code files} are attributed, other classes come from {@code sourceRoot} on demand. */
@@ -73,8 +94,31 @@ final class TypedRewriter {
         return m.getParameters().stream().map(p -> simple(types.erasure(p.asType()))).collect(Collectors.joining(",", "(", ")"));
     }
 
-    private static String owner(Element e) {
-        return ((TypeElement) e.getEnclosingElement()).getQualifiedName().toString();
+    private String owner(Element e) {
+        return name((TypeElement) e.getEnclosingElement());
+    }
+
+    private String name(TypeElement t) {
+        String n = t.getQualifiedName().toString();
+        return n.contains("legacyconnector") ? renamed.computeIfAbsent(n, names) : n;
+    }
+
+    private int layer(TypeElement t) {
+        while (t.getEnclosingElement() instanceof TypeElement outer) t = outer;
+        return layers.computeIfAbsent(t, k -> {
+            String n = name(k);
+            return !n.contains("legacyconnector") || !excluded.test(n) ? 0 : absent.test(n) ? 2 : 1;
+        });
+    }
+
+    private boolean isAbsent(Element type) {
+        return type instanceof TypeElement t && layer(t) == 2;
+    }
+
+    private boolean isAbsent(TypeMirror t) {
+        if (t == null) return false;
+        if (t.getKind() == TypeKind.ARRAY) return isAbsent(((ArrayType) t).getComponentType());
+        return t.getKind() == TypeKind.DECLARED && isAbsent(((DeclaredType) t).asElement());
     }
 
     /** The method itself, then the methods of supertypes it overrides. */
@@ -99,7 +143,7 @@ final class TypedRewriter {
     }
 
     private String className(TypeElement t) {
-        return rules.className(t.getQualifiedName().toString());
+        return rules.className(name(t));
     }
 
     private final class Unit {
@@ -201,6 +245,10 @@ final class TypedRewriter {
                     Tree type = ((MemberSelectTree) q).getExpression();
                     e = trees.getElement(new TreePath(new TreePath(getCurrentPath(), q), type));
                 }
+                if (isAbsent(e)) {
+                    edit(start(node), end(node), "absent layer", () -> "");
+                    return null;
+                }
                 if (e instanceof TypeElement t) {
                     String to = className(t);
                     // the uses get the full name, so the import only has to go away
@@ -212,6 +260,7 @@ final class TypedRewriter {
 
             @java.lang.Override
             public Void visitIdentifier(IdentifierTree node, Void p) {
+                if (takeOut(node)) return null;
                 Element e = trees.getElement(getCurrentPath());
                 if (e instanceof TypeElement t) type(node, t);
                 else if (e instanceof VariableElement v && v.getKind().isField()) field(node, v, null);
@@ -220,6 +269,7 @@ final class TypedRewriter {
 
             @java.lang.Override
             public Void visitMemberSelect(MemberSelectTree node, Void p) {
+                if (takeOut(node)) return null;
                 Element e = trees.getElement(getCurrentPath());
                 if (e instanceof TypeElement t) type(node, t);
                 else if (e instanceof VariableElement v && v.getKind().isField()) field(node, v, node.getExpression());
@@ -227,8 +277,32 @@ final class TypedRewriter {
             }
 
             private void type(Tree node, TypeElement t) {
+                if (isAbsent(t)) {
+                    Tree user = getCurrentPath().getParentPath().getLeaf();
+                    // nothing can stand in for a supertype or an annotation
+                    if (!(user instanceof ClassTree) && !(user instanceof AnnotationTree)) edit(start(node), end(node), "absent layer", () -> "Object");
+                    return;
+                }
+                String inherited = rules.superclasses.get(name(t));
+                if (inherited != null && isInherited(getCurrentPath())) {
+                    rules.used("super " + name(t));
+                    edit(start(node), end(node), "super " + name(t), () -> inherited);
+                    return;
+                }
                 String to = className(t);
                 if (to != null) edit(start(node), end(node), "class " + t.getQualifiedName(), () -> to);
+            }
+
+            /** Whether a type stands behind extends, implements or in front of the body of an anonymous class. */
+            private boolean isInherited(TreePath path) {
+                TreePath user = path.getParentPath();
+                Tree type = path.getLeaf();
+                if (user.getLeaf() instanceof ParameterizedTypeTree p && p.getType() == type) {
+                    type = p;
+                    user = user.getParentPath();
+                }
+                if (user.getLeaf() instanceof ClassTree c) return c.getExtendsClause() == type || c.getImplementsClause().contains(type) || c.getPermitsClause().contains(type);
+                return user.getLeaf() instanceof NewClassTree n && n.getIdentifier() == type && n.getClassBody() != null;
             }
 
             private void field(Tree node, VariableElement v, ExpressionTree qualifier) {
@@ -255,6 +329,7 @@ final class TypedRewriter {
 
             @java.lang.Override
             public Void visitMethodInvocation(MethodInvocationTree node, Void p) {
+                if (takeOut(node)) return null;
                 ExpressionTree select = node.getMethodSelect();
                 Element e = trees.getElement(new TreePath(getCurrentPath(), select));
                 if (e instanceof ExecutableElement m && m.getKind() == ElementKind.METHOD) {
@@ -285,6 +360,7 @@ final class TypedRewriter {
 
             @java.lang.Override
             public Void visitMemberReference(MemberReferenceTree node, Void p) {
+                if (takeOut(node)) return null;
                 Element e = trees.getElement(getCurrentPath());
                 if (e instanceof ExecutableElement m && m.getKind() == ElementKind.METHOD) {
                     for (ExecutableElement x : withOverridden(m)) {
@@ -310,6 +386,7 @@ final class TypedRewriter {
 
             @java.lang.Override
             public Void visitNewClass(NewClassTree node, Void p) {
+                if (takeOut(node)) return null;
                 if (trees.getElement(getCurrentPath()) instanceof ExecutableElement c && node.getEnclosingExpression() == null) {
                     // an anonymous class has a constructor of its own; its supertype's is the one with the rule
                     TypeElement type = node.getClassBody() == null ? (TypeElement) c.getEnclosingElement()
@@ -323,6 +400,248 @@ final class TypedRewriter {
                     }
                 }
                 return super.visitNewClass(node, p);
+            }
+
+            // ---------------------------------------------------------- layers that are not there
+
+            private TreePath child(TreePath path, Tree tree) {
+                return new TreePath(path, tree);
+            }
+
+            /** Whether the value of an expression comes from an absent layer, so that no more than its neutral value is left of it. */
+            private boolean fromAbsent(TreePath path) {
+                Tree node = path.getLeaf();
+                if (node instanceof ParenthesizedTree x) return fromAbsent(child(path, x.getExpression()));
+                if (node instanceof ArrayAccessTree x) return fromAbsent(child(path, x.getExpression()));
+                if (node instanceof InstanceOfTree x) {
+                    Tree type = x.getType() != null ? x.getType() : x.getPattern();
+                    return isAbsent(trees.getTypeMirror(child(path, type instanceof BindingPatternTree b ? b.getVariable() : type)))
+                            || fromAbsent(child(path, x.getExpression()));
+                }
+                if (node instanceof TypeCastTree x) return isAbsent(trees.getTypeMirror(child(path, x.getType()))) || fromAbsent(child(path, x.getExpression()));
+                if (node instanceof NewClassTree x) return isAbsent(trees.getElement(child(path, x.getIdentifier())));
+                if (node instanceof MethodInvocationTree x) {
+                    TreePath select = child(path, x.getMethodSelect());
+                    if (!(trees.getElement(select) instanceof ExecutableElement m) || m.getKind() != ElementKind.METHOD || ruled(m)) return false;
+                    uses(m);
+                    if (isAbsent(m.getEnclosingElement()) || isAbsent(trees.getTypeMirror(path))) return true;
+                    if (!(x.getMethodSelect() instanceof MemberSelectTree s)) return false;
+                    TreePath receiver = child(select, s.getExpression());
+                    // an empty collection can be asked like any other
+                    return fromAbsent(receiver) && !isNeutralObject(receiver);
+                }
+                if (node instanceof MemberReferenceTree x) {
+                    if (!(trees.getElement(path) instanceof ExecutableElement m) || ruled(m)) return false;
+                    uses(m);
+                    return isAbsent(m.getEnclosingElement()) || fromAbsent(child(path, x.getQualifierExpression()));
+                }
+                if (node instanceof MemberSelectTree || node instanceof IdentifierTree) {
+                    Element e = trees.getElement(path);
+                    if (node instanceof MemberSelectTree s && s.getIdentifier().contentEquals("class")) return isAbsent(trees.getElement(child(path, s.getExpression())));
+                    if (!(e instanceof VariableElement v)) return false;
+                    if (v.getEnclosingElement() instanceof TypeElement t) {
+                        if (rules.members.containsKey(owner(v) + "#" + v.getSimpleName())) return false;
+                        uses(v);
+                        if (isAbsent(t)) return true;
+                    }
+                    return isAbsent(v.asType()) || node instanceof MemberSelectTree s && fromAbsent(child(path, s.getExpression()));
+                }
+                return false;
+            }
+
+            private boolean isNeutralObject(TreePath path) {
+                if (path.getLeaf() instanceof MethodInvocationTree call && sameArgument(path, call) != null) return true;
+                TypeMirror t = path.getLeaf() instanceof ExpressionTree ? trees.getTypeMirror(path) : null;
+                return t != null && t.getKind() == TypeKind.DECLARED && neutral(t).endsWith("()");
+            }
+
+            /** Whether a call goes to an absent layer or to what one of its calls returns. */
+            private boolean callsAbsent(TreePath path) {
+                if (fromAbsent(path)) return true;
+                return path.getLeaf() instanceof MethodInvocationTree call && call.getMethodSelect() instanceof MemberSelectTree s
+                        && callsAbsent(child(child(path, s), s.getExpression()));
+            }
+
+            /** The one argument a method of an absent layer would have given back, changed or not; null if there is none. */
+            private ExpressionTree sameArgument(TreePath path, MethodInvocationTree call) {
+                if (!(trees.getElement(child(path, call.getMethodSelect())) instanceof ExecutableElement m) || !isAbsent(m.getEnclosingElement())
+                        || m.getReturnType().getKind() != TypeKind.DECLARED || m.isVarArgs()) return null;
+                // a string is as often a name for something else
+                if (((TypeElement) ((DeclaredType) m.getReturnType()).asElement()).getQualifiedName().contentEquals("java.lang.String")) return null;
+                ExpressionTree same = null;
+                for (int i = 0; i < m.getParameters().size(); i++) {
+                    if (!types.isSameType(types.erasure(m.getParameters().get(i).asType()), types.erasure(m.getReturnType()))) continue;
+                    if (same != null) return null;
+                    same = call.getArguments().get(i);
+                }
+                return same;
+            }
+
+            private boolean ruled(ExecutableElement m) {
+                String base = m.getEnclosingElement() instanceof TypeElement ? owner(m) + "#" + m.getSimpleName() : "";
+                return rules.members.containsKey(base + "(..)") || rules.members.containsKey(base + parameters(m));
+            }
+
+            private void uses(Element member) {
+                if (member.getEnclosingElement() instanceof TypeElement t && layer(t) == 1)
+                    missing.computeIfAbsent(name(t) + "#" + member.getSimpleName(), k -> new TreeSet<>()).add(fileName());
+            }
+
+            private String fileName() {
+                String n = unit.getSourceFile().getName().replace('\\', '/');
+                return n.substring(n.lastIndexOf('/') + 1);
+            }
+
+            private void report(Tree node, String to) {
+                String was = source.substring(start(node), end(node)).replaceAll("\\s+", " ");
+                absentUses.add(fileName() + ":" + unit.getLineMap().getLineNumber(start(node)) + "\t" + (was.length() > 200 ? was.substring(0, 200) + "..." : was) + "\t" + to);
+            }
+
+            /** Puts the neutral value in the place of an expression of an absent layer. */
+            private boolean takeOut(ExpressionTree node) {
+                TreePath path = getCurrentPath();
+                if (!fromAbsent(path)) return false;
+                ExpressionTree same = node instanceof MethodInvocationTree call ? sameArgument(path, call) : null;
+                if (same != null) {
+                    scan(same, null);
+                    edit(start(node), end(node), "absent layer", () -> text(same));
+                    report(node, "the argument " + source.substring(start(same), end(same)));
+                    return true;
+                }
+                String to = node instanceof MemberReferenceTree ? neutralFunction(trees.getTypeMirror(path))
+                        : neutral(node instanceof NewClassTree ? null : trees.getTypeMirror(path));
+                edit(start(node), end(node), "absent layer", () -> to);
+                report(node, to);
+                return true;
+            }
+
+            private String neutral(TypeMirror t) {
+                if (t == null) return "null";
+                switch (t.getKind()) {
+                    case BOOLEAN: return "false";
+                    case INT: return "0";
+                    case BYTE, SHORT, CHAR, LONG, FLOAT, DOUBLE: return "(" + t + ") 0";
+                    case ARRAY: return "(" + typeText(t) + ") null";
+                    case DECLARED: break;
+                    default: return "null";
+                }
+                return switch (((TypeElement) ((DeclaredType) t).asElement()).getQualifiedName().toString()) {
+                    case "java.util.Optional" -> "java.util.Optional.empty()";
+                    case "java.util.List", "java.util.Collection", "java.lang.Iterable" -> "java.util.List.of()";
+                    case "java.util.Set" -> "java.util.Set.of()";
+                    case "java.util.Map" -> "java.util.Map.of()";
+                    case "java.util.stream.Stream" -> "java.util.stream.Stream.empty()";
+                    default -> "(" + typeText(t) + ") null";
+                };
+            }
+
+            private String typeText(TypeMirror t) {
+                if (t instanceof ArrayType a) return typeText(a.getComponentType()) + "[]";
+                if (!(t instanceof DeclaredType d)) return types.erasure(t).toString();
+                TypeElement e = (TypeElement) d.asElement();
+                if (isAbsent(e) || e.getSimpleName().isEmpty()) return "Object";
+                String to = className(e);
+                return to != null ? to : e.getQualifiedName().toString();
+            }
+
+            /** Whether a call only makes something of an absent layer known to somebody. */
+            private boolean registersAbsent(TreePath path) {
+                if (!(path.getLeaf() instanceof MethodInvocationTree call)) return false;
+                if (!(trees.getElement(child(path, call.getMethodSelect())) instanceof ExecutableElement m) || m.getKind() != ElementKind.METHOD) return false;
+                for (ExpressionTree arg : call.getArguments()) {
+                    TreePath a = child(path, arg);
+                    if (arg instanceof LambdaExpressionTree l && l.getBodyKind() == LambdaExpressionTree.BodyKind.EXPRESSION) {
+                        a = child(a, l.getBody());
+                        if (fromAbsent(a)) return true;
+                    } else if ((arg instanceof MemberReferenceTree || arg instanceof NewClassTree || arg instanceof MemberSelectTree) && fromAbsent(a)) {
+                        return true;
+                    }
+                }
+                return call.getMethodSelect() instanceof MemberSelectTree s && registersAbsent(child(child(path, s), s.getExpression()));
+            }
+
+            @java.lang.Override
+            public Void visitExpressionStatement(ExpressionStatementTree node, Void p) {
+                TreePath e = child(getCurrentPath(), node.getExpression());
+                if (e.getLeaf() instanceof AssignmentTree a ? fromAbsent(child(e, a.getVariable())) : callsAbsent(e) || registersAbsent(e)) {
+                    Tree parent = getCurrentPath().getParentPath().getLeaf();
+                    boolean inList = parent instanceof BlockTree || parent instanceof CaseTree c && c.getCaseKind() == CaseTree.CaseKind.STATEMENT;
+                    edit(start(node), end(node), "absent layer", () -> inList ? "" : "{}");
+                    report(node, "(nothing)");
+                    return null;
+                }
+                return super.visitExpressionStatement(node, p);
+            }
+
+            @java.lang.Override
+            public Void visitLambdaExpression(LambdaExpressionTree node, Void p) {
+                if (node.getBodyKind() == LambdaExpressionTree.BodyKind.EXPRESSION && callsAbsent(child(getCurrentPath(), node.getBody())) && isVoid(node)) {
+                    edit(start(node.getBody()), end(node.getBody()), "absent layer", () -> "{}");
+                    report(node.getBody(), "{}");
+                    return scan(node.getParameters(), p);
+                }
+                return super.visitLambdaExpression(node, p);
+            }
+
+            private boolean isVoid(LambdaExpressionTree node) {
+                ExecutableElement m = function(trees.getTypeMirror(getCurrentPath()));
+                return m != null && m.getReturnType().getKind() == TypeKind.VOID;
+            }
+
+            /** The one abstract method of a functional interface. */
+            private ExecutableElement function(TypeMirror t) {
+                if (!(t instanceof DeclaredType d)) return null;
+                for (Element e : elements.getAllMembers((TypeElement) d.asElement())) {
+                    if (e instanceof ExecutableElement m && m.getModifiers().contains(Modifier.ABSTRACT)
+                            && elements.getTypeElement("java.lang.Object").getEnclosedElements().stream().noneMatch(o -> o.getSimpleName().equals(m.getSimpleName())))
+                        return m;
+                }
+                return null;
+            }
+
+            private String neutralFunction(TypeMirror t) {
+                ExecutableElement m = function(t);
+                if (m == null) return "null";
+                List<String> names = new ArrayList<>();
+                for (int i = 0; i < m.getParameters().size(); i++) names.add("lcA" + (i + 1));
+                TypeMirror result = m.getReturnType();
+                return "((" + String.join(", ", names) + ") -> " + (result.getKind() == TypeKind.VOID ? "{}" : neutral(result.getKind() == TypeKind.TYPEVAR ? null : result)) + ")";
+            }
+
+            @java.lang.Override
+            public Void visitVariable(VariableTree node, Void p) {
+                Element e = trees.getElement(getCurrentPath());
+                if (e != null && e.getKind() == ElementKind.FIELD) {
+                    boolean[] mentioned = {false};
+                    new TreePathScanner<Void, Void>() {
+                        @java.lang.Override
+                        public Void scan(Tree t, Void q) {
+                            if (t instanceof IdentifierTree || t instanceof MemberSelectTree) mentioned[0] |= isAbsent(trees.getElement(child(getCurrentPath(), t)));
+                            return super.scan(t, q);
+                        }
+                    }.scan(child(getCurrentPath(), node.getType()), null);
+                    if (mentioned[0] || node.getInitializer() != null && registersAbsent(child(getCurrentPath(), node.getInitializer()))) {
+                        edit(start(node), end(node), "absent layer", () -> "");
+                        report(node, "(nothing)");
+                        return null;
+                    }
+                }
+                return super.visitVariable(node, p);
+            }
+
+            @java.lang.Override
+            public Void visitInstanceOf(InstanceOfTree node, Void p) {
+                return takeOut(node) ? null : super.visitInstanceOf(node, p);
+            }
+
+            @java.lang.Override
+            public Void visitTypeCast(TypeCastTree node, Void p) {
+                return takeOut(node) ? null : super.visitTypeCast(node, p);
+            }
+
+            @java.lang.Override
+            public Void visitArrayAccess(ArrayAccessTree node, Void p) {
+                return takeOut(node) ? null : super.visitArrayAccess(node, p);
             }
 
             @java.lang.Override

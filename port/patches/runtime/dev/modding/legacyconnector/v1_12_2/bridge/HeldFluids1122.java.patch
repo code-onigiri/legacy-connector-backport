@@ -10,15 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/HeldFluids1122.java b/de
  import net.minecraftforge.event.level.ChunkDataEvent;
  import net.minecraftforge.event.level.ChunkEvent;
  import net.minecraftforge.event.level.ChunkWatchEvent;
-@@ -214,18 +214,18 @@ public final class HeldFluids1122 {
-         if (installed) return;
-         installed = true;
-         LegacyNetwork.registerReceiver(FAMILY, (payload, context) -> {
--            if (!context.flow().isClientbound()) return;
-+            if (!context.isClientSide()) return;
-             byte[] data = payload.data();
-             context.enqueueWork(() -> {
-                 var player = context.player();
+@@ -221,11 +221,11 @@ public final class HeldFluids1122 {
                  if (player != null) receive(player.level(), data);
              });
          });
@@ -35,7 +27,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/HeldFluids1122.java b/de
      }
  
      private static void onLoad(ChunkDataEvent.Load event) {
-@@ -264,13 +264,13 @@ public final class HeldFluids1122 {
+@@ -264,7 +264,7 @@ public final class HeldFluids1122 {
      }
  
      /** A player got a chunk: its held fluids follow (the payload comes after the chunk on the same connection). */
@@ -44,19 +36,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/HeldFluids1122.java b/de
          Long2ObjectMap<FluidState> map = map(event.getChunk());
          if (map == null || map.isEmpty()) return;
          List<Entry> entries = new ArrayList<>(map.size());
-         for (Long2ObjectMap.Entry<FluidState> e : map.long2ObjectEntrySet()) entries.add(new Entry(e.getLongKey(), e.getValue()));
-         byte[] data = encode(event.getChunk().getPos(), FULL, entries);
--        if (data != null) PacketDistributor.sendToPlayer(event.getPlayer(), new LegacyPayload(FAMILY, "", FULL, data));
-+        if (data != null) dev.modding.legacyconnector.core.network.LegacyNetwork.sendToPlayer(event.getPlayer(), new LegacyPayload(FAMILY, "", FULL, data));
-     }
- 
-     /** Client: a chunk (re)loaded from the server starts without held fluids; the server's copy follows it. */
-@@ -285,7 +285,7 @@ public final class HeldFluids1122 {
- 
-     private static void send(ServerLevel level, ChunkPos chunk, int kind, List<Entry> entries) {
-         byte[] data = encode(chunk, kind, entries);
--        if (data != null) PacketDistributor.sendToPlayersTrackingChunk(level, chunk, new LegacyPayload(FAMILY, "", kind, data));
-+        if (data != null) dev.modding.legacyconnector.core.network.LegacyNetwork.sendToPlayersTrackingChunk(level, chunk, new LegacyPayload(FAMILY, "", kind, data));
-     }
- 
-     private static byte[] encode(ChunkPos chunk, int kind, List<Entry> entries) {

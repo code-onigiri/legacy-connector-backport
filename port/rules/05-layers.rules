@@ -1,0 +1,15 @@
+# 変換しない層のメソッドのうち、absent.txt の中立な値では意味が変わるもの
+method dev.modding.legacyconnector.v1_20_1.migrate.HolderCompat#modifierId(UUID) => dev.modding.legacyconnector.host.Modifiers.id($1)
+method dev.modding.legacyconnector.v1_20_1.migrate.MiddleCompat#modifierUuid(AttributeModifier) => $1.getId()
+method dev.modding.legacyconnector.v1_20_1.migrate.RecipeCompat#parsingRecipeFile(..) => $2.get()
+method dev.modding.legacyconnector.v1_20_1.migrate.LegacyRecipeMaps#storeByName(..) => $1.byName = (java.util.Map) $2
+method dev.modding.legacyconnector.v1_20_1.migrate.MissingMappings1201#alias(..) => dev.modding.legacyconnector.host.Aliases.addForWorld($2, $3, $4)
+method dev.modding.legacyconnector.v1_20_1.migrate.MissingMappings1201#clear() => dev.modding.legacyconnector.host.Aliases.clearWorld()
+method dev.modding.legacyconnector.v1_20_1.Forge1201Runtime#sourceVersion(..) => ""
+method dev.modding.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192#access() => dev.modding.legacyconnector.host.Registries.current()
+method legacyconnector.v1_20_1.Early1201#classForName(String) => Class.forName($1)
+method dev.modding.legacyconnector.compat.forestry.genetics.LegacyAlleles#name(String,String) => dev.modding.legacyconnector.host.Texts.legacyName($1, $2)
+
+# レジストリの別名: Forge では ForgeRegistry が持ち、固定後は受け付けない
+method net.neoforged.neoforge.registries.IRegistryExtension#addAlias(ResourceLocation,ResourceLocation) => dev.modding.legacyconnector.host.Aliases.add($this, $1, $2)
+method net.neoforged.neoforge.registries.IRegistryExtension#resolve(ResourceLocation) => dev.modding.legacyconnector.host.Aliases.resolve($this, $1)

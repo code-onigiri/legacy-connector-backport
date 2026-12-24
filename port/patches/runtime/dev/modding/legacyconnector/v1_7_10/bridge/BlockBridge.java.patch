@@ -42,25 +42,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/BlockBridge.java b/dev/m
          // a mapping list may give an unreadable name a readable one (blocks.names, core/NameMappings); the derived id stays an alias
          ResourceLocation id = dev.modding.legacyconnector.core.NameMappings.mappedOrOwnName(dev.modding.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM,
                  derivedId, legacyDomain, () -> ownName(block.getUnlocalizedName()), BlockBridge::idTaken, derivedId.getPath(), name);
-@@ -629,16 +625,7 @@ public final class BlockBridge {
- 
-     /** Old id -> renamed id in a registry (a renamed legacy block or item, core/NameMappings): existing worlds and recipes resolve. */
-     static void aliasRenamed(net.minecraft.core.Registry<?> registry, ResourceLocation old, ResourceLocation now) {
--        if (!aliasable(old, now, registry::containsKey, registry::resolve)) return;
--        // a block of that id gets its own item under it later: an alias would hand that item's id to this one (core/NameMappings moves a
--        // subtype aside when its numbered id is another block's)
--        if (registry == BuiltInRegistries.ITEM && BuiltInRegistries.BLOCK.containsKey(old)) return;
--        try {
--            registry.addAlias(old, now);
--        } catch (RuntimeException e) {
--            // never fail a registration over an alias (NeoForge 21.1.222 throws IllegalStateException for a loop)
--            LOG.warn("Could not alias {} to {}: {}", old, now, e.getMessage());
--        }
-+        dev.modding.legacyconnector.core.registry.RenamedIds.add(registry.key(), old, now);
-     }
- 
-     /**
-@@ -658,53 +645,17 @@ public final class BlockBridge {
+@@ -658,53 +654,17 @@ public final class BlockBridge {
       * (Forestry's ore block). They are registered under their unlocalized name, for the mod whose phase constructed them ({@link #implicitOwner}).
       */
      public static synchronized int registerImplicit() {
@@ -116,7 +98,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/BlockBridge.java b/dev/m
      public static synchronized boolean registerImplicitNow(Block block) {
          if (implicitSweepDone || block == null || block.mcc$vanilla != null || !hasIdBasedMods()) return false;
          int id = legacyconnector.v1_6_4.net.minecraft.util.Ids.claimedBlockId(block);
-@@ -878,7 +829,7 @@ public final class BlockBridge {
+@@ -878,7 +838,7 @@ public final class BlockBridge {
  
      /** A block that gets no twin keeps saved worlds readable: a twin id of an earlier build reads as the plain ore. */
      private static void skippedTwin(ResourceLocation id) {
@@ -125,7 +107,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/BlockBridge.java b/dev/m
      }
  
      /** After postInit, before the subtype blocks are made: the twins of the name-detected ores whose generators did not say another rock. */
-@@ -900,7 +851,7 @@ public final class BlockBridge {
+@@ -900,7 +860,7 @@ public final class BlockBridge {
      private static void registerDeepVariantUnchecked(Block block, LegacyBlockAdapter adapter, ResourceLocation id) {
          try {
              LegacyBlockAdapter twin = LegacyBlockAdapter.create(block);
@@ -134,7 +116,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/BlockBridge.java b/dev/m
                      (net.minecraft.world.level.block.Block) twin);
              adapter.linkDeepVariant(twin);
              DEEP_VARIANTS.add(block);
-@@ -925,7 +876,7 @@ public final class BlockBridge {
+@@ -925,7 +885,7 @@ public final class BlockBridge {
                  || adapter instanceof dev.modding.legacyconnector.v1_7_10.adapter.LegacyEntityHost) return;
          if (!dev.modding.legacyconnector.core.LegacyLifecycle.isRegistrationOpen()) return;
          ResourceLocation id = BuiltInRegistries.BLOCK.getKey(adapter.block());
@@ -143,7 +125,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/BlockBridge.java b/dev/m
          registerDeepVariantUnchecked(ore, adapter, id);
      }
  
-@@ -946,7 +897,7 @@ public final class BlockBridge {
+@@ -946,7 +906,7 @@ public final class BlockBridge {
          if (!(block.mcc$modern instanceof LegacyBlockAdapter adapter) || adapter.deepVariant() != null || adapter.isDeepVariant()) return;
          if (!dev.modding.legacyconnector.core.LegacyLifecycle.isRegistrationOpen()) return;
          ResourceLocation id = BuiltInRegistries.BLOCK.getKey(adapter.block());

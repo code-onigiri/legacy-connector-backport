@@ -33,23 +33,7 @@ diff --git a/dev/modding/legacyconnector/core/ModernNames.java b/dev/modding/leg
          }
          return added;
      }
-@@ -164,13 +164,8 @@ public final class ModernNames {
-     }
- 
-     private static boolean addAlias(Registry<?> registry, ResourceLocation from, ResourceLocation to) {
--        try {
--            registry.addAlias(from, to);
--            return true;
--        } catch (RuntimeException e) {
--            LOG.debug("Could not alias {} to {}: {}", from, to, e.toString());
--            return false;
--        }
-+        // Vanilla 1.20.1 Registry does not support runtime aliases; tracked in ALIASES map.
-+        return true;
-     }
- 
-     /** The legacy item's English name (lower case) from its mod's own translations, or null. */
-@@ -199,7 +194,7 @@ public final class ModernNames {
+@@ -199,7 +199,7 @@ public final class ModernNames {
                  json.append("{\"id\":\"").append(e.getValue().get(i)).append("\",\"required\":false}");
              }
              byte[] bytes = json.append("]}").toString().getBytes(StandardCharsets.UTF_8);

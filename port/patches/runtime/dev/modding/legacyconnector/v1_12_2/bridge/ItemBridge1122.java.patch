@@ -1,18 +1,8 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ItemBridge1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/ItemBridge1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/ItemBridge1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/ItemBridge1122.java
-@@ -351,16 +351,14 @@ public final class ItemBridge1122 {
-                     String path = dev.modding.legacyconnector.core.NameMappings.ownPath(english);
-                     return path != null ? path : k;
-                 }, key, c -> BuiltInRegistries.ITEM.containsKey(c) || BuiltInRegistries.BLOCK.containsKey(c));
--        ResourceLocation numbered = ResourceLocation.fromNamespaceAndPath(base.getNamespace(), base.getPath() + "_" + meta);
--        if (!numbered.equals(id) && !BuiltInRegistries.ITEM.containsKey(numbered) && !BuiltInRegistries.BLOCK.containsKey(numbered)) {
--            try {
--                BuiltInRegistries.ITEM.addAlias(numbered, id);
--            } catch (IllegalArgumentException e) {
--                LOG.debug("Could not alias {} to {}: {}", numbered, id, e.getMessage());
--            }
--        }
+@@ -361,6 +361,12 @@ public final class ItemBridge1122 {
+         }
          return id;
      }
 +
@@ -24,7 +14,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ItemBridge1122.java b/de
      private static boolean completingSubtypes;
  
      public static synchronized void completeSubtypes() {
-@@ -576,14 +574,14 @@ public final class ItemBridge1122 {
+@@ -576,14 +582,14 @@ public final class ItemBridge1122 {
          if (damageable(item) && maxDamage > 0) p.durability(maxDamage + 1); // 1.12 broke at damage > max (max + 1 uses), the modern game at damage >= max
          else p.stacksTo(Math.max(1, Math.min(99, stackLimit(item))));
          var songKey = Records1122.songKey(item);

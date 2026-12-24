@@ -1,19 +1,16 @@
 diff --git a/dev/modding/legacyconnector/core/data/CompatComponents.java b/dev/modding/legacyconnector/core/data/CompatComponents.java
 --- a/dev/modding/legacyconnector/core/data/CompatComponents.java
 +++ b/dev/modding/legacyconnector/core/data/CompatComponents.java
-@@ -1,12 +1,21 @@
+@@ -1,6 +1,8 @@
  package dev.modding.legacyconnector.core.data;
  
  import com.mojang.serialization.Codec;
++import net.minecraftforge.registries.ForgeRegistries;
 +import dev.modding.legacyconnector.mixin.ItemStackItemAccess;
  
  
-+import net.minecraft.nbt.CompoundTag;
-+import net.minecraft.nbt.Tag;
-+import net.minecraft.world.item.Item;
-+import net.minecraft.world.item.ItemStack;
- import net.minecraftforge.registries.DeferredRegister;
-+import net.minecraftforge.registries.ForgeRegistries;
+ 
+@@ -8,6 +10,9 @@ import net.minecraftforge.registries.DeferredRegister;
  
  /** Data components that carry legacy state no modern component expresses. */
  public final class CompatComponents {
@@ -23,7 +20,7 @@ diff --git a/dev/modding/legacyconnector/core/data/CompatComponents.java b/dev/m
      public static final DeferredRegister<dev.modding.legacyconnector.host.component.DataComponentType<?>> REGISTER = DeferredRegister.create(dev.modding.legacyconnector.host.component.DataComponents.REGISTRY_KEY, "legacyconnector");
  
      /**
-@@ -27,4 +36,43 @@ public final class CompatComponents {
+@@ -28,4 +33,43 @@ public final class CompatComponents {
      public static dev.modding.legacyconnector.host.component.DataComponentType<Integer> legacyMeta() {
          return LEGACY_META.get();
      }

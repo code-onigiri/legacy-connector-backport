@@ -60,15 +60,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/Client1710.java b/dev/mo
                  if (++ticks[0] != 200) return; // the renderers exist by now
                  org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").info("1.12.2 coremod mixins on the client: {}",
                          dev.modding.legacyconnector.v1_12_2.bridge.CoremodMixinCheck1122.report(true));
-@@ -74,7 +75,6 @@ public final class Client1710 {
-                         dev.modding.legacyconnector.v1_7_10.bridge.CoremodMixinCheck1710.report(true));
-             });
-         }
--        WorldScreenshotTest.register();
-         ScreenEvents1710.register();
-         RenderEvents1710.register();
-         FirstPersonPose.register();
-@@ -84,14 +84,13 @@ public final class Client1710 {
+@@ -84,14 +85,13 @@ public final class Client1710 {
          ClientCommands1710.register();
          modBus.addListener((net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent e) ->
                  e.register(dev.modding.legacyconnector.v1_7_10.dimension.LegacyDimensions.EFFECTS, new LegacyDimensionEffects()));
@@ -84,7 +76,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/Client1710.java b/dev/mo
          modBus.addListener(Client1710::onRegisterItemColors);
          modBus.addListener(Client1710::onRegisterBlockColors);
          modBus.addListener(Client1710::onModifyBaking);
-@@ -111,7 +110,7 @@ public final class Client1710 {
+@@ -111,7 +111,7 @@ public final class Client1710 {
                  player.addLayer(new LegacyPlayerSpecialsLayer(player));
              }
          }
@@ -93,7 +85,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/Client1710.java b/dev/mo
              var renderer = event.getRenderer((net.minecraft.world.entity.EntityType) type);
              if (renderer instanceof net.minecraft.client.renderer.entity.HumanoidMobRenderer humanoid) {
                  humanoid.addLayer(new LegacyArmorLayer(humanoid));
-@@ -227,51 +226,6 @@ public final class Client1710 {
+@@ -227,51 +227,6 @@ public final class Client1710 {
          }
      }
  

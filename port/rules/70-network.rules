@@ -1,0 +1,37 @@
+# 通信: NeoForge のペイロードを、種類ごとに 1 つの Forge のチャンネルで送る (host.network.PayloadChannel)
+class net.minecraft.network.RegistryFriendlyByteBuf => dev.modding.legacyconnector.host.network.RegistryFriendlyByteBuf
+class net.minecraft.network.codec.* => dev.modding.legacyconnector.host.network.*
+class net.minecraft.network.protocol.common.custom.CustomPacketPayload => dev.modding.legacyconnector.host.network.CustomPacketPayload
+class net.neoforged.neoforge.network.PacketDistributor => dev.modding.legacyconnector.host.network.PacketDistributor
+class net.neoforged.neoforge.network.handling.IPayloadContext => dev.modding.legacyconnector.host.network.IPayloadContext
+class net.neoforged.neoforge.network.handling.IPayloadHandler => dev.modding.legacyconnector.host.network.IPayloadHandler
+class net.neoforged.neoforge.network.registration.PayloadRegistrar => dev.modding.legacyconnector.host.network.PayloadRegistrar
+class net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent => dev.modding.legacyconnector.host.network.RegisterPayloadHandlersEvent
+method net.neoforged.neoforge.common.extensions.ICommonPacketListener#send(CustomPacketPayload) => dev.modding.legacyconnector.host.network.Payloads.send($this, $1)
+method net.neoforged.neoforge.common.extensions.ICommonPacketListener#hasChannel(..) => dev.modding.legacyconnector.host.network.Payloads.hasChannel($this, $1)
+new net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket(CustomPacketPayload) => dev.modding.legacyconnector.host.network.Payloads.toClient($1)
+new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(CustomPacketPayload) => dev.modding.legacyconnector.host.network.Payloads.toServer($1)
+method net.neoforged.neoforge.common.extensions.IPacketFlowExtension#isServerbound() => ($this == net.minecraft.network.protocol.PacketFlow.SERVERBOUND)
+method net.neoforged.neoforge.common.extensions.IPacketFlowExtension#isClientbound() => ($this == net.minecraft.network.protocol.PacketFlow.CLIENTBOUND)
+override net.neoforged.neoforge.entity.IEntityWithComplexSpawn#writeSpawnData(RegistryFriendlyByteBuf) => writeSpawnData(net.minecraft.network.FriendlyByteBuf lcBuf) { $1 = dev.modding.legacyconnector.host.network.RegistryFriendlyByteBuf.of(lcBuf) }
+override net.neoforged.neoforge.entity.IEntityWithComplexSpawn#readSpawnData(RegistryFriendlyByteBuf) => readSpawnData(net.minecraft.network.FriendlyByteBuf lcBuf) { $1 = dev.modding.legacyconnector.host.network.RegistryFriendlyByteBuf.of(lcBuf) }
+
+# 1.20.1 には通信の段階の区別が無く、共通のパケットも game パッケージにある
+class net.minecraft.network.protocol.common.* => net.minecraft.network.protocol.game.*
+class net.minecraft.network.protocol.common.ClientCommonPacketListener => net.minecraft.network.protocol.game.ClientGamePacketListener
+class net.minecraft.network.protocol.common.ServerCommonPacketListener => net.minecraft.network.protocol.game.ServerGamePacketListener
+class net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket => net.minecraft.network.protocol.game.ClientboundResourcePackPacket
+class net.minecraft.network.protocol.ping.ServerboundPingRequestPacket => net.minecraft.network.protocol.status.ServerboundPingRequestPacket
+class net.minecraft.network.protocol.ping.ClientboundPongResponsePacket => net.minecraft.network.protocol.status.ClientboundPongResponsePacket
+new net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket(UUID,String,String,boolean,Optional) => new net.minecraft.network.protocol.game.ClientboundResourcePackPacket($2, $3, $4, $5.orElse(null))
+
+# Minecraft のクラスが持つ StreamCodec
+field net.minecraft.world.item.ItemStack#STREAM_CODEC => dev.modding.legacyconnector.host.network.MinecraftCodecs.ITEM
+field net.minecraft.world.item.ItemStack#OPTIONAL_STREAM_CODEC => dev.modding.legacyconnector.host.network.MinecraftCodecs.OPTIONAL_ITEM
+field net.minecraft.world.item.crafting.Ingredient#CONTENTS_STREAM_CODEC => dev.modding.legacyconnector.host.network.MinecraftCodecs.INGREDIENT
+field net.minecraft.resources.ResourceLocation#STREAM_CODEC => dev.modding.legacyconnector.host.network.MinecraftCodecs.RESOURCE_LOCATION
+field net.minecraft.core.BlockPos#STREAM_CODEC => dev.modding.legacyconnector.host.network.MinecraftCodecs.BLOCK_POS
+
+# メニュー
+method net.neoforged.neoforge.common.extensions.IMenuTypeExtension#create(IContainerFactory) => dev.modding.legacyconnector.host.network.Menus.create($1)
+method net.neoforged.neoforge.common.extensions.IPlayerExtension#openMenu(..) => dev.modding.legacyconnector.host.network.Menus.open($this, $*)

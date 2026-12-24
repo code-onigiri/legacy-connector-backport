@@ -24,7 +24,7 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
  import dev.modding.legacyconnector.core.network.LegacyNetwork;
  import dev.modding.legacyconnector.core.pack.CoreData;
  import dev.modding.legacyconnector.core.pack.GeneratedPack;
-@@ -25,45 +14,39 @@ import dev.modding.legacyconnector.v1_7_10.Platform1710;
+@@ -25,15 +14,33 @@ import dev.modding.legacyconnector.v1_7_10.Platform1710;
  import dev.modding.legacyconnector.v1_7_10.bridge.CreativeTabBridge;
  import dev.modding.legacyconnector.v1_7_10.bridge.EventBridge1710;
  import dev.modding.legacyconnector.v1_7_10.bridge.FuelBridge;
@@ -62,40 +62,7 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
      public static final String MOD_ID = "legacyconnector";
  
      private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, MOD_ID);
--    private static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> BETA_ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MOD_ID);
--    public static final dev.modding.legacyconnector.host.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<dev.modding.legacyconnector.vb1_7_3.LegacyB173VanillaArrow>> BETA_VANILLA_ARROW =
--            dev.modding.legacyconnector.host.DeferredHolder.register(BETA_ENTITIES, "vanilla_arrow_b1_7_3", () -> net.minecraft.world.entity.EntityType.Builder
--                    .<dev.modding.legacyconnector.vb1_7_3.LegacyB173VanillaArrow>of(dev.modding.legacyconnector.vb1_7_3.LegacyB173VanillaArrow::new, net.minecraft.world.entity.MobCategory.MISC)
--                    .sized(0.5F,0.5F).clientTrackingRange(8).updateInterval(1).build("legacyconnector:vanilla_arrow_b1_7_3"));
--    public static final dev.modding.legacyconnector.host.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<dev.modding.legacyconnector.vb1_7_3.LegacyB173Arrow>> BETA_ARROW =
--            dev.modding.legacyconnector.host.DeferredHolder.register(BETA_ENTITIES, "arrow_b1_7_3", () -> net.minecraft.world.entity.EntityType.Builder
--                    .<dev.modding.legacyconnector.vb1_7_3.LegacyB173Arrow>of(dev.modding.legacyconnector.vb1_7_3.LegacyB173Arrow::new, net.minecraft.world.entity.MobCategory.MISC)
--                    .sized(0.5F,0.5F).clientTrackingRange(8).updateInterval(1).build("legacyconnector:arrow_b1_7_3"));
--    public static final dev.modding.legacyconnector.host.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<dev.modding.legacyconnector.vb1_7_3.LegacyB173Arrow>> BETA_THROWN =
--            dev.modding.legacyconnector.host.DeferredHolder.register(BETA_ENTITIES, "thrown_b1_7_3", () -> net.minecraft.world.entity.EntityType.Builder
--                    .<dev.modding.legacyconnector.vb1_7_3.LegacyB173Arrow>of(dev.modding.legacyconnector.vb1_7_3.LegacyB173Arrow::new, net.minecraft.world.entity.MobCategory.MISC)
--                    .sized(0.25F,0.25F).clientTrackingRange(8).updateInterval(1).build("legacyconnector:thrown_b1_7_3"));
--    public static final dev.modding.legacyconnector.host.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<dev.modding.legacyconnector.vb1_7_3.LegacyB173Entity>> BETA_ENTITY =
--            dev.modding.legacyconnector.host.DeferredHolder.register(BETA_ENTITIES, "entity_b1_7_3", () -> net.minecraft.world.entity.EntityType.Builder
--                    .<dev.modding.legacyconnector.vb1_7_3.LegacyB173Entity>of(dev.modding.legacyconnector.vb1_7_3.LegacyB173Entity::new, net.minecraft.world.entity.MobCategory.MISC)
--                    .sized(.25F,.25F).clientTrackingRange(8).updateInterval(1).build("legacyconnector:entity_b1_7_3"));
--    public static final dev.modding.legacyconnector.host.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<dev.modding.legacyconnector.vb1_7_3.LegacyB173Lightning>> BETA_LIGHTNING =
--            dev.modding.legacyconnector.host.DeferredHolder.register(BETA_ENTITIES, "lightning_b1_7_3", () -> net.minecraft.world.entity.EntityType.Builder
--                    .<dev.modding.legacyconnector.vb1_7_3.LegacyB173Lightning>of(dev.modding.legacyconnector.vb1_7_3.LegacyB173Lightning::new, net.minecraft.world.entity.MobCategory.MISC)
--                    .sized(0F,0F).clientTrackingRange(64).updateInterval(1).build("legacyconnector:lightning_b1_7_3"));
--    public static final dev.modding.legacyconnector.host.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<dev.modding.legacyconnector.vb1_7_3.LegacyB173ItemEntity>> BETA_ITEM_ENTITY =
--            dev.modding.legacyconnector.host.DeferredHolder.register(BETA_ENTITIES, "item_entity_b1_7_3", () -> net.minecraft.world.entity.EntityType.Builder
--                    .<dev.modding.legacyconnector.vb1_7_3.LegacyB173ItemEntity>of(dev.modding.legacyconnector.vb1_7_3.LegacyB173ItemEntity::new, net.minecraft.world.entity.MobCategory.MISC)
--                    .sized(.25F,.25F).clientTrackingRange(8).updateInterval(1).build("legacyconnector:item_entity_b1_7_3"));
--    public static final dev.modding.legacyconnector.host.DeferredHolder<Feature<?>, LegacyWorldGenFeature> LEGACY_WORLDGEN =
--            dev.modding.legacyconnector.host.DeferredHolder.register(FEATURES, "legacy_worldgen", () -> new LegacyWorldGenFeature(NoneFeatureConfiguration.CODEC));
-+    public static final RegistryObject<LegacyWorldGenFeature> LEGACY_WORLDGEN =
-+            FEATURES.register("legacy_worldgen", () -> new LegacyWorldGenFeature(NoneFeatureConfiguration.CODEC));
-+
-     static {
-         dev.modding.legacyconnector.host.DeferredHolder.register(FEATURES, "legacy_biome", () -> new dev.modding.legacyconnector.core.worldgen.LegacyBiomeFeature(NoneFeatureConfiguration.CODEC));
-         // one per legacy world generator (configured features generated by core.worldgen.LegacyGenerators)
-@@ -73,9 +56,9 @@ public final class LegacyConnector {
+@@ -55,9 +62,9 @@ public final class LegacyConnector {
          dev.modding.legacyconnector.host.DeferredHolder.register(FEATURES, "legacy_worldgen_deep", dev.modding.legacyconnector.v1_7_10.bridge.LegacyDeepWorldGenFeature::new);
      }
  
@@ -107,7 +74,7 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
              DeferredRegister.create(Registries.BIOME_SOURCE, MOD_ID);
      // legacyconnector:distinct, a pass-through placement step keeping placed features written the same apart (DistinctPlacement)
      private static final DeferredRegister<net.minecraft.world.level.levelgen.placement.PlacementModifierType<?>> PLACEMENT_MODIFIERS =
-@@ -155,7 +138,14 @@ public final class LegacyConnector {
+@@ -137,7 +144,14 @@ public final class LegacyConnector {
          });
      }
  
@@ -123,26 +90,9 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
  
      /** Item predicates of types mods registered with Forge's ItemPredicate.register, in the data of legacy jars (v1_20_1.migrate.LegacyItemSubPredicate). */
      private static final DeferredRegister<net.minecraft.advancements.critereon.ItemSubPredicate.Type<?>> ITEM_SUB_PREDICATES =
-@@ -184,24 +174,24 @@ public final class LegacyConnector {
-     public LegacyConnector(IEventBus modBus, ModContainer container) {
-         // legacy ModLauncher services (1.20.1 service jars): on a client they ran before the options were read (ClientLegacyServicesMixin)
-         dev.modding.legacyconnector.v1_20_1.LegacyServices1201.runEarly();
-+        dev.modding.legacyconnector.host.event.HostEvents.registerMod(modBus);
-         BETA_ENTITIES.register(modBus);
-         // what the mixin plugin found during class transforms (it must not load the report classes there)
-         dev.modding.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections();
--        modBus.addListener(net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent.class,
--                e -> dev.modding.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections());
--        if (!Flags.FORGE1201_MODS.get("").isEmpty()) {
--            dev.modding.legacyconnector.v1_20_1.Forge1201Runtime.init(modBus);
--            // translated 1.20.1 jars are plain NeoForge mods: the problems collector knows them by id
--            for (String id : dev.modding.legacyconnector.v1_20_1.Forge1201Runtime.modIds()) dev.modding.legacyconnector.core.problems.LegacyProblems.markLegacyNamespace(id);
--        }
--        org.slf4j.LoggerFactory.getLogger("LegacyConnector").info("Legacy Connector {} (runtime) loaded",
-+        modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent e) ->
-+                dev.modding.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections());
-+
-+        LOGGER.info("Legacy Connector For Forge {} (runtime) loaded",
+@@ -174,12 +188,15 @@ public final class LegacyConnector {
+         }
+         org.slf4j.LoggerFactory.getLogger("LegacyConnector").info("Legacy Connector {} (runtime) loaded",
                  container.getModInfo().getVersion());
 -        String switches = dev.modding.legacyconnector.core.flags.Flags.nonDefaultSummary();
 -        if (!switches.isEmpty()) org.slf4j.LoggerFactory.getLogger("LegacyConnector").info("Legacy Connector switches set to a non-default value: {}", switches);
@@ -159,24 +109,15 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
          dev.modding.legacyconnector.core.ExitWatchdog.install();
          dev.modding.legacyconnector.core.problems.LegacyProblems.register(modBus);
          dev.modding.legacyconnector.core.LegacyCrashInfo.register();
-@@ -222,6 +212,7 @@ public final class LegacyConnector {
+@@ -200,6 +217,7 @@ public final class LegacyConnector {
          }
          dev.modding.legacyconnector.core.SilentFailureChecks.register();
          dev.modding.legacyconnector.core.SelfTestWatchdogGuard.register();
 +
          LegacyMods.registerPlatform(new Platform1710());
          LegacyMods.registerPlatform(new dev.modding.legacyconnector.v1_12_2.Platform1122());
-         LegacyMods.registerPlatform(new dev.modding.legacyconnector.vb1_7_3.PlatformB173());
-@@ -230,7 +221,7 @@ public final class LegacyConnector {
-         dev.modding.legacyconnector.vb1_7_3.PlayerApiLifecycleB173.install(modBus);
-         dev.modding.legacyconnector.vb1_7_3.PlayerInventoryNetworkB173.install();
- 
--        CompatComponents.REGISTER.register(modBus);
-+        dev.modding.legacyconnector.core.data.CompatComponents.REGISTER.register(modBus);
-         dev.modding.legacyconnector.vb1_7_3.SpawnOverrideModifierB173.REGISTER.register(modBus);
-         dev.modding.legacyconnector.vb1_7_3.BetaMetadataIngredient.REGISTER.register(modBus);
-         dev.modding.legacyconnector.v1_20_1.migrate.PredicateIngredient1201.REGISTER.register(modBus);
-@@ -238,8 +229,8 @@ public final class LegacyConnector {
+         
+@@ -216,8 +234,8 @@ public final class LegacyConnector {
          dev.modding.legacyconnector.core.recipe.StrictShapedRecipe.REGISTER.register(modBus);
          dev.modding.legacyconnector.v1_7_10.adapter.LegacyCraftingRecipe.REGISTER.register(modBus);
          dev.modding.legacyconnector.v1_12_2.adapter.LegacyRecipes1122.register(modBus);
@@ -187,7 +128,7 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
          dev.modding.legacyconnector.v1_7_10.bridge.LegacyFishingLoot.REGISTER.register(modBus);
          dev.modding.legacyconnector.core.emulation.LegacyEmulationLoot.REGISTER.register(modBus);
          // legacy scripts (MineTweaker / CraftTweaker through KubeJS): recipes with remainders, script ingredients, loot, item properties,
-@@ -252,9 +243,9 @@ public final class LegacyConnector {
+@@ -230,9 +248,9 @@ public final class LegacyConnector {
          dev.modding.legacyconnector.core.RecipeSyncGuard.register();
          if (FMLEnvironment.dist.isClient()) dev.modding.legacyconnector.core.client.ScriptTooltipsClient.register();
          modBus.addListener(dev.modding.legacyconnector.core.emulation.LegacyEmulation::onBuildTab);
@@ -196,24 +137,23 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
          dev.modding.legacyconnector.core.emulation.LegacyEmulation.init();
 +
          FEATURES.register(modBus);
-         dev.modding.legacyconnector.v1_17_1.world.Features1171.register(modBus);
+         
          // dimension types and dimensions 1.18.2 mods add in code, written as data (a mod's mixins of the 1.18.2 methods run there)
-@@ -274,22 +265,22 @@ public final class LegacyConnector {
+@@ -252,11 +270,11 @@ public final class LegacyConnector {
          ITEM_SUB_PREDICATES.register(modBus);
          modBus.addListener(dev.modding.legacyconnector.core.worldgen.BiomePlacement::onCommonSetup);
          modBus.addListener(dev.modding.legacyconnector.v1_7_10.entity.LegacyHosts::onAttributeCreation);
 -        modBus.addListener(dev.modding.legacyconnector.v1_7_10.bridge.ItemBridge::onModifyDefaultComponents);
          modBus.addListener(dev.modding.legacyconnector.v1_12_2.entity.Hosts1122::onAttributeCreation);
-         modBus.addListener(dev.modding.legacyconnector.v1_15_2.migrate.Attributes1152::onAttributeCreation);
+         
          modBus.addListener(dev.modding.legacyconnector.v1_7_10.entity.LegacyHosts::onSpawnPlacements);
          modBus.addListener(dev.modding.legacyconnector.v1_12_2.entity.Hosts1122::onSpawnPlacements);
 +
          MENUS.register(modBus);
          modBus.addListener((net.minecraftforge.registries.RegisterEvent e) -> {
              if (e.getRegistryKey().equals(Registries.MENU)) {
-                 dev.modding.legacyconnector.v1_7_10.bridge.GuiBridge.setMenuType(LEGACY_MENU_1_7_10.get());
-                 dev.modding.legacyconnector.v1_12_2.bridge.GuiBridge1122.setMenuType(LEGACY_MENU_1_12_2.get());
--                dev.modding.legacyconnector.vb1_7_3.MenusB173.setMenuType(LEGACY_MENU_B1_7_3.get());
+@@ -265,9 +283,10 @@ public final class LegacyConnector {
+                 
              }
          });
 -        modBus.addListener(LegacyConnector::registerCapabilities);
@@ -225,8 +165,8 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
 +        dev.modding.legacyconnector.v1_12_2.bridge.ChunkCapabilities1122.register(game);
          dev.modding.legacyconnector.core.LegacyChunkLoading.init();
          // Optional: Create's contraption movement checks follow the legacy piston rules (also used by Create Aeronautics).
-         dev.modding.legacyconnector.core.NativeMods.startOptional("create", () -> dev.modding.legacyconnector.compat.create.CreateCompat.init());
-@@ -308,44 +299,36 @@ public final class LegacyConnector {
+         
+@@ -286,14 +305,15 @@ public final class LegacyConnector {
          // LOWEST: legacy loading runs after every modern mod registered its own entries for that registry.
          modBus.addListener(EventPriority.LOWEST, LegacyLifecycle::onRegister);
          modBus.addListener(LegacyLifecycle::onCommonSetup);
@@ -242,30 +182,9 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
          dev.modding.legacyconnector.core.network.LightRecheck.install();
 -        // per-mod work that hooks the game itself (compat/mods)
          dev.modding.legacyconnector.compat.mods.ModHooks.install();
--        dev.modding.legacyconnector.vb1_7_3.PlayerMotionB173.init();
--        dev.modding.legacyconnector.vb1_7_3.BetaRidingB173.init();
--        dev.modding.legacyconnector.vb1_7_3.AudioB173.init();
--        dev.modding.legacyconnector.vb1_7_3.DimensionsB173.install();
--        dev.modding.legacyconnector.vb1_7_3.BetaDeferredGenData.install();
--        dev.modding.legacyconnector.vb1_7_3.KeyBindingsB173.install();
--        dev.modding.legacyconnector.vb1_7_3.ReachB173.install();
--        dev.modding.legacyconnector.vb1_7_3.CombatTargetsB173.install();
-+
-         modBus.addListener(CreativeTabBridge::onBuildContents);
-         modBus.addListener(dev.modding.legacyconnector.v1_12_2.bridge.CreativeTabBridge1122::onBuildContents);
-         modBus.addListener(dev.modding.legacyconnector.v1_7_10.entity.LegacySpawnEggs::addToTab);
- 
-         GeneratedPack.addContributor(new CoreData());
--        GeneratedPack.addContributor(new dev.modding.legacyconnector.vb1_7_3.AudioB173());
-         GeneratedPack.addContributor(new Data1710());
-         GeneratedPack.addContributor(new dev.modding.legacyconnector.v1_12_2.Data1122());
-         GeneratedPack.addContributor(new dev.modding.legacyconnector.v1_12_2.Assets1122());
-         GeneratedPack.addContributor(new Assets1710());
--        GeneratedPack.addContributor(new dev.modding.legacyconnector.vb1_7_3.AssetsB173());
--        GeneratedPack.addContributor(new dev.modding.legacyconnector.vb1_7_3.MobTexturesB173());
--        GeneratedPack.addContributor((type,out)->{if(type==net.minecraft.server.packs.PackType.SERVER_DATA){dev.modding.legacyconnector.vb1_7_3.SpawnRulesB173.contribute(out);dev.modding.legacyconnector.vb1_7_3.AdvancementsB173.contribute(out);dev.modding.legacyconnector.vb1_7_3.RecordsB173.contribute(out);dev.modding.legacyconnector.vb1_7_3.DimensionsB173.contribute(out);}});
-         GeneratedPack.addRecipeContributor((type, out) -> {
-             if (type != net.minecraft.server.packs.PackType.SERVER_DATA) return;
+         
+         
+@@ -321,9 +341,11 @@ public final class LegacyConnector {
              dev.modding.legacyconnector.compat.Compat1710.beforeRecipes();
              dev.modding.legacyconnector.v1_7_10.bridge.RecipeBridge.generate(out);
          });
@@ -279,36 +198,17 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
          });
          // also above the game's packs: crafting recipes legacy mods removed from CraftingManager's list leave the game
          GeneratedPack.addContributor((type, out) -> {
-@@ -370,10 +353,6 @@ public final class LegacyConnector {
-         dev.modding.legacyconnector.core.pack.LegacyRecipeSync.watch(dev.modding.legacyconnector.v1_7_10.bridge.VanillaSmeltingRemovals::changedSinceGenerate);
-         dev.modding.legacyconnector.core.pack.LegacyRecipeSync.watch(dev.modding.legacyconnector.v1_7_10.bridge.RecipeBridge::changedSinceGenerate);
-         dev.modding.legacyconnector.core.pack.LegacyRecipeSync.watch(dev.modding.legacyconnector.v1_12_2.bridge.RecipeBridge1122::changedSinceGenerate);
--        GeneratedPack.addRecipeContributor((type, out) -> {
--            if (type == net.minecraft.server.packs.PackType.SERVER_DATA) dev.modding.legacyconnector.vb1_7_3.RecipesB173.generate(out);
--        });
--        // last of the recipe contributors (opt-in, oreDictionary.sameThings): the same thing from different mods shares a tag, and the legacy recipes above take any of it
-         dev.modding.legacyconnector.v1_7_10.bridge.SameThings1710.register();
-         dev.modding.legacyconnector.v1_12_2.bridge.SameThings1122.register();
-         GeneratedPack.addRecipeContributor(dev.modding.legacyconnector.core.recipe.SameThings::contribute);
-@@ -387,6 +366,7 @@ public final class LegacyConnector {
-             dev.modding.legacyconnector.v1_20_1.migrate.MiddleCompat.invalidateAll();
+@@ -365,6 +387,7 @@ public final class LegacyConnector {
+             
          });
          dev.modding.legacyconnector.core.LevelReleases.register(game);
 +        dev.modding.legacyconnector.core.registry.RenamedIds.register(game);
          dev.modding.legacyconnector.core.WorldStateReset.register(game);
          dev.modding.legacyconnector.core.DimensionWeather.register(game);
          dev.modding.legacyconnector.core.pack.LegacyRecipeSync.register(game);
-@@ -397,16 +377,9 @@ public final class LegacyConnector {
-         dev.modding.legacyconnector.v1_7_10.compat.chromaticraft.ChromaDimensionBarriers.register(game);
-         dev.modding.legacyconnector.v1_12_2.entity.Entities1122.register(game);
-         dev.modding.legacyconnector.v1_12_2.bridge.FluidBridge1122.register(game);
--        dev.modding.legacyconnector.vb1_7_3.SelfTestB173.register(game);
--        dev.modding.legacyconnector.vb1_7_3.MobsB173.registerEvents(modBus,game);
--        dev.modding.legacyconnector.vb1_7_3.AnimalsB173.registerEvents(modBus);
--        dev.modding.legacyconnector.vb1_7_3.SpawnSchedulerB173.register(game);
--        dev.modding.legacyconnector.vb1_7_3.BlockHeightmapsB173.register(game);
--        // issue 113: nothing of the previous world's component encodings (failed ones included) is carried into the next world of the same session
-+
+@@ -382,9 +405,7 @@ public final class LegacyConnector {
+         
+         // issue 113: nothing of the previous world's component encodings (failed ones included) is carried into the next world of the same session
          game.addListener((net.minecraftforge.event.server.ServerAboutToStartEvent e) -> dev.modding.legacyconnector.core.StackHolders.clearEncoderCache());
 -        // legacy commands and 1.12.2 permission nodes as NeoForge permission nodes (core/permission)
          dev.modding.legacyconnector.core.permission.NativePermissions.listen();
@@ -316,7 +216,7 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
          game.addListener((net.minecraftforge.event.server.ServerAboutToStartEvent e) -> dev.modding.legacyconnector.core.NameMappings.addAliases(
                  dev.modding.legacyconnector.core.NameMappings.Kind.BIOME, e.getServer().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)));
          // subtypes renamed since an earlier start keep their former ids as aliases (core/LearnedNames), before any level reads a stack
-@@ -420,7 +393,6 @@ public final class LegacyConnector {
+@@ -398,7 +419,6 @@ public final class LegacyConnector {
                  LOGGER.debug("legacy dimension names not decided", t);
              }
              try {
@@ -324,7 +224,7 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
                  dev.modding.legacyconnector.v1_7_10.bridge.ItemBridge.learnSubtypeNames();
              } catch (Throwable t) {
                  LOGGER.debug("subtype names not learned", t);
-@@ -431,7 +403,6 @@ public final class LegacyConnector {
+@@ -409,7 +429,6 @@ public final class LegacyConnector {
          game.addListener((net.minecraftforge.event.server.ServerStoppedEvent e) -> dev.modding.legacyconnector.core.StackHolders.clearEncoderCache());
          game.addListener((net.minecraftforge.event.server.ServerStoppedEvent e) -> {
              if (!e.getServer().isDedicatedServer()) return;
@@ -332,7 +232,7 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
              Thread exit = new Thread(() -> {
                  try {
                      Thread.sleep(10_000);
-@@ -448,47 +419,25 @@ public final class LegacyConnector {
+@@ -426,47 +445,25 @@ public final class LegacyConnector {
              exit.setDaemon(true);
              exit.start();
          });
@@ -384,7 +284,7 @@ diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/lega
                  e.getServer().halt(false);
                  LOGGER.info("Stop requested in {} ms", (System.nanoTime() - start) / 1_000_000);
              });
-@@ -497,21 +446,4 @@ public final class LegacyConnector {
+@@ -475,21 +472,4 @@ public final class LegacyConnector {
          game.addListener(FuelBridge::onBurnTime);
          if (FMLEnvironment.dist.isClient()) EventBridge1710.registerClient(game);
      }

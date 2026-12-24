@@ -1,24 +1,6 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/network/play/server/S38PacketPlayerListItem.java b/legacyconnector/v1_7_10/net/minecraft/network/play/server/S38PacketPlayerListItem.java
 --- a/legacyconnector/v1_7_10/net/minecraft/network/play/server/S38PacketPlayerListItem.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/network/play/server/S38PacketPlayerListItem.java
-@@ -6,7 +6,7 @@ import java.util.List;
- import java.util.UUID;
- import legacyconnector.v1_7_10.net.minecraft.network.Packet;
- import legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer;
--import net.minecraft.network.RegistryFriendlyByteBuf;
-+import net.minecraft.network.FriendlyByteBuf;
- import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
- import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
- 
-@@ -63,7 +63,7 @@ public class S38PacketPlayerListItem extends Packet {
-             return;
-         }
-         // the entry constructor of the modern packet is private: write its wire form and decode it
--        var buf = new RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), player.level().registryAccess());
-+        var buf = new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
-         buf.writeEnumSet(EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER, ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LISTED,
-                 ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LATENCY), ClientboundPlayerInfoUpdatePacket.Action.class);
-         buf.writeVarInt(1);
 @@ -72,6 +72,6 @@ public class S38PacketPlayerListItem extends Packet {
          buf.writeVarInt(0);
          buf.writeBoolean(true);

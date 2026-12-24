@@ -33,7 +33,7 @@ diff --git a/dev/modding/legacyconnector/core/event/GuardedReloadListeners.java 
      public static ICondition.IContext reloadContext() {
          return reloadContext;
      }
-@@ -85,20 +79,12 @@ public final class GuardedReloadListeners {
+@@ -85,10 +79,6 @@ public final class GuardedReloadListeners {
          return found == null || found.isEmpty() ? null : found;
      }
  
@@ -42,21 +42,17 @@ diff --git a/dev/modding/legacyconnector/core/event/GuardedReloadListeners.java 
 -     * first; null when none is. Attribution alone does not establish whether a selected resource pack caused the failure.
 -     */
      public static String blame(Throwable t) {
--        return blame(t, module -> {
--            String owner = ownerOfModule(module);
--            return owner != null ? owner : dev.modding.legacyconnector.v1_20_1.migrate.ModOwners1201.moduleOwner(module);
--        });
-+        return blame(t, GuardedReloadListeners::ownerOfModule);
+         return blame(t, module -> {
+             String owner = ownerOfModule(module);
+@@ -96,7 +86,6 @@ public final class GuardedReloadListeners {
+         });
      }
  
 -    /** {@link #blame(Throwable)} with the module owner lookup given (tests). */
      static String blame(Throwable t, java.util.function.Function<String, String> ownerOfModule) {
--        return blame(t, ownerOfModule, dev.modding.legacyconnector.v1_20_1.migrate.ModOwners1201::ofMixinMethod);
-+        return blame(t, ownerOfModule, m -> null);
+         return blame(t, ownerOfModule, ((lcA1) -> null));
      }
- 
-     static String blame(Throwable t, java.util.function.Function<String, String> ownerOfModule,
-@@ -147,8 +133,7 @@ public final class GuardedReloadListeners {
+@@ -147,8 +136,7 @@ public final class GuardedReloadListeners {
          return null;
      }
  
@@ -66,7 +62,7 @@ diff --git a/dev/modding/legacyconnector/core/event/GuardedReloadListeners.java 
          private final PreparableReloadListener wrapped;
          private final String owner;
  
-@@ -157,16 +142,9 @@ public final class GuardedReloadListeners {
+@@ -157,16 +145,9 @@ public final class GuardedReloadListeners {
              this.owner = owner;
          }
  
@@ -83,7 +79,7 @@ diff --git a/dev/modding/legacyconnector/core/event/GuardedReloadListeners.java 
              java.util.concurrent.atomic.AtomicReference<CompletableFuture<?>> waited = new java.util.concurrent.atomic.AtomicReference<>();
              PreparationBarrier counting = new PreparationBarrier() {
                  @Override
-@@ -197,7 +175,6 @@ public final class GuardedReloadListeners {
+@@ -197,7 +178,6 @@ public final class GuardedReloadListeners {
              return wrapped.getName();
          }
  

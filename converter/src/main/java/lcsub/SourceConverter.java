@@ -20,6 +20,8 @@ import java.util.stream.Stream;
  *
  * <p>{@code exclude.txt}: one regex per line, matched against the converted relative path; {@code path-regex :: content-regex} also asks for
  * a match in the converted text, {@code ! path-regex} keeps a file whatever the other lines say.
+ * {@code absent.txt}: one regex per line, matched against the converted name of an excluded class: what the other sources do with such a class is
+ * taken out ({@link TypedRewriter}); the uses of any other excluded class stay and do not compile.
  * {@code replace*.txt}: {@code regex => replacement} per line, applied in file-name and line order; a line {@code @path regex}
  * limits the lines below it to matching files, {@code @path} alone lifts the limit.
  */
@@ -74,7 +76,12 @@ public final class SourceConverter {
         Set<String> replaced = new HashSet<>();
         for (String rel : targets.values()) if (Files.exists(overrides.resolve(rel))) replaced.add(rel);
         TypedRules typed = TypedRules.read(rulesDir);
-        TypedRewriter rewriter = new TypedRewriter(typed);
+        List<Pattern> absent = new ArrayList<>();
+        for (String line : lines(rulesDir.resolve("absent.txt"))) absent.add(Pattern.compile(line));
+        Set<String> left = new HashSet<>();
+        for (String rel : excluded) left.add(rel.substring(0, rel.length() - 5).replace('/', '.'));
+        TypedRewriter rewriter = new TypedRewriter(typed, name -> apply(rules, "", name, false), left::contains,
+                name -> absent.stream().anyMatch(p -> p.matcher(name).find()));
         Map<Path, String> rewritten = rewriter.rewrite(targets.entrySet().stream().filter(e -> !replaced.contains(e.getValue()))
                 .map(Map.Entry::getKey).sorted().toList(), source, classpath, report.resolve("upstream-errors.txt"));
 
@@ -93,8 +100,11 @@ public final class SourceConverter {
         Files.write(report.resolve("targets.txt"), targets.keySet().stream().map(p -> source.relativize(p).toString().replace('\\', '/')).sorted().toList());
         Files.write(report.resolve("applied-rules.txt"), rewriter.applied.entrySet().stream().map(e -> e.getValue() + "\t" + e.getKey()).toList());
         Files.write(report.resolve("unused-rules.txt"), typed.unused);
+        Files.write(report.resolve("absent.txt"), rewriter.absentUses);
+        Files.write(report.resolve("missing.txt"), rewriter.missing.entrySet().stream().map(e -> e.getValue().size() + "\t" + e.getKey() + "\t" + String.join(" ", e.getValue()))
+                .sorted((a, b) -> Integer.parseInt(b.substring(0, b.indexOf('\t'))) - Integer.parseInt(a.substring(0, a.indexOf('\t')))).toList());
         System.out.println("converted " + targets.size() + " files (" + rewritten.size() + " by typed rules, " + replaced.size() + " overridden), excluded "
-                + excluded.size() + ", unresolved upstream references " + rewriter.errors + ", unused rules " + typed.unused.size());
+                + excluded.size() + ", uses of absent layers " + rewriter.absentUses.size() + ", unresolved upstream references " + rewriter.errors + ", unused rules " + typed.unused.size());
     }
 
     private static String read(Path file) {

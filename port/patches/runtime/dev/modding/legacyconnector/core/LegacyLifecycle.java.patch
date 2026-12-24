@@ -29,7 +29,7 @@ diff --git a/dev/modding/legacyconnector/core/LegacyLifecycle.java b/dev/modding
              registrationOpen = false;
              dev.modding.legacyconnector.core.SafeLog.repairAfter("legacy mod loading");
              int orphans = dev.modding.legacyconnector.core.registry.LegacyRegistrar.discardOrphans();
-@@ -122,16 +130,44 @@ public final class LegacyLifecycle {
+@@ -122,6 +130,41 @@ public final class LegacyLifecycle {
          }
      }
  
@@ -71,17 +71,7 @@ diff --git a/dev/modding/legacyconnector/core/LegacyLifecycle.java b/dev/modding
      private static void runLoading() {
          List<LegacyModRecord> mods = LegacyMods.ordered();
          if (mods.isEmpty()) {
--            // Forge 1.20.1 mods are ordinary NeoForge mods after the in-place remap: nothing to construct, but the addon API still
--            // reports them and runs its phases (their content is registered by now)
--            if (!dev.modding.legacyconnector.v1_20_1.Forge1201Runtime.modIds().isEmpty()) {
--                dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.DISCOVERED);
--                dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.INTER_MOD);
--                dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.REGISTERED);
--            }
-             return;
-         }
-         LOG.info("Loading {} legacy mod(s): {}", mods.size(), mods);
-@@ -168,10 +204,7 @@ public final class LegacyLifecycle {
+@@ -168,10 +211,7 @@ public final class LegacyLifecycle {
      private static final java.util.Map<net.minecraftforge.fml.loading.progress.ProgressMeter, String> RENAMED = new java.util.IdentityHashMap<>();
  
      private static void renameRegistryBars() {
@@ -93,18 +83,15 @@ diff --git a/dev/modding/legacyconnector/core/LegacyLifecycle.java b/dev/modding
          for (var meter : net.minecraftforge.fml.loading.progress.StartupNotificationManager.getCurrentProgress()) {
              String text = meter.label() == null ? null : meter.label().getText();
              if (text == null || !text.contains(name)) continue;
-@@ -277,8 +310,9 @@ public final class LegacyLifecycle {
+@@ -277,6 +317,7 @@ public final class LegacyLifecycle {
          if (!LOAD_COMPLETE_STARTED.compareAndSet(false, true)) return;
          List<LegacyModRecord> now = new ArrayList<>(LegacyMods.ordered());
          now.removeAll(DEFERRED);
 +        for (LegacyPlatform p : LegacyMods.platforms()) p.coreModPhase("loadComplete");
          phase(now, "loadComplete", m -> LegacyMods.platform(m.version).loadComplete(m));
--        if (!LegacyMods.isEmpty() || !dev.modding.legacyconnector.v1_20_1.Forge1201Runtime.modIds().isEmpty()) dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.LOAD_COMPLETE);
-+        if (!LegacyMods.isEmpty()) dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.LOAD_COMPLETE);
+         if (!LegacyMods.isEmpty() || !java.util.Set.of().isEmpty()) dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.LOAD_COMPLETE);
      }
- 
-     /** Hosted mods whose postInit and loadComplete wait for the native mods' common setup (see the class comment). */
-@@ -344,7 +378,7 @@ public final class LegacyLifecycle {
+@@ -344,7 +385,7 @@ public final class LegacyLifecycle {
              int shown = 0;
              for (StackTraceElement e : t.getStackTrace()) {
                  String c = e.getClassName();
@@ -113,7 +100,7 @@ diff --git a/dev/modding/legacyconnector/core/LegacyLifecycle.java b/dev/modding
                          || c.startsWith("org.spongepowered.")) continue; // class loading frames
                  sb.append(shown == 0 ? " at " : " < ").append(c).append('.').append(e.getMethodName());
                  if (++shown == 4) break;
-@@ -425,17 +459,15 @@ public final class LegacyLifecycle {
+@@ -425,17 +466,15 @@ public final class LegacyLifecycle {
      private static void phase(List<LegacyModRecord> mods, String name, Phase phase) {
          long phaseStart = System.nanoTime();
          StringBuilder perMod = new StringBuilder();
@@ -135,11 +122,7 @@ diff --git a/dev/modding/legacyconnector/core/LegacyLifecycle.java b/dev/modding
              dev.modding.legacyconnector.core.SafeLog.repairAfter("the code before " + mod.legacyId + "'s " + name);
              try {
                  if (mod.mainClass != null) thread.setContextClassLoader(mod.mainClass.getClassLoader());
-@@ -469,11 +501,9 @@ public final class LegacyLifecycle {
-                 // tile updates); only its remaining phases are skipped. One that stopped earlier is half constructed and is switched off.
-                 if (!LATE_PHASES.contains(name)) dev.modding.legacyconnector.core.event.ReflectiveEventBus.unregisterOwnerToken(mod.platformData);
-                 dev.modding.legacyconnector.api.internal.AddonHost.modFailed(mod, name);
--                if ("b1.7.3".equals(mod.version)) dev.modding.legacyconnector.vb1_7_3.dimension.DimensionRegistrationsB173.removeOwner(mod);
+@@ -473,7 +512,6 @@ public final class LegacyLifecycle {
              } finally {
                  RUNNING = null;
                  dev.modding.legacyconnector.core.SafeLog.repairAfter(mod.legacyId + " (" + name + ")");

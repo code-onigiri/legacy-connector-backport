@@ -11,7 +11,10 @@ public final class HostEvents {
     private HostEvents() {
     }
 
+    /** Called at the end of the mod's constructor, when its own listeners are there. */
     public static void registerMod(IEventBus modBus) {
+        modBus.post(new dev.modding.legacyconnector.host.network.RegisterPayloadHandlersEvent());
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.registries.IdMappingEvent e) -> dev.modding.legacyconnector.host.Aliases.restore());
         modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> modBus.post(new ModifyDefaultComponentsEvent())));
     }
 

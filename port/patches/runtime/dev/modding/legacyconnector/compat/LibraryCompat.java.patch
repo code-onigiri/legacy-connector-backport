@@ -6,11 +6,11 @@ diff --git a/dev/modding/legacyconnector/compat/LibraryCompat.java b/dev/modding
  
  import net.minecraftforge.eventbus.api.IEventBus;
 -import net.minecraftforge.fml.loading.FMLEnvironment;
--import dev.modding.legacyconnector.compat.forestry.ApiaristArmor;
--import dev.modding.legacyconnector.compat.forestry.Backpacks;
--import dev.modding.legacyconnector.compat.forestry.ForestryBridge;
+-
+-
+-
 -import dev.modding.legacyconnector.compat.forestry.ForestryRecipes;
--import dev.modding.legacyconnector.compat.forestry.genetics.SpeciesData;
+-
 -import dev.modding.legacyconnector.core.pack.GeneratedPack;
  
  /**
@@ -47,13 +47,13 @@ diff --git a/dev/modding/legacyconnector/compat/LibraryCompat.java b/dev/modding
 -
 -    private static final class Forestry {
 -        static void init(IEventBus modBus) {
--            GeneratedPack.addContributor(SpeciesData.DATA);
+-            
 -            GeneratedPack.addContributor(ForestryRecipes.FUEL_DATA);
--            GeneratedPack.addContributor(Backpacks.ASSETS);
--            GeneratedPack.addRecipeContributor(SpeciesData.MUTATIONS);
+-            
+-            
 -            GeneratedPack.addRecipeContributor(ForestryRecipes.RECIPE_DATA);
 -            modBus.addListener(net.minecraftforge.capabilities.RegisterCapabilitiesEvent.class, e -> {
--                if (ForestryBridge.active()) ApiaristArmor.registerCapabilities(e);
+-                if (false) {}
 -            });
 -            if (FMLEnvironment.dist.isClient()) Client.init(modBus);
 -        }
@@ -61,7 +61,7 @@ diff --git a/dev/modding/legacyconnector/compat/LibraryCompat.java b/dev/modding
 -
 -    private static final class Client {
 -        static void init(IEventBus modBus) {
--            modBus.addListener(net.minecraftforge.client.event.RegisterColorHandlersEvent.Item.class, Backpacks::registerItemColors);
+-            
 -        }
 +        // Optional Forge 1.20.1 integrations (JEI, EMI, Curios, Jade, Patchouli, CraftTweaker, KubeJS, TerraBlender)
 +        // register via their own plugin entrypoints or compat hooks when installed.

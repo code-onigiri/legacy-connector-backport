@@ -1,0 +1,10 @@
+package dev.modding.legacyconnector.host.network;
+
+import net.minecraft.resources.ResourceLocation;
+
+public interface CustomPacketPayload {
+    record Type<T extends CustomPacketPayload>(ResourceLocation id) {
+    }
+
+    Type<? extends CustomPacketPayload> type();
+}

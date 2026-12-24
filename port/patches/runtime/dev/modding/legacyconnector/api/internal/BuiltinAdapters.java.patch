@@ -24,8 +24,8 @@ diff --git a/dev/modding/legacyconnector/api/internal/BuiltinAdapters.java b/dev
 -
 -    /** A Beta {@code IInventory} tile as an item handler (Beta has no sided inventories: the side is ignored). */
      public static IItemHandler inventoryB173(Object tile, Direction side, BlockEntity host) {
--        if (!(tile instanceof legacyconnector.vb1_7_3.net.minecraft.inventory.Inventory inv)) return null;
--        return new InvWrapper(dev.modding.legacyconnector.vb1_7_3.LegacyInventoryB173.of(inv));
+-        if (!(false)) return null;
+-        return new InvWrapper((Object) null);
 +        return null;
      }
  

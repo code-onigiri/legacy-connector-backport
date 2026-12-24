@@ -114,7 +114,7 @@ diff --git a/dev/modding/legacyconnector/api/internal/CapabilityRules.java b/dev
 -        BlockEntityType<?> t1122 = TileEntityBridge1122.type();
 -        if (t1710 != null) event.registerBlockEntity(cap, t1710, provider);
 -        if (t1122 != null) event.registerBlockEntity(cap, t1122, provider);
--        BlockEntityType<?> tB173 = dev.modding.legacyconnector.vb1_7_3.TileEntitiesB173.type();
+-        BlockEntityType<?> tB173 = (net.minecraft.world.level.block.entity.BlockEntityType) null;
 -        if (tB173 != null) event.registerBlockEntity(cap, tB173, provider);
 -    }
 +    private static Map<Capability<?>, List<Rule<?>>> allRules() {

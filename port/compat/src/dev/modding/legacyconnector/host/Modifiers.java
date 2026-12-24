@@ -20,6 +20,7 @@ public final class Modifiers {
     /** The two modifiers of weapons and tools, which the game itself looks for. */
     public static final ResourceLocation ATTACK_DAMAGE = new ResourceLocation("base_attack_damage"), ATTACK_SPEED = new ResourceLocation("base_attack_speed");
     private static final UUID ATTACK_DAMAGE_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF"), ATTACK_SPEED_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
+    private static final String OF_UUID = "modifier/";
     private static final String[] OPERATIONS = {"add_value", "add_multiplied_base", "add_multiplied_total"};
     public static final Codec<AttributeModifier.Operation> OPERATION_CODEC = Codec.STRING.comapFlatMap(name -> {
         for (int i = 0; i < OPERATIONS.length; i++) if (OPERATIONS[i].equals(name)) return DataResult.success(AttributeModifier.Operation.fromValue(i));
@@ -41,6 +42,13 @@ public final class Modifiers {
     private static UUID uuid(ResourceLocation id) {
         if (id.equals(ATTACK_DAMAGE)) return ATTACK_DAMAGE_UUID;
         if (id.equals(ATTACK_SPEED)) return ATTACK_SPEED_UUID;
+        if (id.getNamespace().equals("legacyconnector") && id.getPath().startsWith(OF_UUID)) {
+            try {
+                return UUID.fromString(id.getPath().substring(OF_UUID.length()));
+            } catch (IllegalArgumentException notOneOfOurs) {
+                // a name like any other
+            }
+        }
         return UUID.nameUUIDFromBytes(id.toString().getBytes(StandardCharsets.UTF_8));
     }
 
@@ -54,6 +62,13 @@ public final class Modifiers {
         if (modifier.getId().equals(ATTACK_SPEED_UUID)) return ATTACK_SPEED;
         ResourceLocation id = ResourceLocation.tryParse(modifier.getName());
         return id != null && uuid(id).equals(modifier.getId()) ? id : new ResourceLocation("minecraft", modifier.getId().toString());
+    }
+
+    /** The id for the UUID of an old modifier: the modifier made with it has that very UUID again. */
+    public static ResourceLocation id(UUID uuid) {
+        if (uuid.equals(ATTACK_DAMAGE_UUID)) return ATTACK_DAMAGE;
+        if (uuid.equals(ATTACK_SPEED_UUID)) return ATTACK_SPEED;
+        return new ResourceLocation("legacyconnector", OF_UUID + uuid);
     }
 
     public static AttributeModifier get(AttributeInstance attribute, ResourceLocation id) {

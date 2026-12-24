@@ -19,14 +19,3 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayerMP.
      }
  
      public static void mcc$set$language(EntityPlayerMP p, String v) {
-@@ -384,9 +384,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
-     public void loadResourcePack(String url, String hash) {
-         var sp = mcc$serverPlayer();
-         if (sp == null || sp.connection == null || url == null) return;
--        sp.connection.send(new net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket(
--                java.util.UUID.nameUUIDFromBytes(url.getBytes(java.nio.charset.StandardCharsets.UTF_8)), url, hash == null ? "" : hash, false,
--                java.util.Optional.empty()));
-+        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundResourcePackPacket(url, hash == null ? "" : hash, false, null));
-     }
- 
-     /** Sends the open container's changes to the client (the per-tick sync of 1.12's player). */

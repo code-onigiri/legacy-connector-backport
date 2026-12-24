@@ -20,6 +20,7 @@ import java.util.stream.Stream;
  * <pre>
  * class  a.b.C => x.y.D                     every use of the type, nested types follow their outer type
  * class  a.b.* => x.y.*                     the same for all other types of a package
+ * super  a.b.C => x.y.D                     the type behind extends or implements, or of an anonymous class; other uses keep it
  * field  a.b.C#NAME => expression           $this is the qualifier (the type name for a static member);
  *                                           C#* is the rule of all other fields of C, with $name for the name
  * method a.b.C#name(T1,T2) => expression    $this, $1, $2 ... and $* for all arguments; (..) matches any parameters
@@ -37,13 +38,14 @@ final class TypedRules {
     }
 
     final Map<String, String> classes = new HashMap<>();
+    final Map<String, String> superclasses = new HashMap<>();
     final Map<String, String> members = new HashMap<>();
     final Map<String, Override> overrides = new HashMap<>();
     /** Names of methods with a rule, to skip the search through supertypes for all others. */
     final Set<String> methodNames = new LinkedHashSet<>();
     final Set<String> unused = new LinkedHashSet<>();
 
-    private static final Pattern LINE = Pattern.compile("(class|field|method|new|override|compare)\\s+(.+?)\\s+=>\\s+(.+)");
+    private static final Pattern LINE = Pattern.compile("(class|super|field|method|new|override|compare)\\s+(.+?)\\s+=>\\s+(.+)");
     private static final Pattern OVERRIDE = Pattern.compile("(?:(.+?)\\s+)?(\\w+)\\((.*?)\\)\\s*(?:\\{(.*)})?");
 
     static TypedRules read(Path dir) throws IOException {
@@ -62,6 +64,7 @@ final class TypedRules {
                 String key = m.group(2).replace(" ", ""), value = m.group(3).strip();
                 Object old = switch (m.group(1)) {
                     case "class" -> r.classes.put(key, value);
+                    case "super" -> r.superclasses.put(key, value);
                     case "override" -> {
                         r.methodNames.add(key.substring(key.indexOf('#') + 1, key.indexOf('(')));
                         yield r.overrides.put(key, override(f + ":" + n, value));
