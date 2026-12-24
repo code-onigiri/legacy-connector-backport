@@ -35,3 +35,8 @@ method net.minecraft.client.gui.screens.ConnectScreen#startConnecting(Screen,Min
 method net.minecraft.world.food.FoodProperties#nutrition() => $this.getNutrition()
 method net.minecraft.world.food.FoodProperties#saturation() => dev.modding.legacyconnector.host.Items.saturation($this)
 method net.minecraft.world.food.FoodProperties#canAlwaysEat() => $this.canAlwaysEat()
+# 寸法が持つ目の高さ
+method net.minecraft.world.entity.EntityDimensions#eyeHeight() => dev.modding.legacyconnector.host.Dimensions.eyeHeight($this)
+method net.minecraft.world.entity.EntityDimensions#withEyeHeight(float) => dev.modding.legacyconnector.host.Dimensions.withEyeHeight($this, $1)
+method net.neoforged.neoforge.event.entity.EntityEvent.Size#getNewSize() => dev.modding.legacyconnector.host.Dimensions.newSize($this)
+method net.neoforged.neoforge.event.entity.EntityEvent.Size#setNewSize(EntityDimensions) => dev.modding.legacyconnector.host.Dimensions.setNewSize($this, $1)

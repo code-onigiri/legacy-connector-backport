@@ -4,8 +4,8 @@ diff --git a/dev/modding/legacyconnector/mixin/AdvancementAnnouncementAchievemen
 @@ -1,20 +1,30 @@
  package dev.modding.legacyconnector.mixin;
  
--import net.minecraft.advancements.AdvancementHolder;
--import net.minecraft.advancements.AdvancementType;
+-
+-
 -import net.minecraft.network.chat.MutableComponent;
 +import com.llamalad7.mixinextras.sugar.Local;
 +import net.minecraft.advancements.Advancement;
@@ -21,12 +21,12 @@ diff --git a/dev/modding/legacyconnector/mixin/AdvancementAnnouncementAchievemen
 +import org.spongepowered.asm.mixin.injection.ModifyArg;
  
  /** The chat line of an advancement made from a legacy achievement is 1.7.10's "%s has just earned the achievement %s". */
--@Mixin(AdvancementType.class)
+-@Mixin(net.minecraft.advancements.FrameType.class)
 +@Mixin(PlayerAdvancements.class)
  public abstract class AdvancementAnnouncementAchievementMixin {
 -    @Inject(method = "createAnnouncement", at = @At("HEAD"), cancellable = true)
--    private void legacyconnector$achievementAnnouncement(AdvancementHolder holder, ServerPlayer player, CallbackInfoReturnable<MutableComponent> cir) {
--        if (Achievements1710.isAchievement(holder.id())) cir.setReturnValue(Achievements1710.announcement(holder, player));
+-    private void legacyconnector$achievementAnnouncement(net.minecraft.advancements.Advancement holder, ServerPlayer player, CallbackInfoReturnable<MutableComponent> cir) {
+-        if (Achievements1710.isAchievement(holder.getId())) cir.setReturnValue(Achievements1710.announcement(holder, player));
 +    @Shadow
 +    private ServerPlayer player;
 +

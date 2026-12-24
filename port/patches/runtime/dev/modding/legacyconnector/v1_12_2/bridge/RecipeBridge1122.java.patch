@@ -1,7 +1,15 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java
-@@ -21,9 +21,7 @@ import legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapedRecipes;
+@@ -1,5 +1,7 @@
+ package dev.modding.legacyconnector.v1_12_2.bridge;
+ 
++import net.minecraft.core.RegistryAccess;
++import net.minecraft.resources.RegistryOps;
+ import dev.modding.legacyconnector.v1_12_2.adapter.LegacyRecipes1122;
+ import com.google.gson.Gson;
+ import com.google.gson.JsonArray;
+@@ -21,9 +23,7 @@ import legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapedRecipes;
  import legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapelessRecipes;
  import legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary;
  import legacyconnector.v1_12_2.net.minecraftforge.oredict.OreIngredient;
@@ -11,7 +19,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java b/
  import dev.modding.legacyconnector.core.Ids;
  import dev.modding.legacyconnector.v1_7_10.bridge.OreDictBridge;
  import org.slf4j.Logger;
-@@ -96,7 +94,7 @@ public final class RecipeBridge1122 {
+@@ -96,7 +96,7 @@ public final class RecipeBridge1122 {
                  String ns = Ids.modernModId(name.getNamespace());
                  String path = Ids.normalizePath(name.getPath()).replace('/', '_') + "_code";
                  byte[] bytes = GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
@@ -20,7 +28,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java b/
              } catch (RuntimeException e) {
                  // A recipe whose result item does not exist: the mod's blocks and items did not register (a required library is missing, the load
                  // report says which): one summary line instead of one per recipe.
-@@ -133,8 +131,8 @@ public final class RecipeBridge1122 {
+@@ -133,8 +133,8 @@ public final class RecipeBridge1122 {
                  String base = "smelting_1122/" + outId.getNamespace() + "/" + outId.getPath();
                  String path = base;
                  for (int k = 2; !used.add(path); k++) path = base + "_" + k;
@@ -31,7 +39,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java b/
              } catch (RuntimeException e) {
                  dev.modding.legacyconnector.core.degraded.Ledgers.swallowed("1.12.2 furnace recipe conversion", null, e);
                  LOG.warn("Could not translate a legacy furnace recipe: {}", e.toString());
-@@ -164,7 +162,7 @@ public final class RecipeBridge1122 {
+@@ -164,7 +164,7 @@ public final class RecipeBridge1122 {
          var id = smeltingIds.get(input);
          if (id == null) return false;
          var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
@@ -40,21 +48,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java b/
      }
  
      private static void dropped(IRecipe r, String why) {
-@@ -232,8 +230,11 @@ public final class RecipeBridge1122 {
-         net.minecraft.world.item.ItemStack modern = Stacks1122.toModern(output).copy();
-         if (modern.isEmpty()) throw new IllegalArgumentException("empty result");
-         if (modern.getCount() > modern.getMaxStackSize()) modern.setCount(modern.getMaxStackSize());
--        var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
--        return dev.modding.legacyconnector.host.Codecs.getOrThrow(net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops, modern), IllegalStateException::new);
-+        JsonObject json = new JsonObject();
-+        json.addProperty("item", BuiltInRegistries.ITEM.getKey(modern.getItem()).toString());
-+        if (modern.getCount() != 1) json.addProperty("count", modern.getCount());
-+        if (modern.hasTag()) json.add("nbt", net.minecraft.nbt.NbtOps.INSTANCE.convertTo(JsonOps.INSTANCE, modern.getTag()));
-+        return json;
-     }
- 
-     /** Ingredient JSON, or null for an empty or inexpressible ingredient. */
-@@ -244,13 +245,11 @@ public final class RecipeBridge1122 {
+@@ -244,7 +244,7 @@ public final class RecipeBridge1122 {
          JsonElement shown = shownWithNbt(ing);
          if (shown != null) return shown;
          if (ing instanceof legacyconnector.v1_12_2.net.minecraftforge.common.crafting.IngredientNBT nbt && nbt.mcc$stack() != null) {
@@ -63,14 +57,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java b/
              var modern = Stacks1122.toModern(nbt.mcc$stack());
              if (!modern.isEmpty() && !dev.modding.legacyconnector.host.component.Components.changes(modern).isEmpty()) {
                  try {
--                    var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
--                    return dev.modding.legacyconnector.host.Codecs.getOrThrow(net.minecraft.world.item.crafting.Ingredient.CODEC.encodeStart(ops,
--                            dev.modding.legacyconnector.host.component.ComponentIngredient.of(false, modern)), IllegalStateException::new);
-+                    return net.minecraftforge.common.crafting.StrictNBTIngredient.of(modern).toJson();
-                 } catch (RuntimeException e) {
-                     // fall through to the plain item
-                 }
-@@ -271,7 +270,7 @@ public final class RecipeBridge1122 {
+@@ -271,7 +271,7 @@ public final class RecipeBridge1122 {
          ids.remove("minecraft:air");
          // a mod ore's deepslate variant is that ore: recipes take it and it is in the ore's tags
          for (String id : new java.util.ArrayList<>(ids)) {
@@ -79,13 +66,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java b/
              if (twin != null) ids.add(BuiltInRegistries.ITEM.getKey(twin).toString());
          }
          if (ids.isEmpty()) return null;
-@@ -304,8 +303,7 @@ public final class RecipeBridge1122 {
-         }
-         if (!tagged) return null;
-         try {
--            var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
--            return dev.modding.legacyconnector.host.Codecs.getOrThrow(net.minecraft.world.item.crafting.Ingredient.CODEC.encodeStart(ops, LegacyRecipes1122.ShownStacks.of(stacks)), IllegalStateException::new);
-+            return LegacyRecipes1122.ShownStacks.of(stacks).toJson();
-         } catch (RuntimeException e) {
-             return null; // the plain item
-         }

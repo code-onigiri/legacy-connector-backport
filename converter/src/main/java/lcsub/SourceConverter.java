@@ -101,6 +101,7 @@ public final class SourceConverter {
         Files.write(report.resolve("applied-rules.txt"), rewriter.applied.entrySet().stream().map(e -> e.getValue() + "\t" + e.getKey()).toList());
         Files.write(report.resolve("unused-rules.txt"), typed.unused);
         Files.write(report.resolve("absent.txt"), rewriter.absentUses);
+        Files.write(report.resolve("chains.txt"), rewriter.openChains);
         Files.write(report.resolve("missing.txt"), rewriter.missing.entrySet().stream().map(e -> e.getValue().size() + "\t" + e.getKey() + "\t" + String.join(" ", e.getValue()))
                 .sorted((a, b) -> Integer.parseInt(b.substring(0, b.indexOf('\t'))) - Integer.parseInt(a.substring(0, a.indexOf('\t')))).toList());
         System.out.println("converted " + targets.size() + " files (" + rewritten.size() + " by typed rules, " + replaced.size() + " overridden), excluded "

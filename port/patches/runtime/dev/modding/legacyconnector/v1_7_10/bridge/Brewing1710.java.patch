@@ -135,7 +135,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/Brewing1710.java b/dev/m
          listening = true;
          GeneratedTranslations.put("en_us", "legacyconnector.potion_of", "Potion of %s");
          GeneratedTranslations.put("en_us", "legacyconnector.splash_potion_of", "Splash Potion of %s");
--        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(RegisterBrewingRecipesEvent.class, e -> e.getBuilder().addRecipe(new LegacyBrewing()));
+-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, RegisterBrewingRecipesEvent.class, e -> e.getBuilder().addRecipe(new LegacyBrewing()));
 +        BrewingRecipeRegistry.addRecipe(new LegacyBrewing());
      }
  

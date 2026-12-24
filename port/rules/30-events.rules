@@ -20,3 +20,4 @@ method net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickB
 method net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock#getUseBlock() => dev.modding.legacyconnector.host.TriState.of($this.getUseBlock())
 method net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock#getUseItem() => dev.modding.legacyconnector.host.TriState.of($this.getUseItem())
 method net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent#getItemAbility() => $this.getToolAction()
+method net.neoforged.bus.api.IEventBus#addListener(Class,Consumer) => $this.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, $1, $2)

@@ -20,3 +20,35 @@ override net.minecraft.world.item.crafting.Recipe#assemble(RecipeInput,Provider)
 override net.minecraft.world.item.crafting.Recipe#getResultItem(Provider) => getResultItem(net.minecraft.core.RegistryAccess lcAccess) { $1 = lcAccess }
 method net.minecraft.world.item.crafting.Recipe#assemble(RecipeInput,Provider) => $this.assemble($1, dev.modding.legacyconnector.host.Registries.access($2))
 method net.minecraft.world.item.crafting.Recipe#getResultItem(Provider) => $this.getResultItem(dev.modding.legacyconnector.host.Registries.access($1))
+method net.minecraft.world.item.crafting.RecipeManager#replaceRecipes(Iterable) => dev.modding.legacyconnector.host.RecipeHolder.replace($this, $1)
+method net.minecraft.world.inventory.CraftingContainer#asCraftInput() => $this
+# 1.20.1 のレシピは自分の ID を返す。ID を受け取らない 1.21.1 の書き方のクラスは、互換クラスの子にする
+super net.minecraft.world.item.crafting.Recipe => dev.modding.legacyconnector.host.recipe.Recipe
+super net.minecraft.world.item.crafting.CraftingRecipe => dev.modding.legacyconnector.host.recipe.CraftingRecipe
+super net.minecraft.world.item.crafting.CustomRecipe => dev.modding.legacyconnector.host.recipe.CustomRecipe
+super net.minecraft.world.item.crafting.ShapedRecipe => dev.modding.legacyconnector.host.recipe.ShapedRecipe
+super net.minecraft.world.item.crafting.ShapelessRecipe => dev.modding.legacyconnector.host.recipe.ShapelessRecipe
+super net.minecraft.world.item.crafting.RecipeSerializer => dev.modding.legacyconnector.host.recipe.RecipeSerializer
+new net.minecraft.world.item.crafting.ShapedRecipe(..) => new dev.modding.legacyconnector.host.recipe.ShapedRecipe($*)
+new net.minecraft.world.item.crafting.ShapelessRecipe(..) => new dev.modding.legacyconnector.host.recipe.ShapelessRecipe($*)
+new net.minecraft.world.item.crafting.SmeltingRecipe(..) => dev.modding.legacyconnector.host.recipe.CookingRecipes.smelting($*)
+new net.minecraft.world.item.crafting.BlastingRecipe(..) => dev.modding.legacyconnector.host.recipe.CookingRecipes.blasting($*)
+new net.minecraft.world.item.crafting.SmokingRecipe(..) => dev.modding.legacyconnector.host.recipe.CookingRecipes.smoking($*)
+new net.minecraft.world.item.crafting.CampfireCookingRecipe(..) => dev.modding.legacyconnector.host.recipe.CookingRecipes.campfire($*)
+class net.minecraft.world.item.crafting.ShapedRecipePattern => dev.modding.legacyconnector.host.recipe.ShapedRecipePattern
+field net.minecraft.world.item.crafting.ShapedRecipe#pattern => dev.modding.legacyconnector.host.recipe.ShapedRecipePattern.of($this)
+method net.minecraft.world.item.crafting.RecipeSerializer#codec() => dev.modding.legacyconnector.host.recipe.Serializers.codec($this)
+method net.minecraft.world.item.crafting.RecipeSerializer#streamCodec() => dev.modding.legacyconnector.host.recipe.Serializers.streamCodec($this)
+field net.minecraft.world.item.crafting.Ingredient#CODEC => dev.modding.legacyconnector.host.recipe.Ingredients.CODEC
+field net.minecraft.world.item.crafting.Ingredient#CODEC_NONEMPTY => dev.modding.legacyconnector.host.recipe.Ingredients.CODEC_NONEMPTY
+field net.minecraft.world.item.ItemStack#CODEC => dev.modding.legacyconnector.host.recipe.StackCodecs.ITEM
+field net.minecraft.world.item.ItemStack#STRICT_CODEC => dev.modding.legacyconnector.host.recipe.StackCodecs.ITEM
+field net.minecraft.world.item.ItemStack#SINGLE_ITEM_CODEC => dev.modding.legacyconnector.host.recipe.StackCodecs.SINGLE_ITEM
+method net.minecraft.core.NonNullList#copyOf(Collection) => dev.modding.legacyconnector.host.recipe.Ingredients.list($1)
+# 自作の材料。登録先のレジストリは互換層が作り、CraftingHelper に渡す
+class net.neoforged.neoforge.common.crafting.ICustomIngredient => dev.modding.legacyconnector.host.recipe.ICustomIngredient
+class net.neoforged.neoforge.common.crafting.IngredientType => dev.modding.legacyconnector.host.recipe.IngredientType
+field net.neoforged.neoforge.registries.NeoForgeRegistries.Keys#INGREDIENT_TYPES => dev.modding.legacyconnector.host.recipe.IngredientType.REGISTRY
+field net.neoforged.neoforge.registries.NeoForgeRegistries#INGREDIENT_TYPES => dev.modding.legacyconnector.host.recipe.IngredientType.REGISTRY
+method net.minecraft.world.item.crafting.Ingredient#getCustomIngredient() => dev.modding.legacyconnector.host.recipe.Ingredients.custom($this)
+method net.minecraft.world.item.crafting.Ingredient#isCustom() => (dev.modding.legacyconnector.host.recipe.Ingredients.custom($this) != null)

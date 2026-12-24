@@ -34,6 +34,8 @@ final class TypedRewriter {
 
     /** file:line, what stood there, what it became. */
     final List<String> absentUses = new ArrayList<>();
+    /** Calls a chain rule could not finish, or finished right after the call it is about: to be read by a person. */
+    final List<String> openChains = new ArrayList<>();
     /** The members of classes that are neither converted nor absent, with the files that use them. */
     final Map<String, Set<String>> missing = new TreeMap<>();
     private final java.util.function.UnaryOperator<String> names;
@@ -290,7 +292,44 @@ final class TypedRewriter {
                     return;
                 }
                 String to = className(t);
-                if (to != null) edit(start(node), end(node), "class " + t.getQualifiedName(), () -> to);
+                if (to == null) return;
+                // the type arguments go with the type that has none
+                Tree whole = rules.raw.contains(name(t)) && getCurrentPath().getParentPath().getLeaf() instanceof ParameterizedTypeTree q && q.getType() == node ? q : node;
+                edit(start(whole), end(whole), "class " + t.getQualifiedName(), () -> to);
+            }
+
+            /** Whether the code around is in a class that is a subtype of {@code type}. */
+            private boolean isInside(TypeElement type) {
+                for (TreePath q = getCurrentPath(); q != null; q = q.getParentPath()) {
+                    if (q.getLeaf() instanceof ClassTree && trees.getElement(q) instanceof TypeElement t && types.isSubtype(types.erasure(t.asType()), types.erasure(type.asType()))) return true;
+                }
+                return false;
+            }
+
+            /** The text a chain rule adds to the statement of the call chain {@code path}, or null. */
+            private String chainEnd(TreePath path) {
+                if (rules.chains.isEmpty()) return null;
+                TreePath at = path;
+                for (int calls = 0; at.getLeaf() instanceof MethodInvocationTree call && call.getMethodSelect() instanceof MemberSelectTree s; calls++) {
+                    TreePath select = child(at, s);
+                    if (!(trees.getElement(select) instanceof ExecutableElement m) || m.getKind() != ElementKind.METHOD) return null;
+                    for (ExecutableElement x : withOverridden(m)) {
+                        String key = owner(x) + "#" + x.getSimpleName(), end = rules.chains.get(key);
+                        if (end == null || m.getReturnType().getKind() == TypeKind.VOID || isInside((TypeElement) x.getEnclosingElement())) continue;
+                        rules.used("chain " + key);
+                        finished.add(call);
+                        if (calls == 0) open(call, "nothing follows");
+                        return end;
+                    }
+                    at = child(select, s.getExpression());
+                }
+                return null;
+            }
+
+            private final Set<Tree> finished = Collections.newSetFromMap(new IdentityHashMap<>());
+
+            private void open(Tree call, String why) {
+                openChains.add(fileName() + ":" + unit.getLineMap().getLineNumber(start(call)) + "\t" + why + "\t" + source.substring(start(call), end(call)).replaceAll("\\s+", " "));
             }
 
             /** Whether a type stands behind extends, implements or in front of the body of an anonymous class. */
@@ -338,7 +377,10 @@ final class TypedRewriter {
                     String implicit = qualifier == null && !m.getModifiers().contains(Modifier.STATIC) ? implicitReceiver(m) : null;
                     for (ExecutableElement x : withOverridden(m)) {
                         String base = owner(x) + "#" + x.getSimpleName(), key = base + parameters(x);
-                        String to = rules.member("method", key, base + "(..)");
+                        if (rules.chains.containsKey(base) && !finished.contains(node) && m.getReturnType().getKind() != TypeKind.VOID && !isInside((TypeElement) x.getEnclosingElement()))
+                            open(node, "not a statement");
+                        String own = rules.members.containsKey(key + "@own") && isInside((TypeElement) x.getEnclosingElement()) ? rules.member("method", key + "@own", null) : null;
+                        String to = own != null ? own : rules.member("method", key, base + "(..)");
                         if (to == null) continue;
                         edit(start(node), end(node), "method " + key,
                                 () -> fill(to, () -> implicit != null ? implicit : self(x, qualifier), node.getArguments(), null));
@@ -570,6 +612,8 @@ final class TypedRewriter {
                     report(node, "(nothing)");
                     return null;
                 }
+                String end = chainEnd(e);
+                if (end != null) edit(end(node.getExpression()), end(node), "chain", () -> end + ";");
                 return super.visitExpressionStatement(node, p);
             }
 
@@ -579,6 +623,10 @@ final class TypedRewriter {
                     edit(start(node.getBody()), end(node.getBody()), "absent layer", () -> "{}");
                     report(node.getBody(), "{}");
                     return scan(node.getParameters(), p);
+                }
+                if (node.getBodyKind() == LambdaExpressionTree.BodyKind.EXPRESSION && node.getBody() instanceof MethodInvocationTree && isVoid(node)) {
+                    String end = chainEnd(child(getCurrentPath(), node.getBody()));
+                    if (end != null) edit(end(node.getBody()), end(node.getBody()), "chain", () -> end);
                 }
                 return super.visitLambdaExpression(node, p);
             }
@@ -690,6 +738,29 @@ final class TypedRewriter {
                 int access = source.indexOf("protected ", start(node));
                 if (o.isPublic() && access >= 0 && access < nameAt) edit(access, access + 9, rule, () -> "public");
                 if (o.returnType() != null) edit(start(node.getReturnType()), end(node.getReturnType()), rule, o::returnType);
+                if (node.getBody() != null && o.result() != null) {
+                    String before = o.result().substring(0, o.result().indexOf("$r")), after = o.result().substring(o.result().indexOf("$r") + 2);
+                    new TreeScanner<Void, Void>() {
+                        @java.lang.Override
+                        public Void visitReturn(ReturnTree r, Void q) {
+                            if (r.getExpression() == null) return null;
+                            boolean simple = r.getExpression() instanceof IdentifierTree || r.getExpression() instanceof MemberSelectTree || r.getExpression() instanceof MethodInvocationTree;
+                            edit(start(r), start(r.getExpression()), rule, () -> "return " + before + (simple ? "" : "("));
+                            edit(end(r.getExpression()), end(r), rule, () -> (simple ? "" : ")") + after + ";");
+                            return null;
+                        }
+
+                        @java.lang.Override
+                        public Void visitLambdaExpression(LambdaExpressionTree l, Void q) {
+                            return null;
+                        }
+
+                        @java.lang.Override
+                        public Void visitClass(ClassTree c, Void q) {
+                            return null;
+                        }
+                    }.scan(node.getBody(), null);
+                }
                 if (node.getBody() != null && !o.locals().isEmpty()) {
                     int at = start(node.getBody()) + 1;
                     edit(at, at, rule, () -> {

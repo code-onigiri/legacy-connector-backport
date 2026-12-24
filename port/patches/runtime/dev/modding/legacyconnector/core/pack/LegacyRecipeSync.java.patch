@@ -10,14 +10,3 @@ diff --git a/dev/modding/legacyconnector/core/pack/LegacyRecipeSync.java b/dev/m
  import org.slf4j.Logger;
  import org.slf4j.LoggerFactory;
  
-@@ -36,8 +36,8 @@ public final class LegacyRecipeSync {
-     public static void register(IEventBus gameBus) {
-         // LOWEST: after the legacy FMLServerStartedEvent handlers ran (the server-start events are all past then).
-         gameBus.addListener(EventPriority.LOWEST, (ServerStartedEvent e) -> check(e.getServer(), true));
--        gameBus.addListener(dev.modding.legacyconnector.host.event.ServerTickEvent.Post.class, e -> {
--            if (++ticks % CHECK_TICKS == 0) check(e.getServer(), false);
-+        gameBus.addListener((TickEvent.ServerTickEvent e) -> {
-+            if (e.phase == TickEvent.Phase.END && ++ticks % CHECK_TICKS == 0) check(e.getServer(), false);
-         });
-     }
- 

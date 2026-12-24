@@ -1,12 +1,9 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/advancements/Criterion.java b/legacyconnector/v1_12_2/net/minecraft/advancements/Criterion.java
 --- a/legacyconnector/v1_12_2/net/minecraft/advancements/Criterion.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/advancements/Criterion.java
-@@ -15,9 +15,10 @@ public class Criterion {
-         this.criterionInstance = null;
-     }
+@@ -17,7 +17,8 @@ public class Criterion {
  
--    public static Criterion mcc$of(net.minecraft.advancements.Criterion<?> modern) {
-+    public static Criterion mcc$of(net.minecraft.advancements.Criterion modern) {
+     public static Criterion mcc$of(net.minecraft.advancements.Criterion modern) {
          if (modern == null) return new Criterion();
 -        var key = net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES.getKey(modern.trigger());
 +        var trig = modern.getTrigger();

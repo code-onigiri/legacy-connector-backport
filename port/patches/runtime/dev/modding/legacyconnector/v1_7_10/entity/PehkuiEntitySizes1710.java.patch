@@ -84,7 +84,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.ja
      }
  
      public static void setEyeHeight(Entity entity, float eye) {
--        float own = entity.getType().getDimensions().eyeHeight();
+-        float own = dev.modding.legacyconnector.host.Dimensions.eyeHeight(entity.getType().getDimensions());
 +        if (GET_SCALE_DATA == null) return;
 +        float own = entity.getType().getDimensions().height * 0.85F;
          if (own <= 0) return;

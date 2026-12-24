@@ -1,45 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/emulation/LegacyEmulation.java b/dev/modding/legacyconnector/core/emulation/LegacyEmulation.java
 --- a/dev/modding/legacyconnector/core/emulation/LegacyEmulation.java
 +++ b/dev/modding/legacyconnector/core/emulation/LegacyEmulation.java
-@@ -29,7 +29,7 @@ import net.minecraft.world.item.crafting.AbstractCookingRecipe;
- import net.minecraft.world.item.crafting.BlastingRecipe;
- import net.minecraft.world.item.crafting.CookingBookCategory;
- import net.minecraft.world.item.crafting.Ingredient;
--
-+import net.minecraft.world.item.crafting.Recipe;
- import net.minecraft.world.item.crafting.RecipeManager;
- import net.minecraft.world.item.crafting.RecipeType;
- import net.minecraft.world.item.crafting.SmeltingRecipe;
-@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.state.BlockState;
- import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
- import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
- import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
--
-+import net.minecraftforge.common.MinecraftForge;
- import net.minecraftforge.common.Tags;
- import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
- import net.minecraftforge.event.TagsUpdatedEvent;
-@@ -86,8 +86,8 @@ public final class LegacyEmulation {
-         LOG.info("Legacy emulation: raw ores {}, deepslate {}, tuff {}, vanilla copper {}", NO_RAW_ORES ? "off" : "on",
-                 NO_DEEPSLATE ? "off" : "on", NO_TUFF ? "off" : "on", NO_COPPER ? "off" : "on");
-         if (NO_RAW_ORES) {
--            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> addOreSmelting(e.getServer()));
--            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> {
-+            MinecraftForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> addOreSmelting(e.getServer()));
-+            MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> {
-                 if (e.getUpdateCause() != TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD) return;
-                 MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-                 if (server != null) addOreSmelting(server);
-@@ -180,7 +180,7 @@ public final class LegacyEmulation {
-         if (!ore) return null;
-         for (String candidate : new String[] {p.replace("deepslate_", ""), p.replace("_deepslate", ""), p.replace("deepslate", "stone")}) {
-             if (candidate.equals(p) || candidate.isEmpty()) continue;
--            Optional<Block> found = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), candidate));
-+            Optional<Block> found = BuiltInRegistries.BLOCK.getOptional(new ResourceLocation(id.getNamespace(), candidate));
-             if (found.isPresent() && found.get() != b && found.get() != Blocks.AIR) return found.get();
-         }
-         return null;
-@@ -281,21 +281,11 @@ public final class LegacyEmulation {
+@@ -279,21 +279,11 @@ public final class LegacyEmulation {
      /** Creative tabs: no vanilla copper; no raw materials (and the game's raw ore blocks) without raw ores. */
      public static void onBuildTab(BuildCreativeModeTabContentsEvent event) {
          if (!NO_COPPER && !NO_RAW_ORES) return;
@@ -65,67 +27,15 @@ diff --git a/dev/modding/legacyconnector/core/emulation/LegacyEmulation.java b/d
              } catch (RuntimeException e) {
                  LOG.debug("creative tab {}: {} not removed", event.getTabKey().location(), s);
              }
-@@ -423,39 +413,39 @@ public final class LegacyEmulation {
-     static void addOreSmelting(MinecraftServer server) {
-         try {
-             RecipeManager rm = server.getRecipeManager();
--            List<dev.modding.legacyconnector.host.RecipeHolder<?>> keep = new ArrayList<>();
--            for (dev.modding.legacyconnector.host.RecipeHolder<?> h : dev.modding.legacyconnector.host.RecipeHolder.all(rm)) {
--                if (!(h.id().getNamespace().equals("legacyconnector") && h.id().getPath().startsWith(SMELT_PREFIX))) keep.add(h);
-+            List<Recipe<?>> keep = new ArrayList<>();
-+            for (Recipe<?> h : rm.getRecipes()) {
-+                if (!(h.getId().getNamespace().equals("legacyconnector") && h.getId().getPath().startsWith(SMELT_PREFIX))) keep.add(h);
-             }
--            List<dev.modding.legacyconnector.host.RecipeHolder<?>> added = new ArrayList<>();
-+            List<Recipe<?>> added = new ArrayList<>();
+@@ -428,9 +418,9 @@ public final class LegacyEmulation {
+             List<dev.modding.legacyconnector.host.RecipeHolder<?>> added = new ArrayList<>();
              for (TagKey<Item> rawTag : BuiltInRegistries.ITEM.getTagNames().toList()) {
                  ResourceLocation tid = rawTag.location();
 -                if (!tid.getNamespace().equals("c") || !tid.getPath().startsWith("raw_materials/")) continue;
 +                if ((!tid.getNamespace().equals("forge") && !tid.getNamespace().equals("c")) || !tid.getPath().startsWith("raw_materials/")) continue;
                  String metal = tid.getPath().substring("raw_materials/".length());
 -                TagKey<Item> oreTag = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ores/" + metal));
-+                TagKey<Item> oreTag = ItemTags.create(new ResourceLocation(tid.getNamespace(), "ores/" + metal));
++                TagKey<Item> oreTag = ItemTags.create(ResourceLocation.fromNamespaceAndPath(tid.getNamespace(), "ores/" + metal));
                  List<Item> raws = items(rawTag), ores = items(oreTag);
                  if (raws.isEmpty() || ores.isEmpty()) continue;
                  for (RecipeType<?> type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {
-                     AbstractCookingRecipe model = null;
--                    for (dev.modding.legacyconnector.host.RecipeHolder<?> h : (List<dev.modding.legacyconnector.host.RecipeHolder<?>>) (List) dev.modding.legacyconnector.host.RecipeHolder.of(rm.getAllRecipesFor((RecipeType) type))) {
--                        if (h.value() instanceof AbstractCookingRecipe r && accepts(r, raws)) {
-+                    for (Recipe<?> h : (List<Recipe<?>>) (List) rm.getAllRecipesFor((RecipeType) type)) {
-+                        if (h instanceof AbstractCookingRecipe r && accepts(r, raws)) {
-                             model = r;
-                             break;
-                         }
-                     }
-                     if (model == null) continue;
--                    ItemStack result = model.getResultItem(dev.modding.legacyconnector.host.Registries.access(server.registryAccess()));
-+                    ItemStack result = model.getResultItem(server.registryAccess());
-                     if (result.isEmpty()) continue;
-                     for (Item ore : ores) {
-                         if (acceptedBy(rm, type, ore)) continue;
-                         ResourceLocation oid = BuiltInRegistries.ITEM.getKey(ore);
-                         String typeName = type == RecipeType.SMELTING ? "smelting" : "blasting";
--                        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector",
-+                        ResourceLocation id = new ResourceLocation("legacyconnector",
-                                 SMELT_PREFIX + typeName + "/" + oid.getNamespace() + "/" + oid.getPath());
-                         AbstractCookingRecipe recipe = type == RecipeType.SMELTING
--                                ? new SmeltingRecipe("", CookingBookCategory.MISC, Ingredient.of(ore), result.copy(), model.getExperience(), model.getCookingTime())
--                                : new BlastingRecipe("", CookingBookCategory.MISC, Ingredient.of(ore), result.copy(), model.getExperience(), model.getCookingTime());
--                        added.add(new dev.modding.legacyconnector.host.RecipeHolder<>(id, recipe));
-+                                ? new SmeltingRecipe(id, "", CookingBookCategory.MISC, Ingredient.of(ore), result.copy(), model.getExperience(), model.getCookingTime())
-+                                : new BlastingRecipe(id, "", CookingBookCategory.MISC, Ingredient.of(ore), result.copy(), model.getExperience(), model.getCookingTime());
-+                        added.add(recipe);
-                     }
-                 }
-             }
-@@ -486,8 +476,8 @@ public final class LegacyEmulation {
-     @SuppressWarnings({"unchecked", "rawtypes"})
-     private static boolean acceptedBy(RecipeManager rm, RecipeType<?> type, Item item) {
-         ItemStack stack = new ItemStack(item);
--        for (dev.modding.legacyconnector.host.RecipeHolder<?> h : (List<dev.modding.legacyconnector.host.RecipeHolder<?>>) (List) dev.modding.legacyconnector.host.RecipeHolder.of(rm.getAllRecipesFor((RecipeType) type))) {
--            if (h.value() instanceof AbstractCookingRecipe r && !r.getIngredients().isEmpty() && r.getIngredients().get(0).test(stack)) return true;
-+        for (Recipe<?> h : (List<Recipe<?>>) (List) rm.getAllRecipesFor((RecipeType) type)) {
-+            if (h instanceof AbstractCookingRecipe r && !r.getIngredients().isEmpty() && r.getIngredients().get(0).test(stack)) return true;
-         }
-         return false;
-     }

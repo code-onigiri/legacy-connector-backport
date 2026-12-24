@@ -25,7 +25,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/advancement/LegacyTrigger1122.j
      public static final class Instance implements CriterionTriggerInstance {
          private final String trigger;
          private final JsonElement conditions;
-@@ -71,13 +79,22 @@ public final class LegacyTrigger1122 implements CriterionTrigger<LegacyTrigger11
+@@ -71,7 +79,16 @@ public final class LegacyTrigger1122 implements CriterionTrigger<LegacyTrigger11
          }
  
          @Override
@@ -43,43 +43,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/advancement/LegacyTrigger1122.j
          }
      }
  
-     @Override
-     public void addPlayerListener(PlayerAdvancements advancements, Listener<Instance> listener) {
--        Instance instance = listener.trigger();
-+        Instance instance = listener.getTriggerInstance();
-         ICriterionTrigger<ICriterionInstance> legacy = CriteriaTriggers.get(new ResourceLocation(instance.trigger()));
-         if (legacy == null) {
-             if (REPORTED.add(instance.trigger())) LOG.warn("The advancement trigger {} was never registered by a 1.12.2 mod; its criteria can not be met", instance.trigger());
-@@ -96,7 +113,18 @@ public final class LegacyTrigger1122 implements CriterionTrigger<LegacyTrigger11
-             return;
-         }
-         if (parsed == null) return;
--        var legacyListener = new ICriterionTrigger.Listener<ICriterionInstance>(parsed, Advancement.mcc$of(listener.advancement()), listener.criterion());
-+        net.minecraft.advancements.Advancement adv = null;
-+        String crit = "";
-+        try {
-+            var af = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.advancements.CriterionTrigger.Listener.class, "advancement");
-+            var cf = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.advancements.CriterionTrigger.Listener.class, "criterion");
-+            af.setAccessible(true);
-+            cf.setAccessible(true);
-+            adv = (net.minecraft.advancements.Advancement) af.get(listener);
-+            crit = (String) cf.get(listener);
-+        } catch (ReflectiveOperationException ignored) {
-+        }
-+        var legacyListener = new ICriterionTrigger.Listener<ICriterionInstance>(parsed, Advancement.mcc$of(adv), crit);
-         // The listener lives in weak-key maps: do not retain their player key via this callback.
-         var owner = new java.lang.ref.WeakReference<>(advancements);
-         legacyListener.mcc$grant = () -> {
-@@ -121,7 +149,7 @@ public final class LegacyTrigger1122 implements CriterionTrigger<LegacyTrigger11
-             legacyListener = perPlayer == null ? null : perPlayer.remove(listener);
-         }
-         if (legacyListener == null) return;
--        ICriterionTrigger<ICriterionInstance> legacy = CriteriaTriggers.get(new ResourceLocation(listener.trigger().trigger()));
-+        ICriterionTrigger<ICriterionInstance> legacy = CriteriaTriggers.get(new ResourceLocation(listener.getTriggerInstance().trigger()));
-         var legacyAdvancements = legacyAdvancements(advancements);
-         if (legacy != null && legacyAdvancements != null) legacy.removeListener(legacyAdvancements, legacyListener);
-     }
-@@ -137,8 +165,10 @@ public final class LegacyTrigger1122 implements CriterionTrigger<LegacyTrigger11
+@@ -137,8 +154,10 @@ public final class LegacyTrigger1122 implements CriterionTrigger<LegacyTrigger11
      }
  
      @Override

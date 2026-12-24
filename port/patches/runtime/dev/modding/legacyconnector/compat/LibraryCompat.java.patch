@@ -52,7 +52,7 @@ diff --git a/dev/modding/legacyconnector/compat/LibraryCompat.java b/dev/modding
 -            
 -            
 -            GeneratedPack.addRecipeContributor(ForestryRecipes.RECIPE_DATA);
--            modBus.addListener(net.minecraftforge.capabilities.RegisterCapabilitiesEvent.class, e -> {
+-            modBus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, net.minecraftforge.capabilities.RegisterCapabilitiesEvent.class, e -> {
 -                if (false) {}
 -            });
 -            if (FMLEnvironment.dist.isClient()) Client.init(modBus);

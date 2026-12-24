@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/advancements/Advancement.java b/legacyconnector/v1_12_2/net/minecraft/advancements/Advancement.java
 --- a/legacyconnector/v1_12_2/net/minecraft/advancements/Advancement.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/advancements/Advancement.java
-@@ -3,11 +3,10 @@ package legacyconnector.v1_12_2.net.minecraft.advancements;
+@@ -3,8 +3,7 @@ package legacyconnector.v1_12_2.net.minecraft.advancements;
  import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
  
  /**
@@ -10,52 +10,26 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/advancements/Advancement.java
 + * An advancement: a view over the modern 1.20.1 {@link net.minecraft.advancements.Advancement}, or one a mod built itself.
   */
  public class Advancement {
--    private final net.minecraft.advancements.AdvancementHolder holder;
-+    private final net.minecraft.advancements.Advancement holder;
-     private final ResourceLocation id;
-     private final Advancement parent;
-     private final DisplayInfo display;
-@@ -15,7 +14,7 @@ public class Advancement {
-     private final java.util.Map<String, Criterion> criteria;
-     private final String[][] requirements;
- 
--    public Advancement(net.minecraft.advancements.AdvancementHolder holder) {
-+    public Advancement(net.minecraft.advancements.Advancement holder) {
-         this.holder = holder;
-         this.id = null;
-         this.parent = null;
-@@ -39,30 +38,32 @@ public class Advancement {
+     private final net.minecraft.advancements.Advancement holder;
+@@ -39,10 +38,7 @@ public class Advancement {
  
      public String[][] getRequirements() {
          if (holder == null) return requirements;
--        var list = holder.value().requirements().requirements();
+-        var list = dev.modding.legacyconnector.host.advancement.AdvancementRequirements.of(holder).requirements();
 -        String[][] out = new String[list.size()][];
 -        for (int i = 0; i < out.length; i++) out[i] = list.get(i).toArray(new String[0]);
 -        return out;
 +        return holder.getRequirements();
      }
  
--    public static Advancement mcc$of(net.minecraft.advancements.AdvancementHolder holder) {
-+    public static Advancement mcc$of(net.minecraft.advancements.Advancement holder) {
-         return holder == null ? null : new Advancement(holder);
-     }
- 
--    public net.minecraft.advancements.AdvancementHolder mcc$modern() {
-+    public net.minecraft.advancements.Advancement mcc$modern() {
-         return holder;
-     }
- 
-     public ResourceLocation getId() {
-         if (holder == null) return id;
--        return new ResourceLocation(holder.id().getNamespace(), holder.id().getPath());
-+        return new ResourceLocation(holder.getId().getNamespace(), holder.getId().getPath());
-     }
+     public static Advancement mcc$of(net.minecraft.advancements.Advancement holder) {
+@@ -60,9 +56,14 @@ public class Advancement {
  
      public Advancement getParent() {
          if (holder == null) return parent;
 -        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
--        var parent = holder.value().parent().orElse(null);
--        return parent == null || server == null ? null : mcc$of(server.getAdvancements().get(parent));
+-        var parent = dev.modding.legacyconnector.host.advancement.Advancements.parent(holder).orElse(null);
+-        return parent == null || server == null ? null : mcc$of(server.getAdvancements().getAdvancement(parent));
 +        return mcc$of(holder.getParent());
 +    }
 +
@@ -67,37 +41,42 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/advancements/Advancement.java
      }
  
      /** The advancements whose parent this is: 1.12 kept them on the advancement, 1.21 on the server's advancement tree. */
-@@ -79,18 +80,18 @@ public class Advancement {
-     public java.util.Map<String, Criterion> getCriteria() {
-         if (holder == null) return criteria;
-         java.util.Map<String, Criterion> out = new java.util.LinkedHashMap<>();
--        holder.value().criteria().forEach((name, c) -> out.put(name, Criterion.mcc$of(c)));
-+        holder.getCriteria().forEach((name, c) -> out.put(name, Criterion.mcc$of(c)));
+@@ -70,8 +71,8 @@ public class Advancement {
+         java.util.List<Advancement> out = new java.util.ArrayList<>();
+         var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+         if (holder == null || server == null) return out;
+-        var node = server.getAdvancements().advancements.get(holder.getId());
+-        if (node != null) for (var child : node.getChildren()) out.add(mcc$of(child));
++        var node = server.getAdvancements().tree().get(holder);
++        if (node != null) for (var child : node.children()) out.add(mcc$of(child.holder()));
          return out;
      }
  
-     public AdvancementRewards getRewards() {
-         if (holder == null) return rewards;
--        return new AdvancementRewards(holder.value().rewards());
-+        return new AdvancementRewards(holder.getRewards());
-     }
+@@ -90,7 +91,7 @@ public class Advancement {
  
      public int getRequirementCount() {
          if (holder == null) return requirements.length;
--        return holder.value().requirements().size();
+-        return dev.modding.legacyconnector.host.advancement.AdvancementRequirements.of(holder).size();
 +        return holder.getMaxCriteraRequired();
      }
  
      public legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent getDisplayText() {
-@@ -98,10 +99,9 @@ public class Advancement {
+@@ -98,15 +99,14 @@ public class Advancement {
              return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(display != null && display.getTitle() != null
                      ? display.getTitle().getUnformattedText() : String.valueOf(id));
          }
--        return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(holder.value().name().map(c -> c.getString()).orElse(getId().toString()));
+-        return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(dev.modding.legacyconnector.host.advancement.Advancements.name(holder).map(c -> c.getString()).orElse(getId().toString()));
 +        return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(holder.getChatComponent().getString());
      }
  
 -    /** How it shows in the advancements screen (null for a hidden-root or recipe advancement without display). */
      public DisplayInfo getDisplay() {
          if (holder == null) return display;
-         DisplayInfo own = dev.modding.legacyconnector.v1_12_2.advancement.BuiltAdvancements1122.display(holder.id().toString());
+-        DisplayInfo own = dev.modding.legacyconnector.v1_12_2.advancement.BuiltAdvancements1122.display(holder.getId().toString());
++        DisplayInfo own = dev.modding.legacyconnector.v1_12_2.advancement.BuiltAdvancements1122.display(holder.id().toString());
+         if (own != null) return own;
+-        return DisplayInfo.mcc$of(java.util.Optional.ofNullable(holder.getDisplay()).orElse(null));
++        return DisplayInfo.mcc$of(holder.value().display().orElse(null));
+     }
+ 
+     /**

@@ -223,7 +223,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/
 -        // 1.7.10 allowed a recipe to make several of an item that does not stack; the modern recipe loader rejects the whole recipe then.
          if (modern.getCount() > modern.getMaxStackSize()) modern.setCount(modern.getMaxStackSize());
          var ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
-         return dev.modding.legacyconnector.host.Codecs.getOrThrow(net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops, modern), IllegalStateException::new);
+         return dev.modding.legacyconnector.host.Codecs.getOrThrow(dev.modding.legacyconnector.host.recipe.StackCodecs.ITEM.encodeStart(ops, modern), IllegalStateException::new);
 @@ -749,6 +739,7 @@ public final class RecipeBridge {
          CommonTags blockTags = new CommonTags();
          Set<String> oreItems = new LinkedHashSet<>();

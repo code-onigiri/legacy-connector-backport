@@ -5,8 +5,9 @@ diff --git a/dev/modding/legacyconnector/mixin/AdvancementFieldsAccess.java b/de
  
  import java.util.Map;
  import net.minecraft.advancements.Advancement;
--import net.minecraft.advancements.AdvancementRequirements;
- import net.minecraft.advancements.Criterion;
+-
+-
++import net.minecraft.advancements.Criterion;
  import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.Mutable;
  import org.spongepowered.asm.mixin.gen.Accessor;
@@ -20,9 +21,9 @@ diff --git a/dev/modding/legacyconnector/mixin/AdvancementFieldsAccess.java b/de
   */
  @Mixin(Advancement.class)
  public interface AdvancementFieldsAccess {
--    @Mutable @Accessor("criteria") void legacyconnector$setCriteria(Map<String, Criterion<?>> criteria);
+-    @Mutable @Accessor("criteria") void legacyconnector$setCriteria(Map<String, net.minecraft.advancements.Criterion> criteria);
 +    @Mutable @Accessor("criteria") void legacyconnector$setCriteria(Map<String, Criterion> criteria);
  
--    @Mutable @Accessor("requirements") void legacyconnector$setRequirements(AdvancementRequirements requirements);
+-    @Mutable @Accessor("requirements") void legacyconnector$setRequirements(dev.modding.legacyconnector.host.advancement.AdvancementRequirements requirements);
 +    @Mutable @Accessor("requirements") void legacyconnector$setRequirements(String[][] requirements);
  }

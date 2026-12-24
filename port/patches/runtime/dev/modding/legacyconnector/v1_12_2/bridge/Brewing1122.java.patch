@@ -26,7 +26,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Brewing1122.java b/dev/m
      public static synchronized void ensureListener() {
          if (listening) return;
          listening = true;
--        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(RegisterBrewingRecipesEvent.class, Brewing1122::register);
+-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, RegisterBrewingRecipesEvent.class, Brewing1122::register);
 +        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Brewing1122::register);
      }
  

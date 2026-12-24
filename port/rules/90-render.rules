@@ -1,0 +1,33 @@
+# 頂点。1.21.1 は要素の順番を問わず、endVertex() も無い。1.20.1 の順番に直すのは host.render.Vertex
+super com.mojang.blaze3d.vertex.VertexConsumer => dev.modding.legacyconnector.host.render.VertexConsumer
+# 中継するクラスの中では、頂点は呼び出しをまたいで組み立てられるので、そのまま渡す
+method com.mojang.blaze3d.vertex.VertexConsumer#addVertex(float,float,float)@own => $this.vertex($1, $2, $3)
+method com.mojang.blaze3d.vertex.VertexConsumer#addVertex(..) => dev.modding.legacyconnector.host.render.Vertex.add($this, $*)
+chain com.mojang.blaze3d.vertex.VertexConsumer#addVertex => .endVertex()
+method com.mojang.blaze3d.vertex.VertexConsumer#setColor(..) => $this.color($*)
+method com.mojang.blaze3d.vertex.VertexConsumer#setUv(float,float) => $this.uv($1, $2)
+method com.mojang.blaze3d.vertex.VertexConsumer#setUv1(int,int) => $this.overlayCoords($1, $2)
+method com.mojang.blaze3d.vertex.VertexConsumer#setUv2(int,int) => $this.uv2($1, $2)
+method com.mojang.blaze3d.vertex.VertexConsumer#setOverlay(int) => $this.overlayCoords($1)
+method com.mojang.blaze3d.vertex.VertexConsumer#setLight(int) => $this.uv2($1)
+method com.mojang.blaze3d.vertex.VertexConsumer#setNormal(float,float,float) => $this.normal($1, $2, $3)
+method com.mojang.blaze3d.vertex.VertexConsumer#setNormal(Pose,float,float,float) => dev.modding.legacyconnector.host.render.Vertex.normal($this, $1, $2, $3, $4)
+# メッシュ
+class com.mojang.blaze3d.vertex.ByteBufferBuilder => dev.modding.legacyconnector.host.render.ByteBufferBuilder
+new com.mojang.blaze3d.vertex.MeshData(Result,DrawState) => dev.modding.legacyconnector.host.render.Meshes.of($1, $2)
+new com.mojang.blaze3d.vertex.MeshData.DrawState(VertexFormat,int,int,Mode,IndexType) => dev.modding.legacyconnector.host.render.Meshes.state($1, $2, $3, $4, $5)
+method com.mojang.blaze3d.vertex.MeshData#indexBuffer() => dev.modding.legacyconnector.host.render.Meshes.indexBuffer($this)
+new com.mojang.blaze3d.vertex.BufferBuilder(ByteBufferBuilder,Mode,VertexFormat) => dev.modding.legacyconnector.host.render.MeshBuilder.in($1, $2, $3)
+method com.mojang.blaze3d.vertex.BufferBuilder#build() => dev.modding.legacyconnector.host.render.MeshBuilder.build($this)
+method com.mojang.blaze3d.vertex.BufferBuilder#buildOrThrow() => dev.modding.legacyconnector.host.render.MeshBuilder.buildOrThrow($this)
+method com.mojang.blaze3d.vertex.Tesselator#begin(Mode,VertexFormat) => dev.modding.legacyconnector.host.render.MeshBuilder.start($1, $2)
+# モデルビュー行列
+method com.mojang.blaze3d.systems.RenderSystem#getModelViewStack() => dev.modding.legacyconnector.host.render.ModelViewStack.get()
+method com.mojang.blaze3d.systems.RenderSystem#applyModelViewMatrix() => dev.modding.legacyconnector.host.render.ModelViewStack.apply()
+# 頂点の書式を自分で組み立てるもの
+class com.mojang.blaze3d.vertex.VertexFormat.Builder => dev.modding.legacyconnector.host.render.Formats.Builder
+method com.mojang.blaze3d.vertex.VertexFormat#builder() => new dev.modding.legacyconnector.host.render.Formats.Builder()
+method com.mojang.blaze3d.vertex.VertexFormatElement#register(int,int,Type,Usage,int) => dev.modding.legacyconnector.host.render.Formats.register($1, $2, $3, $4, $5)
+method com.mojang.blaze3d.vertex.VertexFormatElement#byId(int) => dev.modding.legacyconnector.host.render.Formats.byId($1)
+field com.mojang.blaze3d.vertex.VertexFormatElement#MAX_COUNT => dev.modding.legacyconnector.host.render.Formats.MAX_COUNT
+class net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent => dev.modding.legacyconnector.host.event.RegisterRenderBuffersEvent

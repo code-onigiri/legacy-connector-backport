@@ -20,32 +20,39 @@ import java.util.stream.Stream;
  * <pre>
  * class  a.b.C => x.y.D                     every use of the type, nested types follow their outer type
  * class  a.b.* => x.y.*                     the same for all other types of a package
+ * class  a.b.C => x.y.D<>                   the new type has no type parameters: the arguments go
  * super  a.b.C => x.y.D                     the type behind extends or implements, or of an anonymous class; other uses keep it
  * field  a.b.C#NAME => expression           $this is the qualifier (the type name for a static member);
  *                                           C#* is the rule of all other fields of C, with $name for the name
- * method a.b.C#name(T1,T2) => expression    $this, $1, $2 ... and $* for all arguments; (..) matches any parameters
+ * method a.b.C#name(T1,T2) => expression    $this, $1, $2 ... and $* for all arguments; (..) matches any parameters;
+ *                                           with @own after the parameters it is for calls from classes that are a C themselves
+ * chain  a.b.C#name => .call()              text to add to a statement that is a chain of calls with this one in it
  * new    a.b.C(T1,T2) => expression         constructor call; $body keeps an anonymous class body
  * override a.b.C#name(T1,T2) => name($1) { $2 = expression }
  *                                           a declaration that overrides the method: parameters to keep (or literal new ones),
  *                                           dropped parameters become local variables with the given value;
- *                                           "public name(...)" also widens the access, "Type name(...)" changes the return type
+ *                                           "public name(...)" also widens the access, "Type name(...)" changes the return type,
+ *                                           { return = $r.x() } wraps what the method returns
  * compare a.b.C => expression               == and != where a side is of the type (a.b.* for a package) and none is null: $1, $2
  * </pre>
  * Parameter types are the simple names of the erased types. Calls of an overriding method follow the rule of the overridden one.
  */
 final class TypedRules {
-    record Override(String name, List<String> parameters, Map<Integer, String> locals, String returnType, boolean isPublic) {
+    record Override(String name, List<String> parameters, Map<Integer, String> locals, String returnType, boolean isPublic, String result) {
     }
 
     final Map<String, String> classes = new HashMap<>();
     final Map<String, String> superclasses = new HashMap<>();
     final Map<String, String> members = new HashMap<>();
     final Map<String, Override> overrides = new HashMap<>();
+    final Map<String, String> chains = new HashMap<>();
+    /** Types whose new type takes no arguments. */
+    final Set<String> raw = new LinkedHashSet<>();
     /** Names of methods with a rule, to skip the search through supertypes for all others. */
     final Set<String> methodNames = new LinkedHashSet<>();
     final Set<String> unused = new LinkedHashSet<>();
 
-    private static final Pattern LINE = Pattern.compile("(class|super|field|method|new|override|compare)\\s+(.+?)\\s+=>\\s+(.+)");
+    private static final Pattern LINE = Pattern.compile("(class|super|field|method|new|override|compare|chain)\\s+(.+?)\\s+=>\\s+(.+)");
     private static final Pattern OVERRIDE = Pattern.compile("(?:(.+?)\\s+)?(\\w+)\\((.*?)\\)\\s*(?:\\{(.*)})?");
 
     static TypedRules read(Path dir) throws IOException {
@@ -63,7 +70,17 @@ final class TypedRules {
                 if (!m.matches()) throw new IOException(f + ":" + n + ": not a rule: " + line);
                 String key = m.group(2).replace(" ", ""), value = m.group(3).strip();
                 Object old = switch (m.group(1)) {
-                    case "class" -> r.classes.put(key, value);
+                    case "class" -> {
+                        if (value.endsWith("<>")) {
+                            r.raw.add(key);
+                            value = value.substring(0, value.length() - 2);
+                        }
+                        yield r.classes.put(key, value);
+                    }
+                    case "chain" -> {
+                        r.methodNames.add(key.substring(key.indexOf('#') + 1));
+                        yield r.chains.put(key, value);
+                    }
                     case "super" -> r.superclasses.put(key, value);
                     case "override" -> {
                         r.methodNames.add(key.substring(key.indexOf('#') + 1, key.indexOf('(')));
@@ -89,9 +106,15 @@ final class TypedRules {
         List<String> parameters = new ArrayList<>();
         for (String p : m.group(3).split(",")) if (!p.isBlank()) parameters.add(p.strip());
         Map<Integer, String> locals = new LinkedHashMap<>();
+        String result = null;
         if (m.group(4) != null) {
             for (String l : m.group(4).split(";")) {
                 if (l.isBlank()) continue;
+                if (l.strip().startsWith("return ")) {
+                    result = l.substring(l.indexOf('=') + 1).strip();
+                    if (!result.contains("$r")) throw new IOException(where + ": no $r in " + l);
+                    continue;
+                }
                 Matcher a = Pattern.compile("\\$(\\d+)\\s*=\\s*(.+)").matcher(l.strip());
                 if (!a.matches()) throw new IOException(where + ": not a local: " + l);
                 locals.put(Integer.parseInt(a.group(1)), a.group(2));
@@ -100,7 +123,7 @@ final class TypedRules {
         String type = m.group(1);
         boolean isPublic = type != null && (type.equals("public") || type.startsWith("public "));
         if (isPublic) type = type.equals("public") ? null : type.substring(7);
-        return new Override(m.group(2), parameters, locals, type, isPublic);
+        return new Override(m.group(2), parameters, locals, type, isPublic, result);
     }
 
     /** The name a type gets, or null when it keeps its own. */

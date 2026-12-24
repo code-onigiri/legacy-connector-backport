@@ -10,23 +10,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/HeldFluids1122.java b/de
  import net.minecraftforge.event.level.ChunkDataEvent;
  import net.minecraftforge.event.level.ChunkEvent;
  import net.minecraftforge.event.level.ChunkWatchEvent;
-@@ -221,11 +221,11 @@ public final class HeldFluids1122 {
-                 if (player != null) receive(player.level(), data);
-             });
-         });
--        var bus = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
--        bus.addListener(ChunkDataEvent.Load.class, HeldFluids1122::onLoad);
--        bus.addListener(ChunkDataEvent.Save.class, HeldFluids1122::onSave);
--        bus.addListener(ChunkWatchEvent.Sent.class, HeldFluids1122::onSent);
--        bus.addListener(ChunkEvent.Load.class, HeldFluids1122::onChunkLoad);
-+        var bus = MinecraftForge.EVENT_BUS;
-+        bus.addListener(HeldFluids1122::onLoad);
-+        bus.addListener(HeldFluids1122::onSave);
-+        bus.addListener(HeldFluids1122::onSent);
-+        bus.addListener(HeldFluids1122::onChunkLoad);
-     }
- 
-     private static void onLoad(ChunkDataEvent.Load event) {
 @@ -264,7 +264,7 @@ public final class HeldFluids1122 {
      }
  

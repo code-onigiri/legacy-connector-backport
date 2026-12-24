@@ -46,7 +46,6 @@ method net.minecraft.world.item.ItemStack#transmuteCopy(..) => dev.modding.legac
 new net.minecraft.world.item.ItemStack(Holder,int,DataComponentPatch) => dev.modding.legacyconnector.host.component.Components.of($1, $2, $3)
 new net.minecraft.commands.arguments.item.ItemInput(Holder,DataComponentPatch) => new net.minecraft.commands.arguments.item.ItemInput($1, dev.modding.legacyconnector.host.component.Components.tag($1, $2))
 method net.minecraft.world.item.ItemStack#parse(Provider,Tag) => dev.modding.legacyconnector.host.component.Components.parse($2)
-field net.minecraft.world.item.ItemStack#STRICT_CODEC => net.minecraft.world.item.ItemStack.CODEC
 field net.minecraft.world.item.ItemStack#OPTIONAL_CODEC => dev.modding.legacyconnector.host.component.Components.OPTIONAL_CODEC
 method net.minecraft.world.item.ItemStackLinkedSet#createTypeAndComponentsSet() => net.minecraft.world.item.ItemStackLinkedSet.createTypeAndTagSet()
 method net.neoforged.neoforge.fluids.FluidStack#getComponentsPatch() => dev.modding.legacyconnector.host.component.Components.changes($this)
