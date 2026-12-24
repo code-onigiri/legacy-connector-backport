@@ -1,0 +1,12 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityHorse.java b/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityHorse.java
+--- a/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityHorse.java
++++ b/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityHorse.java
+@@ -100,7 +100,7 @@ public class EntityHorse extends AbstractHorse {
+     public void setHorseArmorStack(legacyconnector.v1_12_2.net.minecraft.item.ItemStack itemStackIn) {
+         if (horseChest != null && horseChest.getSizeInventory() > 1) horseChest.setInventorySlotContents(1, itemStackIn);
+         var h = mcc$self();
+-        if (h != null && !mcc$hosted()) h.setBodyArmorItem(dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(itemStackIn));
++        if (h != null && !mcc$hosted()) h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(itemStackIn));
+     }
+ 
+     @Override

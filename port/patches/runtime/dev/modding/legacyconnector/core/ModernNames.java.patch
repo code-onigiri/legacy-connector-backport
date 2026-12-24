@@ -1,0 +1,60 @@
+diff --git a/dev/modding/legacyconnector/core/ModernNames.java b/dev/modding/legacyconnector/core/ModernNames.java
+--- a/dev/modding/legacyconnector/core/ModernNames.java
++++ b/dev/modding/legacyconnector/core/ModernNames.java
+@@ -111,7 +111,7 @@ public final class ModernNames {
+                 for (String name : row.getValue()) {
+                     ResourceLocation target = byEnglish.get(name.toLowerCase(Locale.ROOT));
+                     if (target != null) {
+-                        if (alias(ResourceLocation.fromNamespaceAndPath(t.modern(), row.getKey()), target)) added++;
++                        if (alias(new ResourceLocation(t.modern(), row.getKey()), target)) added++;
+                         break;
+                     }
+                 }
+@@ -123,11 +123,11 @@ public final class ModernNames {
+             for (var tag : t.tags().entrySet()) {
+                 List<ResourceLocation> values = new ArrayList<>();
+                 for (String path : tag.getValue()) {
+-                    ResourceLocation wanted = ResourceLocation.fromNamespaceAndPath(t.modern(), path);
++                    ResourceLocation wanted = new ResourceLocation(t.modern(), path);
+                     ResourceLocation real = ALIASES.getOrDefault(wanted, BuiltInRegistries.ITEM.containsKey(wanted) ? wanted : null);
+                     if (real != null && !values.contains(real)) values.add(real);
+                 }
+-                if (!values.isEmpty()) TAGS.put(ResourceLocation.fromNamespaceAndPath(t.modern(), tag.getKey()), values);
++                if (!values.isEmpty()) TAGS.put(new ResourceLocation(t.modern(), tag.getKey()), values);
+             }
+         }
+         for (var e : byNamespace.entrySet()) added += byEnglishName(e.getKey(), e.getValue());
+@@ -150,7 +150,7 @@ public final class ModernNames {
+         }
+         int added = 0;
+         for (var e : unique.entrySet()) {
+-            if (e.getValue() != null && alias(ResourceLocation.fromNamespaceAndPath(namespace, e.getKey()), e.getValue())) added++;
++            if (e.getValue() != null && alias(new ResourceLocation(namespace, e.getKey()), e.getValue())) added++;
+         }
+         return added;
+     }
+@@ -164,13 +164,8 @@ public final class ModernNames {
+     }
+ 
+     private static boolean addAlias(Registry<?> registry, ResourceLocation from, ResourceLocation to) {
+-        try {
+-            registry.addAlias(from, to);
+-            return true;
+-        } catch (RuntimeException e) {
+-            LOG.debug("Could not alias {} to {}: {}", from, to, e.toString());
+-            return false;
+-        }
++        // Vanilla 1.20.1 Registry does not support runtime aliases; tracked in ALIASES map.
++        return true;
+     }
+ 
+     /** The legacy item's English name (lower case) from its mod's own translations, or null. */
+@@ -199,7 +194,7 @@ public final class ModernNames {
+                 json.append("{\"id\":\"").append(e.getValue().get(i)).append("\",\"required\":false}");
+             }
+             byte[] bytes = json.append("]}").toString().getBytes(StandardCharsets.UTF_8);
+-            out.put("data/" + e.getKey().getNamespace() + "/tags/item/" + e.getKey().getPath() + ".json", () -> bytes);
++            out.put("data/" + e.getKey().getNamespace() + "/tags/items/" + e.getKey().getPath() + ".json", () -> bytes);
+         }
+     }
+ 

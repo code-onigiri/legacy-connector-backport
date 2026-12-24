@@ -1,0 +1,22 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/world/storage/MapStorage.java b/legacyconnector/v1_7_10/net/minecraft/world/storage/MapStorage.java
+--- a/legacyconnector/v1_7_10/net/minecraft/world/storage/MapStorage.java
++++ b/legacyconnector/v1_7_10/net/minecraft/world/storage/MapStorage.java
+@@ -56,8 +56,7 @@ public class MapStorage {
+     public WorldSavedData loadData(Class<?> type, String name) {
+         WorldSavedData cached = loadedDataMap.get(name);
+         if (cached != null || storage == null) return cached;
+-        Adapter adapter = storage.get(new SavedData.Factory<>(() -> new Adapter(create(type, name)),
+-                (tag, registries) -> Adapter.load(create(type, name), tag), null), file(name));
++        Adapter adapter = storage.get(tag -> Adapter.load(create(type, name), tag), file(name));
+         if (adapter == null || adapter.legacy == null) return null;
+         loadedDataMap.put(name, adapter.legacy);
+         loadedDataList.add(adapter.legacy);
+@@ -110,7 +109,7 @@ public class MapStorage {
+         }
+ 
+         @Override
+-        public CompoundTag save(CompoundTag tag) { HolderLookup.Provider registries = dev.modding.legacyconnector.host.Registries.current();
++        public CompoundTag save(CompoundTag tag) {
+             if (legacy != null) {
+                 NBTTagCompound data = new NBTTagCompound();
+                 legacy.writeToNBT(data);

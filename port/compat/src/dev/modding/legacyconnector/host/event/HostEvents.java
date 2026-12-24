@@ -1,0 +1,32 @@
+package dev.modding.legacyconnector.host.event;
+
+import dev.modding.legacyconnector.host.DeltaTracker;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+
+/** Posts the tick events of NeoForge 1.21.1 from Forge's phased ones. The mod constructor calls the registration of its side. */
+public final class HostEvents {
+    private HostEvents() {
+    }
+
+    public static void registerCommon() {
+        IEventBus bus = MinecraftForge.EVENT_BUS;
+        bus.addListener((TickEvent.ServerTickEvent e) -> bus.post(e.phase == TickEvent.Phase.START
+                ? new ServerTickEvent.Pre(e::haveTime, e.getServer()) : new ServerTickEvent.Post(e::haveTime, e.getServer())));
+        bus.addListener((TickEvent.LevelTickEvent e) -> bus.post(e.phase == TickEvent.Phase.START
+                ? new LevelTickEvent.Pre(e::haveTime, e.level) : new LevelTickEvent.Post(e::haveTime, e.level)));
+        bus.addListener((TickEvent.PlayerTickEvent e) -> bus.post(e.phase == TickEvent.Phase.START
+                ? new PlayerTickEvent.Pre(e.player) : new PlayerTickEvent.Post(e.player)));
+    }
+
+    public static void registerClient() {
+        IEventBus bus = MinecraftForge.EVENT_BUS;
+        bus.addListener((TickEvent.ClientTickEvent e) -> bus.post(e.phase == TickEvent.Phase.START
+                ? new ClientTickEvent.Pre() : new ClientTickEvent.Post()));
+        bus.addListener((TickEvent.RenderTickEvent e) -> {
+            DeltaTracker delta = DeltaTracker.of(e.renderTickTime);
+            bus.post(e.phase == TickEvent.Phase.START ? new RenderFrameEvent.Pre(delta) : new RenderFrameEvent.Post(delta));
+        });
+    }
+}

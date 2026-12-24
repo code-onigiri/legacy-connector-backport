@@ -1,0 +1,15 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/TwinOreItems1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/TwinOreItems1710.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/TwinOreItems1710.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/TwinOreItems1710.java
+@@ -52,7 +52,10 @@ public final class TwinOreItems1710 {
+     /** The stack as its variant's item, or null when it has none. */
+     public static net.minecraft.world.item.ItemStack twinStack(net.minecraft.world.item.ItemStack stack) {
+         var twin = stack.isEmpty() ? null : twinItem(stack.getItem());
+-        return twin == null ? null : new net.minecraft.world.item.ItemStack(twin.builtInRegistryHolder(), stack.getCount(), stack.getComponentsPatch());
++        if (twin == null) return null;
++        var copy = new net.minecraft.world.item.ItemStack(twin, stack.getCount());
++        if (stack.hasTag() && stack.getTag() != null) copy.setTag(stack.getTag().copy());
++        return copy;
+     }
+ 
+     public static synchronized void register() {

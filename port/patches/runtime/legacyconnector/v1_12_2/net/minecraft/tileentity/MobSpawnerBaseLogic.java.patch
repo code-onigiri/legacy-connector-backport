@@ -1,0 +1,21 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/tileentity/MobSpawnerBaseLogic.java b/legacyconnector/v1_12_2/net/minecraft/tileentity/MobSpawnerBaseLogic.java
+--- a/legacyconnector/v1_12_2/net/minecraft/tileentity/MobSpawnerBaseLogic.java
++++ b/legacyconnector/v1_12_2/net/minecraft/tileentity/MobSpawnerBaseLogic.java
+@@ -60,7 +60,7 @@ public abstract class MobSpawnerBaseLogic {
+             Field[] out = new Field[FIELDS.length];
+             for (int i = 0; i < FIELDS.length; i++) {
+                 try {
+-                    out[i] = BaseSpawner.class.getDeclaredField(FIELDS[i]);
++                    out[i] = dev.modding.legacyconnector.core.util.SrgReflect.field(BaseSpawner.class, FIELDS[i]);
+                     out[i].setAccessible(true);
+                 } catch (ReflectiveOperationException | RuntimeException e) {
+                     out[i] = null;
+@@ -210,7 +210,7 @@ public abstract class MobSpawnerBaseLogic {
+     public Entity getCachedEntity() {
+         var level = mcc$level();
+         if (cachedEntity == null && level != null) {
+-            var modern = mcc$spawner.getOrCreateDisplayEntity(level, mcc$pos());
++            var modern = mcc$spawner.getOrCreateDisplayEntity(level, level.getRandom(), mcc$pos());
+             cachedEntity = modern == null ? null : dev.modding.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(modern);
+         }
+         return cachedEntity;

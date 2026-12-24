@@ -1,0 +1,52 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/client/CoremodClientSites.java b/dev/modding/legacyconnector/v1_7_10/client/CoremodClientSites.java
+--- a/dev/modding/legacyconnector/v1_7_10/client/CoremodClientSites.java
++++ b/dev/modding/legacyconnector/v1_7_10/client/CoremodClientSites.java
+@@ -3,7 +3,7 @@ package dev.modding.legacyconnector.v1_7_10.client;
+ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+ import net.minecraft.client.player.LocalPlayer;
+ import net.minecraftforge.eventbus.api.IEventBus;
+-
++import net.minecraftforge.event.TickEvent;
+ import net.minecraftforge.client.event.InputEvent;
+ import net.minecraftforge.client.event.MovementInputUpdateEvent;
+ import net.minecraftforge.client.event.ScreenEvent;
+@@ -36,7 +36,7 @@ public final class CoremodClientSites {
+                 || CoremodSites.Client.FIRST_PERSON_ARM_START.listed())
+             gameBus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW, CoremodClientSites::onRenderArm);
+         if (CoremodSites.Client.GAME_STARTED.listed()) {
+-            gameBus.addListener((dev.modding.legacyconnector.host.event.ClientTickEvent.Post e) -> {
++            gameBus.addListener((TickEvent.ClientTickEvent e) -> {
+                 // 1.7.10's startGame, last thing: the first tick on which the mods' classes can be called
+                 if (started || !CoremodSites.Client.GAME_STARTED.active()) return;
+                 started = true;
+@@ -85,7 +85,7 @@ public final class CoremodClientSites {
+         if (!(EntityBridge.wrap(player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer legacy)) return;
+         var renderer = legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager.instance.mcc$playerRenderer();
+         RenderContext.beginWorld(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+-        RenderContext.bindTexture(player.getSkin().texture()); // renderItemInFirstPerson bound the skin before renderFirstPersonArm
++        RenderContext.bindTexture(player.getSkinTextureLocation()); // renderItemInFirstPerson bound the skin before renderFirstPersonArm
+         try {
+             if (CoremodSites.Client.FIRST_PERSON_ARM.active() && CoremodSites.Client.FIRST_PERSON_ARM.cancels(renderer, legacy)) {
+                 e.setCanceled(true);
+@@ -153,10 +153,10 @@ public final class CoremodClientSites {
+     public static void worldStage(net.minecraftforge.client.event.RenderLevelStageEvent e) {
+         if (!CoremodSites.Client.BEFORE_PARTICLES.active() || handFailures > 5) return;
+         var buffers = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
+-        var pose = dev.modding.legacyconnector.v1_7_10.client.RenderContext.stagePose(e.getModelViewMatrix());
++        var pose = dev.modding.legacyconnector.v1_7_10.client.RenderContext.stagePose(e.getPoseStack().last().pose());
+         RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+         try {
+-            CoremodSites.Client.BEFORE_PARTICLES.fire(dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false));
++            CoremodSites.Client.BEFORE_PARTICLES.fire(e.getPartialTick());
+         } catch (RuntimeException | LinkageError ex) {
+             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (before the particles)", ex);
+         } finally {
+@@ -172,7 +172,7 @@ public final class CoremodClientSites {
+         var buffers = mc.renderBuffers().bufferSource();
+         RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+         try {
+-            CoremodSites.Client.SCREEN_OVERLAYS.fire(dev.modding.legacyconnector.host.DeltaTracker.of(mc).getGameTimeDeltaPartialTick(false));
++            CoremodSites.Client.SCREEN_OVERLAYS.fire(mc.getFrameTime());
+         } catch (RuntimeException | LinkageError ex) {
+             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (screen overlays)", ex);
+         } finally {

@@ -1,0 +1,66 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/potion/PotionEffect.java b/legacyconnector/v1_7_10/net/minecraft/potion/PotionEffect.java
+--- a/legacyconnector/v1_7_10/net/minecraft/potion/PotionEffect.java
++++ b/legacyconnector/v1_7_10/net/minecraft/potion/PotionEffect.java
+@@ -4,8 +4,6 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
+ import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
+ import net.minecraft.world.effect.MobEffectInstance;
+ import net.minecraft.world.entity.LivingEntity;
+-import net.minecraftforge.common.EffectCure;
+-import net.minecraftforge.common.EffectCures;
+ import dev.modding.legacyconnector.v1_7_10.bridge.PotionBridge;
+ 
+ /**
+@@ -178,14 +176,6 @@ public class PotionEffect {
+         mcc$apply();
+     }
+ 
+-    /** The modern cure an item stands for: milk for the milk bucket, otherwise one per item. */
+-    public static EffectCure mcc$cureFor(ItemStack stack) {
+-        if (stack == null || stack.getItem() == null) return null;
+-        if (stack.getItem() == legacyconnector.v1_7_10.net.minecraft.init.Items.milk_bucket) return EffectCures.MILK;
+-        var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.mcc$modern().getItem());
+-        return EffectCure.get("legacyconnector:item/" + key);
+-    }
+-
+     // ------------------------------------------------------------------ modern
+ 
+     public static PotionEffect mcc$wrap(MobEffectInstance modern) {
+@@ -201,7 +191,7 @@ public class PotionEffect {
+ 
+     /** A legacy view of an effect; with {@code owner}, changes to it are applied to the owner's effect. */
+     public static PotionEffect mcc$wrap(MobEffectInstance modern, LivingEntity owner) {
+-        int id = PotionBridge.idOf(dev.modding.legacyconnector.host.Holders.effect(modern.getEffect()));
++        int id = PotionBridge.idOf(modern.getEffect());
+         if (id < 0) return null;
+         PotionEffect e = new PotionEffect(id, modern.getDuration(), modern.getAmplifier(), modern.isAmbient());
+         e.isPotionDurationMax = modern.isInfiniteDuration();
+@@ -210,13 +200,16 @@ public class PotionEffect {
+     }
+ 
+     public MobEffectInstance mcc$modern() {
+-        MobEffectInstance instance = new net.minecraft.world.effect.MobEffectInstance(PotionBridge.effect(potionID).value(), duration, amplifier, isAmbient, true);
++        MobEffectInstance instance = new MobEffectInstance(PotionBridge.effect(potionID), duration, amplifier, isAmbient, true);
+         if (curativeItems != null) {
+-            instance.getCures().remove(EffectCures.MILK); // the legacy list decides about milk; modern cures (totem, honey) stay
++            java.util.List<net.minecraft.world.item.ItemStack> cures = new java.util.ArrayList<>();
+             for (ItemStack stack : curativeItems) {
+-                EffectCure cure = mcc$cureFor(stack);
+-                if (cure != null) instance.getCures().add(cure);
++                if (stack != null && stack.getItem() != null) {
++                    var m = stack.mcc$modern();
++                    if (!m.isEmpty()) cures.add(m);
++                }
+             }
++            instance.setCurativeItems(cures);
+         }
+         return instance;
+     }
+@@ -226,7 +219,7 @@ public class PotionEffect {
+         LivingEntity owner = mcc$owner;
+         if (owner == null || owner.level().isClientSide()) return;
+         var holder = PotionBridge.effectOrNull(potionID);
+-        if (holder == null || !owner.hasEffect(holder.value())) return;
++        if (holder == null || !owner.hasEffect(holder)) return;
+         owner.forceAddEffect(mcc$modern(), null);
+     }
+ }

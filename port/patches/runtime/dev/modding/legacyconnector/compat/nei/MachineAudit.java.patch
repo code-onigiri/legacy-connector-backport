@@ -1,0 +1,80 @@
+diff --git a/dev/modding/legacyconnector/compat/nei/MachineAudit.java b/dev/modding/legacyconnector/compat/nei/MachineAudit.java
+--- a/dev/modding/legacyconnector/compat/nei/MachineAudit.java
++++ b/dev/modding/legacyconnector/compat/nei/MachineAudit.java
+@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.phys.AABB;
+ import net.minecraft.world.phys.BlockHitResult;
+ import net.minecraft.world.phys.Vec3;
+-import net.minecraftforge.capabilities.Capabilities;
++import net.minecraftforge.common.capabilities.ForgeCapabilities;
+ import net.minecraftforge.energy.IEnergyStorage;
+ import net.minecraftforge.fluids.FluidStack;
+ import net.minecraftforge.fluids.capability.IFluidHandler;
+@@ -397,11 +397,16 @@ public final class MachineAudit {
+         return List.of();
+     }
+ 
++    private static <T> T blockCap(ServerLevel level, BlockPos at, net.minecraftforge.common.capabilities.Capability<T> cap, Direction d) {
++        var be = level.getBlockEntity(at);
++        return be == null ? null : be.getCapability(cap, d).orElse(null);
++    }
++
+     private static List<IItemHandler> items(ServerLevel level, BlockPos at) {
+         Map<IItemHandler, Boolean> seen = new IdentityHashMap<>();
+         List<IItemHandler> out = new ArrayList<>();
+         for (Direction d : sides()) {
+-            IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, at, d);
++            IItemHandler h = blockCap(level, at, ForgeCapabilities.ITEM_HANDLER, d);
+             if (h != null && seen.put(h, Boolean.TRUE) == null) out.add(h);
+         }
+         return out;
+@@ -441,7 +446,7 @@ public final class MachineAudit {
+                 FluidStack fluid = slot.fluids().get(0).copy();
+                 fluid.setAmount(Math.max(fluid.getAmount(), 1000) * 4);
+                 for (Direction d : sides()) {
+-                    IFluidHandler f = level.getCapability(Capabilities.FluidHandler.BLOCK, at, d);
++                    IFluidHandler f = blockCap(level, at, ForgeCapabilities.FLUID_HANDLER, d);
+                     if (f != null && f.fill(fluid, IFluidHandler.FluidAction.EXECUTE) > 0) {
+                         accepted++;
+                         break;
+@@ -461,7 +466,7 @@ public final class MachineAudit {
+         // fuel for a burning machine: coal into a fuel slot, an empty slot that takes coal but refuses cobblestone (output and plain
+         // input slots take anything through the unsided handler). A machine with an energy buffer burns nothing.
+         boolean buffered = !burnsFuel(level, at);
+-        for (Direction d : sides()) buffered |= level.getCapability(Capabilities.EnergyStorage.BLOCK, at, d) != null;
++        for (Direction d : sides()) buffered |= blockCap(level, at, ForgeCapabilities.ENERGY, d) != null;
+         fuel:
+         for (IItemHandler h : buffered || (!placed.isEmpty() && placed.size() == recipe.inputs().stream().filter(i -> !i.stacks().isEmpty()).count())
+                 ? List.<IItemHandler>of() : handlers) {
+@@ -585,7 +590,7 @@ public final class MachineAudit {
+         refeed(level, m);
+         // water for machines that use it (an insolator, a cooler): not part of the recipe the viewers show
+         for (Direction d : sides()) {
+-            IFluidHandler f = level.getCapability(Capabilities.FluidHandler.BLOCK, at, d);
++            IFluidHandler f = blockCap(level, at, ForgeCapabilities.FLUID_HANDLER, d);
+             if (f != null) {
+                 f.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
+                 break;
+@@ -608,7 +613,7 @@ public final class MachineAudit {
+             elementEnergy(te, m);
+         }
+         for (Direction d : sides()) {
+-            IEnergyStorage e = level.getCapability(Capabilities.EnergyStorage.BLOCK, at, d);
++            IEnergyStorage e = blockCap(level, at, ForgeCapabilities.ENERGY, d);
+             if (e != null && e.canReceive()) {
+                 m.energyCap = true;
+                 for (int i = 0; i < 4 && e.receiveEnergy(Integer.MAX_VALUE, false) > 0; i++) {
+@@ -835,10 +840,11 @@ public final class MachineAudit {
+             }
+             for (FluidStack f : slot.fluids()) {
+                 for (Direction d : sides()) {
+-                    IFluidHandler h = level.getCapability(Capabilities.FluidHandler.BLOCK, at, d);
++                    IFluidHandler h = blockCap(level, at, ForgeCapabilities.FLUID_HANDLER, d);
+                     if (h == null) continue;
+                     for (int t = 0; t < h.getTanks(); t++) {
+-                        if (FluidStack.isSameFluid(h.getFluidInTank(t), f)) {
++                        FluidStack inTank = h.getFluidInTank(t);
++                        if (!inTank.isEmpty() && inTank.getFluid() == f.getFluid()) {
+                             m.produced = true;
+                             m.note("fluid output");
+                             return;

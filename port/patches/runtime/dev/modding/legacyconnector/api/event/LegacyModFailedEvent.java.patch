@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/api/event/LegacyModFailedEvent.java b/dev/modding/legacyconnector/api/event/LegacyModFailedEvent.java
+--- a/dev/modding/legacyconnector/api/event/LegacyModFailedEvent.java
++++ b/dev/modding/legacyconnector/api/event/LegacyModFailedEvent.java
+@@ -29,7 +29,7 @@ public class LegacyModFailedEvent extends Event implements IModBusEvent {
+     }
+ 
+     /** The lifecycle phase: {@code construction}, {@code preInit}, {@code init}, {@code imc}, {@code postInit} or {@code loadComplete}. */
+-    public String getPhase() {
++    public String getLifecyclePhase() {
+         return phase;
+     }
+ 

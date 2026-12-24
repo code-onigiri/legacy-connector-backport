@@ -1,0 +1,48 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java
+@@ -7,12 +7,10 @@ import java.util.Random;
+ import legacyconnector.v1_7_10.net.minecraft.util.WeightedRandomChestContent;
+ import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.StructureChestFields;
+ import legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks;
+-import net.minecraft.core.component.DataComponentType;
+ import net.minecraft.world.level.storage.loot.LootPool;
+-import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
+-import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
+ import net.minecraft.world.level.storage.loot.entries.LootItem;
+ import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
++import net.minecraft.world.level.storage.loot.functions.SetNbtFunction;
+ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+ import net.minecraftforge.eventbus.api.IEventBus;
+ import net.minecraftforge.event.LootTableLoadEvent;
+@@ -47,16 +45,11 @@ public final class ChestLootBridge1710 {
+ 
+     private ChestLootBridge1710() {}
+ 
+-    @SuppressWarnings("unchecked")
+-    private static <T> LootItemConditionalFunction.Builder<?> component(DataComponentType<T> type, Object value) {
+-        return SetComponentsFunction.setComponent(type, (T) value);
+-    }
+-
+     /** The modern loot table of a 1.7.10 chest category, or null (mod categories, the jungle dispenser is not a chest). */
+     public static net.minecraft.resources.ResourceLocation tableFor(String category) {
+         if (category == null || ChestGenHooks.PYRAMID_JUNGLE_DISPENSER.equals(category)) return null;
+         String table = TABLES.get(category);
+-        return table == null ? null : net.minecraft.resources.ResourceLocation.parse(table);
++        return table == null ? null : new net.minecraft.resources.ResourceLocation(table);
+     }
+ 
+     public static void register(IEventBus gameBus) {
+@@ -108,9 +101,9 @@ public final class ChestLootBridge1710 {
+                 int max = Math.max(min, r.theMaximumChanceToGenerateItem);
+                 var item = LootItem.lootTableItem(stack.getItem()).setWeight(Math.max(1, r.itemWeight) * (VARIANT_ROLLS / rolls.size()))
+                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)));
+-                // the stack's data (NBT, damage) comes with it
+-                for (var component : stack.getComponentsPatch().entrySet()) {
+-                    if (component.getValue().isPresent()) item.apply(component(component.getKey(), component.getValue().get()));
++                // the stack's NBT tag comes with it
++                if (stack.hasTag() && stack.getTag() != null) {
++                    item.apply(SetNbtFunction.setTag(stack.getTag().copy()));
+                 }
+                 builder.add(item);
+                 any = true;

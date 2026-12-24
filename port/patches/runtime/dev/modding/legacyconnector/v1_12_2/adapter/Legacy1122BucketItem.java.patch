@@ -1,0 +1,11 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BucketItem.java b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BucketItem.java
+--- a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BucketItem.java
++++ b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BucketItem.java
+@@ -16,6 +16,6 @@ public class Legacy1122BucketItem extends BucketItem {
+ 
+     @Override
+     public Component getName(ItemStack stack) {
+-        return Component.translatableWithFallback("item.forge.bucketFilled.name", "%s Bucket", content.getFluidType().getDescription());
++        return Component.translatableWithFallback("item.forge.bucketFilled.name", "%s Bucket", getFluid().getFluidType().getDescription());
+     }
+ }

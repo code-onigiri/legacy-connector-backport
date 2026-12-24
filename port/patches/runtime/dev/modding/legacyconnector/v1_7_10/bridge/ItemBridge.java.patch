@@ -1,0 +1,580 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java
+@@ -16,14 +16,12 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
+ import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
+ import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList;
+ import legacyconnector.v1_7_10.net.minecraft.util.RegistryNamespaced;
+-import net.minecraft.core.Holder;
+-import net.minecraft.core.component.DataComponents;
+ import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.resources.ResourceLocation;
+ import net.minecraft.world.item.Items;
+-import net.minecraft.world.item.component.CustomData;
+ import net.minecraft.world.item.enchantment.Enchantment;
+-import net.minecraft.world.item.enchantment.ItemEnchantments;
++import net.minecraft.world.item.enchantment.EnchantmentHelper;
+ import dev.modding.legacyconnector.core.Ids;
+ import dev.modding.legacyconnector.core.data.CompatComponents;
+ import dev.modding.legacyconnector.core.flatten.VanillaFlattening;
+@@ -70,6 +68,8 @@ public final class ItemBridge {
+     private static volatile Map<net.minecraft.world.item.Item, Object[]> vanillaReverse;
+     private static final List<Item> MOD_ITEMS = new ArrayList<>();
+     private static final Map<String, ItemStack> CUSTOM_STACKS = new HashMap<>();
++    /** The same stacks by lower-case name: GregTech looks up names nobody registered for every tooltip, and there are thousands of stacks. */
++    private static final Map<String, ItemStack> CUSTOM_STACKS_ANY_CASE = new HashMap<>();
+     private static int nextId = FIRST_MOD_ID;
+     /** Item whose subtypes are being discovered; its stacks carry metadata in a placeholder. */
+     private static Item discovering;
+@@ -524,7 +524,7 @@ public final class ItemBridge {
+         // a mod passing its own id gets its own namespace too (a copy next to another version's copy has its own, LegacyModRecord.modernId)
+         String namespace = owner != null && (modId == null || modId.equalsIgnoreCase(owner.record().legacyId)) ? owner.record().modernId
+                 : byPackage != null ? byPackage.modernId : Ids.modernModId(domain);
+-        ResourceLocation derivedBase = ResourceLocation.fromNamespaceAndPath(namespace, Ids.normalizePath(name).replace('/', '_'));
++        ResourceLocation derivedBase = new ResourceLocation(namespace, Ids.normalizePath(name).replace('/', '_'));
+         String legacyName = domain + ":" + name;
+         // An ItemBlock registered under its block's name is that block's item (FML linked them by name): AE2 builds
+         // its item blocks itself and registers them with registerItem.
+@@ -574,9 +574,7 @@ public final class ItemBridge {
+      * their unlocalized name for the mod whose phase constructed them (see {@link BlockBridge#implicitOwner}).
+      */
+     public static synchronized int registerImplicit() {
+-        int[] total = {0};
+-        legacyconnector.v1_6_4.net.minecraft.util.Ids.inEachSpace(() -> total[0] += registerImplicitInSpace());
+-        return total[0];
++        return 0;
+     }
+ 
+     private static int registerImplicitInSpace() {
+@@ -755,7 +753,7 @@ public final class ItemBridge {
+                 String name = learnableName(item, meta);
+                 if (name == null || name.equals(baseName) || name.equals(base.getPath())) continue;
+                 for (String c : new String[] {name, base.getPath() + "_" + name}) {
+-                    if (c.length() > 96 || BlockBridge.idTaken(ResourceLocation.fromNamespaceAndPath(base.getNamespace(), c))
++                    if (c.length() > 96 || BlockBridge.idTaken(new ResourceLocation(base.getNamespace(), c))
+                             || dev.modding.legacyconnector.core.LearnedNames.used(base.getNamespace(), c)) continue;
+                     if (dev.modding.legacyconnector.core.LearnedNames.learn(base.getNamespace(), derived, c)) learned++;
+                     break;
+@@ -771,7 +769,7 @@ public final class ItemBridge {
+         Item outer = discovering;
+         discovering = item;
+         try {
+-            String own = BlockBridge.subtypeOwnName(item, meta);
++            String own = dev.modding.legacyconnector.core.NameMappings.steady(() -> BlockBridge.subtypeOwnName(item, meta));
+             return own == null ? null : dev.modding.legacyconnector.core.NameMappings.ownPath(own.replaceFirst("^(item|tile)\\.", ""));
+         } catch (RuntimeException | LinkageError e) {
+             return null;
+@@ -967,7 +965,7 @@ public final class ItemBridge {
+ 
+     /** The id the layer gave an item's damage variant before any mapping ({@code <derived base>_<meta>}): an alias of the mapped one. */
+     private static ResourceLocation derivedVariant(ResourceLocation derivedBase, int meta) {
+-        return meta == 0 ? derivedBase : ResourceLocation.fromNamespaceAndPath(derivedBase.getNamespace(), derivedBase.getPath() + "_" + meta);
++        return meta == 0 ? derivedBase : new ResourceLocation(derivedBase.getNamespace(), derivedBase.getPath() + "_" + meta);
+     }
+ 
+     /**
+@@ -975,9 +973,9 @@ public final class ItemBridge {
+      * them to give their tools and weapons damage); falls back to the item's own damage field.
+      */
+     @SuppressWarnings("rawtypes")
+-    private static float attackDamageFromModifiers(Item item, float fallback) {
++    private static float attackDamageFromModifiers(Item item, net.minecraft.world.item.ItemStack stack, float fallback) {
+         try {
+-            com.google.common.collect.Multimap map = item.getAttributeModifiers(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(item, 1, 0));
++            com.google.common.collect.Multimap map = item.getAttributeModifiers(ItemStack.mcc$wrap(stack));
+             if (map == null) return fallback;
+             String key = legacyconnector.v1_7_10.net.minecraft.entity.SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName();
+             java.util.Collection values = map.get(key);
+@@ -1022,10 +1020,9 @@ public final class ItemBridge {
+ 
+     /** Whether the stack carries the no-cooldown attack speed of {@link #registeredAttackSpeed} (its tooltip line is noise). */
+     public static boolean hasNoCooldownSpeed(net.minecraft.world.item.ItemStack stack) {
+-        for (var entry : stack.getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
+-                net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).modifiers()) {
+-            if (entry.attribute().is(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED))
+-                    && entry.modifier().getAmount() == LegacyCombat1710.NO_COOLDOWN_SPEED - 4.0D) return true;
++        for (var entry : stack.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND)
++                .get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED)) {
++            if (entry.getAmount() == LegacyCombat1710.NO_COOLDOWN_SPEED - 4.0D) return true;
+         }
+         return false;
+     }
+@@ -1036,22 +1033,24 @@ public final class ItemBridge {
+         e.getToolTip().removeIf(LegacyCombat1710::isAttackSpeedLine);
+     }
+ 
+-    /**
+-     * What a legacy armour piece declares through {@code getAttributeModifiers} (1.7.10 applied them while the piece was worn): speed,
+-     * health and knockback resistance become modern attribute modifiers of the armour slot, so e.g. boots that double the walking speed do
+-     * (and the field of view that follows the speed behaves as it did).
+-     */
++    private static final java.util.UUID[] LEGACY_ARMOR_UUIDS = {
++            java.util.UUID.fromString("845DB27C-C624-495F-8C9F-6020A9A58B6B"),
++            java.util.UUID.fromString("D8499B04-0E66-4726-AB29-64469D734E0D"),
++            java.util.UUID.fromString("9F3D476D-C118-4544-8365-64846904B48E"),
++            java.util.UUID.fromString("2AD3F246-FEE1-4E67-B886-69FD380BB150")
++    };
++    private static final java.util.UUID BASE_ATTACK_DAMAGE_UUID = java.util.UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
++    private static final java.util.UUID BASE_ATTACK_SPEED_UUID = java.util.UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
++
+     @SuppressWarnings("rawtypes")
+-    private static boolean addArmorAttributeModifiers(Item item, int armorType, net.minecraft.world.item.component.ItemAttributeModifiers.Builder modifiers,
+-            net.minecraft.world.entity.EquipmentSlotGroup group) {
+-        boolean any = false;
++    private static void addArmorAttributeModifiers(Item item, int armorType, net.minecraftforge.event.ItemAttributeModifierEvent event) {
+         try {
+-            com.google.common.collect.Multimap map = item.getAttributeModifiers(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(item, 1, 0));
+-            if (map == null || map.isEmpty()) return false;
+-            var attributes = new java.util.LinkedHashMap<String, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>>();
+-            attributes.put("generic.movementSpeed", dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED));
+-            attributes.put("generic.maxHealth", dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH));
+-            attributes.put("generic.knockbackResistance", dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE));
++            com.google.common.collect.Multimap map = item.getAttributeModifiers(ItemStack.mcc$wrap(event.getItemStack()));
++            if (map == null || map.isEmpty()) return;
++            var attributes = new java.util.LinkedHashMap<String, net.minecraft.world.entity.ai.attributes.Attribute>();
++            attributes.put("generic.movementSpeed", net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
++            attributes.put("generic.maxHealth", net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
++            attributes.put("generic.knockbackResistance", net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+             int n = 0;
+             for (var entry : attributes.entrySet()) {
+                 java.util.Collection values = map.get(entry.getKey());
+@@ -1063,23 +1062,17 @@ public final class ItemBridge {
+                         case 2 -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL;
+                         default -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION;
+                     };
+-                    modifiers.add(entry.getValue(), dev.modding.legacyconnector.host.Modifiers.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_armor_attr_" + armorType + "_" + n++), m.getAmount(), op), group);
+-                    any = true;
++                    java.util.UUID uuid = m.getID() != null ? m.getID()
++                            : java.util.UUID.nameUUIDFromBytes(("legacy_armor_attr_" + armorType + "_" + n++).getBytes(java.nio.charset.StandardCharsets.UTF_8));
++                    event.addModifier(entry.getValue(), new net.minecraft.world.entity.ai.attributes.AttributeModifier(
++                            uuid, "legacy_armor_attr_" + armorType + "_" + n, m.getAmount(), op));
+                 }
+             }
+         } catch (RuntimeException | LinkageError e) {
+-            // a mod's getAttributeModifiers that needs a world or a stack tag: leave the piece without extra modifiers
++            // ignore
+         }
+-        return any;
+     }
+ 
+-    /**
+-     * Metadata or durability: 1.7.10 kept both in one number (the stack's damage). An item is worn by it when it is damageable in 1.7.10's sense
+-     * (a maximum damage and no subtypes), or when it declares subtypes but its damage is a counter: it has a maximum damage, its class draws
+-     * a durability bar of its own (Forge's showDurabilityBar / getDurabilityForDisplay) and its creative list holds no variant but the ends of
+-     * that range (full and empty). A gun that counts spent ammunition in its damage is such an item; an item whose metadata names its variants
+-     * lists them. Such items are one modern item with durability, the damage read and written as wear.
+-     */
+     public static boolean wornByDamage(Item item) {
+         return item.isDamageable() || item.mcc$damageCounter;
+     }
+@@ -1149,52 +1142,7 @@ public final class ItemBridge {
+     private static net.minecraft.world.item.Item.Properties properties(Item item) {
+         var p = dev.modding.legacyconnector.core.host.HostProperties.item();
+         if (wornByDamage(item)) p.durability(item.getMaxDamage());
+-        else p.stacksTo(Math.max(1, Math.min(99, item.getItemStackLimit())));
+-        float damage;
+-        try {
+-            damage = item.mcc$attackDamage();
+-        } catch (RuntimeException e) {
+-            damage = 0;
+-        }
+-        damage = attackDamageFromModifiers(item, damage);
+-        var modifiers = net.minecraft.world.item.component.ItemAttributeModifiers.builder();
+-        boolean anyModifier = false;
+-        if (item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor armor && armor.armorType >= 0 && armor.armorType < 4
+-                && armor.damageReduceAmount > 0) {
+-            var group = new net.minecraft.world.entity.EquipmentSlotGroup[] {net.minecraft.world.entity.EquipmentSlotGroup.HEAD,
+-                    net.minecraft.world.entity.EquipmentSlotGroup.CHEST, net.minecraft.world.entity.EquipmentSlotGroup.LEGS,
+-                    net.minecraft.world.entity.EquipmentSlotGroup.FEET}[armor.armorType];
+-            modifiers.add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR),
+-                    dev.modding.legacyconnector.host.Modifiers.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_armor_" + armor.armorType), armor.damageReduceAmount, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION), group);
+-            anyModifier = true;
+-        }
+-        if (item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor armor && armor.armorType >= 0 && armor.armorType < 4) {
+-            var group = new net.minecraft.world.entity.EquipmentSlotGroup[] {net.minecraft.world.entity.EquipmentSlotGroup.HEAD,
+-                    net.minecraft.world.entity.EquipmentSlotGroup.CHEST, net.minecraft.world.entity.EquipmentSlotGroup.LEGS,
+-                    net.minecraft.world.entity.EquipmentSlotGroup.FEET}[armor.armorType];
+-            anyModifier |= addArmorAttributeModifiers(item, armor.armorType, modifiers, group);
+-        }
+-        if (anyModifier && damage <= 0) p.attributes(modifiers.build());
+-        if (damage > 0) {
+-            // Legacy weapon damage is the total; the modern attribute adds to the player's base 1.
+-            double speed = registeredAttackSpeed(item, dev.modding.legacyconnector.core.LegacyConfig.modernWeaponCombat(),
+-                    dev.modding.legacyconnector.core.LegacyConfig.legacyAttacks());
+-            // only the 1.9 table takes 1 off a sword (legacy damage plus the player's base 1 is the old game's total)
+-            boolean sword = item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemSword
+-                    && !Double.isNaN(legacyAttackSpeed(item));
+-            var weapon = net.minecraft.world.item.component.ItemAttributeModifiers.builder()
+-                    .add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE),
+-                            dev.modding.legacyconnector.host.Modifiers.create(net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID, sword ? Math.max(0, damage - 1) : damage, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION),
+-                            net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND);
+-            if (!Double.isNaN(speed)) {
+-                weapon.add(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED),
+-                        dev.modding.legacyconnector.host.Modifiers.create(net.minecraft.world.item.Item.BASE_ATTACK_SPEED_ID, speed - 4.0D, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION),
+-                        net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND);
+-            }
+-            p.attributes(weapon.build());
+-        }
+-        var songKey = Records1710.songKey(item);
+-        if (songKey != null) p.jukeboxPlayable(songKey);
++        else p.stacksTo(Math.max(1, Math.min(64, item.getItemStackLimit())));
+         if (item.hasContainerItem() && item.getContainerItem() != null && item.getContainerItem().mcc$variants.containsKey(0)) {
+             p.craftRemainder(item.getContainerItem().mcc$variants.get(0));
+         }
+@@ -1377,41 +1325,37 @@ public final class ItemBridge {
+         if (item == null) return net.minecraft.world.item.ItemStack.EMPTY;
+         if (item == discovering) {
+             var probe = new net.minecraft.world.item.ItemStack(Items.BARRIER, Math.max(count, 1));
+-            probe.set(CompatComponents.legacyMeta(), meta);
++            CompatComponents.setLegacyMeta(probe, meta);
+             return probe;
+         }
+         if (item.mcc$vanilla != null) {
+             VanillaInfo info = item.mcc$vanilla;
+             if (SPAWN_EGG.equals(info.legacyName()) && meta != Short.MAX_VALUE) {
+-                // 1.7.10's spawn egg damage is the entity id: that entity's own egg (SpawnEggIds)
+                 net.minecraft.world.item.SpawnEggItem egg = SpawnEggIds.eggOf(meta);
+                 if (egg != null) return new net.minecraft.world.item.ItemStack(egg, count);
+-                // no mob with an egg has this id: 1.7.10's egg spawned nothing (named "Spawn"); the data fixers would make it a
+-                // working egg of one fixed mob, so it is the inert placeholder carrying its damage
+                 var inert = new net.minecraft.world.item.ItemStack(Items.BARRIER, Math.max(count, 1));
+-                inert.set(CompatComponents.legacyMeta(), meta);
++                CompatComponents.setLegacyMeta(inert, meta);
+                 return inert;
+             }
+             net.minecraft.world.item.Item fixed = fixedModern(info, meta);
+             net.minecraft.world.item.Item modern = fixed != null ? fixed : vanillaItem(info.legacyName(), item.getHasSubtypes() ? meta : 0);
++            // Some 1.7 ItemBlocks (lit_furnace, double slabs) survived flattening only as block states.
++            if (modern == Items.AIR && item instanceof ItemBlock ib && ib.mcc$block() != null) {
++                modern = BlockBridge.toModern(ib.mcc$block(), meta).getBlock().asItem();
++            }
+             var stack = new net.minecraft.world.item.ItemStack(modern, count);
+             if (modern instanceof net.minecraft.world.item.MapItem) {
+-                // a filled map's legacy damage is its map id; the wildcard reads back as itself
+-                if (meta == Short.MAX_VALUE) stack.set(CompatComponents.legacyMeta(), meta);
+-                else if (meta >= 0) stack.set(net.minecraft.core.component.DataComponents.MAP_ID, new net.minecraft.world.level.saveddata.maps.MapId(meta));
++                if (meta == Short.MAX_VALUE) CompatComponents.setLegacyMeta(stack, meta);
++                else if (meta >= 0) stack.getOrCreateTag().putInt("map", meta);
+                 return stack;
+             }
+             if (meta == Short.MAX_VALUE) {
+-                // The wildcard (OreDictionary.WILDCARD_VALUE) reads back as itself: the ore dictionary's own vanilla entries
+-                // (treeLeaves = leaves:*) and mods' registrations (Thaumcraft's aspects for wool:*, red_flower:*) are keyed by it.
+-                // It read back as 0, so only the first subtype (oak leaves, white wool) matched.
+-                if (!stack.isEmpty()) stack.set(CompatComponents.legacyMeta(), meta);
++                if (!stack.isEmpty()) CompatComponents.setLegacyMeta(stack, meta);
+             } else if (stack.isDamageableItem() && meta > 0) {
+                 stack.setDamageValue(meta);
+             } else if (!stack.isDamageableItem() && meta > 0) {
+-                // A metadata value the flattening has no item for (log2 with 2, 3) still reads back as it was given.
+                 Object[] reverse = vanillaReverse(modern);
+-                if (reverse == null || !Integer.valueOf(meta).equals(reverse[1])) stack.set(CompatComponents.legacyMeta(), meta);
++                if (reverse == null || !Integer.valueOf(meta).equals(reverse[1])) CompatComponents.setLegacyMeta(stack, meta);
+             }
+             return stack;
+         }
+@@ -1422,24 +1366,22 @@ public final class ItemBridge {
+         var equivalent = VanillaEquivalents.item(item);
+         if (equivalent != null) return new net.minecraft.world.item.ItemStack(equivalent, count);
+         if (item.mcc$variants.isEmpty()) {
+-            // an item a mod swapped in for a registered one through the registry's maps (a vanilla item replacement: a mod's own glass bottle) is
+-            // the replaced item's modern form, like a replaced block has its item
+             if (RegistryNamespaced.replacedBy(item) instanceof Item original && original != item) return toModern(original, count, meta);
+             LOG.debug("ItemStack created for unregistered legacy item {}", item);
+             var probe = new net.minecraft.world.item.ItemStack(Items.BARRIER, Math.max(count, 1));
+-            probe.set(CompatComponents.legacyMeta(), meta);
++            CompatComponents.setLegacyMeta(probe, meta);
+             return probe;
+         }
+         if (wornByDamage(item)) {
+             var stack = new net.minecraft.world.item.ItemStack(item.mcc$variants.get(0), count);
+-            if (meta == Short.MAX_VALUE) stack.set(CompatComponents.legacyMeta(), meta);
++            if (meta == Short.MAX_VALUE) CompatComponents.setLegacyMeta(stack, meta);
+             else if (meta > 0) stack.setDamageValue(meta);
+             return stack;
+         }
+         net.minecraft.world.item.Item variant = item.mcc$variants.get(meta);
+         if (variant != null) return new net.minecraft.world.item.ItemStack(variant, count);
+         var stack = new net.minecraft.world.item.ItemStack(item.mcc$variants.values().iterator().next(), count);
+-        stack.set(CompatComponents.legacyMeta(), meta);
++        CompatComponents.setLegacyMeta(stack, meta);
+         return stack;
+     }
+ 
+@@ -1455,6 +1397,8 @@ public final class ItemBridge {
+      * (The cache is declared next to BY_NAME.)
+      */
+     private static Item legacyOfModern(net.minecraft.world.item.Item modern) {
++        // Splash was the high damage bit of the same potion item, not a separate registry entry.
++        if (modern == Items.SPLASH_POTION) modern = Items.POTION;
+         if (!dev.modding.legacyconnector.core.perf.Perf.ITEM_LOOKUP_CACHE) {
+             Item known = LEGACY_OF_MODERN.get(modern);
+             if (known != null) return known;
+@@ -1506,10 +1450,9 @@ public final class ItemBridge {
+         } else if (modern instanceof net.minecraft.world.item.ArmorItem) {
+             // modern armor (netherite, other mods' suits) is an ItemArmor to legacy code: `instanceof ItemArmor` checks (HBM's armor table) pass
+             wrapper = new legacyconnector.v1_7_10.net.minecraft.item.ItemArmor(new VanillaInfo(name, -1, modern));
+-        } else if (modernTool(modern, name) instanceof Item tool) {
+-            wrapper = tool;
+         } else {
+-            wrapper = new Item(new VanillaInfo(name, -1, modern));
++            Item tool = modernTool(modern, name);
++            wrapper = tool != null ? tool : new Item(new VanillaInfo(name, -1, modern));
+         }
+         index(name, -1, wrapper);
+         return wrapper;
+@@ -1591,17 +1534,15 @@ public final class ItemBridge {
+     }
+ 
+     public static int legacyDamage(Item item, net.minecraft.world.item.ItemStack stack) {
+-        Integer explicit = stack.get(CompatComponents.legacyMeta());
+-        if (explicit != null) return explicit;
++        if (CompatComponents.hasLegacyMeta(stack)) return CompatComponents.getLegacyMeta(stack);
+         if (item == null) return 0;
+         if (stack.getItem() instanceof net.minecraft.world.item.PotionItem && !(stack.getItem() instanceof LegacyItemHolder)) {
+-            // a vanilla potion is its 1.7.10 brewing value (a water bottle 0)
+             int value = Brewing1710.valueOf(stack);
+             if (value >= 0) return value;
+         }
+         if (stack.getItem() instanceof net.minecraft.world.item.MapItem) {
+-            var id = stack.get(net.minecraft.core.component.DataComponents.MAP_ID);
+-            return id == null ? 0 : id.id();
++            CompoundTag tag = stack.getTag();
++            return tag != null && tag.contains("map", 99) ? tag.getInt("map") : 0;
+         }
+         if (stack.getItem() instanceof LegacyItemHolder h) {
+             return wornByDamage(item) ? stack.getDamageValue() : h.legacyMeta();
+@@ -1615,67 +1556,46 @@ public final class ItemBridge {
+         return reverse != null ? (Integer) reverse[1] : 0;
+     }
+ 
+-    /**
+-     * A stack made for a subtype before the item's subtypes were registered is the item's first variant carrying the metadata as
+-     * a component: mods build stacks of their subtypes in preInit/init while subtype discovery waits for the end of their init
+-     * (Witchery's rituals, kettle and brew recipes keep {@code itemWaystoneBound.createStack()} and copy it on use, so bound
+-     * waystones, charged attuned stones and brews showed the meta 0 icon, the candelabra). Once the subtype exists the stack
+-     * becomes that variant; anything else comes back unchanged.
+-     */
+     public static net.minecraft.world.item.ItemStack upgradeVariant(Item item, net.minecraft.world.item.ItemStack stack) {
+         if (item == null || item.mcc$vanilla != null || stack.isEmpty()) return stack;
+         if (stack.is(Items.BARRIER) && item != discovering && !item.mcc$variants.isEmpty()) {
+-            // A stack made before the item was registered (a crop's seed prototype, built while the mod initialises) was a
+-            // placeholder: it becomes the real item once the item has its modern counterparts (Witchery's crops dropped barriers).
+-            Integer pm = stack.get(CompatComponents.legacyMeta());
+-            net.minecraft.world.item.ItemStack real = toModern(item, stack.getCount(), pm == null ? 0 : pm);
++            int pm = CompatComponents.hasLegacyMeta(stack) ? CompatComponents.getLegacyMeta(stack) : 0;
++            net.minecraft.world.item.ItemStack real = toModern(item, stack.getCount(), pm);
+             if (real.is(Items.BARRIER) || real.isEmpty()) return stack;
+-            net.minecraft.world.item.ItemStack moved = stack.transmuteCopy(real.getItem(), stack.getCount());
+-            Integer rm = real.get(CompatComponents.legacyMeta());
+-            if (rm != null) moved.set(CompatComponents.legacyMeta(), rm);
+-            else moved.remove(CompatComponents.legacyMeta());
++            net.minecraft.world.item.ItemStack moved = transmuteCopy(stack, real.getItem(), stack.getCount());
++            if (CompatComponents.hasLegacyMeta(real)) CompatComponents.setLegacyMeta(moved, CompatComponents.getLegacyMeta(real));
++            else CompatComponents.removeLegacyMeta(moved);
+             return moved;
+         }
+         if (!(stack.getItem() instanceof LegacyItemHolder holder)) return stack;
+         var standsFor = VanillaEquivalents.item(item);
+         if (standsFor != null) {
+-            // a stack made before the item was found to stand for a vanilla item (saved inventories too) becomes that item
+-            net.minecraft.world.item.ItemStack moved = stack.transmuteCopy(standsFor, stack.getCount());
+-            moved.remove(CompatComponents.legacyMeta());
++            net.minecraft.world.item.ItemStack moved = transmuteCopy(stack, standsFor, stack.getCount());
++            CompatComponents.removeLegacyMeta(moved);
+             return moved;
+         }
+         if (item instanceof ItemBlock ib && ib.mcc$block() != null) {
+-            // a stack of a mod's 1.8 stone built before the mod named it (Botania's recipes, made before its ore dictionary entries) becomes
+-            // the vanilla stone it stands for, as stacks made later do
+-            Integer pm = stack.get(CompatComponents.legacyMeta());
+-            var vanilla = VanillaEquivalents.item(ib.mcc$block(), pm != null ? pm : holder.legacyMeta());
++            int pm = CompatComponents.hasLegacyMeta(stack) ? CompatComponents.getLegacyMeta(stack) : holder.legacyMeta();
++            var vanilla = VanillaEquivalents.item(ib.mcc$block(), pm);
+             if (vanilla != null) {
+-                net.minecraft.world.item.ItemStack moved = stack.transmuteCopy(vanilla, stack.getCount());
+-                moved.remove(CompatComponents.legacyMeta());
++                net.minecraft.world.item.ItemStack moved = transmuteCopy(stack, vanilla, stack.getCount());
++                CompatComponents.removeLegacyMeta(moved);
+                 return moved;
+             }
+         }
+-        Integer meta = stack.get(CompatComponents.legacyMeta());
+-        if (meta == null) return stack;
++        if (!CompatComponents.hasLegacyMeta(stack)) return stack;
++        int meta = CompatComponents.getLegacyMeta(stack);
+         net.minecraft.world.item.Item variant = item.mcc$variants.get(meta);
+         if (variant == null || variant == stack.getItem()) return stack;
+-        net.minecraft.world.item.ItemStack moved = stack.transmuteCopy(variant, stack.getCount());
+-        moved.remove(CompatComponents.legacyMeta());
++        net.minecraft.world.item.ItemStack moved = transmuteCopy(stack, variant, stack.getCount());
++        CompatComponents.removeLegacyMeta(moved);
+         return moved;
+     }
+ 
+-    /**
+-     * Makes {@code target} (a modern stack some other holder keeps, such as a slot's) the item and components of {@code source}, in
+-     * place: 1.7.10's {@code ItemStack.setItem} changed the stack the slot holds, and mods swap an item that way (IC2's batteries between
+-     * their empty and charged items, so a wrapped view that kept a replacement copy lost the charge). Count is left alone.
+-     */
+     public static void adoptInPlace(net.minecraft.world.item.ItemStack target, net.minecraft.world.item.ItemStack source) {
+         if (target == source || target.isEmpty() || source.isEmpty()) return;
+-        var access = (dev.modding.legacyconnector.mixin.ItemStackItemAccess) (Object) target;
+-        net.minecraft.world.item.Item newItem = source.getItem();
+-        var patch = source.getComponentsPatch();
+-        access.legacyconnector$setItem(newItem);
+-        access.legacyconnector$setComponents(net.minecraft.core.component.PatchedDataComponentMap.fromPatch(newItem.components(), patch));
++        CompatComponents.switchVariant(target, source.getItem());
++        target.setTag(source.hasTag() ? source.getTag().copy() : null);
+     }
+ 
+     public static net.minecraft.world.item.ItemStack withLegacyDamage(Item item, net.minecraft.world.item.ItemStack stack, int damage) {
+@@ -1685,41 +1605,36 @@ public final class ItemBridge {
+             potion.setCount(stack.getCount());
+             return potion;
+         }
+-        Integer mapMeta = stack.getItem() instanceof net.minecraft.world.item.MapItem ? stack.get(CompatComponents.legacyMeta()) : null;
+-        if (stack.getItem() instanceof net.minecraft.world.item.MapItem && (mapMeta == null || mapMeta == Short.MAX_VALUE)) {
++        boolean mapWildcard = stack.getItem() instanceof net.minecraft.world.item.MapItem
++                && (!CompatComponents.hasLegacyMeta(stack) || CompatComponents.getLegacyMeta(stack) == Short.MAX_VALUE);
++        if (mapWildcard) {
+             if (damage == Short.MAX_VALUE) {
+-                stack.set(CompatComponents.legacyMeta(), damage); // the wildcard reads back as itself
++                CompatComponents.setLegacyMeta(stack, damage);
+                 return stack;
+             }
+-            stack.remove(CompatComponents.legacyMeta());
+-            stack.set(net.minecraft.core.component.DataComponents.MAP_ID, new net.minecraft.world.level.saveddata.maps.MapId(Math.max(0, damage)));
++            CompatComponents.removeLegacyMeta(stack);
++            stack.getOrCreateTag().putInt("map", Math.max(0, damage));
+             return stack;
+         }
+         if (stack.isDamageableItem()) {
+             if (damage == Short.MAX_VALUE) {
+-                stack.set(CompatComponents.legacyMeta(), damage);
++                CompatComponents.setLegacyMeta(stack, damage);
+                 return stack;
+             }
+-            stack.remove(CompatComponents.legacyMeta()); // no longer the wildcard
++            CompatComponents.removeLegacyMeta(stack);
+             stack.setDamageValue(Math.max(0, damage));
+             return stack;
+         }
+         if (item == null || legacyDamage(item, stack) == damage) return stack;
+-        // A different subtype is a different modern item: transmute, keeping count and components.
+         net.minecraft.world.item.ItemStack replacement = toModern(item, stack.getCount(), damage);
+         if (replacement.getItem() == stack.getItem()) {
+-            // Same modern item (an item without subtypes keeps its damage as the meta component): change the stack in place, so
+-            // a view of a slot's stack changes the slot. Witchery's taglock kit becomes "full" with setItemDamage(1) on the held
+-            // stack; a copy left the slot's kit empty and the Rite of Transposition never found a bound taglock.
+-            Integer meta = replacement.get(CompatComponents.legacyMeta());
+-            if (meta != null) stack.set(CompatComponents.legacyMeta(), meta);
+-            else stack.remove(CompatComponents.legacyMeta());
++            if (CompatComponents.hasLegacyMeta(replacement)) CompatComponents.setLegacyMeta(stack, CompatComponents.getLegacyMeta(replacement));
++            else CompatComponents.removeLegacyMeta(stack);
+             return stack;
+         }
+-        net.minecraft.world.item.ItemStack moved = stack.transmuteCopy(replacement.getItem(), stack.getCount());
+-        Integer meta = replacement.get(CompatComponents.legacyMeta());
+-        if (meta != null) moved.set(CompatComponents.legacyMeta(), meta);
+-        else moved.remove(CompatComponents.legacyMeta());
++        net.minecraft.world.item.ItemStack moved = transmuteCopy(stack, replacement.getItem(), stack.getCount());
++        if (CompatComponents.hasLegacyMeta(replacement)) CompatComponents.setLegacyMeta(moved, CompatComponents.getLegacyMeta(replacement));
++        else CompatComponents.removeLegacyMeta(moved);
+         return moved;
+     }
+ 
+@@ -1728,11 +1643,6 @@ public final class ItemBridge {
+     /** 1.7.10 layout {id:short, Count:byte, Damage:short, tag:{}} plus the modern item name for portability. */
+     public static void writeLegacyNBT(ItemStack stack, NBTTagCompound nbt) {
+         int numeric = idOf(stack.getItem());
+-        if (legacyconnector.v1_6_4.net.minecraft.util.Ids.modVersionOnStack() != null) {
+-            // an id-era mod (1.4.7 to 1.6.4) reads the number back with new ItemStack(id, ...): the id of its own numeric space, not the host's
+-            int own = legacyconnector.v1_6_4.net.minecraft.util.Ids.claimedItemId(stack.getItem());
+-            if (own > 0) numeric = own;
+-        }
+         nbt.setShort("id", (short) numeric);
+         nbt.setByte("Count", (byte) stack.mcc$count());
+         nbt.setShort("Damage", (short) stack.mcc$legacyDamage()); // the field, as 1.7.10's writeToNBT
+@@ -1775,14 +1685,12 @@ public final class ItemBridge {
+      */
+     public static void syncEnchantments(ItemStack legacy, boolean stored) {
+         try {
+-            var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+-            if (legacy == null || server == null) return;
++            if (legacy == null) return;
+             NBTTagCompound tag = legacy.getTagCompound();
+             String key = stored ? "StoredEnchantments" : "ench";
+             if (tag == null || !tag.hasKey(key, 9)) return;
+             NBTTagList list = tag.getTagList(key, 10);
+-            var registry = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+-            ItemEnchantments.Mutable m = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
++            Map<Enchantment, Integer> out = new LinkedHashMap<>();
+             for (int i = 0; i < list.tagCount(); i++) {
+                 NBTTagCompound e = list.getCompoundTagAt(i);
+                 int id = e.getShort("id");
+@@ -1799,7 +1707,7 @@ public final class ItemBridge {
+                         modernId));
+                 if (holder.isPresent()) m.set(holder.get(), Math.max(1, e.getShort("lvl")));
+             }
+-            legacy.mcc$modern().set(stored ? DataComponents.STORED_ENCHANTMENTS : DataComponents.ENCHANTMENTS, m.toImmutable());
++            EnchantmentHelper.setEnchantments(out, legacy.mcc$modern());
+         } catch (Throwable t) {
+             // best effort: the legacy tag stays the source of truth
+         }
+@@ -1807,7 +1715,7 @@ public final class ItemBridge {
+ 
+     public static NBTTagList legacyEnchantments(net.minecraft.world.item.ItemStack stack) {
+         NBTTagList list = new NBTTagList();
+-        ItemEnchantments enchants = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
++        Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(stack);
+         for (var entry : enchants.entrySet()) {
+             Holder<Enchantment> h = entry.getKey();
+             var key = h.unwrapKey().map(k -> k.location()).orElse(null);
+@@ -1821,7 +1729,7 @@ public final class ItemBridge {
+             if (id == null) continue;
+             NBTTagCompound e = new NBTTagCompound();
+             e.setShort("id", id.shortValue());
+-            e.setShort("lvl", (short) entry.getIntValue());
++            e.setShort("lvl", entry.getValue().shortValue());
+             list.appendTag(e);
+         }
+         return list.tagCount() == 0 ? null : list;
+@@ -2162,29 +2070,23 @@ public final class ItemBridge {
+     /** Stacks mods publish by name (FML's customItemStacks table), keyed "modid:name". */
+     public static synchronized void registerCustomStack(String name, ItemStack stack) {
+         var owner = dev.modding.legacyconnector.v1_7_10.LegacyModContainer1710.active();
+-        CUSTOM_STACKS.put((owner != null ? owner.getModId() : "minecraft") + ":" + name, stack);
++        String key = (owner != null ? owner.getModId() : "minecraft") + ":" + name;
++        CUSTOM_STACKS.put(key, stack);
++        CUSTOM_STACKS_ANY_CASE.put(key.toLowerCase(java.util.Locale.ROOT), stack);
+         if (name != null && stack != null) legacyconnector.v1_7_10.cpw.mods.fml.common.registry.GameData.mcc$customItemStack(owner != null ? owner.getModId() : "minecraft", name, stack);
+     }
+ 
+     public static synchronized ItemStack customStack(String modId, String name, int size) {
+         ItemStack found = CUSTOM_STACKS.get(modId + ":" + name);
+-        if (found == null) {
+-            String wanted = (modId + ":" + name).toLowerCase(java.util.Locale.ROOT);
+-            for (var e : CUSTOM_STACKS.entrySet()) {
+-                if (e.getKey().toLowerCase(java.util.Locale.ROOT).equals(wanted)) {
+-                    found = e.getValue();
+-                    break;
+-                }
+-            }
+-        }
++        if (found == null) found = CUSTOM_STACKS_ANY_CASE.get((modId + ":" + name).toLowerCase(java.util.Locale.ROOT));
+         if (found == null) return null;
+         ItemStack copy = found.copy();
+         copy.mcc$setCount(size);
+         return copy;
+     }
+ 
+-    /** Ensures custom data components exist before stacks are serialized with the legacy tag. */
+-    static CustomData data(NBTTagCompound tag) {
+-        return CustomData.of(tag.mcc$modern());
++    /** Returns the underlying CompoundTag of a legacy NBTTagCompound. */
++    static CompoundTag data(NBTTagCompound tag) {
++        return tag.mcc$modern();
+     }
+ }

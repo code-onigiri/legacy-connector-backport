@@ -1,0 +1,42 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122FluidBlock.java b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122FluidBlock.java
+--- a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122FluidBlock.java
++++ b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122FluidBlock.java
+@@ -71,7 +71,7 @@ public class Legacy1122FluidBlock extends Legacy1122PlainBlock implements Bucket
+     }
+ 
+     @Override
+-    protected FluidState getFluidState(BlockState state) {
++    public FluidState getFluidState(BlockState state) {
+         FluidState[] table = fluidByMeta;
+         if (table == null) return super.getFluidState(state);
+         FluidState f = table[state.getValue(META)];
+@@ -79,17 +79,17 @@ public class Legacy1122FluidBlock extends Legacy1122PlainBlock implements Bucket
+     }
+ 
+     @Override
+-    protected RenderShape getRenderShape(BlockState state) {
++    public RenderShape getRenderShape(BlockState state) {
+         return bound() && !shared ? RenderShape.INVISIBLE : super.getRenderShape(state);
+     }
+ 
+     @Override
+-    protected VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
++    public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
+         return bound() && !shared ? Shapes.empty() : super.getShape(state, getter, pos, context);
+     }
+ 
+     @Override
+-    protected VoxelShape getCollisionShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
++    public VoxelShape getCollisionShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
+         return bound() && !shared ? Shapes.empty() : super.getCollisionShape(state, getter, pos, context);
+     }
+ 
+@@ -105,7 +105,7 @@ public class Legacy1122FluidBlock extends Legacy1122PlainBlock implements Bucket
+ 
+     /** An empty bucket on a source: the legacy block is drained (its own {@code drain}) and the bucket of its fluid is returned. */
+     @Override
+-    public ItemStack pickupBlock(Player player, LevelAccessor level, BlockPos pos, BlockState state) {
++    public ItemStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state) {
+         Fluid own = mcc$fluid();
+         if (own == null || shared || !(level instanceof Level real) || !state.getFluidState().isSource()) return ItemStack.EMPTY;
+         try {

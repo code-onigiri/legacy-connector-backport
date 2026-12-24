@@ -1,0 +1,33 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/passive/AbstractHorse.java b/legacyconnector/v1_12_2/net/minecraft/entity/passive/AbstractHorse.java
+--- a/legacyconnector/v1_12_2/net/minecraft/entity/passive/AbstractHorse.java
++++ b/legacyconnector/v1_12_2/net/minecraft/entity/passive/AbstractHorse.java
+@@ -75,8 +75,9 @@ public abstract class AbstractHorse extends EntityAnimal implements legacyconnec
+                 // a vanilla horse: start from its saddle and armor
+                 if (h.isSaddled()) horseChest.setInventorySlotContents(0, new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(
+                         legacyconnector.v1_12_2.net.minecraft.init.Items.SADDLE));
+-                if (horseChest.getSizeInventory() > 1 && !h.getBodyArmorItem().isEmpty()) {
+-                    horseChest.setInventorySlotContents(1, dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(h.getBodyArmorItem()));
++                var bodyArmor = h instanceof net.minecraft.world.entity.animal.horse.Horse horse ? horse.getArmor() : h.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
++                if (horseChest.getSizeInventory() > 1 && !bodyArmor.isEmpty()) {
++                    horseChest.setInventorySlotContents(1, dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(bodyArmor));
+                 }
+             }
+         }
+@@ -337,7 +338,7 @@ public abstract class AbstractHorse extends EntityAnimal implements legacyconnec
+     public void setHorseSaddled(boolean saddled) {
+         var h = mcc$horse();
+         if (h != null) {
+-            if (saddled && !h.isSaddled()) h.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), null);
++            if (saddled && !h.isSaddled()) h.equipSaddle(null);
+             return;
+         }
+         setHorseWatchableBoolean(4, saddled);
+@@ -401,7 +402,7 @@ public abstract class AbstractHorse extends EntityAnimal implements legacyconnec
+ 
+     public double getHorseJumpStrength() {
+         var h = mcc$horse();
+-        if (h != null) return h.getAttributeValue(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH).value());
++        if (h != null) return h.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
+         var a = getEntityAttribute(JUMP_STRENGTH);
+         return a == null ? 0.7D : a.getAttributeValue();
+     }

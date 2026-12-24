@@ -1,0 +1,24 @@
+diff --git a/dev/modding/legacyconnector/core/ReadyChunks.java b/dev/modding/legacyconnector/core/ReadyChunks.java
+--- a/dev/modding/legacyconnector/core/ReadyChunks.java
++++ b/dev/modding/legacyconnector/core/ReadyChunks.java
+@@ -4,7 +4,7 @@ import net.minecraft.server.level.ChunkHolder;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.level.ChunkPos;
+ import net.minecraft.world.level.chunk.LevelChunk;
+-
++import net.minecraft.world.level.chunk.ChunkStatus;
+ 
+ /**
+  * The chunk of a server level that is fully loaded right now, read without waiting and from any thread. Legacy world views read blocks
+@@ -27,7 +27,10 @@ public final class ReadyChunks {
+ 
+     public static LevelChunk now(ServerLevel level, int cx, int cz) {
+         var holder = holder(level, cx, cz);
+-        if (holder != null && holder.getChunkIfPresent(net.minecraft.world.level.chunk.ChunkStatus.FULL) instanceof LevelChunk chunk) return chunk;
++        if (holder != null) {
++            LevelChunk chunk = holder.getFullChunk();
++            if (chunk != null) return chunk;
++        }
+         try {
+             return level.getChunkSource().getChunkNow(cx, cz);
+         } catch (RuntimeException e) {

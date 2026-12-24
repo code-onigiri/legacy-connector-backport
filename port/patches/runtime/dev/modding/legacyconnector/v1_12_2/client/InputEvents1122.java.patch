@@ -1,0 +1,30 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/client/InputEvents1122.java b/dev/modding/legacyconnector/v1_12_2/client/InputEvents1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/client/InputEvents1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/client/InputEvents1122.java
+@@ -7,7 +7,6 @@ import legacyconnector.v1_12_2.net.minecraftforge.client.event.MouseEvent;
+ import legacyconnector.v1_12_2.net.minecraftforge.client.event.sound.PlaySoundEvent;
+ import legacyconnector.v1_12_2.net.minecraftforge.fml.common.gameevent.InputEvent;
+ import net.minecraft.client.Minecraft;
+-
+ import dev.modding.legacyconnector.v1_12_2.bridge.EntityBridge1122;
+ 
+ /**
+@@ -113,7 +112,8 @@ final class InputEvents1122 {
+      * Forge 1.12 posted MouseEvent for plain mouse movement too (button -1, dx/dy the movement since the last event, positive y up): Sync's
+      * radial menu sums them. The modern client has no such event, so the cursor travel since the last frame is posted while no screen is open.
+      */
+-    private static void onMouseMove(dev.modding.legacyconnector.host.event.RenderFrameEvent.Pre e) {
++    private static void onMouseMove(net.minecraftforge.event.TickEvent.RenderTickEvent e) {
++        if (e.phase != net.minecraftforge.event.TickEvent.Phase.START) return;
+         var mc = Minecraft.getInstance();
+         var mh = mc.mouseHandler;
+         double x = mh.xpos(), y = mh.ypos();
+@@ -129,7 +129,7 @@ final class InputEvents1122 {
+     }
+ 
+     private static void onScroll(net.minecraftforge.client.event.InputEvent.MouseScrollingEvent e) {
+-        int wheel = (int) Math.round(e.getScrollDeltaY() * 120.0D);
++        int wheel = (int) Math.round(e.getScrollDelta() * 120.0D);
+         if (wheel == 0) return;
+         if (ScreenEvents1122.wants(MouseEvent.class)) {
+             int[] p = pixel();

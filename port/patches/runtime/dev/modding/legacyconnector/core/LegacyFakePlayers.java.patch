@@ -1,0 +1,14 @@
+diff --git a/dev/modding/legacyconnector/core/LegacyFakePlayers.java b/dev/modding/legacyconnector/core/LegacyFakePlayers.java
+--- a/dev/modding/legacyconnector/core/LegacyFakePlayers.java
++++ b/dev/modding/legacyconnector/core/LegacyFakePlayers.java
+@@ -47,10 +47,5 @@ public final class LegacyFakePlayers {
+         Placed(ServerLevel level, GameProfile profile) {
+             super(level, profile);
+         }
+-
+-        @Override
+-        public BlockPos adjustSpawnLocation(ServerLevel level, BlockPos pos) {
+-            return pos;
+-        }
+     }
+ }

@@ -1,0 +1,112 @@
+diff --git a/dev/modding/legacyconnector/core/problems/ProblemsClient.java b/dev/modding/legacyconnector/core/problems/ProblemsClient.java
+--- a/dev/modding/legacyconnector/core/problems/ProblemsClient.java
++++ b/dev/modding/legacyconnector/core/problems/ProblemsClient.java
+@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraftforge.eventbus.api.IEventBus;
+ import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+ import net.minecraftforge.client.event.ModelEvent;
+-
++import net.minecraftforge.common.MinecraftForge;
+ import dev.modding.legacyconnector.core.problems.LegacyProblems.Kind;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+@@ -43,8 +43,8 @@ final class ProblemsClient {
+         modBus.addListener(ProblemsClient::onBaked);
+         dev.modding.legacyconnector.core.report.ProbeKey.register(modBus);
+         startLoadingWatchdog();
+-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> onJoin());
+-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.ScreenEvent.Opening e) -> {
++        MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> onJoin());
++        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.ScreenEvent.Opening e) -> {
+             if (!titleSummaryDone && e.getNewScreen() instanceof net.minecraft.client.gui.screens.TitleScreen) {
+                 titleSummaryDone = true;
+                 dev.modding.legacyconnector.core.degraded.Degraded.finish("title screen");
+@@ -102,7 +102,7 @@ final class ProblemsClient {
+             if (!render && (th.getState() == Thread.State.BLOCKED || th.getState() == Thread.State.WAITING || th.getState() == Thread.State.TIMED_WAITING)) {
+                 for (StackTraceElement f : st) {
+                     String c = f.getClassName();
+-                    if (c.contains("ReloadInstance") || c.contains("ReloadListener") || c.contains("nonamecrackers") || c.startsWith("org.kylepitcock")) {
++                    if (c.contains("ReloadInstance") || c.contains("ReloadListener") || c.contains("nonamecrackers") || c.startsWith("dev.modding.legacyconnector")) {
+                         relevant = true;
+                         break;
+                     }
+@@ -121,8 +121,8 @@ final class ProblemsClient {
+ 
+     private static void onBaked(ModelEvent.BakingCompleted event) {
+         try {
+-            Map<ModelResourceLocation, BakedModel> models = event.getModels();
+-            BakedModel missing = models.get(ModelBakery.MISSING_MODEL_VARIANT);
++            Map<ResourceLocation, BakedModel> models = event.getModels();
++            BakedModel missing = models.get(ModelBakery.MISSING_MODEL_LOCATION);
+             long t0 = System.nanoTime();
+             scanModels(models, missing);
+             scanBlocks(models, missing);
+@@ -137,7 +137,7 @@ final class ProblemsClient {
+     /** Whether one of the model's override models (an item property choosing the geometry) has quads. */
+     private static boolean hasOverrideGeometry(BakedModel model, RandomSource random) {
+         try {
+-            java.lang.reflect.Field f = net.minecraft.client.renderer.block.model.ItemOverrides.class.getDeclaredField("overrides");
++            java.lang.reflect.Field f = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.client.renderer.block.model.ItemOverrides.class, "overrides");
+             f.setAccessible(true);
+             Object[] entries = (Object[]) f.get(model.getOverrides());
+             for (Object entry : entries) {
+@@ -153,12 +153,12 @@ final class ProblemsClient {
+     }
+ 
+     /** Models of legacy namespaces that are the missing model, or whose static quads and particle use the missing sprite. */
+-    private static void scanModels(Map<ModelResourceLocation, BakedModel> models, BakedModel missing) {
++    private static void scanModels(Map<ResourceLocation, BakedModel> models, BakedModel missing) {
+         ResourceLocation missingSprite = MissingTextureAtlasSprite.getLocation();
+         RandomSource random = RandomSource.create(0);
+         for (var e : models.entrySet()) {
+-            ModelResourceLocation key = e.getKey();
+-            String ns = dev.modding.legacyconnector.host.Rendering.modelId(key).getNamespace();
++            ResourceLocation key = e.getKey();
++            String ns = key.getNamespace();
+             if (!LegacyProblems.isLegacyNamespace(ns)) continue;
+             BakedModel model = e.getValue();
+             if (model == null) continue;
+@@ -168,12 +168,13 @@ final class ProblemsClient {
+             }
+             // only the plain baked models of vanilla's loader: custom (legacy renderer, wrapper) models draw by code and are not asked here
+             if (!model.getClass().getName().startsWith("net.minecraft.client.resources.model.")) continue;
++            String variant = key instanceof ModelResourceLocation mrl ? mrl.getVariant() : "";
+             // one entry per block or item: the 16 meta states of a block share the finding
+-            String subject = key.getVariant().startsWith("meta=") ? dev.modding.legacyconnector.host.Rendering.modelId(key).toString() : key.toString();
++            String subject = variant.startsWith("meta=") ? (key.getNamespace() + ":" + key.getPath()) : key.toString();
+             // "standalone" models (a model file another model loads, e.g. Mekanism's item/crusher) are not what any slot or block draws:
+             // the item's own #inventory model is judged instead
+-            if (key.getVariant().equals("standalone")) continue;
+-            boolean itemModel = key.getVariant().equals("inventory");
++            if (variant.equals("standalone")) continue;
++            boolean itemModel = variant.equals("inventory");
+             try {
+                 // a model that picks its geometry through overrides (an item property) may have none of its own
+                 if (itemModel && !model.isCustomRenderer() && isEmpty(model, random) && !hasOverrideGeometry(model, random)) {
+@@ -236,7 +237,7 @@ final class ProblemsClient {
+         return sprite != null && sprite.contents().name().equals(missingSprite);
+     }
+ 
+-    private static void scanBlocks(Map<ModelResourceLocation, BakedModel> models, BakedModel missing) {
++    private static void scanBlocks(Map<ResourceLocation, BakedModel> models, BakedModel missing) {
+         Map<String, long[]> perMod = new java.util.HashMap<>(); // blocks, with a model
+         for (var entry : BuiltInRegistries.BLOCK.entrySet()) {
+             ResourceLocation id = entry.getKey().location();
+@@ -270,7 +271,7 @@ final class ProblemsClient {
+         });
+     }
+ 
+-    private static void scanItems(Map<ModelResourceLocation, BakedModel> models, BakedModel missing) {
++    private static void scanItems(Map<ResourceLocation, BakedModel> models, BakedModel missing) {
+         Map<String, long[]> perMod = new java.util.HashMap<>();
+         int checkedNames = 0, skippedNames = 0, failedNames = 0;
+         dev.modding.legacyconnector.v1_7_10.adapter.ItemCallbacks.QUIET_NAMES.set(Boolean.TRUE);
+@@ -281,7 +282,7 @@ final class ProblemsClient {
+             var item = entry.getValue();
+             long[] c = perMod.computeIfAbsent(id.getNamespace(), k -> new long[2]);
+             c[0]++;
+-            BakedModel m = models.get(new net.minecraft.client.resources.model.ModelResourceLocation(id, "inventory"));
++            BakedModel m = models.get(new ModelResourceLocation(id, "inventory"));
+             if (m == null || m == missing) LegacyProblems.record(Kind.NO_ITEM_MODEL, id, "no item model, or the missing model");
+             else c[1]++;
+             try {

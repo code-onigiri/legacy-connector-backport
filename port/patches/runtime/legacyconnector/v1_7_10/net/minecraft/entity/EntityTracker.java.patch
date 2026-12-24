@@ -1,0 +1,12 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/EntityTracker.java b/legacyconnector/v1_7_10/net/minecraft/entity/EntityTracker.java
+--- a/legacyconnector/v1_7_10/net/minecraft/entity/EntityTracker.java
++++ b/legacyconnector/v1_7_10/net/minecraft/entity/EntityTracker.java
+@@ -76,7 +76,7 @@ public class EntityTracker {
+     public static Set<EntityPlayerMP> mcc$trackingPlayers(Entity entity) {
+         Set<EntityPlayerMP> out = new LinkedHashSet<>();
+         if (entity == null || entity.mcc$entity == null || !(entity.mcc$entity.level() instanceof ServerLevel level)) return out;
+-        for (ServerPlayer p : level.getChunkSource().chunkMap.getPlayersWatching(entity.mcc$entity)) {
++        for (ServerPlayer p : level.getChunkSource().chunkMap.getPlayers(entity.mcc$entity.chunkPosition(), false)) {
+             if (EntityBridge.wrap(p) instanceof EntityPlayerMP mp) out.add(mp);
+         }
+         return out;

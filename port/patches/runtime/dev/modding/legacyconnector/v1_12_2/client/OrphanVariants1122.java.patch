@@ -1,0 +1,47 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/client/OrphanVariants1122.java b/dev/modding/legacyconnector/v1_12_2/client/OrphanVariants1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/client/OrphanVariants1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/client/OrphanVariants1122.java
+@@ -38,7 +38,7 @@ public final class OrphanVariants1122 {
+         // an OBJ variant: written with the generated assets and baked by the game as a standalone model (Assets1122.orphanModel)
+         var generated = dev.modding.legacyconnector.v1_12_2.Assets1122.orphanModel(location.toString());
+         if (generated != null) {
+-            var key = net.minecraft.client.resources.model.ModelResourceLocation.standalone(generated);
++            var key = generated;
+             var baking = CustomModels1122.baking();
+             var modern = baking != null ? baking.get(key) : Minecraft.getInstance().getModelManager().getModel(key);
+             if (modern != null && modern != Models1122.missingModern()) return Models1122.legacy(modern);
+@@ -60,7 +60,7 @@ public final class OrphanVariants1122 {
+                     if (t.getValue().isJsonPrimitive()) textures.addProperty(t.getKey(), modernTexture(ns, t.getValue().getAsString()));
+                 }
+             }
+-            if (!textures.isEmpty()) json.add("textures", textures);
++            if (textures.size() > 0) json.add("textures", textures);
+             int x = variant.has("x") && variant.get("x").isJsonPrimitive() ? variant.get("x").getAsInt() : 0;
+             int y = variant.has("y") && variant.get("y").isJsonPrimitive() ? variant.get("y").getAsInt() : 0;
+             return JsonBake1122.bakeVariant(json.toString(), x, y);
+@@ -121,7 +121,7 @@ public final class OrphanVariants1122 {
+         if (variant.has("custom") && variant.get("custom").isJsonObject()) {
+             for (var c : variant.getAsJsonObject("custom").entrySet()) custom.put(c.getKey(), c.getValue().toString());
+         }
+-        if (!textures.isEmpty()) model = model.retexture(com.google.common.collect.ImmutableMap.copyOf(textures));
++        if (textures.size() > 0) model = model.retexture(com.google.common.collect.ImmutableMap.copyOf(textures));
+         if (!custom.isEmpty()) model = model.process(com.google.common.collect.ImmutableMap.copyOf(custom));
+         return model;
+     }
+@@ -256,14 +256,14 @@ public final class OrphanVariants1122 {
+ 
+     /** The modern model location of a legacy variant's model name, or null for the ones code draws. */
+     private static ResourceLocation parentOf(String ns, String model) {
+-        if (model.equals("builtin/generated") || model.equals("minecraft:builtin/generated") || model.equals("item/generated")) return ResourceLocation.withDefaultNamespace("item/generated");
++        if (model.equals("builtin/generated") || model.equals("minecraft:builtin/generated") || model.equals("item/generated")) return new ResourceLocation("minecraft", "item/generated");
+         if (model.contains("builtin/")) return null;
+         int colon = model.indexOf(':');
+         String modelNs = colon < 0 ? ns : model.substring(0, colon);
+         String name = colon < 0 ? model : model.substring(colon + 1);
+         var resources = Minecraft.getInstance().getResourceManager();
+         for (String candidate : new String[] {"block/" + name, name, "item/" + name}) {
+-            var id = ResourceLocation.fromNamespaceAndPath(modelNs, candidate);
++            var id = new ResourceLocation(modelNs, candidate);
+             if (resources.getResource(id.withPrefix("models/").withSuffix(".json")).isPresent()) return id;
+         }
+         return null;

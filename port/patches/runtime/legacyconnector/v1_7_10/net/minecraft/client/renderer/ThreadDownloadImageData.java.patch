@@ -1,0 +1,20 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/client/renderer/ThreadDownloadImageData.java b/legacyconnector/v1_7_10/net/minecraft/client/renderer/ThreadDownloadImageData.java
+--- a/legacyconnector/v1_7_10/net/minecraft/client/renderer/ThreadDownloadImageData.java
++++ b/legacyconnector/v1_7_10/net/minecraft/client/renderer/ThreadDownloadImageData.java
+@@ -111,11 +111,12 @@ public class ThreadDownloadImageData extends SimpleTexture {
+         String name = url.substring(url.lastIndexOf('/') + 1);
+         if (name.toLowerCase(java.util.Locale.ROOT).endsWith(".png")) name = name.substring(0, name.length() - 4);
+         try {
+-            var profile = net.minecraft.world.level.block.entity.SkullBlockEntity.fetchGameProfile(name)
+-                    .get(30, java.util.concurrent.TimeUnit.SECONDS).orElse(null);
++            var future = new java.util.concurrent.CompletableFuture<com.mojang.authlib.GameProfile>();
++            net.minecraft.world.level.block.entity.SkullBlockEntity.updateGameprofile(new com.mojang.authlib.GameProfile(null, name), future::complete);
++            var profile = future.get(30, java.util.concurrent.TimeUnit.SECONDS);
+             if (profile == null) return null;
+-            var textures = net.minecraft.client.Minecraft.getInstance().getMinecraftSessionService().getTextures(profile);
+-            var texture = skin ? textures.skin() : textures.cape();
++            var textures = net.minecraft.client.Minecraft.getInstance().getMinecraftSessionService().getTextures(profile, false);
++            var texture = textures.get(skin ? com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN : com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.CAPE);
+             return texture == null ? null : texture.getUrl();
+         } catch (Exception | LinkageError e) {
+             logger.warn("Couldn't look up the {} of {}: {}", skin ? "skin" : "cape", name, e.toString());

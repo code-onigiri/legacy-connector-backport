@@ -1,0 +1,49 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/client/network/OldServerPinger.java b/legacyconnector/v1_7_10/net/minecraft/client/network/OldServerPinger.java
+--- a/legacyconnector/v1_7_10/net/minecraft/client/network/OldServerPinger.java
++++ b/legacyconnector/v1_7_10/net/minecraft/client/network/OldServerPinger.java
+@@ -19,13 +19,12 @@ public class OldServerPinger {
+     }
+ 
+     public void func_147224_a(ServerData data) throws UnknownHostException {
+-        var modern = dev.modding.legacyconnector.host.ClientHost.serverData(String.valueOf(data.serverName), String.valueOf(data.serverIP), dev.modding.legacyconnector.host.ClientHost.ServerType.OTHER);
++        var modern = new net.minecraft.client.multiplayer.ServerData(String.valueOf(data.serverName), String.valueOf(data.serverIP), false);
+         synchronized (pending) {
+             pending.add(new Object[] {data, modern});
+         }
+         try {
+             pinger.pingServer(modern, () -> {
+-            }, () -> {
+             });
+         } catch (Throwable t) {
+             // dead or unresolvable host: the vanilla list shows "Can't connect to server" instead of failing the screen
+@@ -46,23 +45,20 @@ public class OldServerPinger {
+                 Object[] entry = it.next();
+                 ServerData data = (ServerData) entry[0];
+                 var modern = (net.minecraft.client.multiplayer.ServerData) entry[1];
+-                switch (modern.state()) {
+-                    case SUCCESSFUL, INCOMPATIBLE -> {
++                if (modern.pinged) {
++                    if (modern.ping < 0) {
++                        data.serverMOTD = "Can't connect to server";
++                        data.populationInfo = "";
++                        data.pingToServer = -1L;
++                        it.remove();
++                    } else {
+                         data.serverMOTD = modern.motd.getString();
+                         data.populationInfo = modern.status.getString();
+                         data.gameVersion = modern.version.getString();
+                         data.pingToServer = modern.ping;
+                         if (modern.getIconBytes() != null) data.setBase64EncodedIconData(java.util.Base64.getEncoder().encodeToString(modern.getIconBytes()));
+-                        if (modern.ping >= 0 || modern.state() == net.minecraft.client.multiplayer.ServerData.State.INCOMPATIBLE) it.remove();
+-                    }
+-                    case UNREACHABLE -> {
+-                        data.serverMOTD = "Can't connect to server";
+-                        data.populationInfo = "";
+-                        data.pingToServer = -1L;
+                         it.remove();
+                     }
+-                    default -> {
+-                    }
+                 }
+             }
+         }

@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/core/LegacyCrashInfo.java b/dev/modding/legacyconnector/core/LegacyCrashInfo.java
+--- a/dev/modding/legacyconnector/core/LegacyCrashInfo.java
++++ b/dev/modding/legacyconnector/core/LegacyCrashInfo.java
+@@ -16,7 +16,7 @@ public final class LegacyCrashInfo {
+     private LegacyCrashInfo() {}
+ 
+     public static void register() {
+-        CrashReportCallables.registerHeader(LegacyCrashInfo::header);
++        CrashReportCallables.registerCrashCallable("Legacy Connector", LegacyCrashInfo::header);
+         CrashReportCallables.registerCrashCallable("Legacy Connector legacy mods", LegacyCrashInfo::describe, () -> !LegacyMods.isEmpty());
+     }
+ 

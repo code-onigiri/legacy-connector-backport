@@ -1,0 +1,29 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/advancement/Advancements1122.java b/dev/modding/legacyconnector/v1_12_2/advancement/Advancements1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/advancement/Advancements1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/advancement/Advancements1122.java
+@@ -24,7 +24,6 @@ import java.util.stream.Stream;
+ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.server.packs.PackType;
+-
+ import dev.modding.legacyconnector.compat.patchouli.Ids1122;
+ import dev.modding.legacyconnector.core.Ids;
+ import dev.modding.legacyconnector.core.LegacyModRecord;
+@@ -230,7 +229,7 @@ public final class Advancements1122 {
+             String key = entry.getKey();
+             int colon = key.indexOf(':');
+             byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+-            out.put("data/" + key.substring(0, colon) + "/advancement/" + key.substring(colon + 1) + ".json", () -> bytes);
++            out.put("data/" + key.substring(0, colon) + "/advancements/" + key.substring(colon + 1) + ".json", () -> bytes);
+             CONVERTED.add(key);
+         }
+         for (var kind : kinds.entrySet()) {
+@@ -451,7 +450,7 @@ public final class Advancements1122 {
+         List<String> missing = new ArrayList<>();
+         for (String key : CONVERTED) {
+             var id = net.minecraft.resources.ResourceLocation.tryParse(key);
+-            if (id != null && server.getAdvancements().get(id) != null) loaded++;
++            if (id != null && server.getAdvancements().getAdvancement(id) != null) loaded++;
+             else if (missing.size() < 5) missing.add(key);
+         }
+         LOG.info("1.12.2 advancements loaded by the server: {} of {} converted{}", loaded, CONVERTED.size(),

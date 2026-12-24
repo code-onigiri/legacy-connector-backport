@@ -1,0 +1,12 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityTameable.java b/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityTameable.java
+--- a/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityTameable.java
++++ b/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityTameable.java
+@@ -47,7 +47,7 @@ public abstract class EntityTameable extends EntityAnimal implements IEntityOwna
+     public void setTamed(boolean tamed) {
+         var t = mcc$tamable();
+         if (t != null) {
+-            t.setTame(tamed, true);
++            t.setTame(tamed);
+             return;
+         }
+         byte f = dataWatcher.getWatchableObjectByte(16);

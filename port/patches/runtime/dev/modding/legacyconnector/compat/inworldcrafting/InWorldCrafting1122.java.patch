@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/compat/inworldcrafting/InWorldCrafting1122.java b/dev/modding/legacyconnector/compat/inworldcrafting/InWorldCrafting1122.java
+--- a/dev/modding/legacyconnector/compat/inworldcrafting/InWorldCrafting1122.java
++++ b/dev/modding/legacyconnector/compat/inworldcrafting/InWorldCrafting1122.java
+@@ -124,7 +124,7 @@ public final class InWorldCrafting1122 {
+ 
+     static Object legacyIngredient(IIngredientWithAmount ingredient) {
+         if (ingredient == null) throw new IllegalArgumentException("InWorldCrafting ingredient must not be null");
+-        return new IngredientStack(legacyItemIngredient(ingredient.ingredient()), ingredient.amount());
++        return new IngredientStack(legacyItemIngredient(ingredient.getIngredient()), ingredient.getAmount());
+     }
+ 
+     private static legacyconnector.v1_12_2.crafttweaker.api.item.IIngredient legacyItemIngredient(IIngredient ingredient) {

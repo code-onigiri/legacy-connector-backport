@@ -1,0 +1,21 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/client/settings/GameSettings.java b/legacyconnector/v1_7_10/net/minecraft/client/settings/GameSettings.java
+--- a/legacyconnector/v1_7_10/net/minecraft/client/settings/GameSettings.java
++++ b/legacyconnector/v1_7_10/net/minecraft/client/settings/GameSettings.java
+@@ -153,15 +153,11 @@ public class GameSettings {
+     public boolean showDebugInfo;
+ 
+     public static boolean mcc$get$showDebugInfo(GameSettings s) {
+-        if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return false;
+-        var overlay = net.minecraft.client.Minecraft.getInstance().getDebugOverlay();
+-        return overlay != null && overlay.showDebugScreen();
++        return net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient() && modern() != null && modern().renderDebug;
+     }
+ 
+     public static void mcc$set$showDebugInfo(GameSettings s, boolean v) {
+-        if (!net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return;
+-        var overlay = net.minecraft.client.Minecraft.getInstance().getDebugOverlay();
+-        if (overlay != null && overlay.showDebugScreen() != v) overlay.toggleOverlay();
++        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient() && modern() != null) modern().renderDebug = v;
+     }
+ 
+     /** Phantom: view bobbing. */

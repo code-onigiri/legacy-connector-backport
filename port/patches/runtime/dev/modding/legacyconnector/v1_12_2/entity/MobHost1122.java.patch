@@ -1,0 +1,178 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java
+@@ -7,7 +7,7 @@ import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
+ import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
+ import java.util.UUID;
+ import net.minecraft.nbt.CompoundTag;
+-import net.minecraft.network.RegistryFriendlyByteBuf;
++import net.minecraft.network.FriendlyByteBuf;
+ import net.minecraft.network.syncher.EntityDataAccessor;
+ import net.minecraft.network.syncher.EntityDataSerializers;
+ import net.minecraft.network.syncher.SynchedEntityData;
+@@ -23,7 +23,7 @@ import net.minecraft.world.entity.PathfinderMob;
+ import net.minecraft.world.entity.Pose;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.level.Level;
+-
++import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+ import dev.modding.legacyconnector.v1_12_2.bridge.EntityBridge1122;
+ import dev.modding.legacyconnector.v1_12_2.compat.srparasites.SrpStationary1122;
+ 
+@@ -228,9 +228,9 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+     }
+ 
+     @Override
+-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+-        super.defineSynchedData(builder);
+-        builder.define(DATA, new CompoundTag());
++    protected void defineSynchedData() {
++        super.defineSynchedData();
++        this.entityData.define(DATA, new CompoundTag());
+     }
+ 
+     @Override
+@@ -363,16 +363,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+     @Override
+     public void mcc$superActuallyHurt(DamageSource source, float amount) {
+         // legacy code calls damageEntity directly: NeoForge's actuallyHurt reads the damage container that only hurt() pushes
+-        if (!damageContainers.isEmpty()) {
+-            super.actuallyHurt(source, amount);
+-            return;
+-        }
+-        damageContainers.push(new net.minecraftforge.common.damagesource.DamageContainer(source, amount));
+-        try {
+-            super.actuallyHurt(source, amount);
+-        } finally {
+-            damageContainers.pop();
+-        }
++        super.actuallyHurt(source, amount);
+     }
+ 
+     /**
+@@ -406,25 +397,19 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+     }
+ 
+     @Override
+-    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
++    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
+         EntityLivingBase l = living();
+         if (l == null) {
+-            super.dropCustomDeathLoot(level, source, recentlyHit);
++            super.dropCustomDeathLoot(source, looting, recentlyHit);
+             return;
+         }
+-        dropLevel = level;
++        dropLevel = level() instanceof ServerLevel sl ? sl : null;
+         dropSource = source;
+         dropRecentlyHit = recentlyHit;
+         try {
+-            int looting = 0;
+-            if (source.getEntity() instanceof LivingEntity killer) {
+-                var enchantments = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+-                looting = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(
+-                        enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.LOOTING), killer);
+-            }
+             var legacySource = legacySource(source);
+-            looting = ForgeEvents1122.lootingLevel(l, legacySource, looting);
+-            l.mcc$dropLoot(recentlyHit, looting, legacySource);
++            int adjLooting = ForgeEvents1122.lootingLevel(l, legacySource, looting);
++            l.mcc$dropLoot(recentlyHit, adjLooting, legacySource);
+         } catch (RuntimeException | LinkageError e) {
+             Hosts1122.failed(legacy.getClass(), "dropping its loot", e);
+         } finally {
+@@ -435,26 +420,25 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+ 
+     @Override
+     public void mcc$superDropEquipment() {
+-        if (dropLevel != null) super.dropCustomDeathLoot(dropLevel, dropSource, dropRecentlyHit);
++        if (dropSource != null) super.dropCustomDeathLoot(dropSource, 0, dropRecentlyHit);
+     }
+ 
+     @Override
+-    protected net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> getDefaultLootTable() {
++    protected net.minecraft.resources.ResourceLocation getDefaultLootTable() {
+         if (legacy instanceof EntityLiving l) {
+             var table = l.mcc$lootTable();
+             if (table != null) {
+-                return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(dev.modding.legacyconnector.core.Ids.modernModId(table.getNamespace()),
+-                                table.getPath()));
++                return new net.minecraft.resources.ResourceLocation(dev.modding.legacyconnector.core.Ids.modernModId(table.getNamespace()),
++                        table.getPath());
+             }
+         }
+         return super.getDefaultLootTable();
+     }
+ 
+     @Override
+-    protected int getBaseExperienceReward() {
++    public int getExperienceReward() {
+         EntityLivingBase l = living();
+-        return l != null ? l.mcc$experience() : super.getBaseExperienceReward();
++        return l != null ? l.mcc$experience() : super.getExperienceReward();
+     }
+ 
+     @Override
+@@ -661,7 +645,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+     }
+ 
+     @Override
+-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean lcTeleport) {
++    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
+         if (legacy != null && HookState1122.customLerp(legacy)) legacy.setPositionAndRotationDirect(x, y, z, yaw, pitch, steps, false);
+         else {
+             if (legacy instanceof EntityLiving l) l.mcc$interpolateTo(x, y, z, yaw, pitch, steps);
+@@ -984,9 +968,10 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+ 
+     /** A mod's {@code onInitialSpawn} runs as the modern spawn finalization; its {@code super} call reaches the modern one. */
+     @Override
+-    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType type, net.minecraft.world.entity.SpawnGroupData data, net.minecraft.nbt.CompoundTag lcTag) {
++    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty,
++            net.minecraft.world.entity.MobSpawnType type, net.minecraft.world.entity.SpawnGroupData data, net.minecraft.nbt.CompoundTag tag) {
+         if (!(legacy instanceof EntityLiving l)) {
+-            return super.finalizeSpawn(level, difficulty, type, data, null);
++            return super.finalizeSpawn(level, difficulty, type, data, tag);
+         }
+         spawnLevel = level;
+         spawnType = type;
+@@ -1014,9 +999,11 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+             // off the server thread (chunk population on a worker, e.g. C2ME) the level's RandomSource may be bound to the
+             // server thread: apply the vanilla follow range bonus and left-handedness with a thread-safe source instead
+             var rnd = net.minecraft.util.RandomSource.createThreadSafe();
+-            var follow = this.getAttribute(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).value());
++            var follow = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+             if (follow != null) {
+-                follow.addPermanentModifier(dev.modding.legacyconnector.host.Modifiers.create(net.minecraft.resources.ResourceLocation.withDefaultNamespace("random_spawn_bonus"), rnd.triangle(0.0, 0.11485000171139358), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_BASE));
++                follow.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
++                        "Random spawn bonus", rnd.triangle(0.0, 0.11485000171139358),
++                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_BASE));
+             }
+             setLeftHanded(rnd.nextFloat() < 0.05F);
+             return data;
+@@ -1119,8 +1106,8 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+     }
+ 
+     @Override
+-    protected EntityDimensions getDefaultDimensions(Pose pose) {
+-        return width > 0 ? EntityDimensions.scalable(width, height) : super.getDefaultDimensions(pose);
++    public EntityDimensions getDimensions(Pose pose) {
++        return width > 0 ? EntityDimensions.scalable(width, height) : super.getDimensions(pose);
+     }
+ 
+     // ------------------------------------------------------------------ saving and spawn data
+@@ -1178,12 +1165,12 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+     }
+ 
+     @Override
+-    public void writeSpawnData(RegistryFriendlyByteBuf buf) {
++    public void writeSpawnData(FriendlyByteBuf buf) {
+         SpawnData1122.write(this, legacy, buf);
+     }
+ 
+     @Override
+-    public void readSpawnData(RegistryFriendlyByteBuf buf) {
++    public void readSpawnData(FriendlyByteBuf buf) {
+         Entity read = SpawnData1122.read(this, legacy, buf);
+         if (legacy == null && read != null) {
+             legacy = read;

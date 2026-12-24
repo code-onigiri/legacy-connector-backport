@@ -25,12 +25,13 @@ import java.util.stream.Stream;
  * new    a.b.C(T1,T2) => expression         constructor call; $body keeps an anonymous class body
  * override a.b.C#name(T1,T2) => name($1) { $2 = expression }
  *                                           a declaration that overrides the method: parameters to keep (or literal new ones),
- *                                           dropped parameters become local variables with the given value
+ *                                           dropped parameters become local variables with the given value;
+ *                                           "public name(...)" also widens the access, "Type name(...)" changes the return type
  * </pre>
  * Parameter types are the simple names of the erased types. Calls of an overriding method follow the rule of the overridden one.
  */
 final class TypedRules {
-    record Override(String name, List<String> parameters, Map<Integer, String> locals, String returnType) {
+    record Override(String name, List<String> parameters, Map<Integer, String> locals, String returnType, boolean isPublic) {
     }
 
     final Map<String, String> classes = new HashMap<>();
@@ -91,7 +92,10 @@ final class TypedRules {
                 locals.put(Integer.parseInt(a.group(1)), a.group(2));
             }
         }
-        return new Override(m.group(2), parameters, locals, m.group(1));
+        String type = m.group(1);
+        boolean isPublic = type != null && (type.equals("public") || type.startsWith("public "));
+        if (isPublic) type = type.equals("public") ? null : type.substring(7);
+        return new Override(m.group(2), parameters, locals, type, isPublic);
     }
 
     String member(String kind, String key, String anyParameters) {

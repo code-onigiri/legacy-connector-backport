@@ -1,0 +1,29 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBook.java b/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBook.java
+--- a/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBook.java
++++ b/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBook.java
+@@ -32,11 +32,11 @@ public class RecipeBook {
+     }
+ 
+     /** The modern recipe of the legacy one's name, if the running game knows it. */
+-    private static dev.modding.legacyconnector.host.RecipeHolder<?> holder(IRecipe recipe) {
++    private static net.minecraft.world.item.crafting.Recipe<?> holder(IRecipe recipe) {
+         if (recipe == null || recipe.getRegistryName() == null) return null;
+         var id = recipe.getRegistryName().mcc$modern();
+         var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+-        if (server != null) return dev.modding.legacyconnector.host.RecipeHolder.byKey(server.getRecipeManager(), id).orElse(null);
++        if (server != null) return server.getRecipeManager().byKey(id).orElse(null);
+         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return ClientAccess.holder(id);
+         return null;
+     }
+@@ -127,9 +127,9 @@ public class RecipeBook {
+ 
+     /** The client level's recipes, kept apart so this class verifies on a dedicated server. */
+     private static final class ClientAccess {
+-        static dev.modding.legacyconnector.host.RecipeHolder<?> holder(net.minecraft.resources.ResourceLocation id) {
++        static net.minecraft.world.item.crafting.Recipe<?> holder(net.minecraft.resources.ResourceLocation id) {
+             var level = net.minecraft.client.Minecraft.getInstance().level;
+-            return level == null ? null : dev.modding.legacyconnector.host.RecipeHolder.byKey(level.getRecipeManager(), id).orElse(null);
++            return level == null ? null : level.getRecipeManager().byKey(id).orElse(null);
+         }
+     }
+ }

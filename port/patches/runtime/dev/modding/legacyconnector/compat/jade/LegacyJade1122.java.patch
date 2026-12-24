@@ -1,0 +1,52 @@
+diff --git a/dev/modding/legacyconnector/compat/jade/LegacyJade1122.java b/dev/modding/legacyconnector/compat/jade/LegacyJade1122.java
+--- a/dev/modding/legacyconnector/compat/jade/LegacyJade1122.java
++++ b/dev/modding/legacyconnector/compat/jade/LegacyJade1122.java
+@@ -41,10 +41,10 @@ import snownee.jade.api.config.IPluginConfig;
+  * classes registered in {@link ModuleRegistrar} add their lines to Jade's tooltip, and their NBT providers sync server data to the client.
+  */
+ final class LegacyJade1122 {
+-    private static final ResourceLocation BLOCKS = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_blocks_1122");
+-    private static final ResourceLocation ENTITIES = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_entities_1122");
+-    private static final ResourceLocation BLOCK_DATA = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_block_data_1122");
+-    private static final ResourceLocation ENTITY_DATA = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_entity_data_1122");
++    private static final ResourceLocation BLOCKS = new ResourceLocation("legacyconnector", "legacy_waila_blocks_1122");
++    private static final ResourceLocation ENTITIES = new ResourceLocation("legacyconnector", "legacy_waila_entities_1122");
++    private static final ResourceLocation BLOCK_DATA = new ResourceLocation("legacyconnector", "legacy_waila_block_data_1122");
++    private static final ResourceLocation ENTITY_DATA = new ResourceLocation("legacyconnector", "legacy_waila_entity_data_1122");
+     /** Key of the synced legacy NBT in Jade's server data. */
+     private static final String DATA_KEY = "mcc_waila_1122";
+ 
+@@ -175,7 +175,6 @@ final class LegacyJade1122 {
+             }
+         }
+ 
+-        @Override
+         public boolean shouldRequestData(BlockAccessor accessor) {
+             ModuleRegistrar reg = ModuleRegistrar.instance();
+             if (reg.nbt.isEmpty() || !(accessor.getBlockEntity() instanceof Legacy1122BlockEntity be)) return false;
+@@ -213,7 +212,6 @@ final class LegacyJade1122 {
+             }
+         }
+ 
+-        @Override
+         public boolean shouldRequestData(EntityAccessor accessor) {
+             ModuleRegistrar reg = ModuleRegistrar.instance();
+             if (reg.entityNbt.isEmpty()) return false;
+@@ -300,7 +298,7 @@ final class LegacyJade1122 {
+ 
+         @Override
+         public double getPartialFrame() {
+-            return dev.modding.legacyconnector.host.DeltaTracker.of(net.minecraft.client.Minecraft.getInstance()).getGameTimeDeltaPartialTick(false);
++            return net.minecraft.client.Minecraft.getInstance().getFrameTime();
+         }
+ 
+         @Override
+@@ -358,7 +356,7 @@ final class LegacyJade1122 {
+ 
+         @Override
+         public double getPartialFrame() {
+-            return dev.modding.legacyconnector.host.DeltaTracker.of(net.minecraft.client.Minecraft.getInstance()).getGameTimeDeltaPartialTick(false);
++            return net.minecraft.client.Minecraft.getInstance().getFrameTime();
+         }
+     }
+ }

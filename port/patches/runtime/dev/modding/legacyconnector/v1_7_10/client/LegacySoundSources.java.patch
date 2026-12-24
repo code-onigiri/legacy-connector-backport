@@ -1,0 +1,36 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacySoundSources.java b/dev/modding/legacyconnector/v1_7_10/client/LegacySoundSources.java
+--- a/dev/modding/legacyconnector/v1_7_10/client/LegacySoundSources.java
++++ b/dev/modding/legacyconnector/v1_7_10/client/LegacySoundSources.java
+@@ -14,7 +14,7 @@ import java.util.function.Consumer;
+ import javax.sound.sampled.AudioFormat;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.sounds.ChannelAccess;
+-import net.minecraft.client.sounds.JOrbisAudioStream;
++import com.mojang.blaze3d.audio.OggAudioStream;
+ import net.minecraft.client.sounds.SoundEngine;
+ import net.minecraft.world.phys.Vec3;
+ import org.slf4j.Logger;
+@@ -52,11 +52,11 @@ public final class LegacySoundSources {
+         if (reflectionFailed) return null;
+         try {
+             if (engineField == null) {
+-                engineField = net.minecraft.client.sounds.SoundManager.class.getDeclaredField("soundEngine");
++                engineField = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.client.sounds.SoundManager.class, "soundEngine");
+                 engineField.setAccessible(true);
+-                accessField = SoundEngine.class.getDeclaredField("channelAccess");
++                accessField = dev.modding.legacyconnector.core.util.SrgReflect.field(SoundEngine.class, "channelAccess");
+                 accessField.setAccessible(true);
+-                loadedField = SoundEngine.class.getDeclaredField("loaded");
++                loadedField = dev.modding.legacyconnector.core.util.SrgReflect.field(SoundEngine.class, "loaded");
+                 loadedField.setAccessible(true);
+             }
+             if (lastEngine != null) return lastEngine;
+@@ -102,7 +102,7 @@ public final class LegacySoundSources {
+                 LOG.warn("Only OGG files can be played; {} is skipped", identifier);
+                 return null;
+             }
+-            try (InputStream in = url.openStream(); JOrbisAudioStream stream = new JOrbisAudioStream(in)) {
++            try (InputStream in = url.openStream(); OggAudioStream stream = new OggAudioStream(in)) {
+                 decoded = new Decoded(stream.readAll(), stream.getFormat());
+                 DECODED.put(key, decoded);
+             } catch (Exception e) {

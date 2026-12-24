@@ -1,0 +1,106 @@
+diff --git a/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java b/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java
+--- a/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java
++++ b/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java
+@@ -20,7 +20,7 @@ import mezz.jei.api.constants.RecipeTypes;
+ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+ import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
+ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+-import mezz.jei.api.neoforge.NeoForgeTypes;
++import mezz.jei.api.forge.ForgeTypes;
+ import mezz.jei.api.recipe.IFocusGroup;
+ import mezz.jei.api.recipe.RecipeIngredientRole;
+ import mezz.jei.api.recipe.RecipeType;
+@@ -68,7 +68,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+ 
+     @Override
+     public ResourceLocation getPluginUid() {
+-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "jei1122_bridge");
++        return new ResourceLocation("legacyconnector", "jei1122_bridge");
+     }
+ 
+     private void loadPlugins() {
+@@ -374,7 +374,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+             }
+             try {
+                 if (!items.isEmpty()) registration.addItemStackInfo(items, lines);
+-                if (!fluids.isEmpty()) registration.addIngredientInfo(fluids, NeoForgeTypes.FLUID_STACK, lines);
++                if (!fluids.isEmpty()) registration.addIngredientInfo(fluids, ForgeTypes.FLUID_STACK, lines);
+             } catch (RuntimeException e) {
+                 LOG.debug("JEI refused 1.12.2 ingredient info: {}", e.toString());
+             }
+@@ -525,8 +525,8 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+                 LOG.debug("JEI refused a 1.12.2 brewing recipe: {}", e.toString());
+             }
+         }
+-        List<dev.modding.legacyconnector.host.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>> crafting = new ArrayList<>();
+-        List<dev.modding.legacyconnector.host.RecipeHolder<net.minecraft.world.item.crafting.SmeltingRecipe>> smelting = new ArrayList<>();
++        List<net.minecraft.world.item.crafting.CraftingRecipe> crafting = new ArrayList<>();
++        List<net.minecraft.world.item.crafting.SmeltingRecipe> smelting = new ArrayList<>();
+         int n = 0;
+         for (Object o : registry.recipes.getOrDefault(legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.CRAFTING, List.of())) {
+             try {
+@@ -768,7 +768,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+         }
+         try {
+             if (!items.isEmpty()) runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, items);
+-            if (!fluids.isEmpty()) runtime.getIngredientManager().removeIngredientsAtRuntime(NeoForgeTypes.FLUID_STACK, fluids);
++            if (!fluids.isEmpty()) runtime.getIngredientManager().removeIngredientsAtRuntime(ForgeTypes.FLUID_STACK, fluids);
+         } catch (RuntimeException e) {
+             LOG.debug("JEI refused to hide 1.12.2 ingredients: {}", e.toString());
+         }
+@@ -1491,7 +1491,9 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+             for (var stack : List.copyOf(stacks)) {
+                 var twin = dev.modding.legacyconnector.v1_12_2.bridge.TwinOres1122.deepslateForm(stack.getItem());
+                 if (twin != null && stacks.stream().noneMatch(o -> o.is(twin))) {
+-                    stacks.add(new net.minecraft.world.item.ItemStack(twin.builtInRegistryHolder(), stack.getCount(), stack.getComponentsPatch()));
++                    var copy = new net.minecraft.world.item.ItemStack(twin, stack.getCount());
++                    if (stack.hasTag()) copy.setTag(stack.getTag().copy());
++                    stacks.add(copy);
+                 }
+             }
+         }
+@@ -1551,7 +1553,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+                 if (s.background != null) slot.setBackground(modern(s.background), 0, 0);
+                 if (!fluids.tooltips.isEmpty()) {
+                     slot.addRichTooltipCallback((view, tooltip) -> {
+-                        var shown = view.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).map(FluidBridge1122::fromModern).orElse(null);
++                        var shown = view.getDisplayedIngredient(ForgeTypes.FLUID_STACK).map(FluidBridge1122::fromModern).orElse(null);
+                         if (shown == null) return;
+                         List<String> lines = new ArrayList<>();
+                         for (var cb : fluids.tooltips) {
+@@ -1652,7 +1654,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+         @Override
+         public void draw(legacyconnector.v1_12_2.net.minecraft.client.Minecraft mc, int x, int y) {
+             var g = RenderContext.gui();
+-            if (g != null) g.blitSprite(ResourceLocation.withDefaultNamespace("container/slot"), x, y, 18, 18);
++            if (g != null) g.blit(new ResourceLocation("minecraft", "textures/gui/container/inventory.png"), x, y, 7, 7, 18, 18);
+         }
+ 
+         @Override
+@@ -1787,7 +1789,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+                     } else if (legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack.class.isAssignableFrom(cls)) {
+                         List<net.minecraftforge.fluids.FluidStack> fluids = new ArrayList<>();
+                         for (V v : list) if (v instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack f) fluids.add(FluidBridge1122.toModern(f));
+-                        if (!fluids.isEmpty()) rt.getIngredientManager().addIngredientsAtRuntime(NeoForgeTypes.FLUID_STACK, fluids);
++                        if (!fluids.isEmpty()) rt.getIngredientManager().addIngredientsAtRuntime(ForgeTypes.FLUID_STACK, fluids);
+                     }
+                 } catch (RuntimeException e) {
+                     LOG.debug("JEI refused 1.12.2 ingredients added at runtime: {}", e.toString());
+@@ -1806,7 +1808,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+                     } else if (legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack.class.isAssignableFrom(cls)) {
+                         List<net.minecraftforge.fluids.FluidStack> fluids = new ArrayList<>();
+                         for (V v : list) if (v instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack f) fluids.add(FluidBridge1122.toModern(f));
+-                        if (!fluids.isEmpty()) rt.getIngredientManager().removeIngredientsAtRuntime(NeoForgeTypes.FLUID_STACK, fluids);
++                        if (!fluids.isEmpty()) rt.getIngredientManager().removeIngredientsAtRuntime(ForgeTypes.FLUID_STACK, fluids);
+                     }
+                 } catch (RuntimeException e) {
+                     LOG.debug("JEI refused to remove 1.12.2 ingredients at runtime: {}", e.toString());
+@@ -2057,7 +2059,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+                         if (v instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemStack s) {
+                             rt.getRecipesGui().show(factory.createFocus(role, mezz.jei.api.constants.VanillaTypes.ITEM_STACK, Stacks1122.toModern(s)));
+                         } else if (v instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack f) {
+-                            rt.getRecipesGui().show(factory.createFocus(role, NeoForgeTypes.FLUID_STACK, FluidBridge1122.toModern(f)));
++                            rt.getRecipesGui().show(factory.createFocus(role, ForgeTypes.FLUID_STACK, FluidBridge1122.toModern(f)));
+                         }
+                     }
+ 

@@ -1,0 +1,154 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/world/World.java b/legacyconnector/v1_12_2/net/minecraft/world/World.java
+--- a/legacyconnector/v1_12_2/net/minecraft/world/World.java
++++ b/legacyconnector/v1_12_2/net/minecraft/world/World.java
+@@ -328,7 +328,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+         var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
+         if (!"minecraft".equals(key.getNamespace()) || !key.getPath().endsWith("_ore") || key.getPath().startsWith("deepslate_")) return state;
+         var twin = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(
+-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("deepslate_" + key.getPath()));
++                new net.minecraft.resources.ResourceLocation("minecraft", "deepslate_" + key.getPath()));
+         return twin.isPresent() ? twin.get().defaultBlockState() : state;
+     }
+ 
+@@ -723,7 +723,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+         BlockState state = mcc$state(pos.mcc$modern());
+         if (state.isAir() || StatesBridge1122.legacyBlock(state) != block) return false;
+         // Bound abandoned removals, even if a mod removes many blocks without ever harvesting them.
+-        if (mcc$removedBlocks.size() >= 256) mcc$removedBlocks.pollFirstEntry();
++        if (mcc$removedBlocks.size() >= 256) { var it = mcc$removedBlocks.entrySet().iterator(); if (it.hasNext()) { it.next(); it.remove(); } }
+         var tile = state.hasBlockEntity() ? mcc$liveLevel().getBlockEntity(pos.mcc$modern()) : null;
+         mcc$removedBlocks.put(pos.toLong(), new RemovedBlock(block, player, state, tile));
+         return true;
+@@ -1018,8 +1018,12 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+ 
+     public boolean isBlockLoaded(BlockPos pos, boolean allowEmpty) {
+         if (acc() == null || isOutsideBuildHeight(pos)) return false;
+-        if (acc() instanceof ServerLevel sl) return sl.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;
+-        return acc().hasChunk(pos.getX() >> 4, pos.getZ() >> 4);
++        return mcc$loaded(pos.getX() >> 4, pos.getZ() >> 4);
++    }
++
++    private boolean mcc$loaded(int x, int z) {
++        // getChunkNow alone always returns null on a mod's worker thread, even for the chunk it just read.
++        return acc() instanceof ServerLevel sl ? dev.modding.legacyconnector.core.ReadyChunks.ready(sl, x, z) : acc().hasChunk(x, z);
+     }
+ 
+     public boolean isAreaLoaded(BlockPos center, int radius) {
+@@ -1051,8 +1055,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+         if (acc() == null || y2 < acc().getMinBuildHeight() || y1 >= acc().getMaxBuildHeight()) return false;
+         for (int cx = x1 >> 4; cx <= x2 >> 4; cx++) {
+             for (int cz = z1 >> 4; cz <= z2 >> 4; cz++) {
+-                boolean has = acc() instanceof ServerLevel sl ? sl.getChunkSource().getChunkNow(cx, cz) != null : acc().hasChunk(cx, cz);
+-                if (!has) return false;
++                if (!mcc$loaded(cx, cz)) return false;
+             }
+         }
+         return true;
+@@ -1335,7 +1338,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+                     var from = new net.minecraft.world.phys.Vec3(bb.minX + (bb.maxX - bb.minX) * fx + ox, bb.minY + (bb.maxY - bb.minY) * fy,
+                             bb.minZ + (bb.maxZ - bb.minZ) * fz + oz);
+                     var hit = acc().clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+-                            net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
++                            net.minecraft.world.level.ClipContext.Fluid.NONE, null));
+                     if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) clear++;
+                     total++;
+                 }
+@@ -1431,7 +1434,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+     }
+ 
+     public int getStrongPower(BlockPos pos) {
+-        return acc() instanceof SignalGetter s ? s.getDirectSignalTo(modern(pos)) : 0;
++        SignalGetter s = acc();
++        return s != null ? s.getDirectSignalTo(modern(pos)) : 0;
+     }
+ 
+     @Override
+@@ -1543,10 +1547,11 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+     // ------------------------------------------------------------------ updates and redstone
+ 
+     public void notifyBlockUpdate(BlockPos pos, IBlockState oldState, IBlockState newState, int flags) {
+-        for (IWorldEventListener l : mcc$listeners()) l.notifyBlockUpdate(this, pos, oldState, newState, flags);
+         Level live = mcc$liveLevel();
+-        if (live == null) return;
+-        if (live instanceof ServerLevel sl && !sl.getServer().isSameThread()) return;
++        if (live == null || live instanceof ServerLevel sl && !sl.getServer().isSameThread()) {
++            for (IWorldEventListener l : mcc$listeners()) l.notifyBlockUpdate(this, pos, oldState, newState, flags);
++            return;
++        }
+         live.sendBlockUpdated(modern(pos), StatesBridge1122.toModern(oldState), StatesBridge1122.toModern(newState), flags);
+         mcc$saveTileChunk(live, pos);
+     }
+@@ -1701,11 +1706,11 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+     }
+ 
+     public boolean isBlockPowered(BlockPos pos) {
+-        return acc() instanceof SignalGetter s && s.hasNeighborSignal(modern(pos));
++        SignalGetter s = acc(); return s != null && s.hasNeighborSignal(modern(pos));
+     }
+ 
+     public int isBlockIndirectlyGettingPowered(BlockPos pos) {
+-        return acc() instanceof SignalGetter s ? s.getBestNeighborSignal(modern(pos)) : 0;
++        SignalGetter s = acc(); return s != null ? s.getBestNeighborSignal(modern(pos)) : 0;
+     }
+ 
+     public int getRedstonePowerFromNeighbors(BlockPos pos) {
+@@ -1713,7 +1718,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+     }
+ 
+     public int getRedstonePower(BlockPos pos, EnumFacing facing) {
+-        return acc() instanceof SignalGetter s ? s.getSignal(modern(pos), facing.mcc$modern()) : 0;
++        SignalGetter s = acc(); return s != null ? s.getSignal(modern(pos), facing.mcc$modern()) : 0;
+     }
+ 
+     public boolean isSidePowered(BlockPos pos, EnumFacing side) {
+@@ -2318,7 +2323,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+         if (sound.mcc$modern != null) return sound.mcc$modern;
+         var name = sound.getSoundName() != null ? sound.getSoundName() : sound.getRegistryName();
+         if (name == null) return null;
+-        sound.mcc$modern = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
++        sound.mcc$modern = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new net.minecraft.resources.ResourceLocation(
+                 name.getNamespace(), name.getPath()));
+         return sound.mcc$modern;
+     }
+@@ -2501,6 +2506,12 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+     }
+ 
+     public float getSunBrightnessFactor(float partialTicks) {
++        var hook = dev.modding.legacyconnector.v1_12_2.bridge.CoremodSites1122.SUN_FACTOR;
++        float value = mcc$sunFactor(partialTicks);
++        return hook.active() ? (float) hook.modify(0, value, this) : value;
++    }
++
++    private float mcc$sunFactor(float partialTicks) {
+         float f = getCelestialAngle(partialTicks);
+         float f1 = 1.0F - ((float) Math.cos(f * (Math.PI * 2D)) * 2.0F + 0.5F);
+         f1 = Math.max(0.0F, Math.min(1.0F, f1));
+@@ -2515,7 +2526,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+     }
+ 
+     public float getSunBrightnessBody(float partialTicks) {
+-        return getSunBrightnessFactor(partialTicks) * 0.8F + 0.2F;
++        var hook = dev.modding.legacyconnector.v1_12_2.bridge.CoremodSites1122.SKY_BRIGHTNESS;
++        float value = mcc$sunFactor(partialTicks) * 0.8F + 0.2F;
++        return hook.active() ? (float) hook.modify(0, value, this) : value;
+     }
+ 
+     public float getStarBrightness(float partialTicks) {
+@@ -3010,7 +3023,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+         var context = new net.minecraft.world.level.ClipContext(start.mcc$modern(), end.mcc$modern(),
+                 ignoreBlockWithoutBoundingBox ? net.minecraft.world.level.ClipContext.Block.COLLIDER : net.minecraft.world.level.ClipContext.Block.OUTLINE,
+                 stopOnLiquid ? net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY : net.minecraft.world.level.ClipContext.Fluid.NONE,
+-                net.minecraft.world.phys.shapes.CollisionContext.empty());
++                null);
+         net.minecraft.world.phys.BlockHitResult hit;
+         try {
+             hit = acc().clip(context);
+@@ -3114,7 +3127,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+         List<NextTickListEntry> out = new ArrayList<>();
+         long now = s.getGameTime();
+         try {
+-            var field = net.minecraft.world.ticks.LevelTicks.class.getDeclaredField("allContainers");
++            var field = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.world.ticks.LevelTicks.class, "allContainers");
+             field.setAccessible(true);
+             @SuppressWarnings("unchecked")
+             var containers = (it.unimi.dsi.fastutil.longs.Long2ObjectMap<net.minecraft.world.ticks.LevelChunkTicks<net.minecraft.world.level.block.Block>>) field.get(s.getBlockTicks());

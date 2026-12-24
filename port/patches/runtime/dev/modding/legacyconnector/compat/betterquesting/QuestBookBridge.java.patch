@@ -1,0 +1,21 @@
+diff --git a/dev/modding/legacyconnector/compat/betterquesting/QuestBookBridge.java b/dev/modding/legacyconnector/compat/betterquesting/QuestBookBridge.java
+--- a/dev/modding/legacyconnector/compat/betterquesting/QuestBookBridge.java
++++ b/dev/modding/legacyconnector/compat/betterquesting/QuestBookBridge.java
+@@ -11,7 +11,7 @@ import java.util.Map;
+ import net.minecraftforge.eventbus.api.EventPriority;
+ import net.minecraftforge.fml.ModList;
+ import net.minecraftforge.fml.loading.FMLPaths;
+-
++import net.minecraftforge.common.MinecraftForge;
+ import net.minecraftforge.event.server.ServerAboutToStartEvent;
+ import dev.modding.legacyconnector.core.LegacyConfig;
+ import org.slf4j.Logger;
+@@ -30,7 +30,7 @@ public final class QuestBookBridge {
+     private QuestBookBridge() {}
+ 
+     public static void register() {
+-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ServerAboutToStartEvent.class, e -> {
++        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, ServerAboutToStartEvent.class, e -> {
+             if (!LegacyConfig.bridgeEnabled("betterquesting") || !dev.modding.legacyconnector.core.NativeMods.isLoaded("ftbquests")) return;
+             try {
+                 convert(FMLPaths.GAMEDIR.get(), new RuntimeItems());

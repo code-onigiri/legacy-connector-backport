@@ -1,0 +1,42 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityItem.java b/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityItem.java
+--- a/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityItem.java
++++ b/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityItem.java
+@@ -262,12 +262,6 @@ public class EntityItem extends Entity {
+     }
+ 
+     public String getOwner() {
+-        var i = mcc$item();
+-        if (i != null && i.getTarget() != null) {
+-            var level = i.level();
+-            var p = level.getPlayerByUUID(i.getTarget());
+-            return p == null ? i.getTarget().toString() : p.getGameProfile().getName();
+-        }
+         return mcc$owner;
+     }
+ 
+@@ -292,7 +286,7 @@ public class EntityItem extends Entity {
+         var i = mcc$item();
+         var id = thrower == null ? null : mcc$uuidOf(i, thrower);
+         var player = i == null || id == null ? null : i.level().getPlayerByUUID(id);
+-        if (player != null) i.setThrower(player);
++        if (player != null) i.setThrower(player.getUUID());
+     }
+ 
+     private static java.util.UUID mcc$uuidOf(ItemEntity i, String name) {
+@@ -393,7 +387,15 @@ public class EntityItem extends Entity {
+ 
+     @Override
+     public void onCollideWithPlayer(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
+-        if (!mcc$hosted() || mcc$item() != null) {
++        var item = mcc$item();
++        if (item != null) {
++            if (item.isRemoved()) return;
++            getItem(); // flush legacy edits before vanilla checks the stack
++            item.playerTouch(player.mcc$player());
++            if (!item.isRemoved()) getItem(); // propagate partial pickup back to the caller's stack
++            return;
++        }
++        if (!mcc$hosted()) {
+             super.onCollideWithPlayer(player);
+             return;
+         }

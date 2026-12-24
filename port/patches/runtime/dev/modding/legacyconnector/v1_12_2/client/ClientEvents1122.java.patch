@@ -1,0 +1,210 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java
+@@ -27,8 +27,7 @@ import net.minecraft.client.gui.GuiGraphics;
+ import net.minecraft.client.renderer.LightTexture;
+ import net.minecraft.client.renderer.texture.OverlayTexture;
+ import net.minecraft.resources.ResourceLocation;
+-
+-
++import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+ import dev.modding.legacyconnector.v1_12_2.bridge.EntityBridge1122;
+ import dev.modding.legacyconnector.v1_12_2.bridge.StatesBridge1122;
+ import dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122;
+@@ -46,22 +45,22 @@ public final class ClientEvents1122 {
+     private static final Map<String, Integer> FAILURES = new java.util.concurrent.ConcurrentHashMap<>();
+     private static final float LEGACY_OVERLAY_Z = 400.0F;
+     private static final Map<ResourceLocation, ElementType> LAYERS = Map.ofEntries(
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.CROSSHAIR, ElementType.CROSSHAIRS),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.HOTBAR, ElementType.HOTBAR),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.PLAYER_HEALTH, ElementType.HEALTH),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.ARMOR_LEVEL, ElementType.ARMOR),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.FOOD_LEVEL, ElementType.FOOD),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.AIR_LEVEL, ElementType.AIR),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.EXPERIENCE_BAR, ElementType.EXPERIENCE),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.VEHICLE_HEALTH, ElementType.HEALTHMOUNT),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.JUMP_METER, ElementType.JUMPBAR),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.BOSS_OVERLAY, ElementType.BOSSHEALTH),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.CHAT, ElementType.CHAT),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.TAB_LIST, ElementType.PLAYER_LIST),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.DEBUG_OVERLAY, ElementType.DEBUG),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.EFFECTS, ElementType.POTION_ICONS),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.SUBTITLE_OVERLAY, ElementType.SUBTITLES),
+-            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.CAMERA_OVERLAYS, ElementType.HELMET));
++            Map.entry(VanillaGuiOverlay.CROSSHAIR.id(), ElementType.CROSSHAIRS),
++            Map.entry(VanillaGuiOverlay.HOTBAR.id(), ElementType.HOTBAR),
++            Map.entry(VanillaGuiOverlay.PLAYER_HEALTH.id(), ElementType.HEALTH),
++            Map.entry(VanillaGuiOverlay.ARMOR_LEVEL.id(), ElementType.ARMOR),
++            Map.entry(VanillaGuiOverlay.FOOD_LEVEL.id(), ElementType.FOOD),
++            Map.entry(VanillaGuiOverlay.AIR_LEVEL.id(), ElementType.AIR),
++            Map.entry(VanillaGuiOverlay.EXPERIENCE_BAR.id(), ElementType.EXPERIENCE),
++            Map.entry(VanillaGuiOverlay.MOUNT_HEALTH.id(), ElementType.HEALTHMOUNT),
++            Map.entry(VanillaGuiOverlay.JUMP_BAR.id(), ElementType.JUMPBAR),
++            Map.entry(VanillaGuiOverlay.BOSS_EVENT_PROGRESS.id(), ElementType.BOSSHEALTH),
++            Map.entry(VanillaGuiOverlay.CHAT_PANEL.id(), ElementType.CHAT),
++            Map.entry(VanillaGuiOverlay.PLAYER_LIST.id(), ElementType.PLAYER_LIST),
++            Map.entry(VanillaGuiOverlay.DEBUG_TEXT.id(), ElementType.DEBUG),
++            Map.entry(VanillaGuiOverlay.POTION_ICONS.id(), ElementType.POTION_ICONS),
++            Map.entry(VanillaGuiOverlay.SUBTITLES.id(), ElementType.SUBTITLES),
++            Map.entry(VanillaGuiOverlay.HELMET.id(), ElementType.HELMET));
+ 
+     private ClientEvents1122() {}
+ 
+@@ -82,8 +81,10 @@ public final class ClientEvents1122 {
+         bus.addListener(ClientEvents1122::onLivingPost);
+         bus.addListener(ClientEvents1122::onPlayerPre);
+         bus.addListener(ClientEvents1122::onPlayerPost);
+-        bus.addListener((dev.modding.legacyconnector.host.event.RenderFrameEvent.Pre e) -> frame++);
+-        bus.addListener((dev.modding.legacyconnector.host.event.RenderFrameEvent.Post e) -> Minecraft1122.recordFrame());
++        bus.addListener((net.minecraftforge.event.TickEvent.RenderTickEvent e) -> {
++            if (e.phase == net.minecraftforge.event.TickEvent.Phase.START) frame++;
++            else Minecraft1122.recordFrame();
++        });
+         bus.addListener(ClientEvents1122::onHand);
+         bus.addListener(ClientEvents1122::onBlockOverlay);
+         bus.addListener(ClientEvents1122::onItemInFrame);
+@@ -200,7 +201,7 @@ public final class ClientEvents1122 {
+         if (!wantsHud()) return;
+         RenderContext.beginGui(e.getGuiGraphics());
+         try {
+-            if (post(new RenderGameOverlayEvent.Pre(root(dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false)), ElementType.ALL), "HUD")) e.setCanceled(true);
++            if (post(new RenderGameOverlayEvent.Pre(root(e.getPartialTick()), ElementType.ALL), "HUD")) e.setCanceled(true);
+         } finally {
+             RenderContext.end();
+         }
+@@ -212,9 +213,8 @@ public final class ClientEvents1122 {
+         pose.pushPose();
+         pose.translate(0, 0, LEGACY_OVERLAY_Z);
+         try {
+-            float partial = dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false);
+-            // 1.12 posted the HUD text every frame and drew what handlers added (on top of the debug screen's lines when it was open)
+-            if (wants(RenderGameOverlayEvent.Text.class) && !Minecraft.getInstance().getDebugOverlay().showDebugScreen()) {
++            float partial = e.getPartialTick();
++            if (wants(RenderGameOverlayEvent.Text.class) && !Minecraft.getInstance().options.renderDebug) {
+                 ArrayList<String> left = new ArrayList<>();
+                 ArrayList<String> right = new ArrayList<>();
+                 RenderContext.beginGui(graphics);
+@@ -297,10 +297,11 @@ public final class ClientEvents1122 {
+         };
+     }
+ 
+-    private static void onLayerPre(net.minecraftforge.client.event.RenderGuiLayerEvent.Pre e) {
+-        ElementType type = LAYERS.get(e.getName());
++    private static void onLayerPre(net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre e) {
++        ResourceLocation id = e.getOverlay().id();
++        ElementType type = LAYERS.get(id);
+         if (type == null) return;
+-        if (e.getName().equals(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.SCOREBOARD_SIDEBAR) && !GuiIngameForge.renderObjective) {
++        if (id.equals(VanillaGuiOverlay.SCOREBOARD.id()) && !GuiIngameForge.renderObjective) {
+             e.setCanceled(true);
+             return;
+         }
+@@ -311,18 +312,18 @@ public final class ClientEvents1122 {
+         if (!wantsHud() || !drawnForMode(type)) return;
+         RenderContext.beginGui(e.getGuiGraphics());
+         try {
+-            if (post(new RenderGameOverlayEvent.Pre(root(e.getPartialTick().getGameTimeDeltaPartialTick(false)), type), "HUD")) e.setCanceled(true);
++            if (post(new RenderGameOverlayEvent.Pre(root(e.getPartialTick()), type), "HUD")) e.setCanceled(true);
+         } finally {
+             RenderContext.end();
+         }
+     }
+ 
+-    private static void onLayerPost(net.minecraftforge.client.event.RenderGuiLayerEvent.Post e) {
+-        ElementType type = LAYERS.get(e.getName());
++    private static void onLayerPost(net.minecraftforge.client.event.RenderGuiOverlayEvent.Post e) {
++        ElementType type = LAYERS.get(e.getOverlay().id());
+         if (type == null || !wantsHud() || !drawnForMode(type)) return;
+         RenderContext.beginGui(e.getGuiGraphics());
+         try {
+-            post(new RenderGameOverlayEvent.Post(root(e.getPartialTick().getGameTimeDeltaPartialTick(false)), type), "HUD");
++            post(new RenderGameOverlayEvent.Post(root(e.getPartialTick()), type), "HUD");
+         } finally {
+             RenderContext.end();
+         }
+@@ -335,7 +336,7 @@ public final class ClientEvents1122 {
+         ArrayList<String> right = new ArrayList<>(e.getRight());
+         RenderContext.beginGui(e.getGuiGraphics());
+         try {
+-            if (post(new RenderGameOverlayEvent.Text(root(dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false)), left, right), "HUD text")) {
++            if (post(new RenderGameOverlayEvent.Text(root(e.getPartialTick()), left, right), "HUD text")) {
+                 left.clear();
+                 right.clear();
+             }
+@@ -350,7 +351,7 @@ public final class ClientEvents1122 {
+ 
+     private static void onChatPosition(net.minecraftforge.client.event.CustomizeGuiOverlayEvent.Chat e) {
+         if (!wants(RenderGameOverlayEvent.Chat.class)) return;
+-        var legacy = new RenderGameOverlayEvent.Chat(root(dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false)), e.getPosX(), e.getPosY());
++        var legacy = new RenderGameOverlayEvent.Chat(root(e.getPartialTick()), e.getPosX(), e.getPosY());
+         post(legacy, "chat position");
+         e.setPosX(legacy.getPosX());
+         e.setPosY(legacy.getPosY());
+@@ -358,7 +359,7 @@ public final class ClientEvents1122 {
+ 
+     private static void onBossBar(net.minecraftforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress e) {
+         if (!wants(RenderGameOverlayEvent.BossInfo.class)) return;
+-        var legacy = new RenderGameOverlayEvent.BossInfo(root(dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false)), ElementType.BOSSINFO,
++        var legacy = new RenderGameOverlayEvent.BossInfo(root(e.getPartialTick()), ElementType.BOSSINFO,
+                 legacyconnector.v1_12_2.net.minecraft.client.gui.BossInfoClient.mcc$of(e.getBossEvent()), e.getX(), e.getY(),
+                 e.getIncrement());
+         RenderContext.beginGui(e.getGuiGraphics());
+@@ -379,7 +380,7 @@ public final class ClientEvents1122 {
+         }
+         if (e.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL || !wants(RenderWorldLastEvent.class)) return;
+         Minecraft mc = Minecraft.getInstance();
+-        float partial = dev.modding.legacyconnector.host.DeltaTracker.of(e.getPartialTick()).getGameTimeDeltaPartialTick(false);
++        float partial = e.getPartialTick();
+         var cam = e.getCamera().getPosition();
+         // 1.12 drew this event relative to the view entity's interpolated feet (the camera transform held the eye height and the third-person
+         // distance), and handlers subtract that position themselves (Techguns' particles take lastTickPos + (pos - lastTickPos) * partial):
+@@ -403,7 +404,7 @@ public final class ClientEvents1122 {
+         }
+         var buffers = mc.renderBuffers().bufferSource();
+         // turned to the camera (only the event's model-view holds the camera rotation at this stage), from the legacy origin
+-        var pose = dev.modding.legacyconnector.v1_7_10.client.RenderContext.stagePose(e.getModelViewMatrix());
++        var pose = dev.modding.legacyconnector.v1_7_10.client.RenderContext.stagePose(e.getPoseStack().last().pose());
+         pose.translate(origin.x - cam.x, origin.y - cam.y, origin.z - cam.z);
+         RenderContext.beginWorld(pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+         try {
+@@ -425,11 +426,9 @@ public final class ClientEvents1122 {
+         if (!wants(DrawBlockHighlightEvent.class) || mc.player == null) return;
+         if (!(EntityBridge1122.wrap(mc.player) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return;
+         var legacy = new DrawBlockHighlightEvent(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$renderGlobal(legacyMc()), player,
+-                legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of(e.getTarget()), 0, e.getDeltaTracker().getGameTimeDeltaPartialTick(false));
++                legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of(e.getTarget()), 0, e.getPartialTick());
+         setCamera(e.getCamera().getPosition());
+-        // the pose is at the camera; 1.12 handlers draw relative to the player's feet (player.lastTickPosY + ..., drawSelectionBox's own offset) in a
+-        // frame whose camera sits an eye height above that origin, so the pose moves to the feet (the outline floated one eye height too high)
+-        double[] feet = relative(mc.player, e.getDeltaTracker().getGameTimeDeltaPartialTick(false));
++        double[] feet = relative(mc.player, e.getPartialTick());
+         var cam = e.getCamera().getPosition();
+         var pose = e.getPoseStack();
+         pose.pushPose();
+@@ -604,7 +603,7 @@ public final class ClientEvents1122 {
+         var manager = legacyMc().getRenderManager();
+         if (manager == null) return null;
+         String type = player instanceof net.minecraft.client.player.AbstractClientPlayer p
+-                && p.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? "slim" : "default";
++                && "slim".equals(p.getModelName()) ? "slim" : "default";
+         try {
+             return manager.getSkinMap().get(type);
+         } catch (RuntimeException | LinkageError e) {
+@@ -697,7 +696,7 @@ public final class ClientEvents1122 {
+         var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+         RenderContext.beginWorld(e.getPoseStack(), buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+         try {
+-            if (post(new RenderBlockOverlayEvent(player, dev.modding.legacyconnector.host.DeltaTracker.of(Minecraft.getInstance()).getGameTimeDeltaPartialTick(false), type,
++            if (post(new RenderBlockOverlayEvent(player, net.minecraft.client.Minecraft.getInstance().getFrameTime(), type,
+                     StatesBridge1122.toLegacy(e.getBlockState()), new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(pos.getX(), pos.getY(), pos.getZ())),
+                     "block overlay")) {
+                 e.setCanceled(true);
+@@ -855,7 +854,7 @@ public final class ClientEvents1122 {
+         Minecraft mc = Minecraft.getInstance();
+         try {
+             var flag = mc.options.advancedItemTooltips ? net.minecraft.world.item.TooltipFlag.Default.ADVANCED : net.minecraft.world.item.TooltipFlag.Default.NORMAL;
+-            for (var line : stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player, flag)) out.add(ClientGui1122.legacyText(line));
++            for (var line : stack.getTooltipLines(mc.player, flag)) out.add(ClientGui1122.legacyText(line));
+         } catch (RuntimeException | LinkageError e) {
+             // a tooltip that fails to build has no lines here
+         }

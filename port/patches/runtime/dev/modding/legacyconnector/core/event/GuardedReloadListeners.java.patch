@@ -1,0 +1,93 @@
+diff --git a/dev/modding/legacyconnector/core/event/GuardedReloadListeners.java b/dev/modding/legacyconnector/core/event/GuardedReloadListeners.java
+--- a/dev/modding/legacyconnector/core/event/GuardedReloadListeners.java
++++ b/dev/modding/legacyconnector/core/event/GuardedReloadListeners.java
+@@ -5,13 +5,11 @@ import java.util.Set;
+ import java.util.concurrent.CompletableFuture;
+ import java.util.concurrent.ConcurrentHashMap;
+ import java.util.concurrent.Executor;
+-import net.minecraft.core.HolderLookup;
+ import net.minecraft.server.packs.resources.PreparableReloadListener;
+ import net.minecraft.server.packs.resources.ResourceManager;
+ import net.minecraft.util.profiling.ProfilerFiller;
++import net.minecraftforge.common.crafting.conditions.ICondition;
+ import net.minecraftforge.fml.ModList;
+-import net.minecraftforge.common.conditions.ICondition;
+-import net.minecraftforge.resource.ContextAwareReloadListener;
+ import dev.modding.legacyconnector.core.pack.ModernizedTextures;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+@@ -30,15 +28,11 @@ public final class GuardedReloadListeners {
+     /** Module name -> owning mod id of a translated jar ("" when the module is not one). */
+     private static final Map<String, String> OWNERS = new ConcurrentHashMap<>();
+     private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
+-    /** NeoForge's condition context of the latest data reload (it reads that reload's tags once they are loaded); null before the first. */
++    /** Forge's condition context of the latest data reload; null before the first. */
+     private static volatile ICondition.IContext reloadContext;
+ 
+     private GuardedReloadListeners() {}
+ 
+-    /**
+-     * The condition context of the latest data reload, which NeoForge hands every context-aware loader: legacy code that tests conditions without one
+-     * (Forge 36-40's {@code CraftingHelper.processConditions(json, member)}) uses it. Null before the first reload with a translated mod's loader.
+-     */
+     public static ICondition.IContext reloadContext() {
+         return reloadContext;
+     }
+@@ -85,20 +79,12 @@ public final class GuardedReloadListeners {
+         return found == null || found.isEmpty() ? null : found;
+     }
+ 
+-    /**
+-     * The translated mod (or the layer) whose code is on the stack of {@code t} or of one of its causes and suppressed exceptions, innermost cause
+-     * first; null when none is. Attribution alone does not establish whether a selected resource pack caused the failure.
+-     */
+     public static String blame(Throwable t) {
+-        return blame(t, module -> {
+-            String owner = ownerOfModule(module);
+-            return owner != null ? owner : dev.modding.legacyconnector.v1_20_1.migrate.ModOwners1201.moduleOwner(module);
+-        });
++        return blame(t, GuardedReloadListeners::ownerOfModule);
+     }
+ 
+-    /** {@link #blame(Throwable)} with the module owner lookup given (tests). */
+     static String blame(Throwable t, java.util.function.Function<String, String> ownerOfModule) {
+-        return blame(t, ownerOfModule, dev.modding.legacyconnector.v1_20_1.migrate.ModOwners1201::ofMixinMethod);
++        return blame(t, ownerOfModule, m -> null);
+     }
+ 
+     static String blame(Throwable t, java.util.function.Function<String, String> ownerOfModule,
+@@ -147,8 +133,7 @@ public final class GuardedReloadListeners {
+         return null;
+     }
+ 
+-    /** The guarded loader; keeps NeoForge's condition context for loaders that read it. */
+-    private static final class Guarded extends ContextAwareReloadListener implements PreparableReloadListener {
++    private static final class Guarded implements PreparableReloadListener {
+         private final PreparableReloadListener wrapped;
+         private final String owner;
+ 
+@@ -157,16 +142,9 @@ public final class GuardedReloadListeners {
+             this.owner = owner;
+         }
+ 
+-        @Override
+-        public void injectContext(ICondition.IContext context, HolderLookup.Provider registryLookup) {
+-            reloadContext = context;
+-            if (wrapped instanceof ContextAwareReloadListener aware) aware.injectContext(context, registryLookup);
+-        }
+-
+         @Override
+         public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager resources, ProfilerFiller preparationsProfiler,
+                 ProfilerFiller reloadProfiler, Executor backgroundExecutor, Executor gameExecutor) {
+-            // a loader that throws before or after the barrier: the barrier still has to be passed once, or the whole reload waits forever
+             java.util.concurrent.atomic.AtomicReference<CompletableFuture<?>> waited = new java.util.concurrent.atomic.AtomicReference<>();
+             PreparationBarrier counting = new PreparationBarrier() {
+                 @Override
+@@ -197,7 +175,6 @@ public final class GuardedReloadListeners {
+             return wrapped.getName();
+         }
+ 
+-        /** The same listener guarded twice is one listener ({@code registerReloadListenerIfNotPresent} compares them). */
+         @Override
+         public boolean equals(Object o) {
+             return o == this || o instanceof Guarded g && g.wrapped == wrapped;

@@ -1,0 +1,32 @@
+diff --git a/dev/modding/legacyconnector/mixin/FurnaceResultHookMixin.java b/dev/modding/legacyconnector/mixin/FurnaceResultHookMixin.java
+--- a/dev/modding/legacyconnector/mixin/FurnaceResultHookMixin.java
++++ b/dev/modding/legacyconnector/mixin/FurnaceResultHookMixin.java
+@@ -2,10 +2,10 @@ package dev.modding.legacyconnector.mixin;
+ 
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+-import net.minecraft.core.HolderLookup;
++import net.minecraft.core.RegistryAccess;
++import net.minecraft.world.Container;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+-
++import net.minecraft.world.item.crafting.Recipe;
+ import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+ import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSites1122;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -20,11 +20,11 @@ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+ @Mixin(AbstractFurnaceBlockEntity.class)
+ public abstract class FurnaceResultHookMixin {
+     @WrapOperation(method = "burn", at = @At(value = "INVOKE",
+-            target = "Lnet/minecraft/world/item/crafting/AbstractCookingRecipe;assemble(Lnet/minecraft/world/item/crafting/SingleRecipeInput;Lnet/minecraft/core/HolderLookup$Provider;)"
++            target = "Lnet/minecraft/world/item/crafting/Recipe;assemble(Lnet/minecraft/world/Container;Lnet/minecraft/core/RegistryAccess;)"
+                     + "Lnet/minecraft/world/item/ItemStack;"), require = 0)
+-    private static ItemStack legacyconnector$coremodSmeltResult(AbstractCookingRecipe recipe, net.minecraft.world.SimpleContainer input, HolderLookup.Provider registries,
++    private static ItemStack legacyconnector$coremodSmeltResult(Recipe<?> recipe, Container input, RegistryAccess registries,
+             Operation<ItemStack> original) {
+         ItemStack result = original.call(recipe, input, registries);
+-        return CoremodSites1122.SMELT_RESULT.listed() ? CoremodSites1122.smeltResult(input.item(), result) : result;
++        return CoremodSites1122.SMELT_RESULT.listed() ? CoremodSites1122.smeltResult(input.getItem(0), result) : result;
+     }
+ }

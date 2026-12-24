@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacyFixedFunction.java b/dev/modding/legacyconnector/v1_7_10/client/LegacyFixedFunction.java
+--- a/dev/modding/legacyconnector/v1_7_10/client/LegacyFixedFunction.java
++++ b/dev/modding/legacyconnector/v1_7_10/client/LegacyFixedFunction.java
+@@ -290,7 +290,7 @@ final class LegacyFixedFunction {
+         String name = base + "/legacy_ff_" + ff.alphaFunc() + "_" + ff.alphaRef() + "_fog" + ff.fogMode() + (ff.tex() == null ? "" : "_proj" + Integer.toHexString(ff.tex().hashCode()))
+                 + (ff.clip() == null ? "" : "_clip" + Integer.toHexString(ff.clip().hashCode()));
+         RenderType wrapper = new RenderType(name, base.format(), base.mode(),
+-                base.bufferSize(), base.affectsCrumbling(), base.sortOnUpload(), () -> {
++                base.bufferSize(), false, false, () -> {
+                     base.setupRenderState();
+                     ShaderInstance shader = program(ff.kind());
+                     if (shader == null) return;

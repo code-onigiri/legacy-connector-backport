@@ -1,0 +1,60 @@
+diff --git a/legacyconnector/v1_12_2/morph/avaritia/recipe/AvaritiaRecipeManager.java b/legacyconnector/v1_12_2/morph/avaritia/recipe/AvaritiaRecipeManager.java
+--- a/legacyconnector/v1_12_2/morph/avaritia/recipe/AvaritiaRecipeManager.java
++++ b/legacyconnector/v1_12_2/morph/avaritia/recipe/AvaritiaRecipeManager.java
+@@ -5,10 +5,9 @@ import java.util.Collection;
+ import java.util.LinkedHashMap;
+ import java.util.Map;
+ import java.util.Set;
+-import committee.nova.mods.avaritia.api.common.crafting.ITierCraftingRecipe;
+ import legacyconnector.v1_12_2.morph.avaritia.recipe.extreme.IExtremeRecipe;
+ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
+-
++import net.minecraft.world.item.crafting.Recipe;
+ import net.minecraft.world.level.Level;
+ import net.minecraftforge.api.distmarker.Dist;
+ import net.minecraftforge.fml.loading.FMLEnvironment;
+@@ -16,7 +15,7 @@ import net.minecraftforge.server.ServerLifecycleHooks;
+ 
+ public class AvaritiaRecipeManager {
+     public static final Map<ResourceLocation, IExtremeRecipe> EXTREME_RECIPES = new AbstractMap<>() {
+-        private Collection<dev.modding.legacyconnector.host.RecipeHolder<?>> previous;
++        private Collection<Recipe<?>> previous;
+         private Map<ResourceLocation, IExtremeRecipe> current = Map.of();
+ 
+         private synchronized Map<ResourceLocation, IExtremeRecipe> recipes() {
+@@ -26,14 +25,13 @@ public class AvaritiaRecipeManager {
+                 current = Map.of();
+                 return current;
+             }
+-            // RecipeManager replaces its immutable by-name table on reload.
+-            var entries = dev.modding.legacyconnector.host.RecipeHolder.all(level.getRecipeManager());
++            var entries = level.getRecipeManager().getRecipes();
+             if (entries != previous) {
+                 var rebuilt = new LinkedHashMap<ResourceLocation, IExtremeRecipe>();
+-                for (var holder : entries) {
+-                    if (holder.value() instanceof ITierCraftingRecipe tier && tier.getTier() == 4) {
+-                        var id = new ResourceLocation(holder.id().toString());
+-                        rebuilt.put(id, new NativeExtremeRecipe(id, tier));
++                for (var recipe : entries) {
++                    if (isTier4(recipe)) {
++                        var id = new ResourceLocation(recipe.getId().toString());
++                        rebuilt.put(id, new NativeExtremeRecipe(id, recipe));
+                     }
+                 }
+                 current = java.util.Collections.unmodifiableMap(rebuilt);
+@@ -42,6 +40,15 @@ public class AvaritiaRecipeManager {
+             return current;
+         }
+ 
++        private static boolean isTier4(Recipe<?> recipe) {
++            try {
++                var m = recipe.getClass().getMethod("getTier");
++                return m.invoke(recipe) instanceof Integer tier && tier == 4;
++            } catch (Throwable ignored) {
++                return false;
++            }
++        }
++
+         @Override public IExtremeRecipe get(Object key) { return recipes().get(key); }
+         @Override public Set<Entry<ResourceLocation, IExtremeRecipe>> entrySet() { return recipes().entrySet(); }
+     };

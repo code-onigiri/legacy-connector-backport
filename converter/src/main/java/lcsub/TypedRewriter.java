@@ -345,6 +345,8 @@ final class TypedRewriter {
                 int close = source.indexOf(')', ps.isEmpty() ? open : end(ps.get(ps.size() - 1)));
                 edit(nameAt, close + 1, rule, () -> o.name() + "(" + o.parameters().stream()
                         .map(q -> q.matches("\\$\\d+") ? text(ps.get(Integer.parseInt(q.substring(1)) - 1)) : q).collect(Collectors.joining(", ")) + ")");
+                int access = source.indexOf("protected ", start(node));
+                if (o.isPublic() && access >= 0 && access < nameAt) edit(access, access + 9, rule, () -> "public");
                 if (o.returnType() != null) edit(start(node.getReturnType()), end(node.getReturnType()), rule, o::returnType);
                 if (node.getBody() != null && !o.locals().isEmpty()) {
                     int at = start(node.getBody()) + 1;

@@ -1,0 +1,56 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/SoundBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/SoundBridge.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/SoundBridge.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/SoundBridge.java
+@@ -32,7 +32,7 @@ public final class SoundBridge {
+         SOUNDS.put("random.wood_click", SoundEvents.WOODEN_BUTTON_CLICK_ON);
+         SOUNDS.put("random.orb", SoundEvents.EXPERIENCE_ORB_PICKUP);
+         SOUNDS.put("random.levelup", SoundEvents.PLAYER_LEVELUP);
+-        SOUNDS.put("random.explode", SoundEvents.GENERIC_EXPLODE.value());
++        SOUNDS.put("random.explode", SoundEvents.GENERIC_EXPLODE);
+         SOUNDS.put("random.fizz", SoundEvents.FIRE_EXTINGUISH);
+         SOUNDS.put("random.bow", SoundEvents.ARROW_SHOOT);
+         SOUNDS.put("random.bowhit", SoundEvents.ARROW_HIT);
+@@ -176,14 +176,14 @@ public final class SoundBridge {
+             // not a vanilla one: it must not fall through to the vanilla renames below (a beaver playing a frog sound).
+             String owner = modSoundOwner(legacyName);
+             if (owner != null) {
+-                known = SoundEvent.createVariableRangeEvent(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(owner, Ids.normalizePath(legacyName)));
++                known = SoundEvent.createVariableRangeEvent(new net.minecraft.resources.ResourceLocation(owner, Ids.normalizePath(legacyName)));
+                 SOUNDS.put(legacyName, known);
+                 return known;
+             }
+         }
+         String renamed = RENAMES.get(legacyName.startsWith("minecraft:") ? legacyName.substring("minecraft:".length()) : legacyName);
+         if (renamed != null) {
+-            var id = net.minecraft.resources.ResourceLocation.withDefaultNamespace(renamed);
++            var id = new net.minecraft.resources.ResourceLocation("minecraft", renamed);
+             known = dev.modding.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT, id);
+             if (known != null) {
+                 SOUNDS.put(legacyName, known);
+@@ -326,7 +326,7 @@ public final class SoundBridge {
+             default -> rest.toString().replace("hurt.fall.big", "big_fall").replace("hurt.fall.small", "small_fall");
+         };
+         // the exact event only (the two 1.7.10 names that do not follow the rule are in RENAMES)
+-        var id = net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity." + mob + "." + action);
++        var id = new net.minecraft.resources.ResourceLocation("minecraft", "entity." + mob + "." + action);
+         return net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(id) ? dev.modding.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT, id) : null;
+     }
+ 
+@@ -347,7 +347,7 @@ public final class SoundBridge {
+             level.playLocalSound(x, y, z, sound(name), legacySource(name, fallback), volume, pitch, false);
+             return;
+         }
+-        level.playSound(except, x, y, z, Holder.direct(sound(name)), legacySource(name, fallback), volume, pitch);
++        level.playSound(except, x, y, z, sound(name), legacySource(name, fallback), volume, pitch);
+     }
+ 
+     public static void particle(LevelAccessor level, String name, double x, double y, double z, double vx, double vy, double vz) {
+@@ -370,7 +370,7 @@ public final class SoundBridge {
+             }
+             var block = legacyconnector.v1_7_10.net.minecraft.block.Block.getBlockById(id);
+             if (block == null) return null;
+-            return new BlockParticleOption(name.startsWith("blockdust_") ? ParticleTypes.DUST_PILLAR : ParticleTypes.BLOCK, BlockBridge.toModern(block, meta));
++            return new BlockParticleOption(ParticleTypes.BLOCK, BlockBridge.toModern(block, meta));
+         }
+         return switch (name) {
+             case "smoke" -> ParticleTypes.SMOKE;

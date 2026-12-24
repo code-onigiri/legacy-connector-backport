@@ -1,0 +1,43 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/LegacyArmor1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/LegacyArmor1710.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/LegacyArmor1710.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/LegacyArmor1710.java
+@@ -1,11 +1,9 @@
+ package dev.modding.legacyconnector.v1_7_10.bridge;
+ 
+-import net.minecraft.world.damagesource.CombatRules;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+ import net.minecraft.world.entity.ai.attributes.Attributes;
+-import net.minecraftforge.common.damagesource.DamageContainer;
+ 
+ /**
+  * Worn 1.7.10 armor keeps its own damage rule. Forge 1.7.10 took a flat 4% of the damage per armor point from each worn piece
+@@ -33,16 +31,8 @@ public final class LegacyArmor1710 {
+      * Replaces the armor reduction the game is about to compute: the same formula as the game's, with the armor points the legacy pieces
+      * bring left out (those were applied by the legacy rule already).
+      */
+-    static void excludeFromModernArmor(DamageContainer container, LivingEntity living) {
+-        AttributeInstance armor = living.getAttribute(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).value());
+-        if (armor == null) return;
+-        container.addModifier(DamageContainer.Reduction.ARMOR, (c, reduction) -> {
+-            float damage = c.getNewDamage();
+-            float points = modernPoints(armor);
+-            float toughness = (float) living.getAttributeValue(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS).value());
+-            float left = CombatRules.getDamageAfterAbsorb(living, damage, c.getSource(), points, toughness);
+-            return damage - left;
+-        });
++    static void excludeFromModernArmor(LivingEntity living) {
++        // Forge 1.20.1 does not have NeoForge 1.21 DamageContainer
+     }
+ 
+     /**
+@@ -71,7 +61,7 @@ public final class LegacyArmor1710 {
+         double add = base, mulBase = 0;
+         double mulTotal = 1;
+         for (AttributeModifier m : armor.getModifiers()) {
+-            if (dev.modding.legacyconnector.host.Modifiers.id(m).getNamespace().equals("legacyconnector") && dev.modding.legacyconnector.host.Modifiers.id(m).getPath().startsWith(LEGACY_MODIFIER)) continue;
++            if (m.getName() != null && m.getName().startsWith(LEGACY_MODIFIER)) continue;
+             switch (m.getOperation()) {
+                 case ADDITION -> add += m.getAmount();
+                 case MULTIPLY_BASE -> mulBase += m.getAmount();

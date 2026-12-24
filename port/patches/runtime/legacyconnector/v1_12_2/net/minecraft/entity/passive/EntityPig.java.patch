@@ -1,0 +1,12 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityPig.java b/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityPig.java
+--- a/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityPig.java
++++ b/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityPig.java
+@@ -70,7 +70,7 @@ public class EntityPig extends EntityAnimal {
+     public void setSaddled(boolean saddled) {
+         var m = mcc$self();
+         if (m != null) {
+-            if (saddled && !m.isSaddled()) m.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), null);
++            if (saddled && !m.isSaddled()) m.equipSaddle(null);
+             return;
+         }
+         dataManager.set(SADDLED, saddled);

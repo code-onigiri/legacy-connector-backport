@@ -1,0 +1,31 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/client/ActualStateModels1122.java b/dev/modding/legacyconnector/v1_12_2/client/ActualStateModels1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/client/ActualStateModels1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/client/ActualStateModels1122.java
+@@ -20,7 +20,6 @@ import net.minecraftforge.client.ChunkRenderTypeSet;
+ import net.minecraftforge.client.model.BakedModelWrapper;
+ import net.minecraftforge.client.model.data.ModelData;
+ import net.minecraftforge.client.model.data.ModelProperty;
+-
+ import dev.modding.legacyconnector.v1_12_2.adapter.Legacy1122Block;
+ import dev.modding.legacyconnector.v1_12_2.bridge.Registries1122;
+ import dev.modding.legacyconnector.v1_12_2.bridge.StatesBridge1122;
+@@ -52,7 +51,7 @@ final class ActualStateModels1122 {
+      */
+     static void wrap(Map<ModelResourceLocation, BakedModel> models, Map<IBlockState, BakedModel> put) {
+         Map<IBlockState, ModelResourceLocation> own = Models1122.stateLocations();
+-        BakedModel missing = models.get(ModelBakery.MISSING_MODEL_VARIANT);
++        BakedModel missing = models.get(ModelBakery.MISSING_MODEL_LOCATION);
+         Class<?> S = IBlockState.class, A = legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess.class,
+                 P = legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class;
+         int wrapped = 0;
+@@ -167,8 +166,8 @@ final class ActualStateModels1122 {
+         }
+ 
+         @Override
+-        public dev.modding.legacyconnector.host.TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType renderType) {
+-            return model(data).useAmbientOcclusion(state, data, renderType);
++        public boolean useAmbientOcclusion(BlockState state, RenderType renderType) {
++            return originalModel.useAmbientOcclusion(state, renderType);
+         }
+ 
+         @Override

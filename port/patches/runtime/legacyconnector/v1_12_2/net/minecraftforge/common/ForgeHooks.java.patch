@@ -1,0 +1,100 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeHooks.java b/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeHooks.java
+--- a/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeHooks.java
++++ b/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeHooks.java
+@@ -16,7 +16,6 @@ import legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d;
+ import legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent;
+ import legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString;
+ import legacyconnector.v1_12_2.net.minecraft.world.World;
+-
+ import dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122;
+ import dev.modding.legacyconnector.v1_12_2.bridge.StatesBridge1122;
+ 
+@@ -123,13 +122,13 @@ public class ForgeHooks {
+     public static boolean onCropsGrowPre(World worldIn, BlockPos pos, IBlockState state, boolean def) {
+         if (worldIn == null || worldIn.mcc$level() == null) return def;
+         var modern = StatesBridge1122.toModern(state);
+-        return modern == null ? def : net.minecraftforge.common.ForgeHooks.canCropGrow(worldIn.mcc$level(), pos(pos), modern, def);
++        return modern == null ? def : net.minecraftforge.common.ForgeHooks.onCropsGrowPre(worldIn.mcc$level(), pos(pos), modern, def);
+     }
+ 
+     public static void onCropsGrowPost(World worldIn, BlockPos pos, IBlockState state, IBlockState blockState) {
+         if (worldIn == null || worldIn.mcc$level() == null) return;
+         var modern = StatesBridge1122.toModern(blockState != null ? blockState : state);
+-        if (modern != null) net.minecraftforge.common.ForgeHooks.fireCropGrowPost(worldIn.mcc$level(), pos(pos), modern);
++        if (modern != null) net.minecraftforge.common.ForgeHooks.onCropsGrowPost(worldIn.mcc$level(), pos(pos), modern);
+     }
+ 
+     /** The chance the anvil is damaged by this repair. */
+@@ -224,8 +223,7 @@ public class ForgeHooks {
+         var sp = entityPlayer == null ? null : entityPlayer.mcc$serverPlayer();
+         if (level == null || sp == null || pos == null) return 0;
+         var p = pos(pos);
+-        var event = net.minecraftforge.common.ForgeHooks.fireBlockBreak(level, gameType == null ? sp.gameMode.getGameModeForPlayer() : gameType.mcc$modern(), sp, p, level.getBlockState(p));
+-        return event.isCanceled() ? -1 : 0;
++        return net.minecraftforge.common.ForgeHooks.onBlockBreakEvent(level, gameType == null ? sp.gameMode.getGameModeForPlayer() : gameType.mcc$modern(), sp, p);
+     }
+ 
+     /** Whether the player can harvest the block at {@code pos} (right tool, or no tool needed; mods' harvest check events decide too). */
+@@ -236,7 +234,7 @@ public class ForgeHooks {
+         if (level == null || p == null || pos == null) return true;
+         var mp = pos(pos);
+         var state = level.getBlockState(mp);
+-        return net.minecraftforge.event.ForgeEventFactory.doPlayerHarvestCheck(p, state, level, mp);
++        return net.minecraftforge.event.ForgeEventFactory.doPlayerHarvestCheck(p, state, !state.requiresCorrectToolForDrops() || p.hasCorrectToolForDrops(state));
+     }
+ 
+     /** Whether the stack is a tool that breaks the block at {@code pos} faster (its tool type matches). */
+@@ -418,16 +416,16 @@ public class ForgeHooks {
+             return crit ? event : null;
+         }
+         // the modern event reaches 1.12 handlers through the event bridge
+-        var modern = net.minecraftforge.common.ForgeHooks.fireCriticalHit(p, target.mcc$modern(), vanillaCritical, damageModifier);
+-        if (!modern.isCriticalHit()) return null;
+-        event.setDamageModifier(modern.getDamageMultiplier());
++        var modern = net.minecraftforge.common.ForgeHooks.getCriticalHit(p, target.mcc$modern(), vanillaCritical, damageModifier);
++        if (modern == null) return null;
++        event.setDamageModifier(modern.getDamageModifier());
+         if (!vanillaCritical) event.setResult(legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW);
+         return event;
+     }
+ 
+-    private static legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result mcc$result(dev.modding.legacyconnector.host.TriState s) {
+-        return s == dev.modding.legacyconnector.host.TriState.TRUE ? legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW
+-                : s == dev.modding.legacyconnector.host.TriState.FALSE ? legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DENY
++    private static legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result mcc$result(net.minecraftforge.eventbus.api.Event.Result s) {
++        return s == net.minecraftforge.eventbus.api.Event.Result.ALLOW ? legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.ALLOW
++                : s == net.minecraftforge.eventbus.api.Event.Result.DENY ? legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DENY
+                 : legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DEFAULT;
+     }
+ 
+@@ -440,14 +438,15 @@ public class ForgeHooks {
+             mcc$bus().post(event);
+             return event;
+         }
+-        var modern = net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock(p,
++        var modern = new net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock(p,
+                 pos(pos), face == null ? net.minecraft.core.Direction.UP : face.mcc$modern(),
+-                net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.START));
++                net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.START);
++        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(modern);
+         if (modern.isCanceled()) {
+             event.setCanceled(true);
+         } else {
+-            event.setUseBlock(mcc$result(dev.modding.legacyconnector.host.TriState.of(modern.getUseBlock())));
+-            event.setUseItem(mcc$result(dev.modding.legacyconnector.host.TriState.of(modern.getUseItem())));
++            event.setUseBlock(mcc$result(modern.getUseBlock()));
++            event.setUseItem(mcc$result(modern.getUseItem()));
+         }
+         return event;
+     }
+@@ -469,8 +468,8 @@ public class ForgeHooks {
+             event.setCanceled(true);
+             event.setCancellationResult(legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.mcc$of(modern.getCancellationResult()));
+         } else {
+-            event.setUseBlock(mcc$result(dev.modding.legacyconnector.host.TriState.of(modern.getUseBlock())));
+-            event.setUseItem(mcc$result(dev.modding.legacyconnector.host.TriState.of(modern.getUseItem())));
++            event.setUseBlock(mcc$result(modern.getUseBlock()));
++            event.setUseItem(mcc$result(modern.getUseItem()));
+         }
+         return event;
+     }

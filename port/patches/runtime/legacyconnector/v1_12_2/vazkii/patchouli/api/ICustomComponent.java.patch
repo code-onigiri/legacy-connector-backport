@@ -1,0 +1,13 @@
+diff --git a/legacyconnector/v1_12_2/vazkii/patchouli/api/ICustomComponent.java b/legacyconnector/v1_12_2/vazkii/patchouli/api/ICustomComponent.java
+--- a/legacyconnector/v1_12_2/vazkii/patchouli/api/ICustomComponent.java
++++ b/legacyconnector/v1_12_2/vazkii/patchouli/api/ICustomComponent.java
+@@ -39,7 +39,7 @@ public interface ICustomComponent extends vazkii.patchouli.api.ICustomComponent
+     }
+ 
+     @Override
+-    default void onVariablesAvailable(UnaryOperator<IVariable> lookup, HolderLookup.Provider registries) {
+-        ComponentContext1122.fillVariables(this, lookup, registries);
++    default void onVariablesAvailable(UnaryOperator<IVariable> lookup) {
++        ComponentContext1122.fillVariables(this, lookup, null);
+     }
+ }

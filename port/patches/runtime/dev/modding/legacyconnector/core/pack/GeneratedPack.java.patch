@@ -1,0 +1,252 @@
+diff --git a/dev/modding/legacyconnector/core/pack/GeneratedPack.java b/dev/modding/legacyconnector/core/pack/GeneratedPack.java
+--- a/dev/modding/legacyconnector/core/pack/GeneratedPack.java
++++ b/dev/modding/legacyconnector/core/pack/GeneratedPack.java
+@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
+ import java.util.HashSet;
+ import java.util.List;
+ import java.util.Map;
+-import java.util.Optional;
+ import java.util.Set;
+ import java.util.TreeMap;
+ import java.util.concurrent.CopyOnWriteArrayList;
+@@ -14,9 +13,7 @@ import java.util.function.Supplier;
+ import net.minecraft.SharedConstants;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.ResourceLocation;
+-import net.minecraft.server.packs.PackLocationInfo;
+ import net.minecraft.server.packs.PackResources;
+-import net.minecraft.server.packs.PackSelectionConfig;
+ import net.minecraft.server.packs.PackType;
+ import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+ import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
+@@ -29,39 +26,29 @@ import org.slf4j.LoggerFactory;
+ /**
+  * An in-memory resource/data pack whose content is computed from the loaded legacy mods every time packs reload:
+  * translated recipes, ore dictionary tags, mining tags, world generation hooks, and (client) block states, models
+- * and code-registered translations. Always enabled and placed on top, except the translated recipes (and the item tags
+- * they use): those are a second pack placed at the bottom, so world data packs and KubeJS replace or remove a legacy
+- * recipe by its id like any mod's recipe.
++ * and code-registered translations.
+  */
+ public final class GeneratedPack implements PackResources {
+-    /** Produces files for one pack type, keyed by full path ({@code data/ns/recipe/x.json}). */
++    /** Produces files for one pack type, keyed by full path ({@code data/ns/recipes/x.json}). */
+     public interface Contributor {
+         void contribute(PackType type, Map<String, Supplier<byte[]>> out);
+     }
+ 
+     private static final List<Contributor> CONTRIBUTORS = new CopyOnWriteArrayList<>();
+ 
+-    private final PackLocationInfo location;
++    private final String id;
+     private final PackType type;
+-    /**
+-     * The pack's files. Several generators write the same tag file (the 1.7.10 and 1.12.2 tool tags both write {@code minecraft:pickaxes},
+-     * {@code enchantable/mining}, {@code mineable/pickaxe}, ...): a tag file written twice holds the values of both ({@link TagFileMap}),
+-     * so one legacy version's tags no longer replace another's.
+-     */
+     private final TreeMap<String, Supplier<byte[]>> files = new TagFileMap();
+ 
+-    private GeneratedPack(PackLocationInfo location, PackType type, boolean recipes) {
+-        this(location, type, recipes, false);
++    /** The pack without its files, for reading its metadata. */
++    private GeneratedPack(String id, PackType type) {
++        this.id = id;
++        this.type = type;
+     }
+ 
+-    /**
+-     * @param metadataOnly a pack opened only for its metadata ({@code Pack.ResourcesSupplier.openPrimary}: the pack format, feature
+-     *        flags and overlays, read once per pack repository scan): no content is generated, see {@code perf.lazyPackMetadata}
+-     */
+-    private GeneratedPack(PackLocationInfo location, PackType type, boolean recipes, boolean metadataOnly) {
+-        this.location = location;
++    private GeneratedPack(String id, PackType type, boolean recipes) {
++        this.id = id;
+         this.type = type;
+-        if (metadataOnly) return;
+         if (type == PackType.CLIENT_RESOURCES) {
+             GameResourcesFolderPack.setTranslatedBlockstates(Map.of());
+             GeneratedTranslations.contribute(files);
+@@ -93,7 +80,7 @@ public final class GeneratedPack implements PackResources {
+                 type == PackType.SERVER_DATA ? "data" : "asset", (System.nanoTime() - started) / 1_000_000, slow.isEmpty() ? " none" : slow);
+         dump();
+         if (SPILL && !files.isEmpty()) {
+-            PackSpill spill = new PackSpill(location.id());
++            PackSpill spill = new PackSpill(id);
+             files.replaceAll((path, data) -> spill.wrap(data));
+         }
+         LoggerFactory.getLogger("LegacyConnector/Pack").info("Generated {} {} file(s) for legacy mods (opened by {})", files.size(),
+@@ -206,7 +193,7 @@ public final class GeneratedPack implements PackResources {
+         com.google.gson.JsonObject atlas;
+         try {
+             atlas = existing == null ? new com.google.gson.JsonObject()
+-                    : com.google.gson.JsonParser.parseString(new String(existing.get(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
++                    : com.google.gson.JsonParser.parseString(new String(existing.get(), StandardCharsets.UTF_8)).getAsJsonObject();
+         } catch (RuntimeException e) {
+             LoggerFactory.getLogger("LegacyConnector/Pack").warn("The generated block atlas configuration could not be read; the legacy folders are added to a new one", e);
+             atlas = new com.google.gson.JsonObject();
+@@ -222,7 +209,7 @@ public final class GeneratedPack implements PackResources {
+         }
+         for (var s : sources) if (!merged.contains(s)) merged.add(s);
+         atlas.add("sources", merged);
+-        byte[] bytes = atlas.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
++        byte[] bytes = atlas.toString().getBytes(StandardCharsets.UTF_8);
+         out.put(path, () -> bytes);
+     }
+ 
+@@ -233,10 +220,6 @@ public final class GeneratedPack implements PackResources {
+         return n.substring(n.lastIndexOf('.') + 1);
+     }
+ 
+-    /**
+-     * The game code that opened the pack (the first frames outside this class and the pack machinery): every build translates all legacy
+-     * assets or data again, so an unexpected extra build shows in the log with its cause.
+-     */
+     private static String openedBy() {
+         try {
+             return StackWalker.getInstance().walk(frames -> frames
+@@ -251,21 +234,13 @@ public final class GeneratedPack implements PackResources {
+         }
+     }
+ 
+-    /** perf.packSpill: file contents leave the heap once read (see PackSpill). */
+     private static final boolean SPILL = dev.modding.legacyconnector.core.LegacyConfig.perfPackSpill();
+-
+     private static final java.util.concurrent.atomic.AtomicInteger BUILDING = new java.util.concurrent.atomic.AtomicInteger();
+ 
+-    /**
+-     * Whether a generated pack is being built right now. Legacy mods' TextureStitchEvent.Pre handlers run then (the sprites they
+-     * register become atlas sources), before the resources being reloaded are visible: a texture they bind or load at that
+-     * moment (OpenComputers preloads its model textures) could not be found (FileNotFoundException logged for files that exist).
+-     */
+     public static boolean building() {
+         return BUILDING.get() > 0;
+     }
+ 
+-    /** Runs code that must see {@link #building()} as true (legacy handlers that run before any resources are visible). */
+     public static void whileBuilding(Runnable action) {
+         BUILDING.incrementAndGet();
+         try {
+@@ -280,15 +255,12 @@ public final class GeneratedPack implements PackResources {
+     }
+ 
+     private static final List<Contributor> LATE_CONTRIBUTORS = new CopyOnWriteArrayList<>();
+-
+     private static final List<Contributor> RECIPE_CONTRIBUTORS = new CopyOnWriteArrayList<>();
+ 
+-    /** A contributor of translated recipes and the item tags they use (server data only), served by the bottom pack. */
+     public static void addRecipeContributor(Contributor c) {
+         RECIPE_CONTRIBUTORS.add(c);
+     }
+ 
+-    /** A contributor that runs after all others (it reads what they generated or collected, e.g. sprites for the block atlas). */
+     public static void addLateContributor(Contributor c) {
+         LATE_CONTRIBUTORS.add(c);
+     }
+@@ -302,20 +274,18 @@ public final class GeneratedPack implements PackResources {
+     }
+ 
+     private static void addPack(AddPackFindersEvent event, String id, String title, PackType type, boolean recipes, Pack.Position position) {
+-        PackLocationInfo info = new PackLocationInfo(id, Component.literal(title), PackSource.BUILT_IN, Optional.empty());
+-        Pack.ResourcesSupplier supplier = new Pack.ResourcesSupplier() {
+-            @Override
+-            public PackResources openPrimary(PackLocationInfo location) {
+-                // read for the pack metadata only (Pack.readPackMetadata, NeoForge's readMeta), which needs no generated file
+-                return new GeneratedPack(location, type, recipes, dev.modding.legacyconnector.core.LegacyConfig.perfLazyPackMetadata());
+-            }
+-
+-            @Override
+-            public PackResources openFull(PackLocationInfo location, Pack.Metadata metadata) {
+-                return new GeneratedPack(location, type, recipes);
+-            }
+-        };
+-        Pack pack = Pack.readMetaAndCreate(info, supplier, type, new PackSelectionConfig(true, position, false));
++        // the game opens a found pack for its description only and again for its files; building the files both times cost GT New Horizons
++        // over a minute at the start
++        var described = new java.util.concurrent.atomic.AtomicBoolean();
++        Pack pack = Pack.readMetaAndCreate(
++                id,
++                Component.literal(title),
++                true,
++                packId -> described.get() ? new GeneratedPack(packId, type, recipes) : new GeneratedPack(packId, type),
++                type,
++                position,
++                PackSource.BUILT_IN);
++        described.set(true);
+         if (pack != null) event.addRepositorySource(consumer -> consumer.accept(pack));
+     }
+ 
+@@ -382,14 +352,6 @@ public final class GeneratedPack implements PackResources {
+         return null;
+     }
+ 
+-    /**
+-     * A pack filter hiding the legacy mods' own blockstate files that this pack replaces. Modern Minecraft loads the blockstate file of
+-     * every pack and merges them, bottom pack first, and one file that fails to parse aborts the whole stack: a 1.12 Forge blockstate
+-     * ("forge_marker": 1 with an "inventory": [{}] variant that takes its model from "defaults") made the block's translated
+-     * {@code meta=N} file in this pack unread, so the block drew as the missing model (Scape and Run: Parasites' gore piles "goresim",
+-     * stairs, double slabs, bushes; #110). The translation is complete, so the legacy file below is dropped. Vanilla's own namespace is
+-     * never filtered.
+-     */
+     private net.minecraft.server.packs.resources.ResourceFilterSection blockstateFilter() {
+         if (type != PackType.CLIENT_RESOURCES) return null;
+         Set<String> namespaces = new java.util.TreeSet<>();
+@@ -411,9 +373,6 @@ public final class GeneratedPack implements PackResources {
+         }
+         if (names.isEmpty()) return null;
+         com.google.gson.JsonArray block = new com.google.gson.JsonArray();
+-        // MultiPackResourceManager tests namespace and path predicates independently. Its
+-        // isPathFiltered checks every expression, even those for other namespaces. This single
+-        // prefix-factored union preserves those exact predicates without scanning one regex per mod.
+         String namespaceRegex = ExactRegexAlternation.of(namespaces);
+         String pathRegex = ExactRegexAlternation.of(names);
+         if (namespaceRegex != null && pathRegex != null) {
+@@ -422,7 +381,6 @@ public final class GeneratedPack implements PackResources {
+             pattern.addProperty("path", "^blockstates/(?:" + pathRegex + ")\\.json$");
+             block.add(pattern);
+         } else {
+-            // Unusually long or non-BMP names keep the previous filter representation.
+             for (var e : original.entrySet()) {
+                 com.google.gson.JsonObject pattern = new com.google.gson.JsonObject();
+                 pattern.addProperty("namespace", "^" + java.util.regex.Pattern.quote(e.getKey()) + "$");
+@@ -441,19 +399,18 @@ public final class GeneratedPack implements PackResources {
+     }
+ 
+     @Override
+-    public PackLocationInfo location() {
+-        return location;
++    public String packId() {
++        return id;
+     }
+ 
+     @Override
+     public void close() {
+     }
+ 
+-    /** {@code debug.dumpPacks}: writes this pack's files to {@code <folder>/<pack id>/}, replacing the previous dump of the same pack. */
+     private void dump() {
+         java.nio.file.Path root = dev.modding.legacyconnector.core.LegacyConfig.dumpPacksDir();
+         if (root == null || files.isEmpty()) return;
+-        java.nio.file.Path dir = root.resolve(location.id().replaceAll("[^A-Za-z0-9._-]", "_") + (type == PackType.SERVER_DATA ? "_data" : "_assets"));
++        java.nio.file.Path dir = root.resolve(id.replaceAll("[^A-Za-z0-9._-]", "_") + (type == PackType.SERVER_DATA ? "_data" : "_assets"));
+         int written = 0;
+         try {
+             if (java.nio.file.Files.isDirectory(dir)) {
+@@ -481,7 +438,6 @@ public final class GeneratedPack implements PackResources {
+         }
+     }
+ 
+-    /** A file map that unions the values of a tag file written more than once, instead of keeping only one copy. */
+     static final class TagFileMap extends TreeMap<String, Supplier<byte[]>> {
+         static boolean isTag(String path) {
+             return path.startsWith("data/") && path.contains("/tags/") && path.endsWith(".json");
+@@ -524,7 +480,7 @@ public final class GeneratedPack implements PackResources {
+                     out.add("values", values);
+                     return out.toString().getBytes(StandardCharsets.UTF_8);
+                 } catch (RuntimeException e) {
+-                    return y; // not a tag file after all: the later copy, as before
++                    return y;
+                 }
+             };
+         }

@@ -1,0 +1,54 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/client/LegacySoundSystem1122.java b/dev/modding/legacyconnector/v1_12_2/client/LegacySoundSystem1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/client/LegacySoundSystem1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/client/LegacySoundSystem1122.java
+@@ -8,7 +8,7 @@ import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+ import net.minecraft.client.resources.sounds.Sound;
+ import net.minecraft.client.resources.sounds.SoundInstance;
+ import net.minecraft.client.sounds.AudioStream;
+-import net.minecraft.client.sounds.JOrbisAudioStream;
++import com.mojang.blaze3d.audio.OggAudioStream;
+ import net.minecraft.client.sounds.LoopingAudioStream;
+ import net.minecraft.client.sounds.SoundBufferLibrary;
+ import net.minecraft.client.sounds.WeighedSoundEvents;
+@@ -31,7 +31,7 @@ import legacyconnector.v1_12_2.paulscode.sound.libraries.ChannelLWJGLOpenAL;
+  */
+ public final class LegacySoundSystem1122 implements Library.Backend {
+     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Sound");
+-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_source");
++    private static final ResourceLocation ID = new ResourceLocation("legacyconnector", "legacy_source");
+ 
+     static {
+         Library.mcc$setBackend(new LegacySoundSystem1122());
+@@ -48,11 +48,11 @@ public final class LegacySoundSystem1122 implements Library.Backend {
+         if (reflectionFailed) return;
+         try {
+             if (engineField == null) {
+-                engineField = net.minecraft.client.sounds.SoundManager.class.getDeclaredField("soundEngine");
++                engineField = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.client.sounds.SoundManager.class, "soundEngine");
+                 engineField.setAccessible(true);
+-                channelsField = net.minecraft.client.sounds.SoundEngine.class.getDeclaredField("instanceToChannel");
++                channelsField = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.client.sounds.SoundEngine.class, "instanceToChannel");
+                 channelsField.setAccessible(true);
+-                sourceField = com.mojang.blaze3d.audio.Channel.class.getDeclaredField("source");
++                sourceField = dev.modding.legacyconnector.core.util.SrgReflect.field(com.mojang.blaze3d.audio.Channel.class, "source");
+                 sourceField.setAccessible(true);
+             }
+             Object engine = engineField.get(Minecraft.getInstance().getSoundManager());
+@@ -139,7 +139,7 @@ public final class LegacySoundSystem1122 implements Library.Backend {
+ 
+         @Override
+         public WeighedSoundEvents resolve(net.minecraft.client.sounds.SoundManager manager) {
+-            this.sound = new Sound(ID, ConstantFloat.of(1.0F), ConstantFloat.of(1.0F), 1, Sound.Type.FILE, true, false, (int) range());
++            this.sound = new Sound(ID.toString(), ConstantFloat.of(1.0F), ConstantFloat.of(1.0F), 1, Sound.Type.FILE, true, false, (int) range());
+             return new WeighedSoundEvents(ID, null);
+         }
+ 
+@@ -148,7 +148,7 @@ public final class LegacySoundSystem1122 implements Library.Backend {
+             return CompletableFuture.supplyAsync(() -> {
+                 try {
+                     InputStream in = url.openStream();
+-                    return looping ? new LoopingAudioStream(JOrbisAudioStream::new, in) : new JOrbisAudioStream(in);
++                    return looping ? new LoopingAudioStream(OggAudioStream::new, in) : new OggAudioStream(in);
+                 } catch (Exception e) {
+                     LOGGER.warn("A legacy sound source could not be played from {}: {}", url, e.toString());
+                     throw new java.util.concurrent.CompletionException(e);

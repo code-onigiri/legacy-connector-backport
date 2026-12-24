@@ -1,0 +1,37 @@
+# HolderLookup.Provider の引数が無くなるもの
+method net.minecraft.world.level.block.entity.BlockEntity#saveWithoutMetadata(Provider) => $this.saveWithoutMetadata()
+method net.minecraft.world.level.block.entity.BlockEntity#saveWithFullMetadata(Provider) => $this.saveWithFullMetadata()
+method net.minecraft.world.level.block.entity.BlockEntity#saveWithId(Provider) => $this.saveWithId()
+method net.minecraft.world.level.block.entity.BlockEntity#saveAdditional(CompoundTag,Provider) => $this.saveAdditional($1)
+method net.minecraft.world.level.block.entity.BlockEntity#loadAdditional(CompoundTag,Provider) => $this.load($1)
+method net.minecraft.world.level.block.entity.BlockEntity#loadWithComponents(CompoundTag,Provider) => $this.load($1)
+method net.minecraft.world.level.block.entity.BlockEntity#getUpdateTag(Provider) => $this.getUpdateTag()
+method net.minecraft.world.level.block.entity.BlockEntity#loadStatic(BlockPos,BlockState,CompoundTag,Provider) => net.minecraft.world.level.block.entity.BlockEntity.loadStatic($1, $2, $3)
+override net.minecraft.world.level.block.entity.BlockEntity#saveAdditional(CompoundTag,Provider) => saveAdditional($1) { $2 = dev.modding.legacyconnector.host.Registries.current() }
+override net.minecraft.world.level.block.entity.BlockEntity#loadAdditional(CompoundTag,Provider) => public load($1) { $2 = dev.modding.legacyconnector.host.Registries.current() }
+override net.minecraft.world.level.block.entity.BlockEntity#getUpdateTag(Provider) => getUpdateTag() { $1 = dev.modding.legacyconnector.host.Registries.current() }
+method net.minecraft.world.level.saveddata.SavedData#save(CompoundTag,Provider) => $this.save($1)
+override net.minecraft.world.level.saveddata.SavedData#save(CompoundTag,Provider) => save($1) { $2 = dev.modding.legacyconnector.host.Registries.current() }
+method net.minecraft.world.item.ItemStack#parseOptional(Provider,CompoundTag) => net.minecraft.world.item.ItemStack.of($2)
+method net.minecraft.world.item.ItemStack#save(Provider) => $this.save(new net.minecraft.nbt.CompoundTag())
+method net.minecraft.world.item.ItemStack#save(Provider,Tag) => $this.save((net.minecraft.nbt.CompoundTag) $2)
+
+# 引数の増減
+method net.minecraft.world.item.ItemStack#hurtAndBreak(int,LivingEntity,EquipmentSlot) => dev.modding.legacyconnector.host.Items.hurtAndBreak($this, $1, $2, $3)
+method net.minecraft.world.item.Item#getUseDuration(ItemStack,LivingEntity) => $this.getUseDuration($1)
+method net.minecraft.world.entity.Entity#lerpTo(double,double,double,float,float,int) => $this.lerpTo($1, $2, $3, $4, $5, $6, true)
+override net.minecraft.world.entity.Entity#lerpTo(double,double,double,float,float,int) => lerpTo($1, $2, $3, $4, $5, $6, boolean lcTeleport)
+method net.minecraft.world.entity.Entity#ignoreExplosion(Explosion) => $this.ignoreExplosion()
+method net.minecraft.world.entity.Mob#finalizeSpawn(ServerLevelAccessor,DifficultyInstance,MobSpawnType,SpawnGroupData) => $this.finalizeSpawn($1, $2, $3, $4, null)
+override net.minecraft.world.entity.Mob#finalizeSpawn(ServerLevelAccessor,DifficultyInstance,MobSpawnType,SpawnGroupData) => finalizeSpawn($1, $2, $3, $4, net.minecraft.nbt.CompoundTag lcTag)
+method net.minecraft.world.level.block.Block#getCloneItemStack(LevelReader,BlockPos,BlockState) => $this.getCloneItemStack($1, $2, $3)
+override net.minecraft.world.level.block.Block#getCloneItemStack(LevelReader,BlockPos,BlockState) => getCloneItemStack(net.minecraft.world.level.BlockGetter lcLevel, $2, $3) { $1 = (net.minecraft.world.level.LevelReader) lcLevel }
+method net.minecraft.client.multiplayer.ClientLevel#addEntity(Entity) => $this.addEntity($1.getId(), $1)
+new net.minecraft.client.multiplayer.ServerData(String,String,Type) => dev.modding.legacyconnector.host.ClientHost.serverData($1, $2, $3)
+class net.minecraft.client.multiplayer.ServerData.Type => dev.modding.legacyconnector.host.ClientHost.ServerType
+method net.minecraft.client.gui.screens.ConnectScreen#startConnecting(Screen,Minecraft,ServerAddress,ServerData,boolean,TransferState) => net.minecraft.client.gui.screens.ConnectScreen.startConnecting($1, $2, $3, $4, $5)
+
+# 食べ物: 1.21.1 の saturation は回復量そのもの、1.20.1 は倍率
+method net.minecraft.world.food.FoodProperties#nutrition() => $this.getNutrition()
+method net.minecraft.world.food.FoodProperties#saturation() => dev.modding.legacyconnector.host.Items.saturation($this)
+method net.minecraft.world.food.FoodProperties#canAlwaysEat() => $this.canAlwaysEat()

@@ -1,0 +1,41 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/client/LegacyParticles1122.java b/dev/modding/legacyconnector/v1_12_2/client/LegacyParticles1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/client/LegacyParticles1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/client/LegacyParticles1122.java
+@@ -5,9 +5,8 @@ import legacyconnector.v1_12_2.net.minecraft.client.particle.ParticleManager;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.core.particles.ParticleOptions;
+ import net.minecraft.core.particles.ParticleTypes;
+-
++import net.minecraftforge.event.TickEvent;
+ import net.minecraftforge.client.event.RenderLevelStageEvent;
+-
+ import dev.modding.legacyconnector.v1_7_10.client.RenderContext;
+ 
+ /** Ticks the 1.12.2 mods' particles with the client and draws them right after the vanilla particles. */
+@@ -25,7 +24,7 @@ public final class LegacyParticles1122 {
+         return legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().effectRenderer;
+     }
+ 
+-    private static void onTick(dev.modding.legacyconnector.host.event.ClientTickEvent.Post event) {
++    private static void onTick(TickEvent.ClientTickEvent event) {
+         Minecraft mc = Minecraft.getInstance();
+         if (mc.level == null) {
+             if (!effects().mcc$particles().isEmpty()) effects().clearEffects(null);
+@@ -69,7 +68,7 @@ public final class LegacyParticles1122 {
+         float ryz = (float) (-rz * Math.sin(pitch));
+         float rxy = (float) (rx * Math.sin(pitch));
+         float rxz = (float) Math.cos(pitch);
+-        float partial = dev.modding.legacyconnector.host.DeltaTracker.of(event.getPartialTick()).getGameTimeDeltaPartialTick(false);
++        float partial = event.getPartialTick();
+         var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+         RenderContext.beginWorld(event.getPoseStack(), buffers, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                 RenderContext.KIND_PARTICLES);
+@@ -154,7 +153,7 @@ public final class LegacyParticles1122 {
+             case 12 -> ParticleTypes.LARGE_SMOKE;
+             case 13 -> ParticleTypes.EFFECT;
+             case 14 -> ParticleTypes.INSTANT_EFFECT;
+-            case 15, 16 -> net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, (float) vx, (float) vy, (float) vz);
++            case 15, 16 -> ParticleTypes.ENTITY_EFFECT;
+             case 17 -> ParticleTypes.WITCH;
+             case 18 -> ParticleTypes.DRIPPING_WATER;
+             case 19 -> ParticleTypes.DRIPPING_LAVA;

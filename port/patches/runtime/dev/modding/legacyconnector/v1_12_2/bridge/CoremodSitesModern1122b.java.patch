@@ -1,0 +1,29 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesModern1122b.java b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesModern1122b.java
+--- a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesModern1122b.java
++++ b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesModern1122b.java
+@@ -6,7 +6,6 @@ import java.util.Map;
+ import java.util.Optional;
+ import java.util.Set;
+ import java.util.concurrent.ConcurrentHashMap;
+-import net.minecraft.core.component.DataComponents;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.ItemStack;
+@@ -269,7 +268,7 @@ public final class CoremodSitesModern1122b {
+     /** {@link #BOOK_SUB_ITEMS}: true when the hooks' books were given to the tab (the game's own are then left out). */
+     public static boolean enchantedBooks(CreativeModeTab.Output output, CreativeModeTab.TabVisibility visibility, boolean allLevels) {
+         if (!BOOK_SUB_ITEMS.listed() || !BOOK_SUB_ITEMS.active()) return false;
+-        Set<ItemStack> books = ItemStackLinkedSet.createTypeAndComponentsSet();
++        Set<ItemStack> books = ItemStackLinkedSet.createTypeAndTagSet();
+         try {
+             legacyconnector.v1_12_2.net.minecraft.util.NonNullList<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> list =
+                     legacyconnector.v1_12_2.net.minecraft.util.NonNullList.create();
+@@ -283,7 +282,7 @@ public final class CoremodSitesModern1122b {
+                 if (!(o instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemStack legacy) || legacy.isEmpty()) continue;
+                 ItemStack book = Stacks1122.toModern(legacy);
+                 if (book.isEmpty() || !book.is(Items.ENCHANTED_BOOK)) continue;
+-                var stored = book.get(DataComponents.STORED_ENCHANTMENTS);
++                var stored = net.minecraft.world.item.EnchantedBookItem.getEnchantments(book);
+                 if (stored == null || stored.isEmpty()) continue;
+                 books.add(book.copyWithCount(1)); // a tab takes single stacks, each once
+             }

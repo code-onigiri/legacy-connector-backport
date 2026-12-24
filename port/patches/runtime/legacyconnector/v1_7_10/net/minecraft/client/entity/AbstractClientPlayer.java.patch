@@ -1,0 +1,75 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientPlayer.java b/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientPlayer.java
+--- a/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientPlayer.java
++++ b/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientPlayer.java
+@@ -28,6 +28,11 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
+         mcc$fireConstructing();
+     }
+ 
++    /** The modern host of a stand-in player on the client, with or without a world. */
++    public static Player mcc$standIn(com.mojang.authlib.GameProfile profile) {
++        return Remote.create(profile);
++    }
++
+     private static final class Remote {
+         static Player create(com.mojang.authlib.GameProfile profile) {
+             var level = net.minecraft.client.Minecraft.getInstance().level;
+@@ -37,7 +42,8 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
+ 
+         /**
+          * No world is loaded (a legacy main menu drawing the player's head and name): a modern player cannot be built without a
+-         * level, so a hollow remote player that only knows its profile stands in (skin and name lookups work, nothing ticks it).
++         * level, so a hollow remote player that only knows its profile, an empty inventory and its shared flags (sneaking, sprinting) stands in
++         * (skin and name lookups work, nothing ticks it).
+          */
+         private static Player menuStandIn(com.mojang.authlib.GameProfile profile) {
+             try {
+@@ -47,9 +53,17 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
+                 var player = (net.minecraft.client.player.RemotePlayer) unsafe.allocateInstance(net.minecraft.client.player.RemotePlayer.class);
+                 for (Class<?> c = player.getClass(); c != null; c = c.getSuperclass()) {
+                     for (var field : c.getDeclaredFields()) {
+-                        if (field.getType() == com.mojang.authlib.GameProfile.class && !java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+-                            unsafe.putObject(player, unsafe.objectFieldOffset(field), profile);
+-                        }
++                        if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
++                        Class<?> type = field.getType();
++                        Object value = type == com.mojang.authlib.GameProfile.class ? profile
++                                : type == java.util.UUID.class ? profile.getId()
++                                : type == net.minecraft.world.entity.player.Inventory.class ? new net.minecraft.world.entity.player.Inventory(player)
++                                : type == net.minecraft.world.entity.player.Abilities.class ? new net.minecraft.world.entity.player.Abilities()
++                                : type == net.minecraft.world.food.FoodData.class ? new net.minecraft.world.food.FoodData()
++                                : type == net.minecraft.world.phys.Vec3.class ? net.minecraft.world.phys.Vec3.ZERO
++                                : type == net.minecraft.core.BlockPos.class ? net.minecraft.core.BlockPos.ZERO
++                                : type == net.minecraft.network.syncher.SynchedEntityData.class ? flags(player) : null;
++                        if (value != null) unsafe.putObject(player, unsafe.objectFieldOffset(field), value);
+                     }
+                 }
+                 return player;
+@@ -57,6 +71,12 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
+                 throw new IllegalStateException("cannot make a menu stand-in player", e);
+             }
+         }
++
++        private static net.minecraft.network.syncher.SynchedEntityData flags(net.minecraft.world.entity.Entity player) {
++            var data = new net.minecraft.network.syncher.SynchedEntityData(player);
++            data.define(net.minecraft.world.entity.Entity.DATA_SHARED_FLAGS_ID, (byte) 0);
++            return data;
++        }
+     }
+ 
+     private void mcc$requestSkins() {
+@@ -163,10 +183,12 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
+ 
+         private void mcc$fetch() {
+             try {
+-                var profile = net.minecraft.world.level.block.entity.SkullBlockEntity.fetchGameProfile(name)
+-                        .get(30, java.util.concurrent.TimeUnit.SECONDS).orElse(null);
++                var future = new java.util.concurrent.CompletableFuture<com.mojang.authlib.GameProfile>();
++                net.minecraft.world.level.block.entity.SkullBlockEntity.updateGameprofile(new com.mojang.authlib.GameProfile(null, name), future::complete);
++                var profile = future.get(30, java.util.concurrent.TimeUnit.SECONDS);
+                 if (profile == null) return;
+-                var skin = net.minecraft.client.Minecraft.getInstance().getMinecraftSessionService().getTextures(profile).skin();
++                var skin = net.minecraft.client.Minecraft.getInstance().getMinecraftSessionService().getTextures(profile, false)
++                        .get(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN);
+                 if (skin == null) return;
+                 java.net.HttpURLConnection connection = (java.net.HttpURLConnection) java.net.URI.create(skin.getUrl()).toURL()
+                         .openConnection(net.minecraft.client.Minecraft.getInstance().getProxy());

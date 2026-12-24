@@ -1,0 +1,37 @@
+diff --git a/dev/modding/legacyconnector/compat/nei/RotaryCraftSupplyFixture.java b/dev/modding/legacyconnector/compat/nei/RotaryCraftSupplyFixture.java
+--- a/dev/modding/legacyconnector/compat/nei/RotaryCraftSupplyFixture.java
++++ b/dev/modding/legacyconnector/compat/nei/RotaryCraftSupplyFixture.java
+@@ -13,7 +13,7 @@ import legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.server.level.ServerLevel;
+-import net.minecraftforge.capabilities.Capabilities;
++import net.minecraftforge.common.capabilities.ForgeCapabilities;
+ import net.minecraftforge.items.IItemHandler;
+ 
+ /**
+@@ -64,10 +64,11 @@ final class RotaryCraftSupplyFixture {
+             if (freezing != null) {
+                 // a machine that freezes what it holds (the crystallizer): ice on every free side and dry ice in its coolant slot, as
+                 // players cool it (ice alone only reaches the freezing point of water in a temperate biome)
+-                var dry = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rotarycraft", "dryice"));
++                var dry = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation("rotarycraft", "dryice"));
+                 if (dry != net.minecraft.world.item.Items.AIR) {
++                    var be = level.getBlockEntity(at);
+                     for (Direction d : Direction.values()) {
+-                        IItemHandler items = level.getCapability(Capabilities.ItemHandler.BLOCK, at, d);
++                        IItemHandler items = be == null ? null : be.getCapability(ForgeCapabilities.ITEM_HANDLER, d).orElse(null);
+                         if (items == null) continue;
+                         var stack = new net.minecraft.world.item.ItemStack(dry, 16);
+                         for (int i = 0; i < items.getSlots() && !stack.isEmpty(); i++) {
+@@ -122,8 +123,9 @@ final class RotaryCraftSupplyFixture {
+             field(heater, "setTemperature").setInt(heater, target);
+             if (!st.heaterFuelled) {
+                 IItemHandler items = null;
++                var hbe = level.getBlockEntity(hp);
+                 for (Direction d : Direction.values()) {
+-                    items = level.getCapability(Capabilities.ItemHandler.BLOCK, hp, d);
++                    items = hbe == null ? null : hbe.getCapability(ForgeCapabilities.ITEM_HANDLER, d).orElse(null);
+                     if (items != null) break;
+                 }
+                 if (items != null) {

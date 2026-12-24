@@ -1,0 +1,48 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MixedViews1122.java b/dev/modding/legacyconnector/v1_12_2/entity/MixedViews1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/entity/MixedViews1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/entity/MixedViews1122.java
+@@ -60,7 +60,7 @@ public final class MixedViews1122 {
+                         for (var a : m.getDeclaredAnnotations()) {
+                             if (!a.annotationType().getName().equals(MIXIN_MERGED)) continue;
+                             String mixin = mixinOf(a);
+-                            if (mixin != null && !mixin.startsWith("org.kylepitcock.")) return true;
++                            if (mixin != null && !mixin.startsWith("dev.modding.legacyconnector.")) return true;
+                         }
+                     }
+                 } catch (RuntimeException | LinkageError e) {
+@@ -166,7 +166,7 @@ public final class MixedViews1122 {
+     public static void register(net.minecraftforge.eventbus.api.IEventBus game) {
+         LegacyNetwork.registerReceiver(FAMILY, MixedViews1122::receive);
+         game.addListener((net.minecraftforge.event.entity.EntityJoinLevelEvent e) -> view(e.getEntity(), true));
+-        game.addListener((net.minecraftforge.event.tick.EntityTickEvent.Post e) -> {
++        game.addListener((net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) -> {
+             if (!any) return;
+             var modern = e.getEntity();
+             Entity v = view(modern, false);
+@@ -178,7 +178,7 @@ public final class MixedViews1122 {
+             if (!modern.level().isClientSide()) {
+                 CompoundTag data = DataSync1122.changed(v);
+                 if (data != null) {
+-                    net.minecraftforge.network.PacketDistributor.sendToPlayersTrackingEntity(modern, payload(modern, data));
++                    dev.modding.legacyconnector.core.network.LegacyNetwork.sendToPlayersTrackingEntity(modern, payload(modern, data));
+                 }
+             }
+         });
+@@ -198,7 +198,7 @@ public final class MixedViews1122 {
+             Entity v = view(e.getTarget(), false);
+             if (v == null) return;
+             CompoundTag data = DataSync1122.encode(v);
+-            if (data != null) net.minecraftforge.network.PacketDistributor.sendToPlayer(sp, payload(e.getTarget(), data));
++            if (data != null) dev.modding.legacyconnector.core.network.LegacyNetwork.sendToPlayer(sp, payload(e.getTarget(), data));
+         });
+         game.addListener((net.minecraftforge.event.level.LevelEvent.Save e) -> saveAll());
+         game.addListener((net.minecraftforge.event.server.ServerStoppingEvent e) -> saveAll());
+@@ -217,7 +217,7 @@ public final class MixedViews1122 {
+     }
+ 
+     /** Client: data manager values of a mixed view, from the server. */
+-    private static void receive(LegacyPayload payload, net.minecraftforge.network.handling.IPayloadContext context) {
++    private static void receive(LegacyPayload payload, dev.modding.legacyconnector.core.network.LegacyNetwork.PayloadContext context) {
+         context.enqueueWork(() -> {
+             var level = context.player() == null ? null : context.player().level();
+             if (level == null || !level.isClientSide()) return;

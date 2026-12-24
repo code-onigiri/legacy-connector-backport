@@ -1,0 +1,68 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/client/ModernScreens1122.java b/dev/modding/legacyconnector/v1_12_2/client/ModernScreens1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/client/ModernScreens1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/client/ModernScreens1122.java
+@@ -88,11 +88,11 @@ public final class ModernScreens1122 {
+                 return;
+             }
+             net.minecraft.resources.ResourceLocation wanted = switch (type.getName()) {
+-                case "default" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("normal");
+-                case "flat" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("flat");
+-                case "largeBiomes" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("large_biomes");
+-                case "amplified" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("amplified");
+-                case "debug_all_block_states" -> net.minecraft.resources.ResourceLocation.withDefaultNamespace("debug_all_block_states");
++                case "default" -> new net.minecraft.resources.ResourceLocation("minecraft", "normal");
++                case "flat" -> new net.minecraft.resources.ResourceLocation("minecraft", "flat");
++                case "largeBiomes" -> new net.minecraft.resources.ResourceLocation("minecraft", "large_biomes");
++                case "amplified" -> new net.minecraft.resources.ResourceLocation("minecraft", "amplified");
++                case "debug_all_block_states" -> new net.minecraft.resources.ResourceLocation("minecraft", "debug_all_block_states");
+                 default -> type.mcc$owner == null ? null : type.mcc$presetId();
+             };
+             var state = create.getUiState();
+@@ -161,7 +161,7 @@ public final class ModernScreens1122 {
+     /** The world list a create-world screen was opened from (a new one when there is none: the first world). */
+     static Screen worldListOf(Screen createWorld) {
+         try {
+-            var field = net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.class.getDeclaredField("lastScreen");
++            var field = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.class, "lastScreen");
+             field.setAccessible(true);
+             if (field.get(createWorld) instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen list) return list;
+         } catch (ReflectiveOperationException | RuntimeException e) {
+@@ -253,9 +253,9 @@ public final class ModernScreens1122 {
+                     instanceof net.minecraft.client.gui.screens.worldselection.WorldSelectionList list)) return;
+             int itemHeight = Fields1122.getInt(net.minecraft.client.gui.components.AbstractSelectionList.class, list, "itemHeight");
+             var legacy = mcc$selectionList();
+-            if (legacy == null || legacy.top != list.getY() || legacy.bottom != list.getBottom() || legacy.width != s.width) {
++            if (legacy == null || legacy.top != list.getTop() || legacy.bottom != list.getBottom() || legacy.width != s.width) {
+                 legacy = legacyconnector.v1_12_2.net.minecraft.client.gui.GuiListWorldSelection.mcc$mirror(this, Minecraft.getMinecraft(), s.width, s.height,
+-                        list.getY(), list.getBottom(), itemHeight > 0 ? itemHeight : 36);
++                        list.getTop(), list.getBottom(), itemHeight > 0 ? itemHeight : 36);
+                 mcc$setSelectionList(legacy);
+             }
+             java.util.List<legacyconnector.v1_12_2.net.minecraft.world.storage.WorldSummary> worlds = new java.util.ArrayList<>();
+@@ -279,7 +279,7 @@ public final class ModernScreens1122 {
+             data.setString("LevelName", s.getLevelName());
+             data.setLong("LastPlayed", s.getLastPlayed());
+             data.setBoolean("hardcore", s.isHardcore());
+-            data.setBoolean("allowCommands", s.hasCommands());
++            data.setBoolean("allowCommands", s.hasCheats());
+             return new legacyconnector.v1_12_2.net.minecraft.world.storage.WorldSummary(new legacyconnector.v1_12_2.net.minecraft.world.storage.WorldInfo(data),
+                     s.getLevelId(), s.getLevelName(), 0L, s.requiresManualConversion());
+         }
+@@ -505,7 +505,7 @@ public final class ModernScreens1122 {
+             try {
+                 var f = searchBoxField;
+                 if (f == null) {
+-                    f = CreativeModeInventoryScreen.class.getDeclaredField("searchBox");
++                    f = dev.modding.legacyconnector.core.util.SrgReflect.field(CreativeModeInventoryScreen.class, "searchBox");
+                     f.setAccessible(true);
+                     searchBoxField = f;
+                 }
+@@ -674,7 +674,7 @@ public final class ModernScreens1122 {
+     private static net.minecraft.world.item.CreativeModeTab selectedTab() {
+         try {
+             if (selectedTabField == null) {
+-                var f = CreativeModeInventoryScreen.class.getDeclaredField("selectedTab");
++                var f = dev.modding.legacyconnector.core.util.SrgReflect.field(CreativeModeInventoryScreen.class, "selectedTab");
+                 f.setAccessible(true);
+                 selectedTabField = f;
+             }

@@ -1,0 +1,30 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CommandBridge1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/CommandBridge1710.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/CommandBridge1710.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/CommandBridge1710.java
+@@ -65,7 +65,7 @@ public final class CommandBridge1710 {
+         if (listening) return;
+         listening = true;
+         var bus = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+-        bus.addListener(net.minecraftforge.event.RegisterCommandsEvent.class, e -> {
++        bus.addListener((net.minecraftforge.event.RegisterCommandsEvent e) -> {
+             List<ICommand> all;
+             synchronized (REGISTERED) {
+                 all = new java.util.ArrayList<>(REGISTERED);
+@@ -78,7 +78,7 @@ public final class CommandBridge1710 {
+                 }
+             }
+         });
+-        bus.addListener(net.minecraftforge.event.server.ServerStoppedEvent.class, e -> REGISTERED.clear());
++        bus.addListener((net.minecraftforge.event.server.ServerStoppedEvent e) -> REGISTERED.clear());
+     }
+ 
+     private static LiteralArgumentBuilder<CommandSourceStack> build(String name, ICommand command) {
+@@ -230,7 +230,7 @@ public final class CommandBridge1710 {
+     static ICommandSender sender(CommandSourceStack source) {
+         if (source.getEntity() != null) {
+             var view = EntityBridge.wrap(source.getEntity());
+-            if (view instanceof ICommandSender s) return s;
++            if (view != null) return view;
+         }
+         return MinecraftServer.mcc$wrap(source.getServer());
+     }

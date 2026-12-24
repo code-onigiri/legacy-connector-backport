@@ -1,0 +1,34 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/client/network/NetworkPlayerInfo.java b/legacyconnector/v1_12_2/net/minecraft/client/network/NetworkPlayerInfo.java
+--- a/legacyconnector/v1_12_2/net/minecraft/client/network/NetworkPlayerInfo.java
++++ b/legacyconnector/v1_12_2/net/minecraft/client/network/NetworkPlayerInfo.java
+@@ -55,10 +55,10 @@ public class NetworkPlayerInfo {
+     }
+ 
+     private synchronized void refreshTextures() {
+-        var skin = mcc$modern().getSkin();
+-        refresh(MinecraftProfileTexture.Type.SKIN, skin.textureUrl() == null ? null : legacy(skin.texture()));
+-        refresh(MinecraftProfileTexture.Type.CAPE, legacy(skin.capeTexture()));
+-        refresh(MinecraftProfileTexture.Type.ELYTRA, legacy(skin.elytraTexture()));
++        var m = mcc$modern();
++        refresh(MinecraftProfileTexture.Type.SKIN, legacy(m.getSkinLocation()));
++        refresh(MinecraftProfileTexture.Type.CAPE, legacy(m.getCapeLocation()));
++        refresh(MinecraftProfileTexture.Type.ELYTRA, legacy(m.getElytraLocation()));
+     }
+ 
+     private void refresh(MinecraftProfileTexture.Type type, ResourceLocation now) {
+@@ -118,13 +118,13 @@ public class NetworkPlayerInfo {
+ 
+     /** "slim" or "default" (the arm width of the skin's model). */
+     public String getSkinType() {
+-        return mcc$modern().getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? "slim" : "default";
++        return mcc$modern().getModelName();
+     }
+ 
+     /** The player's skin (the default skin for its UUID while it downloads or when there is none). */
+     public ResourceLocation getLocationSkin() {
+         ResourceLocation skin = mcc$get$playerTextures(this).get(MinecraftProfileTexture.Type.SKIN);
+-        return skin != null ? skin : legacy(mcc$modern().getSkin().texture());
++        return skin != null ? skin : legacy(mcc$modern().getSkinLocation());
+     }
+ 
+     public ResourceLocation getLocationCape() {

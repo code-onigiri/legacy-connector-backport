@@ -1,0 +1,22 @@
+# レシピの ID は 1.21.1 では RecipeHolder、1.20.1 ではレシピ自身が持つ
+class net.minecraft.world.item.crafting.RecipeHolder => dev.modding.legacyconnector.host.RecipeHolder
+method net.minecraft.world.item.crafting.RecipeManager#getRecipes() => dev.modding.legacyconnector.host.RecipeHolder.all($this)
+method net.minecraft.world.item.crafting.RecipeManager#byKey(ResourceLocation) => dev.modding.legacyconnector.host.RecipeHolder.byKey($this, $1)
+method net.minecraft.world.item.crafting.RecipeManager#getAllRecipesFor(RecipeType) => dev.modding.legacyconnector.host.RecipeHolder.of($this.getAllRecipesFor($1))
+method net.minecraft.world.item.crafting.RecipeManager#getRecipesFor(RecipeType,RecipeInput,Level) => dev.modding.legacyconnector.host.RecipeHolder.of($this.getRecipesFor($1, $2, $3))
+method net.minecraft.world.item.crafting.RecipeManager#getRecipeFor(RecipeType,RecipeInput,Level) => $this.getRecipeFor($1, $2, $3).map(dev.modding.legacyconnector.host.RecipeHolder::new)
+# 入力は Container で受ける
+class net.minecraft.world.item.crafting.RecipeInput => net.minecraft.world.Container
+class net.minecraft.world.item.crafting.CraftingInput => net.minecraft.world.inventory.CraftingContainer
+class net.minecraft.world.item.crafting.SingleRecipeInput => net.minecraft.world.SimpleContainer
+method net.minecraft.world.item.crafting.CraftingInput#of(int,int,List) => dev.modding.legacyconnector.host.CraftingGrid.of($1, $2, $3)
+method net.minecraft.world.item.crafting.CraftingInput#getItem(int,int) => dev.modding.legacyconnector.host.CraftingGrid.item($this, $1, $2)
+method net.minecraft.world.item.crafting.CraftingInput#items() => $this.getItems()
+method net.minecraft.world.item.crafting.CraftingInput#width() => $this.getWidth()
+method net.minecraft.world.item.crafting.CraftingInput#height() => $this.getHeight()
+method net.minecraft.world.item.crafting.CraftingInput#ingredientCount() => dev.modding.legacyconnector.host.CraftingGrid.count($this)
+method net.minecraft.world.item.crafting.RecipeInput#size() => $this.getContainerSize()
+override net.minecraft.world.item.crafting.Recipe#assemble(RecipeInput,Provider) => assemble($1, net.minecraft.core.RegistryAccess lcAccess) { $2 = lcAccess }
+override net.minecraft.world.item.crafting.Recipe#getResultItem(Provider) => getResultItem(net.minecraft.core.RegistryAccess lcAccess) { $1 = lcAccess }
+method net.minecraft.world.item.crafting.Recipe#assemble(RecipeInput,Provider) => $this.assemble($1, dev.modding.legacyconnector.host.Registries.access($2))
+method net.minecraft.world.item.crafting.Recipe#getResultItem(Provider) => $this.getResultItem(dev.modding.legacyconnector.host.Registries.access($1))

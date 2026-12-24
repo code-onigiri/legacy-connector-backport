@@ -1,0 +1,13 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraftforge/fml/common/network/internal/FMLProxyPacket.java b/legacyconnector/v1_12_2/net/minecraftforge/fml/common/network/internal/FMLProxyPacket.java
+--- a/legacyconnector/v1_12_2/net/minecraftforge/fml/common/network/internal/FMLProxyPacket.java
++++ b/legacyconnector/v1_12_2/net/minecraftforge/fml/common/network/internal/FMLProxyPacket.java
+@@ -99,7 +99,7 @@ public class FMLProxyPacket implements Packet<INetHandler> {
+     @Override
+     public net.minecraft.network.protocol.Packet<?> mcc$modern() {
+         var p = dev.modding.legacyconnector.v1_12_2.bridge.FmlChannelBridge1122.payload(this);
+-        return target == Side.SERVER ? new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(p)
+-                : new net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket(p);
++        return target == Side.SERVER ? dev.modding.legacyconnector.core.network.LegacyNetwork.toVanillaServerPacket(p)
++                : dev.modding.legacyconnector.core.network.LegacyNetwork.toVanillaClientPacket(p);
+     }
+ }

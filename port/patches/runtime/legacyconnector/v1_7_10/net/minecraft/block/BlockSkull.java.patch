@@ -1,0 +1,12 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/block/BlockSkull.java b/legacyconnector/v1_7_10/net/minecraft/block/BlockSkull.java
+--- a/legacyconnector/v1_7_10/net/minecraft/block/BlockSkull.java
++++ b/legacyconnector/v1_7_10/net/minecraft/block/BlockSkull.java
+@@ -137,7 +137,7 @@ public class BlockSkull extends BlockContainer {
+         var level = VanillaOps.server(world);
+         if (level == null || world.isRemote || y < 2) return;
+         if (mcc$vanilla != null) {
+-            net.minecraft.world.level.block.WitherSkullBlock.checkSpawn(level, VanillaOps.pos(x, y, z));
++            if (level.getBlockEntity(VanillaOps.pos(x, y, z)) instanceof net.minecraft.world.level.block.entity.SkullBlockEntity sbe) net.minecraft.world.level.block.WitherSkullBlock.checkSpawn(level, VanillaOps.pos(x, y, z), sbe);
+             return;
+         }
+         if (skull == null || skull.getSkullType() != 1 || level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return;

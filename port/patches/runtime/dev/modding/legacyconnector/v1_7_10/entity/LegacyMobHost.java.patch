@@ -1,0 +1,159 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java b/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java
+--- a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java
++++ b/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java
+@@ -6,7 +6,7 @@ import legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase;
+ import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
+ import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
+ import net.minecraft.nbt.CompoundTag;
+-import net.minecraft.network.RegistryFriendlyByteBuf;
++import net.minecraft.network.FriendlyByteBuf;
+ import net.minecraft.network.syncher.EntityDataAccessor;
+ import net.minecraft.network.syncher.EntityDataSerializers;
+ import net.minecraft.network.syncher.SynchedEntityData;
+@@ -22,7 +22,7 @@ import net.minecraft.world.entity.PathfinderMob;
+ import net.minecraft.world.entity.Pose;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.level.Level;
+-
++import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+ import dev.modding.legacyconnector.v1_7_10.bridge.EntityBridge;
+ import dev.modding.legacyconnector.v1_7_10.bridge.SoundBridge;
+ 
+@@ -31,7 +31,7 @@ import dev.modding.legacyconnector.v1_7_10.bridge.SoundBridge;
+  * movement/look/jump control, attributes, equipment, combat and despawning; the legacy object's overrides run in
+  * their place (tick -> onUpdate, aiStep -> onLivingUpdate, AI step -> updateAITasks / updateEntityActionState, ...).
+  */
+-public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, dev.modding.legacyconnector.core.LimbSwing.Touch, net.minecraftforge.entity.IEntityAdditionalSpawnData,
++public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, dev.modding.legacyconnector.core.LimbSwing.Touch, IEntityAdditionalSpawnData,
+         net.minecraft.world.entity.monster.RangedAttackMob {
+     static final EntityDataAccessor<CompoundTag> WATCHER = SynchedEntityData.defineId(LegacyMobHost.class, EntityDataSerializers.COMPOUND_TAG);
+ 
+@@ -93,9 +93,9 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+     }
+ 
+     @Override
+-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+-        super.defineSynchedData(builder);
+-        builder.define(WATCHER, new CompoundTag());
++    protected void defineSynchedData() {
++        super.defineSynchedData();
++        this.entityData.define(WATCHER, new CompoundTag());
+     }
+ 
+     @Override
+@@ -413,16 +413,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+     public void mcc$superActuallyHurt(DamageSource source, float amount) {
+         // legacy code calls damageEntity directly (Thaumcraft's taintacles wither away): NeoForge's actuallyHurt reads
+         // the damage container that only hurt() pushes
+-        if (!damageContainers.isEmpty()) {
+-            super.actuallyHurt(source, amount);
+-            return;
+-        }
+-        damageContainers.push(new net.minecraftforge.common.damagesource.DamageContainer(source, amount));
+-        try {
+-            super.actuallyHurt(source, amount);
+-        } finally {
+-            damageContainers.pop();
+-        }
++        super.actuallyHurt(source, amount);
+     }
+ 
+     /**
+@@ -453,17 +444,17 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+     }
+ 
+     @Override
+-    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
++    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
+         EntityLivingBase l = living();
+         if (l == null) {
+-            super.dropCustomDeathLoot(level, source, recentlyHit);
++            super.dropCustomDeathLoot(source, looting, recentlyHit);
+             return;
+         }
+-        dropLevel = level;
++        dropLevel = level() instanceof ServerLevel sl ? sl : null;
+         dropSource = source;
+         dropRecentlyHit = recentlyHit;
+         try {
+-            l.mcc$dropLoot(recentlyHit, 0);
++            l.mcc$dropLoot(recentlyHit, looting);
+         } finally {
+             dropLevel = null;
+             dropSource = null;
+@@ -472,12 +463,12 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+ 
+     @Override
+     public void mcc$superDropEquipment() {
+-        if (dropLevel != null) super.dropCustomDeathLoot(dropLevel, dropSource, dropRecentlyHit);
++        if (dropSource != null) super.dropCustomDeathLoot(dropSource, 0, dropRecentlyHit);
+     }
+ 
+     @Override
+-    protected int getBaseExperienceReward() {
+-        return legacy instanceof EntityLiving l ? l.mcc$experience() : super.getBaseExperienceReward();
++    public int getExperienceReward() {
++        return legacy instanceof EntityLiving l ? l.mcc$experience() : super.getExperienceReward();
+     }
+ 
+     @Override
+@@ -609,7 +600,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+     }
+ 
+     @Override
+-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean lcTeleport) {
++    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
+         // the legacy method records the target for mobs that walk there themselves and, unless overridden, comes back as mcc$superLerpTo
+         if (legacy != null) legacy.setPositionAndRotation2(x, y + legacy.mcc$yShift(), z, yaw, pitch, steps);
+         else super.lerpTo(x, y, z, yaw, pitch, steps, true);
+@@ -694,7 +685,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+     @Override
+     public boolean canDrownInFluidType(net.minecraftforge.fluids.FluidType type) {
+         EntityLivingBase l = living();
+-        if (l != null && type == net.minecraftforge.common.ForgeMod.WATER_TYPE.value() && l.canBreatheUnderwater()) return false;
++        if (l != null && type == net.minecraftforge.common.ForgeMod.WATER_TYPE.get() && l.canBreatheUnderwater()) return false;
+         return super.canDrownInFluidType(type);
+     }
+ 
+@@ -786,7 +777,8 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+      */
+     @Override
+     @SuppressWarnings("deprecation")
+-    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType type, net.minecraft.world.entity.SpawnGroupData data, net.minecraft.nbt.CompoundTag lcTag) {
++    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty,
++            net.minecraft.world.entity.MobSpawnType type, net.minecraft.world.entity.SpawnGroupData data, net.minecraft.nbt.CompoundTag tag) {
+         net.minecraft.world.entity.SpawnGroupData modern = super.finalizeSpawn(level, difficulty, type, data instanceof Group ? null : data, null);
+         if (!(legacy instanceof EntityLiving l)) return modern;
+         // during chunk generation `level` is the generation region, not the entity's level
+@@ -914,14 +906,8 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+     }
+ 
+     @Override
+-    public boolean fudgePositionAfterSizeChange(EntityDimensions previous) {
+-        // AM2 temporarily expands the Air Sled's hitbox upward for movement clearance while keeping its base in place.
+-        return !isAm2AirSled() && super.fudgePositionAfterSizeChange(previous);
+-    }
+-
+-    @Override
+-    protected EntityDimensions getDefaultDimensions(Pose pose) {
+-        return width > 0 ? EntityDimensions.scalable(width, height) : super.getDefaultDimensions(pose);
++    public EntityDimensions getDimensions(Pose pose) {
++        return width > 0 ? EntityDimensions.scalable(width, height) : super.getDimensions(pose);
+     }
+ 
+     // ------------------------------------------------------------------ saving and spawn data
+@@ -960,12 +946,12 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+     }
+ 
+     @Override
+-    public void writeSpawnData(RegistryFriendlyByteBuf buf) {
++    public void writeSpawnData(FriendlyByteBuf buf) {
+         LegacySpawnData.write(this, legacy, buf);
+     }
+ 
+     @Override
+-    public void readSpawnData(RegistryFriendlyByteBuf buf) {
++    public void readSpawnData(FriendlyByteBuf buf) {
+         Entity read = LegacySpawnData.read(this, legacy, buf);
+         if (legacy == null && read != null) {
+             legacy = read;

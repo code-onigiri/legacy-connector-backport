@@ -1,0 +1,18 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/ai/EntityAITempt.java b/legacyconnector/v1_12_2/net/minecraft/entity/ai/EntityAITempt.java
+--- a/legacyconnector/v1_12_2/net/minecraft/entity/ai/EntityAITempt.java
++++ b/legacyconnector/v1_12_2/net/minecraft/entity/ai/EntityAITempt.java
+@@ -42,8 +42,12 @@ public class EntityAITempt extends GoalTask1122 {
+     }
+ 
+     public EntityAITempt(legacyconnector.v1_12_2.net.minecraft.entity.EntityCreature creature, double speed, boolean scaredByPlayerMovement, java.util.Set<legacyconnector.v1_12_2.net.minecraft.item.Item> items) {
+-        super(creature, 3, pathfinder(m -> new net.minecraft.world.entity.ai.goal.TemptGoal(m, speed, s -> items.contains(
+-                dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(s).getItem()), scaredByPlayerMovement)));
++        super(creature, 3, pathfinder(m -> new net.minecraft.world.entity.ai.goal.TemptGoal(m, speed, new net.minecraft.world.item.crafting.Ingredient(java.util.stream.Stream.empty()) {
++            @Override
++            public boolean test(net.minecraft.world.item.ItemStack s) {
++                return s != null && items.contains(dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(s).getItem());
++            }
++        }, scaredByPlayerMovement)));
+         this.temptItem = items;
+     }
+ 

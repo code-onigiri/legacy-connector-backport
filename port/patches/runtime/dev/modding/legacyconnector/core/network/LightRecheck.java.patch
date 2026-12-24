@@ -1,0 +1,61 @@
+diff --git a/dev/modding/legacyconnector/core/network/LightRecheck.java b/dev/modding/legacyconnector/core/network/LightRecheck.java
+--- a/dev/modding/legacyconnector/core/network/LightRecheck.java
++++ b/dev/modding/legacyconnector/core/network/LightRecheck.java
+@@ -10,9 +10,8 @@ import net.minecraft.core.BlockPos;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.level.ChunkPos;
+ import net.minecraft.world.level.Level;
+-
+-
+-import net.minecraftforge.network.PacketDistributor;
++import net.minecraftforge.common.MinecraftForge;
++import net.minecraftforge.event.TickEvent;
+ 
+ /**
+  * Re-checks the light of a block whose emission changed while its block state did not (a lamp following the redstone beside it).
+@@ -32,14 +31,14 @@ public final class LightRecheck {
+         if (installed) return;
+         installed = true;
+         LegacyNetwork.registerReceiver(FAMILY, (payload, context) -> {
+-            if (!context.flow().isClientbound()) return;
+-            context.enqueueWork(() -> apply(context.player().level(), payload.data()));
++            if (!context.isClientSide()) return;
++            context.enqueueWork(() -> ClientSide.apply(payload.data()));
+         });
+-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(dev.modding.legacyconnector.host.event.LevelTickEvent.Post.class, event -> {
+-            if (event.getLevel() instanceof ServerLevel level) flush(level);
++        MinecraftForge.EVENT_BUS.addListener((TickEvent.LevelTickEvent event) -> {
++            if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel level) flush(level);
+         });
+         // a level's pending checks go with it: keyed by the level object, they kept every world of a session (and its chunks) alive
+-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.event.level.LevelEvent.Unload.class, event -> {
++        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.level.LevelEvent.Unload event) -> {
+             if (event.getLevel() instanceof ServerLevel level) PENDING.remove(level);
+         });
+     }
+@@ -63,7 +62,7 @@ public final class LightRecheck {
+             due.computeIfAbsent(new ChunkPos(entry.getKey()), k -> new ArrayList<>()).add(entry.getKey());
+             it.remove();
+         }
+-        due.forEach((chunk, positions) -> PacketDistributor.sendToPlayersTrackingChunk(level, chunk,
++        due.forEach((chunk, positions) -> dev.modding.legacyconnector.core.network.LegacyNetwork.sendToPlayersTrackingChunk(level, chunk,
+                 new LegacyPayload(FAMILY, "", 0, encode(positions))));
+     }
+ 
+@@ -73,8 +72,13 @@ public final class LightRecheck {
+         return buffer.array();
+     }
+ 
+-    private static void apply(Level level, byte[] data) {
+-        ByteBuffer buffer = ByteBuffer.wrap(data);
+-        while (buffer.remaining() >= Long.BYTES) level.getChunkSource().getLightEngine().checkBlock(BlockPos.of(buffer.getLong()));
++    // Keep ClientLevel out of the dedicated server's bytecode verification.
++    private static final class ClientSide {
++        static void apply(byte[] data) {
++            Level level = net.minecraft.client.Minecraft.getInstance().level;
++            if (level == null) return;
++            ByteBuffer buffer = ByteBuffer.wrap(data);
++            while (buffer.remaining() >= Long.BYTES) level.getChunkSource().getLightEngine().checkBlock(BlockPos.of(buffer.getLong()));
++        }
+     }
+ }

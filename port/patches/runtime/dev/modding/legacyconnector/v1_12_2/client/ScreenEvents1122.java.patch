@@ -1,0 +1,60 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/client/ScreenEvents1122.java b/dev/modding/legacyconnector/v1_12_2/client/ScreenEvents1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/client/ScreenEvents1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/client/ScreenEvents1122.java
+@@ -18,7 +18,6 @@ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.gui.screens.TitleScreen;
+ import net.minecraft.network.chat.Component;
+ import net.minecraftforge.client.event.ScreenEvent;
+-
+ import dev.modding.legacyconnector.v1_7_10.client.RenderContext;
+ 
+ /**
+@@ -147,8 +146,8 @@ public final class ScreenEvents1122 {
+         polledButton = true;
+     }
+ 
+-    private static void onFrameEnd(dev.modding.legacyconnector.host.event.RenderFrameEvent.Post e) {
+-        if (!polledButton) return;
++    private static void onFrameEnd(net.minecraftforge.event.TickEvent.RenderTickEvent e) {
++        if (e.phase != net.minecraftforge.event.TickEvent.Phase.END || !polledButton) return;
+         polledButton = false;
+         legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$setEvent(-1, false);
+     }
+@@ -191,7 +190,7 @@ public final class ScreenEvents1122 {
+     }
+ 
+     private static void onMouseScrolled(ScreenEvent.MouseScrolled.Pre e) {
+-        int wheel = (int) Math.round(e.getScrollDeltaY() * 120.0D);
++        int wheel = (int) Math.round(e.getScrollDelta() * 120.0D);
+         if (wheel != 0 && mouseInput(e.getScreen(), e.getMouseX(), e.getMouseY(), -1, false, wheel, true)) e.setCanceled(true);
+     }
+ 
+@@ -272,7 +271,7 @@ public final class ScreenEvents1122 {
+     private static boolean screenOpen;
+ 
+     /** Forge posted GuiOpenEvent(null) when the last screen closed; handlers reset on it what they remembered about the screens. */
+-    private static void onTickAfterScreens(dev.modding.legacyconnector.host.event.ClientTickEvent.Post e) {
++    private static void onTickAfterScreens(net.minecraftforge.event.TickEvent.ClientTickEvent e) {
+         boolean open = net.minecraft.client.Minecraft.getInstance().screen != null;
+         if (screenOpen && !open && wants(GuiOpenEvent.class)) MinecraftForge.EVENT_BUS.post(new GuiOpenEvent(null));
+         screenOpen = open;
+@@ -342,7 +341,7 @@ public final class ScreenEvents1122 {
+     private static void followRecipeBook(Screen screen) {
+         if (!(screen instanceof net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener listener)) return;
+         var mc = net.minecraft.client.Minecraft.getInstance();
+-        if (mc.player == null || !(mc.player.containerMenu instanceof net.minecraft.world.inventory.RecipeBookMenu<?, ?> menu)) return;
++        if (mc.player == null || !(mc.player.containerMenu instanceof net.minecraft.world.inventory.RecipeBookMenu<?> menu)) return;
+         if (listener.getRecipeBookComponent().isVisible() == mc.player.getRecipeBook().isOpen(menu.getRecipeBookType())) return;
+         mc.tell(() -> {
+             if (mc.screen == screen) screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+@@ -504,8 +503,8 @@ public final class ScreenEvents1122 {
+     }
+ 
+     private static boolean recipeBookButton(net.minecraft.client.gui.components.AbstractButton w) {
+-        return w instanceof net.minecraft.client.gui.components.ImageButton && Fields1122.get(net.minecraft.client.gui.components.ImageButton.class, w, "sprites")
+-                == net.minecraft.client.gui.screens.recipebook.RecipeBookComponent.RECIPE_BUTTON_SPRITES;
++        return w instanceof net.minecraft.client.gui.components.ImageButton && new net.minecraft.resources.ResourceLocation("textures/gui/recipe_button.png")
++                .equals(Fields1122.get(net.minecraft.client.gui.components.ImageButton.class, w, "resourceLocation"));
+     }
+ 
+     /** One of the screen's own buttons, as a GuiButton the handlers can read, move, rename, hide or remove. */

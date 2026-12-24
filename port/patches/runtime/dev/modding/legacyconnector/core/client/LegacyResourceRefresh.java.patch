@@ -1,0 +1,32 @@
+diff --git a/dev/modding/legacyconnector/core/client/LegacyResourceRefresh.java b/dev/modding/legacyconnector/core/client/LegacyResourceRefresh.java
+--- a/dev/modding/legacyconnector/core/client/LegacyResourceRefresh.java
++++ b/dev/modding/legacyconnector/core/client/LegacyResourceRefresh.java
+@@ -3,8 +3,8 @@ package dev.modding.legacyconnector.core.client;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.screens.LevelLoadingScreen;
+ import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+-
+-
++import net.minecraftforge.event.TickEvent;
++import net.minecraftforge.common.MinecraftForge;
+ 
+ /**
+  * Resource reloads that legacy mods ask for ({@code Minecraft.refreshResources}, {@code scheduleResourcesRefresh},
+@@ -32,7 +32,7 @@ public final class LegacyResourceRefresh {
+         Minecraft mc = Minecraft.getInstance();
+         // asked while the game is still starting (mod construction, init): the first reload has not finished yet and reads
+         // every pack the mod has added by then, so a second full reload would only cost its time again
+-        if (mc == null || !mc.isGameLoadFinished()) return;
++        if (mc == null || (mc.getOverlay() instanceof net.minecraft.client.gui.screens.LoadingOverlay && mc.screen == null && mc.level == null)) return;
+         pending = true;
+         mc.execute(LegacyResourceRefresh::listen);
+     }
+@@ -40,7 +40,7 @@ public final class LegacyResourceRefresh {
+     private static void listen() {
+         if (listening) return;
+         listening = true;
+-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((dev.modding.legacyconnector.host.event.ClientTickEvent.Post e) -> tick());
++        MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> tick());
+     }
+ 
+     private static void tick() {

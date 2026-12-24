@@ -1,0 +1,147 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/client/Client1710.java b/dev/modding/legacyconnector/v1_7_10/client/Client1710.java
+--- a/dev/modding/legacyconnector/v1_7_10/client/Client1710.java
++++ b/dev/modding/legacyconnector/v1_7_10/client/Client1710.java
+@@ -2,12 +2,10 @@ package dev.modding.legacyconnector.v1_7_10.client;
+ 
+ import legacyconnector.v1_7_10.net.minecraft.block.Block;
+ import legacyconnector.v1_7_10.net.minecraft.item.Item;
+-import legacyconnector.v1_7_10.net.minecraft.item.ItemBlock;
+ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+ import net.minecraftforge.eventbus.api.IEventBus;
+ import net.minecraftforge.client.event.EntityRenderersEvent;
+ import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+-import net.minecraftforge.client.extensions.common.RegisterClientExtensionsEvent;
+ import dev.modding.legacyconnector.v1_7_10.bridge.ItemBridge;
+ import dev.modding.legacyconnector.v1_7_10.bridge.TileEntityBridge;
+ 
+@@ -15,8 +13,19 @@ import dev.modding.legacyconnector.v1_7_10.bridge.TileEntityBridge;
+ public final class Client1710 {
+     private Client1710() {}
+ 
++    // Forge asks for extensions in Item's constructor, before the render dispatchers exist.
++    public static final IClientItemExtensions ITEM_EXTENSIONS = new IClientItemExtensions() {
++        private LegacyItemRenderer renderer;
++
++        @Override
++        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
++            if (renderer == null) renderer = new LegacyItemRenderer();
++            return renderer;
++        }
++    };
++
+     public static void register(IEventBus modBus) {
+-        modBus.addListener(ClientGui::onRegisterScreens);
++        modBus.addListener(ClientGui::onClientSetup);
+         LegacyFontLines.register(modBus);
+         modBus.addListener(LegacyDepthMaskShader::register);
+         modBus.addListener(LegacySkyFogShader::register);
+@@ -51,22 +60,14 @@ public final class Client1710 {
+             } catch (RuntimeException | LinkageError ex) {
+                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/SoundSystem").error("A legacy sound load handler failed", ex);
+             }
+-            // 1.4-1.6 mods add their sound files to the sound pools by name (no sounds.json): make those events known to the engine
+-            try {
+-                var modern = net.minecraft.client.Minecraft.getInstance().getSoundManager();
+-                int n = LegacySoundFiles.registerPoolEvents(modern, legacyconnector.v1_6_4.net.minecraft.client.audio.SoundPool.SOUNDS.mcc$urlsByEvent());
+-                n += LegacySoundFiles.registerPoolEvents(modern, legacyconnector.v1_6_4.net.minecraft.client.audio.SoundPool.STREAMING.mcc$urlsByEvent());
+-                if (n > 0) org.slf4j.LoggerFactory.getLogger("LegacyConnector/SoundSystem").info("{} sound events added from legacy sound pools", n);
+-            } catch (RuntimeException | LinkageError ex) {
+-                org.slf4j.LoggerFactory.getLogger("LegacyConnector/SoundSystem").error("Legacy sound pools could not be registered", ex);
+-            }
+         });
+         LegacyParticles.register();
+         LegacyMusic.register();
+         ClientSelfTest.register();
++        RemoteControl.register();
+         if (dev.modding.legacyconnector.v1_7_10.bridge.CoremodSites.any()) { // development aid: the hook mixins inject with require = 0, so a miss is silent
+             int[] ticks = {0};
+-            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((dev.modding.legacyconnector.host.event.ClientTickEvent.Post e) -> {
++            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ClientTickEvent e) -> {
+                 if (++ticks[0] != 200) return; // the renderers exist by now
+                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").info("1.12.2 coremod mixins on the client: {}",
+                         dev.modding.legacyconnector.v1_12_2.bridge.CoremodMixinCheck1122.report(true));
+@@ -74,7 +75,6 @@ public final class Client1710 {
+                         dev.modding.legacyconnector.v1_7_10.bridge.CoremodMixinCheck1710.report(true));
+             });
+         }
+-        WorldScreenshotTest.register();
+         ScreenEvents1710.register();
+         RenderEvents1710.register();
+         FirstPersonPose.register();
+@@ -84,14 +84,13 @@ public final class Client1710 {
+         ClientCommands1710.register();
+         modBus.addListener((net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent e) ->
+                 e.register(dev.modding.legacyconnector.v1_7_10.dimension.LegacyDimensions.EFFECTS, new LegacyDimensionEffects()));
+-        modBus.addListener((net.minecraftforge.client.event.TextureAtlasStitchedEvent e) -> {
++        modBus.addListener((net.minecraftforge.client.event.TextureStitchEvent.Post e) -> {
+             if (!e.getAtlas().location().equals(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS)) return;
+             AtlasUV.invalidate();
+             TextureAlpha.clear(); // the block atlas is stitched again on every resource reload
+             DisplayLists.clearBaked(); // baked display lists hold atlas coordinates
+             dev.modding.legacyconnector.v1_7_10.Assets1710.postStitched();
+         });
+-        modBus.addListener(Client1710::onRegisterExtensions);
+         modBus.addListener(Client1710::onRegisterItemColors);
+         modBus.addListener(Client1710::onRegisterBlockColors);
+         modBus.addListener(Client1710::onModifyBaking);
+@@ -111,7 +110,7 @@ public final class Client1710 {
+                 player.addLayer(new LegacyPlayerSpecialsLayer(player));
+             }
+         }
+-        for (var type : event.getEntityTypes()) {
++        for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+             var renderer = event.getRenderer((net.minecraft.world.entity.EntityType) type);
+             if (renderer instanceof net.minecraft.client.renderer.entity.HumanoidMobRenderer humanoid) {
+                 humanoid.addLayer(new LegacyArmorLayer(humanoid));
+@@ -227,51 +226,6 @@ public final class Client1710 {
+         }
+     }
+ 
+-    private static void onRegisterExtensions(RegisterClientExtensionsEvent event) {
+-        LegacyEffectIcons.register(event);
+-        for (var block : dev.modding.legacyconnector.v1_7_10.bridge.BlockBridge.modBlocks()) {
+-            if (block.mcc$modern != null) LegacyBlockEffects.register(event, block, familyBlocks(block.mcc$modern));
+-        }
+-        IClientItemExtensions chest = new IClientItemExtensions() {
+-            private BlockEntityWithoutLevelRenderer renderer;
+-
+-            @Override
+-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+-                if (renderer == null) renderer = new LegacyChestItemRenderer();
+-                return renderer;
+-            }
+-        };
+-        IClientItemExtensions custom = new IClientItemExtensions() {
+-            private BlockEntityWithoutLevelRenderer renderer;
+-
+-            @Override
+-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+-                if (renderer == null) renderer = new LegacyItemRenderer();
+-                return renderer;
+-            }
+-        };
+-        for (var twin : dev.modding.legacyconnector.v1_7_10.bridge.TwinOreItems1710.all()) event.registerItem(custom, twin.item());
+-        for (Item item : ItemBridge.modItems()) {
+-            // a name another hosted version registered first stays that version's item (LegacyRegistrar keeps the first): not ours to draw
+-            var variants = item.mcc$variants.values().stream()
+-                    .filter(v -> !v.getClass().getName().startsWith("dev.modding.legacyconnector.v1_12_2.")).toArray(net.minecraft.world.item.Item[]::new);
+-            if (variants.length == 0) continue;
+-            try {
+-                if (item instanceof ItemBlock ib && isChestStyle(ib.mcc$block())) {
+-                    event.registerItem(chest, variants);
+-                } else {
+-                    // Only used where the generated model is builtin/entity: items with a Forge IItemRenderer, which mods
+-                    // may register after this event (the renderer is looked up per stack).
+-                    event.registerItem(custom, variants);
+-                }
+-            } catch (RuntimeException | LinkageError e) {
+-                // A mod whose classes failed to initialise must not take the whole game down at start-up.
+-                org.slf4j.LoggerFactory.getLogger("LegacyConnector/Client").debug("Skipping client extensions of {}: {}", item, e.toString());
+-                continue;
+-            }
+-        }
+-    }
+-
+     public static boolean isChestStyle(Block block) {
+         try {
+             return block.getRenderType() == 22;

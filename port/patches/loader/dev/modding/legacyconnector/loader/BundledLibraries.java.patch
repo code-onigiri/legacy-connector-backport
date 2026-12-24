@@ -1,0 +1,94 @@
+diff --git a/dev/modding/legacyconnector/loader/BundledLibraries.java b/dev/modding/legacyconnector/loader/BundledLibraries.java
+--- a/dev/modding/legacyconnector/loader/BundledLibraries.java
++++ b/dev/modding/legacyconnector/loader/BundledLibraries.java
+@@ -21,12 +21,10 @@ import java.util.TreeSet;
+ import java.util.jar.Attributes;
+ import java.util.jar.JarOutputStream;
+ import java.util.jar.Manifest;
++import java.util.function.Consumer;
+ import java.util.zip.ZipEntry;
+ import java.util.zip.ZipFile;
+ import java.util.zip.ZipInputStream;
+-import net.minecraftforge.forgespi.locating.IDiscoveryPipeline;
+-import net.minecraftforge.forgespi.locating.IncompatibleFileReporting;
+-import net.minecraftforge.forgespi.locating.ModFileDiscoveryAttributes;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -65,9 +63,16 @@ final class BundledLibraries {
+             new Group("scala", "Scala 2.11 (+ akka)", List.of("scala-", "akka-actor"), List.of("scala/", "akka/"), false, false),
+             new Group("config", "typesafe config", List.of("config-"), List.of("com/typesafe/config/"), false, true),
+             new Group("trove", "trove4j", List.of("trove4j-"), List.of("gnu/trove/"), false, true),
++            new Group("jvmdg", "JVM Downgrader API", List.of("jvmdowngrader-java-api-"), List.of("xyz/wagyourtail/jvmdg/"), false, true),
+             // The 1.12.2 shim itself is written against vecmath.
+             new Group("vecmath", "vecmath", List.of("vecmath-"), List.of("javax/vecmath/"), true, true),
++            // Forge 1.20.1 does not bundle MixinExtras; provide it automatically unless another mod already ships it.
++            new Group("mixinextras", "MixinExtras", List.of("mixinextras-"), List.of("com/llamalad7/mixinextras/"), true, true),
+             new Group("activation", "javax.activation", List.of("jakarta.activation-"), List.of("javax/activation/"), false, true),
++            // Part of Java up to 10: GT New Horizons' core mod, Enhanced Loot Bags and Too Much Loot read their XML configs with it. The patterns leave out
++            // javax.xml.bind.DatatypeConverter and HexBinaryAdapter, which LegacyRemapper replaces.
++            new Group("jaxb", "JAXB (javax.xml.bind, part of Java 8)", List.of("jakarta.xml.bind-api-", "jaxb-impl-"),
++                    List.of("javax/xml/bind/JAXB", "javax/xml/bind/annotation/Xml", "com/sun/xml/bind/"), false, true),
+             new Group("lzma", "lzma (LZMA.LzmaInputStream, a Forge 1.7.10 library)", List.of("lzma-"), List.of("LZMA/"), false, true),
+             new Group("argo", "argo JSON parser (a Minecraft 1.6.4 launcher library)", List.of("argo-"), List.of("argo/"), false, true),
+             // The 1.7.10 / 1.12.2 dedicated servers had commons-codec as well as the clients; the 1.21.1 client still does, its dedicated
+@@ -79,8 +84,13 @@ final class BundledLibraries {
+                     List.of("io/netty/handler/codec/http/"), false, true));
+ 
+     /** What was decided, for the log and the report. */
+-    record Result(Map<LegacyJar, String> unsupported, List<String> notes) {
++    record Result(Map<LegacyJar, String> unsupported, List<String> notes, List<Path> extended) {
+         static final Result NONE = new Result(Map.of(), List.of());
++
++        /** {@code extended}: packages of a library a mod adds classes to, as jars to be merged with the mods' ({@link SplitPackageResolver}). */
++        Result(Map<LegacyJar, String> unsupported, List<String> notes) {
++            this(unsupported, notes, List.of());
++        }
+     }
+ 
+     private BundledLibraries() {}
+@@ -128,7 +138,7 @@ final class BundledLibraries {
+      * @param legacy the legacy jars that will be translated (skipped ones excluded)
+      * @param scanDirs the folders whose jars may already provide a library
+      */
+-    static Result provide(IDiscoveryPipeline pipeline, Path cacheDir, List<LegacyJar> legacy, List<Path> scanDirs, byte[] loaderDigest, Set<Path> keep) {
++    static Result provide(Consumer<Path> registerPath, Path cacheDir, List<LegacyJar> legacy, List<Path> scanDirs, byte[] loaderDigest, Set<Path> keep) {
+         try {
+             List<String> files = index();
+             if (files.isEmpty()) return Result.NONE;
+@@ -214,6 +224,8 @@ final class BundledLibraries {
+             List<String> notes = new ArrayList<>();
+             Path libDir = cacheDir.resolve("libs-" + java.util.HexFormat.of().formatHex(loaderDigest.length > 8 ? java.util.Arrays.copyOf(loaderDigest, 8) : loaderDigest));
+             Set<String> provided = new HashSet<>();
++            List<Path> extended = new ArrayList<>();
++            if (needed.contains("jaxb")) needed.add("activation"); // JAXB's own classes use javax.activation
+             for (Group g : byGroup.keySet()) {
+                 // akka reads typesafe config: it comes along with Scala
+                 if (g.id.equals("config") && provided.contains("scala")) needed.add("config");
+@@ -269,7 +281,16 @@ final class BundledLibraries {
+                                 : f.substring(0, f.length() - 4) + "-without-" + Integer.toHexString(new TreeSet<>(carried.keySet()).hashCode()) + ".jar");
+                         if (!Files.exists(target)) writeLibrary(read(f), target, carried.keySet());
+                         keep.add(target);
+-                        pipeline.addPath(target, ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR);
++                        registerPath.accept(target);
++                        Set<String> added = new TreeSet<>();
++                        for (var c : carried.entrySet()) if (onlyAdds(read(f), carrierPaths.get(c.getValue()), c.getKey())) added.add(c.getKey());
++                        if (added.isEmpty()) continue;
++                        Path rest = libDir.resolve(f.substring(0, f.length() - 4) + "-extended-" + Integer.toHexString(added.hashCode()) + ".jar");
++                        if (!Files.exists(rest)) writePackages(read(f), rest, added);
++                        keep.add(rest);
++                        extended.add(rest);
++                        LOG.info("Legacy Connector: {} only add classes of their own to {} packages {}; the library's classes are merged with them",
++                                new TreeSet<>(carried.values()), g.description, added);
+                     }
+                     provided.add(g.id);
+                     notes.add(g.description + ": loaded from Legacy Connector (" + String.join(", ", byGroup.get(g)) + ")");
+@@ -297,7 +318,7 @@ final class BundledLibraries {
+                         usage.entrySet().stream().filter(e -> e.getValue().contains(g.id)).map(e -> e.getKey().fileName()).toList());
+                 for (var e : usage.entrySet()) if (e.getValue().contains(g.id)) unsupported.put(e.getKey(), reason);
+             }
+-            return new Result(unsupported, notes);
++            return new Result(unsupported, notes, extended);
+         } catch (IOException | RuntimeException e) {
+             LOG.error("Legacy Connector: could not set up the bundled libraries", e);
+             return Result.NONE;

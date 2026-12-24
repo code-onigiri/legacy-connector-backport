@@ -1,0 +1,19 @@
+diff --git a/dev/modding/legacyconnector/api/internal/InPlaceMods.java b/dev/modding/legacyconnector/api/internal/InPlaceMods.java
+--- a/dev/modding/legacyconnector/api/internal/InPlaceMods.java
++++ b/dev/modding/legacyconnector/api/internal/InPlaceMods.java
+@@ -13,13 +13,12 @@ import dev.modding.legacyconnector.core.LegacyMods;
+ public final class InPlaceMods {
+     private InPlaceMods() {}
+ 
+-    /** The mod ids of the translated Forge 1.20.1 mods (sorted); empty when there are none. */
+     public static Set<String> ids() {
+-        return new TreeSet<>(dev.modding.legacyconnector.v1_20_1.Forge1201Runtime.modIds());
++        return Set.of();
+     }
+ 
+     public static boolean isInPlaceNamespace(String namespace) {
+-        return dev.modding.legacyconnector.v1_20_1.Forge1201Runtime.modIds().contains(namespace);
++        return false;
+     }
+ 
+     public static boolean isInPlace(ResourceLocation id) {

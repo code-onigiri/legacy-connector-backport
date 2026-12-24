@@ -1,0 +1,90 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/client/Minecraft.java b/legacyconnector/v1_7_10/net/minecraft/client/Minecraft.java
+--- a/legacyconnector/v1_7_10/net/minecraft/client/Minecraft.java
++++ b/legacyconnector/v1_7_10/net/minecraft/client/Minecraft.java
+@@ -13,6 +13,14 @@ import dev.modding.legacyconnector.v1_7_10.client.ClientGui;
+ public class Minecraft {
+     private static final Minecraft INSTANCE = new Minecraft();
+ 
++    /** Phantom: the game's render thread (profilers sample it: sparkNH). */
++    @Deprecated
++    private Thread mcThread;
++
++    public static Thread mcc$get$mcThread(Minecraft m) {
++        return ((dev.modding.legacyconnector.mixin.MinecraftThreadAccess) mc()).legacyconnector$gameThread();
++    }
++
+     @Deprecated
+     public WorldClient theWorld;
+     @Deprecated
+@@ -38,8 +46,6 @@ public class Minecraft {
+     /** 1.7.10's frames-per-second counter. */
+     public static int debugFPS;
+     public TextureManager renderEngine = TextureManager.INSTANCE;
+-    /** 1.4.7: mods read their sprite images through the selected texture pack. */
+-    public legacyconnector.v1_6_4.net.minecraft.client.texturepacks.TexturePackList texturePackList = new legacyconnector.v1_6_4.net.minecraft.client.texturepacks.TexturePackList();
+     /** The frame timer (obfuscated name field_71428_T): its partial tick is set by the layer each frame. */
+     public legacyconnector.v1_7_10.net.minecraft.util.Timer timer = legacyconnector.v1_7_10.net.minecraft.util.Timer.INSTANCE;
+     public legacyconnector.v1_7_10.net.minecraft.util.Timer field_71428_T = legacyconnector.v1_7_10.net.minecraft.util.Timer.INSTANCE;
+@@ -56,7 +62,7 @@ public class Minecraft {
+             legacyconnector.v1_7_10.net.minecraft.client.resources.DefaultResourcePack.mcc$INSTANCE;
+     /** The game's .mcmeta reader (mods read it reflectively to build resources of their own). */
+     private final legacyconnector.v1_7_10.net.minecraft.client.resources.data.IMetadataSerializer metadataSerializer_ =
+-            new legacyconnector.v1_7_10.net.minecraft.client.resources.data.IMetadataSerializer();
++            legacyconnector.v1_7_10.net.minecraft.client.resources.data.IMetadataSerializer.mcc$CLIENT;
+ 
+     /** Environment facts of the machine and the game (no usage data is sent). */
+     public legacyconnector.v1_7_10.net.minecraft.profiler.PlayerUsageSnooper getPlayerUsageSnooper() {
+@@ -139,7 +145,7 @@ public class Minecraft {
+     /** 1.7.10 {@code sendClickBlockToController} (obf {@code a}, srg {@code func_147115_a}): holding left click keeps breaking the block. */
+     public void sendClickBlockToController(boolean leftClick) {
+         try {
+-            var m = net.minecraft.client.Minecraft.class.getDeclaredMethod("continueAttack", boolean.class);
++            var m = dev.modding.legacyconnector.core.util.SrgReflect.method(net.minecraft.client.Minecraft.class, "continueAttack", boolean.class);
+             m.setAccessible(true);
+             m.invoke(mc(), leftClick);
+         } catch (ReflectiveOperationException | RuntimeException e) {
+@@ -149,7 +155,7 @@ public class Minecraft {
+ 
+     private static void mcc$invokeInput(String modernName) {
+         try {
+-            var m = net.minecraft.client.Minecraft.class.getDeclaredMethod(modernName);
++            var m = dev.modding.legacyconnector.core.util.SrgReflect.method(net.minecraft.client.Minecraft.class, modernName);
+             m.setAccessible(true);
+             m.invoke(mc());
+         } catch (ReflectiveOperationException | RuntimeException e) {
+@@ -476,7 +482,7 @@ public class Minecraft {
+     public void launchIntegratedServer(String folder, String worldName, legacyconnector.v1_7_10.net.minecraft.world.WorldSettings settings) {
+         var mc = mc();
+         if (getSaveLoader().canLoadWorld(folder)) {
+-            mc.createWorldOpenFlows().openWorld(folder, () -> mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen()));
++            mc.createWorldOpenFlows().loadLevel(new net.minecraft.client.gui.screens.TitleScreen(), folder);
+         } else {
+             net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, mc.screen);
+         }
+@@ -536,7 +542,7 @@ public class Minecraft {
+         var mc = mc();
+         org.apache.logging.log4j.LogManager.getLogger("LegacyConnector/Client").warn("A legacy mod left the world (loadWorld(null)), called from", new Throwable());
+         if (mc.level != null) mc.level.disconnect();
+-        mc.disconnect(new net.minecraft.client.gui.screens.TitleScreen());
++        mc.clearLevel(new net.minecraft.client.gui.screens.TitleScreen());
+     }
+ 
+     public void loadWorld(WorldClient world, String loadingMessage) {
+@@ -548,7 +554,7 @@ public class Minecraft {
+     /** 1.2.5 {@code debugInfoRenders()}: the chunk statistics line ("C: 12/200. F: 0, ..."). */
+     public String debugInfoRenders() {
+         var renderer = mc().levelRenderer;
+-        return renderer == null ? "" : renderer.getSectionStatistics();
++        return renderer == null ? "" : renderer.getChunkStatistics();
+     }
+ 
+     /** 1.2.5 {@code getEntityDebug()}: the entity statistics line of the renderer ("E: 5/20, B: 0, ..."). */
+@@ -571,7 +577,7 @@ public class Minecraft {
+ 
+     /** True while the F3 screen is shown (static, like {@code isGuiEnabled} and the other screen switches of 1.2.5's Minecraft). */
+     public static boolean isDebugInfoEnabled() {
+-        return mc().getDebugOverlay().showDebugScreen();
++        return mc().options.renderDebug;
+     }
+ 
+     // Members125 batch 3

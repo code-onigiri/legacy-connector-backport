@@ -1,0 +1,12 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/item/EntityPainting.java b/legacyconnector/v1_7_10/net/minecraft/entity/item/EntityPainting.java
+--- a/legacyconnector/v1_7_10/net/minecraft/entity/item/EntityPainting.java
++++ b/legacyconnector/v1_7_10/net/minecraft/entity/item/EntityPainting.java
+@@ -174,7 +174,7 @@ public class EntityPainting extends EntityHanging {
+                 if (Character.isUpperCase(c) && i > 0) b.append('_');
+                 b.append(Character.toLowerCase(c));
+             }
+-            return ResourceLocation.withDefaultNamespace(b.toString().toLowerCase(Locale.ROOT));
++            return new ResourceLocation("minecraft", b.toString().toLowerCase(Locale.ROOT));
+         }
+ 
+         static EnumArt mcc$byId(ResourceLocation id) {

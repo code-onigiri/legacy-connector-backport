@@ -1,0 +1,149 @@
+diff --git a/dev/modding/legacyconnector/core/LegacyLifecycle.java b/dev/modding/legacyconnector/core/LegacyLifecycle.java
+--- a/dev/modding/legacyconnector/core/LegacyLifecycle.java
++++ b/dev/modding/legacyconnector/core/LegacyLifecycle.java
+@@ -105,16 +105,24 @@ public final class LegacyLifecycle {
+         return sb.toString().trim();
+     }
+ 
++    private static final ResourceLocation LAST_REGISTRY = net.minecraftforge.registries.ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS.location();
++
+     public static void onRegister(RegisterEvent event) {
+-        ResourceLocation last = null;
+-        for (ResourceLocation rl : GameData.getRegistrationOrder()) last = rl;
+-        if (ran || !event.getRegistryKey().location().equals(last)) return;
++        if (ran || !event.getRegistryKey().location().equals(LAST_REGISTRY)) return;
+         ran = true;
+         registrationOpen = true;
++        List<net.minecraftforge.registries.ForgeRegistry<?>> unfrozen = unfreezeLockedForgeRegistries();
+         dev.modding.legacyconnector.core.SafeLog.repairAfter("the registry events before legacy mod loading");
+         try {
+             runLoading();
+         } finally {
++            for (net.minecraftforge.registries.ForgeRegistry<?> registry : unfrozen) {
++                try {
++                    registry.freeze();
++                } catch (RuntimeException e) {
++                    LOG.warn("Failed to re-freeze Forge registry {}", registry.getRegistryName(), e);
++                }
++            }
+             registrationOpen = false;
+             dev.modding.legacyconnector.core.SafeLog.repairAfter("legacy mod loading");
+             int orphans = dev.modding.legacyconnector.core.registry.LegacyRegistrar.discardOrphans();
+@@ -122,16 +130,44 @@ public final class LegacyLifecycle {
+         }
+     }
+ 
++    /**
++     * In Forge 1.20.1, {@code GameData.postRegisterEvents()} freezes each {@link net.minecraftforge.registries.ForgeRegistry}
++     * (locking its {@code NamespacedWrapper}) right after its own {@code RegisterEvent} finishes. Since legacy mods register
++     * blocks, items, entities, tile entities, etc. imperatively across preInit/init/postInit inside the final RegisterEvent,
++     * temporarily unfreeze all currently locked Forge registries and restore their frozen state in {@code finally}.
++     */
++    private static List<net.minecraftforge.registries.ForgeRegistry<?>> unfreezeLockedForgeRegistries() {
++        List<net.minecraftforge.registries.ForgeRegistry<?>> unfrozen = new ArrayList<>();
++        java.util.Set<net.minecraftforge.registries.ForgeRegistry<?>> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
++        try {
++            java.lang.reflect.Field f = net.minecraftforge.registries.RegistryManager.class.getDeclaredField("registries");
++            f.setAccessible(true);
++            Object raw = f.get(net.minecraftforge.registries.RegistryManager.ACTIVE);
++            if (raw instanceof Map<?, ?> map) {
++                for (Object value : map.values()) {
++                    if (value instanceof net.minecraftforge.registries.ForgeRegistry<?> fr && fr.isLocked() && seen.add(fr)) {
++                        fr.unfreeze();
++                        unfrozen.add(fr);
++                    }
++                }
++            }
++        } catch (ReflectiveOperationException | RuntimeException e) {
++            LOG.warn("Could not enumerate RegistryManager.ACTIVE.registries directly; falling back to BuiltInRegistries scan", e);
++        }
++        for (net.minecraft.core.Registry<?> registry : net.minecraft.core.registries.BuiltInRegistries.REGISTRY) {
++            net.minecraftforge.registries.ForgeRegistry<?> fr = net.minecraftforge.registries.RegistryManager.ACTIVE.getRegistry(registry.key().location());
++            if (fr != null && fr.isLocked() && seen.add(fr)) {
++                fr.unfreeze();
++                unfrozen.add(fr);
++            }
++        }
++        LOG.debug("Temporarily unfroze {} Forge registry/registries for legacy mod loading", unfrozen.size());
++        return unfrozen;
++    }
++
+     private static void runLoading() {
+         List<LegacyModRecord> mods = LegacyMods.ordered();
+         if (mods.isEmpty()) {
+-            // Forge 1.20.1 mods are ordinary NeoForge mods after the in-place remap: nothing to construct, but the addon API still
+-            // reports them and runs its phases (their content is registered by now)
+-            if (!dev.modding.legacyconnector.v1_20_1.Forge1201Runtime.modIds().isEmpty()) {
+-                dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.DISCOVERED);
+-                dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.INTER_MOD);
+-                dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.REGISTERED);
+-            }
+             return;
+         }
+         LOG.info("Loading {} legacy mod(s): {}", mods.size(), mods);
+@@ -168,10 +204,7 @@ public final class LegacyLifecycle {
+     private static final java.util.Map<net.minecraftforge.fml.loading.progress.ProgressMeter, String> RENAMED = new java.util.IdentityHashMap<>();
+ 
+     private static void renameRegistryBars() {
+-        ResourceLocation last = null;
+-        for (ResourceLocation rl : GameData.getRegistrationOrder()) last = rl;
+-        if (last == null) return;
+-        String name = last.toString();
++        String name = LAST_REGISTRY.toString();
+         for (var meter : net.minecraftforge.fml.loading.progress.StartupNotificationManager.getCurrentProgress()) {
+             String text = meter.label() == null ? null : meter.label().getText();
+             if (text == null || !text.contains(name)) continue;
+@@ -277,8 +310,9 @@ public final class LegacyLifecycle {
+         if (!LOAD_COMPLETE_STARTED.compareAndSet(false, true)) return;
+         List<LegacyModRecord> now = new ArrayList<>(LegacyMods.ordered());
+         now.removeAll(DEFERRED);
++        for (LegacyPlatform p : LegacyMods.platforms()) p.coreModPhase("loadComplete");
+         phase(now, "loadComplete", m -> LegacyMods.platform(m.version).loadComplete(m));
+-        if (!LegacyMods.isEmpty() || !dev.modding.legacyconnector.v1_20_1.Forge1201Runtime.modIds().isEmpty()) dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.LOAD_COMPLETE);
++        if (!LegacyMods.isEmpty()) dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.LOAD_COMPLETE);
+     }
+ 
+     /** Hosted mods whose postInit and loadComplete wait for the native mods' common setup (see the class comment). */
+@@ -344,7 +378,7 @@ public final class LegacyLifecycle {
+             int shown = 0;
+             for (StackTraceElement e : t.getStackTrace()) {
+                 String c = e.getClassName();
+-                if (c.startsWith("java.") || c.startsWith("jdk.") || c.startsWith("sun.") || c.startsWith("cpw.") || c.startsWith("net.minecraftforge.")
++                if (c.startsWith("java.") || c.startsWith("jdk.") || c.startsWith("sun.") || c.startsWith("cpw.") || c.startsWith("net.neoforged.")
+                         || c.startsWith("org.spongepowered.")) continue; // class loading frames
+                 sb.append(shown == 0 ? " at " : " < ").append(c).append('.').append(e.getMethodName());
+                 if (++shown == 4) break;
+@@ -425,17 +459,15 @@ public final class LegacyLifecycle {
+     private static void phase(List<LegacyModRecord> mods, String name, Phase phase) {
+         long phaseStart = System.nanoTime();
+         StringBuilder perMod = new StringBuilder();
+-        for (LegacyModRecord mod : new ArrayList<>(mods)) {
++        var snapshot = new ArrayList<>(mods);
++        if (!name.equals("construction") && LegacyMods.hasFamily("1.7.10"))
++            legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$orderPhase(snapshot);
++        for (LegacyModRecord mod : snapshot) {
+             progressStep(name, mod);
+             if (FAILED.containsKey(mod)) continue;
+             long modStart = System.nanoTime();
+             Thread thread = Thread.currentThread();
+             ClassLoader previous = thread.getContextClassLoader();
+-            if (mod.mainClass != null && mod.metadata != null && mod.metadata.has("sourceVersion") && "1.2.5".equals(mod.metadata.get("sourceVersion").getAsString())) {
+-                dev.modding.legacyconnector.v1_6_4.bridge.Mc125Host.registerSingleWorld(mod.mainClass.getClassLoader());
+-            }
+-            boolean numericIds = mod.version.equals("1.6.4") || mod.version.equals("1.5.2") || mod.version.equals("1.4.7");
+-            String previousIds = numericIds ? legacyconnector.v1_6_4.net.minecraft.util.Ids.enter(mod.version, mod.mainClass == null ? null : mod.mainClass.getClassLoader(), mod.mainClass) : null;
+             dev.modding.legacyconnector.core.SafeLog.repairAfter("the code before " + mod.legacyId + "'s " + name);
+             try {
+                 if (mod.mainClass != null) thread.setContextClassLoader(mod.mainClass.getClassLoader());
+@@ -469,11 +501,9 @@ public final class LegacyLifecycle {
+                 // tile updates); only its remaining phases are skipped. One that stopped earlier is half constructed and is switched off.
+                 if (!LATE_PHASES.contains(name)) dev.modding.legacyconnector.core.event.ReflectiveEventBus.unregisterOwnerToken(mod.platformData);
+                 dev.modding.legacyconnector.api.internal.AddonHost.modFailed(mod, name);
+-                if ("b1.7.3".equals(mod.version)) dev.modding.legacyconnector.vb1_7_3.dimension.DimensionRegistrationsB173.removeOwner(mod);
+             } finally {
+                 RUNNING = null;
+                 dev.modding.legacyconnector.core.SafeLog.repairAfter(mod.legacyId + " (" + name + ")");
+-                if (numericIds) legacyconnector.v1_6_4.net.minecraft.util.Ids.leave(previousIds);
+                 thread.setContextClassLoader(previous);
+                 long ms = (System.nanoTime() - modStart) / 1_000_000;
+                 if (ms >= 50) perMod.append(' ').append(mod.legacyId).append('=').append(ms);

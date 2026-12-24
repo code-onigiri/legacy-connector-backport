@@ -1,0 +1,82 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/tileentity/TileEntityFurnace.java b/legacyconnector/v1_7_10/net/minecraft/tileentity/TileEntityFurnace.java
+--- a/legacyconnector/v1_7_10/net/minecraft/tileentity/TileEntityFurnace.java
++++ b/legacyconnector/v1_7_10/net/minecraft/tileentity/TileEntityFurnace.java
+@@ -17,7 +17,7 @@ import dev.modding.legacyconnector.v1_7_10.bridge.VanillaOps;
+  * times are read when the view is made and written back on {@link #markDirty()} (Immersive Engineering's external heater keeps
+  * vanilla furnaces burning this way).
+  */
+-public class TileEntityFurnace extends TileEntity implements ISidedInventory, legacyconnector.v1_6_4.net.minecraftforge.common.ISidedInventory {
++public class TileEntityFurnace extends TileEntity implements ISidedInventory {
+     private static final int[] slotsTop = {0};
+     private static final int[] slotsBottom = {2, 1};
+     private static final int[] slotsSides = {1};
+@@ -91,7 +91,7 @@ public class TileEntityFurnace extends TileEntity implements ISidedInventory, le
+         // NeoForge: -1 means "use the vanilla fuel table"; the event lets handlers (legacy IFuelHandlers) override.
+         int time = modern.getBurnTime(RecipeType.SMELTING);
+         if (time < 0) {
+-            time = net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity.getFuel().getOrDefault(modern.getItem(), 0);
++            time = fuels().getOrDefault(modern.getItem(), 0);
+         }
+         // The modern table is a data map, which is empty while mods load; mods read burn times then (to scale their own
+         // recipes), so fall back to the 1.7.10 table.
+@@ -99,6 +99,20 @@ public class TileEntityFurnace extends TileEntity implements ISidedInventory, le
+         return Math.max(0, net.minecraftforge.event.ForgeEventFactory.getItemBurnTime(modern, time, RecipeType.SMELTING));
+     }
+ 
++    private record Fuels(int tagGeneration, java.util.Map<net.minecraft.world.item.Item, Integer> times) {}
++
++    private static volatile Fuels fuels;
++
++    /** The game's fuel table, which it builds from the tags on every call: kept until the tags are bound again. */
++    private static java.util.Map<net.minecraft.world.item.Item, Integer> fuels() {
++        int generation = dev.modding.legacyconnector.v1_7_10.bridge.OreDictBridge.tagGeneration();
++        Fuels known = fuels;
++        if (known == null || known.tagGeneration() != generation) {
++            fuels = known = new Fuels(generation, net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity.getFuel());
++        }
++        return known.times();
++    }
++
+     /** The fuel values of the 1.7.10 {@code TileEntityFurnace.getItemBurnTime}. */
+     private static int vanillaBurnTime(net.minecraft.world.item.ItemStack stack) {
+         net.minecraft.world.item.Item item = stack.getItem();
+@@ -305,20 +319,19 @@ public class TileEntityFurnace extends TileEntity implements ISidedInventory, le
+     private void mcc$setDuringGeneration(int slot, net.minecraft.world.item.ItemStack stack) {
+         var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+         if (server == null) return;
+-        var registries = server.registryAccess();
+         var tag = mcc$furnace.saveWithoutMetadata();
+         var items = net.minecraft.core.NonNullList.withSize(mcc$furnace.getContainerSize(), net.minecraft.world.item.ItemStack.EMPTY);
+-        net.minecraft.world.ContainerHelper.loadAllItems(tag, items, registries);
++        net.minecraft.world.ContainerHelper.loadAllItems(tag, items);
+         if (slot < 0 || slot >= items.size()) return;
+         items.set(slot, stack);
+         tag.remove("Items");
+-        net.minecraft.world.ContainerHelper.saveAllItems(tag, items, true, registries);
++        net.minecraft.world.ContainerHelper.saveAllItems(tag, items, true);
+         if (slot == 0) {
+             net.minecraft.world.item.crafting.RecipeType<? extends net.minecraft.world.item.crafting.AbstractCookingRecipe> type = mcc$furnace instanceof net.minecraft.world.level.block.entity.BlastFurnaceBlockEntity ? net.minecraft.world.item.crafting.RecipeType.BLASTING
+                     : mcc$furnace instanceof net.minecraft.world.level.block.entity.SmokerBlockEntity ? net.minecraft.world.item.crafting.RecipeType.SMOKING
+                     : net.minecraft.world.item.crafting.RecipeType.SMELTING;
+-            int time = server.getRecipeManager().getRecipeFor(type, new net.minecraft.world.SimpleContainer(stack), server.overworld()).map(dev.modding.legacyconnector.host.RecipeHolder::new)
+-                    .map(r -> r.value().getCookingTime()).orElse(200);
++            int time = server.getRecipeManager().getRecipeFor(type, new net.minecraft.world.SimpleContainer(stack), server.overworld())
++                    .map(net.minecraft.world.item.crafting.AbstractCookingRecipe::getCookingTime).orElse(200);
+             tag.putShort("CookTimeTotal", (short) time);
+             tag.putShort("CookTime", (short) 0);
+         }
+@@ -380,14 +393,12 @@ public class TileEntityFurnace extends TileEntity implements ISidedInventory, le
+      * the fuel slot, the top the input, every side the output. The furnace did not answer it, so such mods used every slot from any side
+      * (Applied Energistics' importer pulled the fuel out of a furnace's side, #359). 1.7.10's slot lists above stay what newer code asks.
+      */
+-    @Override
+     public int getStartInventorySide(legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection side) {
+         if (side == legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.DOWN) return 1;
+         if (side == legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.UP) return 0;
+         return 2;
+     }
+ 
+-    @Override
+     public int getSizeInventorySide(legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection side) {
+         return 1;
+     }

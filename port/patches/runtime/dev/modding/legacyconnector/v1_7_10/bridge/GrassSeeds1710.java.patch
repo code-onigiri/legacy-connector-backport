@@ -1,0 +1,59 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/GrassSeeds1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/GrassSeeds1710.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/GrassSeeds1710.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/GrassSeeds1710.java
+@@ -5,13 +5,12 @@ import java.util.List;
+ import java.util.concurrent.ThreadLocalRandom;
+ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
+ import net.minecraft.world.entity.item.ItemEntity;
++import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.Blocks;
+-import net.minecraftforge.event.level.BlockDropsEvent;
++import net.minecraftforge.event.level.BlockEvent;
+ 
+ /**
+- * Forge 1.7.10's grass seed list ({@code MinecraftForge.addGrassSeed}): broken tall grass dropped, one time in eight, a seed picked by
+- * weight from the list, which starts with wheat seeds of weight 10. The modern short grass and fern keep their own wheat seed loot;
+- * the mods' seeds (Witchery's crops, ...) are rolled alongside with their share of the list's weight, through the block drops event.
++ * Forge 1.7.10's grass seed list ({@code MinecraftForge.addGrassSeed}).
+  */
+ public final class GrassSeeds1710 {
+     private static final int WHEAT_WEIGHT = 10;
+@@ -28,14 +27,17 @@ public final class GrassSeeds1710 {
+         SEEDS.add(new Seed(seed.copy(), weight));
+         if (!listening) {
+             listening = true;
+-            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(BlockDropsEvent.class, GrassSeeds1710::onDrops);
++            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(GrassSeeds1710::onBreak);
+         }
+     }
+ 
+-    private static void onDrops(BlockDropsEvent event) {
++    private static void onBreak(BlockEvent.BreakEvent event) {
++        if (!(event.getLevel() instanceof Level level) || level.isClientSide) return;
++        var player = event.getPlayer();
++        if (player != null && player.isCreative()) return;
+         var state = event.getState();
+-        if (!state.is(net.minecraft.world.level.block.Blocks.GRASS) && !state.is(Blocks.FERN)) return;
+-        if (event.getTool().canPerformAction(net.minecraftforge.common.ToolActions.SHEARS_DIG)) return; // shears take the grass itself
++        if (!state.is(Blocks.GRASS) && !state.is(Blocks.FERN)) return;
++        if (player != null && player.getMainHandItem().canPerformAction(net.minecraftforge.common.ToolActions.SHEARS_DIG)) return;
+         var random = ThreadLocalRandom.current();
+         if (random.nextInt(8) != 0) return;
+         ItemStack picked = null;
+@@ -43,7 +45,7 @@ public final class GrassSeeds1710 {
+             int total = WHEAT_WEIGHT;
+             for (Seed s : SEEDS) total += s.weight();
+             int roll = random.nextInt(total) - WHEAT_WEIGHT;
+-            if (roll < 0) return; // wheat seeds: the modern loot table's own roll
++            if (roll < 0) return;
+             for (Seed s : SEEDS) {
+                 roll -= s.weight();
+                 if (roll < 0) {
+@@ -56,6 +58,6 @@ public final class GrassSeeds1710 {
+         var modern = ItemBridge.toModern(picked.getItem(), Math.max(1, ItemStack.mcc$get$stackSize(picked)), picked.getItemDamage());
+         if (modern.isEmpty()) return;
+         var pos = event.getPos();
+-        event.getDrops().add(new ItemEntity(event.getLevel(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, modern));
++        level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, modern));
+     }
+ }

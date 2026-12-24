@@ -1,0 +1,42 @@
+diff --git a/dev/modding/legacyconnector/core/worldgen/VillageAdditions.java b/dev/modding/legacyconnector/core/worldgen/VillageAdditions.java
+--- a/dev/modding/legacyconnector/core/worldgen/VillageAdditions.java
++++ b/dev/modding/legacyconnector/core/worldgen/VillageAdditions.java
+@@ -19,7 +19,6 @@ import net.minecraft.world.level.levelgen.structure.Structure;
+ import net.minecraft.world.level.levelgen.structure.StructurePiece;
+ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
+ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+-import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -201,8 +200,8 @@ public final class VillageAdditions {
+     private static int beard(StructurePiecesBuilder builder, Structure.GenerationContext context, List<BoundingBox> streets, List<BoundingBox> added) {
+         if (LegacyMarkerPiece.TYPE == null) return 0;
+         List<BoundingBox> area = new ArrayList<>();
+-        for (BoundingBox b : streets) area.add(b.inflatedBy(AREA_MARGIN, 0, AREA_MARGIN));
+-        for (BoundingBox b : added) area.add(b.inflatedBy(1, 0, 1));
++        for (BoundingBox b : streets) area.add(new BoundingBox(b.minX() - AREA_MARGIN, b.minY(), b.minZ() - AREA_MARGIN, b.maxX() + AREA_MARGIN, b.maxY(), b.maxZ() + AREA_MARGIN));
++        for (BoundingBox b : added) area.add(new BoundingBox(b.minX() - 1, b.minY(), b.minZ() - 1, b.maxX() + 1, b.maxY(), b.maxZ() + 1));
+         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+         for (BoundingBox b : area) {
+             minX = Math.min(minX, b.minX());
+@@ -277,8 +276,8 @@ public final class VillageAdditions {
+         // ground is read right in front of the plot, not from the street piece's lowest point
+         int floor = context.chunkGenerator().getFirstOccupiedHeight(midX, midZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+         if (floor < y) return 1;
+-        int streetY = alongX ? groundY(context, Math.clamp(midX, s.minX(), s.maxX()), low ? s.minZ() : s.maxZ())
+-                : groundY(context, low ? s.minX() : s.maxX(), Math.clamp(midZ, s.minZ(), s.maxZ()));
++        int streetY = alongX ? groundY(context, net.minecraft.util.Mth.clamp(midX, s.minX(), s.maxX()), low ? s.minZ() : s.maxZ())
++                : groundY(context, low ? s.minX() : s.maxX(), net.minecraft.util.Mth.clamp(midZ, s.minZ(), s.maxZ()));
+         if (Math.abs(y - streetY) > 4) return 2;
+         BoundingBox box = shape.moved(cx, y, cz);
+         // a block of free ground around the building, except toward its own street, which it stands right beside
+@@ -289,7 +288,7 @@ public final class VillageAdditions {
+         for (BoundingBox b : added) if (b.intersects(margin)) return 3;
+         // the piece knows its village: legacy components see its streets and buildings in their component list, as in 1.7.10
+         builder.addPiece(new PoolElementStructurePiece(context.structureTemplateManager(), c.building().inVillage(streets, others), new BlockPos(cx, y, cz), 0,
+-                rotationOf(mode), box, LiquidSettings.IGNORE_WATERLOGGING));
++                rotationOf(mode), box));
+         added.add(box);
+         return -1;
+     }

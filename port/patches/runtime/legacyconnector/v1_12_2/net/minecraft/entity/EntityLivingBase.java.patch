@@ -1,0 +1,149 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java b/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java
+--- a/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java
++++ b/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java
+@@ -27,7 +27,7 @@ public abstract class EntityLivingBase extends Entity {
+     public static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Float> HEALTH = dev.modding.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(7, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.FLOAT, EntityLivingBase.class, 0.0F, e -> e.mcc$living().getHealth(),
+             (e, v) -> e.mcc$living().setHealth(v));
+     public static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> POTION_EFFECTS = dev.modding.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(8, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, EntityLivingBase.class, 0,
+-            e -> net.minecraft.world.item.alchemy.PotionContents.getColorOptional(e.mcc$living().getActiveEffects()).orElse(0), null);
++            e -> net.minecraft.world.item.alchemy.PotionUtils.getColor(e.mcc$living().getActiveEffects()), null);
+     public static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Boolean> HIDE_PARTICLES = dev.modding.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(9, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, EntityLivingBase.class, false,
+             e -> !e.mcc$living().getActiveEffects().isEmpty() && net.minecraft.world.entity.LivingEntity.areAllEffectsAmbient(e.mcc$living().getActiveEffects()),
+             null);
+@@ -656,30 +656,16 @@ public abstract class EntityLivingBase extends Entity {
+         }
+         if (isEntityInvulnerable(source)) return;
+         // a modern entity: its own actuallyHurt (armour, enchantments, resistance, absorption, LivingDamageEvent), as 1.12's damageEntity did.
+-        // It reads the amount from the top damage container, so this hit gets its own for the call.
+-        if (MCC$ACTUALLY_HURT != null && MCC$DAMAGE_CONTAINERS != null) {
+-            java.util.Stack<net.minecraftforge.common.damagesource.DamageContainer> containers = null;
++        if (MCC$ACTUALLY_HURT != null) {
+             try {
+-                @SuppressWarnings("unchecked")
+-                var c = (java.util.Stack<net.minecraftforge.common.damagesource.DamageContainer>) MCC$DAMAGE_CONTAINERS.get(l);
+-                containers = c;
+-            } catch (ReflectiveOperationException | ClassCastException e) {
+-                // fall back to the plain subtraction below
+-            }
+-            if (containers != null) {
+-                containers.push(new net.minecraftforge.common.damagesource.DamageContainer(modern, amount));
+-                try {
+-                    MCC$ACTUALLY_HURT.invoke(l, modern, amount);
+-                } catch (java.lang.reflect.InvocationTargetException e) {
+-                    if (e.getCause() instanceof RuntimeException r) throw r;
+-                    if (e.getCause() instanceof Error r) throw r;
+-                    throw new RuntimeException(e.getCause());
+-                } catch (IllegalAccessException e) {
+-                    throw new RuntimeException(e);
+-                } finally {
+-                    containers.pop();
+-                }
++                MCC$ACTUALLY_HURT.invoke(l, modern, amount);
+                 return;
++            } catch (java.lang.reflect.InvocationTargetException e) {
++                if (e.getCause() instanceof RuntimeException r) throw r;
++                if (e.getCause() instanceof Error r) throw r;
++                throw new RuntimeException(e.getCause());
++            } catch (IllegalAccessException e) {
++                throw new RuntimeException(e);
+             }
+         }
+         float absorbed = Math.min(amount, l.getAbsorptionAmount());
+@@ -805,10 +791,26 @@ public abstract class EntityLivingBase extends Entity {
+         else if (mcc$entity instanceof LivingEntity l) l.travel(new net.minecraft.world.phys.Vec3(strafe, vertical, forward));
+     }
+ 
++    private static volatile java.lang.reflect.Method MCC$JUMP_FROM_GROUND;
++
+     protected void jump() {
+         var h = mcc$livingHost();
+         if (h != null) h.mcc$superJump();
+-        else if (mcc$entity instanceof LivingEntity l) l.jumpFromGround();
++        else if (mcc$entity instanceof LivingEntity l) {
++            try {
++                java.lang.reflect.Method m = MCC$JUMP_FROM_GROUND;
++                if (m == null) {
++                    try {
++                        m = dev.modding.legacyconnector.core.util.SrgReflect.method(LivingEntity.class, "jumpFromGround");
++                    } catch (NoSuchMethodException ignored) {
++                        m = dev.modding.legacyconnector.core.util.SrgReflect.method(LivingEntity.class, "m_6135_");
++                    }
++                    m.setAccessible(true);
++                    MCC$JUMP_FROM_GROUND = m;
++                }
++                m.invoke(l);
++            } catch (Throwable ignored) {}
++        }
+     }
+ 
+     public final void mcc$jump() {
+@@ -828,7 +830,8 @@ public abstract class EntityLivingBase extends Entity {
+     }
+ 
+     protected float getWaterSlowDown() {
+-        return 0.8F;
++        var hook = dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesMore1122.WATER_DRAG;
++        return hook.active() ? (float) hook.modify(0, 0.8F, this) : 0.8F;
+     }
+ 
+     public boolean attackEntityAsMob(Entity target) {
+@@ -892,8 +895,17 @@ public abstract class EntityLivingBase extends Entity {
+             var map = new legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AttributeMap();
+             map.mcc$bind(this::mcc$living);
+             mcc$attributeMap = map;
++            if (dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesMore1122.ATTRIBUTE_VALUE.active()) {
++                // Bind existing native attributes without reapplying legacy constructor defaults.
++                for (var attribute : SharedMonsterAttributes.mcc$vanilla) map.getAttributeInstance(attribute);
++                if (this instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer) {
++                    map.getAttributeInstance(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.REACH_DISTANCE);
++                }
++            }
+         }
+-        return mcc$attributeMap;
++        var hook = dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesMore1122.ENTITY_ATTRIBUTES;
++        if (!hook.active()) return mcc$attributeMap;
++        return (legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AbstractAttributeMap) hook.modify(0, mcc$attributeMap, this);
+     }
+ 
+     public legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.IAttributeInstance getEntityAttribute(
+@@ -904,9 +916,10 @@ public abstract class EntityLivingBase extends Entity {
+     public EnumCreatureAttribute getCreatureAttribute() {
+         LivingEntity l = mcc$living();
+         if (l != null && !mcc$hosted()) {
+-            if (l.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD)) return EnumCreatureAttribute.UNDEAD;
+-            if (l.getType().is(net.minecraft.tags.EntityTypeTags.ARTHROPOD)) return EnumCreatureAttribute.ARTHROPOD;
+-            if (l.getType().is(net.minecraft.tags.EntityTypeTags.ILLAGER)) return EnumCreatureAttribute.ILLAGER;
++            var mt = l.getMobType();
++            if (mt == net.minecraft.world.entity.MobType.UNDEAD) return EnumCreatureAttribute.UNDEAD;
++            if (mt == net.minecraft.world.entity.MobType.ARTHROPOD) return EnumCreatureAttribute.ARTHROPOD;
++            if (mt == net.minecraft.world.entity.MobType.ILLAGER) return EnumCreatureAttribute.ILLAGER;
+         }
+         return EnumCreatureAttribute.UNDEFINED;
+     }
+@@ -1484,7 +1497,7 @@ public abstract class EntityLivingBase extends Entity {
+         var l = mcc$living();
+         if (l == null) return 6;
+         if (net.minecraft.world.effect.MobEffectUtil.hasDigSpeed(l)) return 6 - (1 + net.minecraft.world.effect.MobEffectUtil.getDigSpeedAmplification(l));
+-        var fatigue = l.getEffect(dev.modding.legacyconnector.host.Holders.effect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN).value());
++        var fatigue = l.getEffect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN);
+         return fatigue != null ? 6 + (1 + fatigue.getAmplifier()) * 2 : 6;
+     }
+ 
+@@ -1599,7 +1612,7 @@ public abstract class EntityLivingBase extends Entity {
+         var l = mcc$living();
+         if (l == null || l.level().isClientSide()) return;
+         if (stack != null && stack.getItem() == legacyconnector.v1_12_2.net.minecraft.init.Items.MILK_BUCKET) {
+-            l.removeEffectsCuredBy(net.minecraftforge.common.EffectCures.MILK);
++            l.curePotionEffects(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MILK_BUCKET));
+         }
+     }
+ 
+@@ -1697,7 +1710,7 @@ public abstract class EntityLivingBase extends Entity {
+         var l = mcc$living();
+         if (l == null || stack == null || stack.isEmpty()) return;
+         var modern = dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
+-        var equippable = modern.getItem() instanceof net.minecraft.world.item.ArmorItem armor ? armor.getEquipSound().value() : net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GENERIC.value();
++        var equippable = modern.getItem() instanceof net.minecraft.world.item.ArmorItem armor ? armor.getEquipSound() : net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GENERIC;
+         l.playSound(equippable, 1.0F, 1.0F);
+     }
+ 

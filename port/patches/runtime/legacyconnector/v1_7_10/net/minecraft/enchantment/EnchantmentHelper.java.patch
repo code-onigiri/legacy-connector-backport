@@ -1,0 +1,28 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/enchantment/EnchantmentHelper.java b/legacyconnector/v1_7_10/net/minecraft/enchantment/EnchantmentHelper.java
+--- a/legacyconnector/v1_7_10/net/minecraft/enchantment/EnchantmentHelper.java
++++ b/legacyconnector/v1_7_10/net/minecraft/enchantment/EnchantmentHelper.java
+@@ -240,18 +240,15 @@ public class EnchantmentHelper {
+      * {@code in_enchanting_table}); a book becomes an enchanted book. Unchanged while no server is running.
+      */
+     public static ItemStack addRandomEnchantment(java.util.Random random, ItemStack stack, int level) {
+-        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+-        if (stack == null || server == null) return stack;
+-        // the registries of the side this runs on: the integrated server's holders on a client stack cannot be sent in a packet
+-        var access = dev.modding.legacyconnector.v1_20_1.migrate.MigrateContext.registries();
+-        var registry = access.registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
++        if (stack == null) return stack;
+         var modern = stack.mcc$modern();
+         var result = net.minecraft.world.item.enchantment.EnchantmentHelper.enchantItem(net.minecraft.util.RandomSource.create(random.nextLong()),
+-                modern, level, access, registry.getTag(net.minecraft.tags.EnchantmentTags.IN_ENCHANTING_TABLE));
+-        if (result != modern) { // a book: vanilla turned this very stack into an enchanted book
++                modern, level, false);
++        if (result != modern) {
+             stack.setItem(legacyconnector.v1_7_10.net.minecraft.init.Items.enchanted_book);
+-            stack.mcc$modern().set(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,
+-                    result.get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS));
++            if (result.hasTag() && result.getTag().contains("StoredEnchantments")) {
++                stack.mcc$modern().getOrCreateTag().put("StoredEnchantments", result.getTag().get("StoredEnchantments").copy());
++            }
+         }
+         return stack;
+     }

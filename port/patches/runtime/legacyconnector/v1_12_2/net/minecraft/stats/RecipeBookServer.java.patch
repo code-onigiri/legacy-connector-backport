@@ -1,0 +1,21 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBookServer.java b/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBookServer.java
+--- a/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBookServer.java
++++ b/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBookServer.java
+@@ -26,14 +26,14 @@ public class RecipeBookServer extends RecipeBook {
+         return modern == null ? null : new RecipeBookServer(modern);
+     }
+ 
+-    private static java.util.List<dev.modding.legacyconnector.host.RecipeHolder<?>> holders(List<IRecipe> recipes, EntityPlayerMP player) {
+-        var out = new java.util.ArrayList<dev.modding.legacyconnector.host.RecipeHolder<?>>();
++    private static java.util.List<net.minecraft.world.item.crafting.Recipe<?>> holders(List<IRecipe> recipes, EntityPlayerMP player) {
++        var out = new java.util.ArrayList<net.minecraft.world.item.crafting.Recipe<?>>();
+         var sp = player == null ? null : player.mcc$serverPlayer();
+         if (recipes == null || sp == null) return out;
+         var manager = sp.server.getRecipeManager();
+         for (IRecipe r : recipes) {
+             if (r == null || r.getRegistryName() == null) continue;
+-            dev.modding.legacyconnector.host.RecipeHolder.byKey(manager, r.getRegistryName().mcc$modern()).ifPresent(out::add);
++            manager.byKey(r.getRegistryName().mcc$modern()).ifPresent(out::add);
+         }
+         return out;
+     }

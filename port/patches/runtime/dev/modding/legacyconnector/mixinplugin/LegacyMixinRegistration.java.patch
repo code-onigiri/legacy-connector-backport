@@ -1,0 +1,29 @@
+diff --git a/dev/modding/legacyconnector/mixinplugin/LegacyMixinRegistration.java b/dev/modding/legacyconnector/mixinplugin/LegacyMixinRegistration.java
+--- a/dev/modding/legacyconnector/mixinplugin/LegacyMixinRegistration.java
++++ b/dev/modding/legacyconnector/mixinplugin/LegacyMixinRegistration.java
+@@ -1,7 +1,6 @@
+ package dev.modding.legacyconnector.mixinplugin;
+ 
+ import org.spongepowered.asm.mixin.MixinEnvironment;
+-import org.spongepowered.asm.mixin.extensibility.IMixinConfigSource;
+ 
+ /** Maps runtime registration calls from LaunchWrapper plugins to the config NeoForge registered at startup. */
+ public final class LegacyMixinRegistration {
+@@ -37,7 +36,7 @@ public final class LegacyMixinRegistration {
+         if (!alreadyRegistered(config)) skipped(config);
+     }
+ 
+-    public static void addConfiguration(String config, IMixinConfigSource source) {
++    public static void addConfiguration(String config, Object source) {
+         if (!alreadyRegistered(config)) skipped(config);
+     }
+ 
+@@ -49,7 +48,7 @@ public final class LegacyMixinRegistration {
+         for (String config : configs) addConfiguration(config);
+     }
+ 
+-    public static void addConfigurations(String[] configs, IMixinConfigSource source) {
++    public static void addConfigurations(String[] configs, Object source) {
+         for (String config : configs) addConfiguration(config, source);
+     }
+ }

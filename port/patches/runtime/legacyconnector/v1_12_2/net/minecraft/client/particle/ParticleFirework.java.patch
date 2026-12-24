@@ -1,0 +1,24 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/client/particle/ParticleFirework.java b/legacyconnector/v1_12_2/net/minecraft/client/particle/ParticleFirework.java
+--- a/legacyconnector/v1_12_2/net/minecraft/client/particle/ParticleFirework.java
++++ b/legacyconnector/v1_12_2/net/minecraft/client/particle/ParticleFirework.java
+@@ -81,17 +81,10 @@ public class ParticleFirework {
+                 setExpired();
+                 return;
+             }
+-            java.util.List<net.minecraft.world.item.component.FireworkExplosion> list = new java.util.ArrayList<>();
+-            for (int i = 0; i < explosions.tagCount(); i++) {
+-                var tag = explosions.getCompoundTagAt(i);
+-                var shapes = net.minecraft.world.item.component.FireworkExplosion.Shape.values();
+-                int type = tag.getByte("Type");
+-                list.add(new net.minecraft.world.item.component.FireworkExplosion(shapes[type < 0 || type >= shapes.length ? 0 : type],
+-                        new it.unimi.dsi.fastutil.ints.IntArrayList(tag.getIntArray("Colors")),
+-                        new it.unimi.dsi.fastutil.ints.IntArrayList(tag.getIntArray("FadeColors")), tag.getBoolean("Trail"), tag.getBoolean("Flicker")));
+-            }
++            var fireworksTag = new net.minecraft.nbt.CompoundTag();
++            fireworksTag.put("Explosions", explosions.mcc$modern());
+             net.minecraft.client.Minecraft.getInstance().particleEngine.add(new net.minecraft.client.particle.FireworkParticles.Starter(level, x, y, z, xSpeed,
+-                    ySpeed, zSpeed, net.minecraft.client.Minecraft.getInstance().particleEngine, list));
++                    ySpeed, zSpeed, net.minecraft.client.Minecraft.getInstance().particleEngine, fireworksTag));
+             setExpired();
+         }
+ 

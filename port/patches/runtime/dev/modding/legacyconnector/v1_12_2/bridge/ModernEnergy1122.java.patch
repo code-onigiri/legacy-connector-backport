@@ -1,0 +1,36 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ModernEnergy1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/ModernEnergy1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/bridge/ModernEnergy1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/bridge/ModernEnergy1122.java
+@@ -9,7 +9,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.energy.CapabilityEnergy;
+ import net.minecraft.core.Direction;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+-import net.minecraftforge.capabilities.Capabilities;
++import net.minecraftforge.common.capabilities.ForgeCapabilities;
+ import net.minecraftforge.energy.IEnergyStorage;
+ 
+ /**
+@@ -33,19 +33,17 @@ public final class ModernEnergy1122 {
+     private static final java.util.Map<net.minecraft.world.level.block.entity.BlockEntityType<?>, Boolean> OFFERS = new java.util.concurrent.ConcurrentHashMap<>();
+ 
+     private static boolean probe(BlockEntity be, Level level) {
+-        var pos = be.getBlockPos();
+-        if (level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, null) != null) return true;
++        if (be.getCapability(ForgeCapabilities.ENERGY, null).isPresent()) return true;
+         for (Direction d : Direction.values()) {
+-            if (level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, d) != null) return true;
++            if (be.getCapability(ForgeCapabilities.ENERGY, d).isPresent()) return true;
+         }
+         return false;
+     }
+ 
+     /** The block entity's live energy capability for a side, or null. */
+     public static IEnergyStorage modern(BlockEntity be, EnumFacing side) {
+-        Level level = be.getLevel();
+-        if (level == null || be.isRemoved()) return null;
+-        return level.getCapability(Capabilities.EnergyStorage.BLOCK, be.getBlockPos(), side == null ? null : side.mcc$modern());
++        if (be.getLevel() == null || be.isRemoved()) return null;
++        return be.getCapability(ForgeCapabilities.ENERGY, side == null ? null : side.mcc$modern()).orElse(null);
+     }
+ 
+     /** NeoForge energy as the Forge 1.12 interface (null when the block entity has none on that side). */

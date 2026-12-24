@@ -1,0 +1,32 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/BlockBridge1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/BlockBridge1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/bridge/BlockBridge1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/bridge/BlockBridge1122.java
+@@ -35,7 +35,7 @@ public final class BlockBridge1122 {
+     private BlockBridge1122() {}
+ 
+     static ResourceLocation modernId(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
+-        return ResourceLocation.fromNamespaceAndPath(Ids.modernModId(name.getNamespace()), Ids.normalizePath(name.getPath()).replace('/', '_'));
++        return new ResourceLocation(Ids.modernModId(name.getNamespace()), Ids.normalizePath(name.getPath()).replace('/', '_'));
+     }
+ 
+     static void register(Block block) {
+@@ -43,7 +43,7 @@ public final class BlockBridge1122 {
+         if ("minecraft".equals(id.getNamespace()) && BuiltInRegistries.BLOCK.containsKey(id)) {
+             // a mod that replaces a vanilla block (Colored Redstone's dust is "minecraft:redstone_wire"): 1.12 let the registry hand out its object
+             // under the vanilla name; the modern vanilla block stays, and the mod's block lives next to it under an id of the layer's own
+-            var alias = ResourceLocation.fromNamespaceAndPath("legacyconnector", "minecraft_" + id.getPath());
++            var alias = new ResourceLocation("legacyconnector", "minecraft_" + id.getPath());
+             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Blocks").info("{} replaces the vanilla block {}: registered as {}", block.getClass().getName(), id, alias);
+             id = alias;
+         }
+@@ -272,8 +272,8 @@ public final class BlockBridge1122 {
+             net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.EntityType<?> type) {
+         try {
+             var placement = net.minecraft.world.entity.SpawnPlacements.getPlacementType(type);
+-            String legacy = placement == net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER ? "IN_WATER"
+-                    : placement == net.minecraft.world.entity.SpawnPlacementTypes.NO_RESTRICTIONS ? "IN_AIR" : "ON_GROUND";
++            String legacy = placement == net.minecraft.world.entity.SpawnPlacements.Type.IN_WATER ? "IN_WATER"
++                    : placement == net.minecraft.world.entity.SpawnPlacements.Type.NO_RESTRICTIONS ? "IN_AIR" : "ON_GROUND";
+             Object legacyType = null;
+             Object[] constants = hook.getParameterTypes()[3].getEnumConstants();
+             if (constants != null) for (Object c : constants) if (((Enum<?>) c).name().equals(legacy)) legacyType = c;

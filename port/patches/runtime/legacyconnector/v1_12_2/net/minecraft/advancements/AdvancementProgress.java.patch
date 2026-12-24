@@ -1,0 +1,12 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementProgress.java b/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementProgress.java
+--- a/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementProgress.java
++++ b/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementProgress.java
+@@ -56,7 +56,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
+ 
+     public String getProgressText() {
+         var text = progress.getProgressText();
+-        return text == null ? null : text.getString();
++        return text;
+     }
+ 
+     /** 1.12.2's spelling. */

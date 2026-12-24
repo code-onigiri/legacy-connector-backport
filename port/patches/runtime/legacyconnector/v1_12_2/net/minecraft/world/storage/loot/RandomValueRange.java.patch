@@ -1,0 +1,30 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/RandomValueRange.java b/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/RandomValueRange.java
+--- a/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/RandomValueRange.java
++++ b/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/RandomValueRange.java
+@@ -36,12 +36,21 @@ public class RandomValueRange {
+     public static java.util.Optional<RandomValueRange> mcc$view(net.minecraft.world.level.storage.loot.providers.number.NumberProvider provider,
+             net.minecraft.world.level.storage.loot.LootPool modernPool) {
+         if (provider instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue c) {
+-            return java.util.Optional.of(new RandomValueRange(c.value(), c.value(), provider, modernPool));
++            float v = c.getFloat(null);
++            return java.util.Optional.of(new RandomValueRange(v, v, provider, modernPool));
+         }
+-        if (provider instanceof net.minecraft.world.level.storage.loot.providers.number.UniformGenerator u
+-                && u.min() instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue min
+-                && u.max() instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue max) {
+-            return java.util.Optional.of(new RandomValueRange(min.value(), max.value(), provider, modernPool));
++        if (provider instanceof net.minecraft.world.level.storage.loot.providers.number.UniformGenerator u) {
++            try {
++                var minF = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.class, "min");
++                var maxF = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.class, "max");
++                minF.setAccessible(true);
++                maxF.setAccessible(true);
++                if (minF.get(u) instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue min
++                        && maxF.get(u) instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue max) {
++                    return java.util.Optional.of(new RandomValueRange(min.getFloat(null), max.getFloat(null), provider, modernPool));
++                }
++            } catch (ReflectiveOperationException ignored) {
++            }
+         }
+         return java.util.Optional.empty();
+     }

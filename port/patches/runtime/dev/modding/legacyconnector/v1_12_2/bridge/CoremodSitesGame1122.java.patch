@@ -1,0 +1,88 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.java
+@@ -317,6 +317,19 @@ public final class CoremodSitesGame1122 {
+     /** EnchantmentHelper.removeIncompatible: the hook removes the entries that cannot go with the chosen one. Values: the list, the chosen entry. */
+     public static final Site REMOVE_INCOMPATIBLE = CoremodSites.site("incompatible enchantments removed", new Class<?>[] {List.class, ENCHANTMENT_DATA},
+             HELPER + "func_185282_a(Ljava/util/List;Lnet/minecraft/enchantment/EnchantmentData;)V#replace:next()Ljava/lang/Object;").returns(void.class);
++    private static final String READ_ENCHANTMENTS = "#after:invokevirtual net/minecraft/item/ItemStack.func_77986_q()Lnet/minecraft/nbt/NBTTagList;";
++    public static final Site TOOLTIP_ENCHANTMENTS = CoremodSites.site("tooltip enchantments", new Class<?>[] {NBT_LIST, ITEM_STACK},
++            MC + "item/ItemStack.func_82840_a(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/client/util/ITooltipFlag;)Ljava/util/List;"
++                    + READ_ENCHANTMENTS).returns(NBT_LIST);
++    public static final Site ITERATED_ENCHANTMENTS = CoremodSites.site("enchantments applied to an entity", new Class<?>[] {NBT_LIST, ITEM_STACK},
++            HELPER + "func_77518_a(Lnet/minecraft/enchantment/EnchantmentHelper$IModifier;Lnet/minecraft/item/ItemStack;)V"
++                    + READ_ENCHANTMENTS).returns(NBT_LIST);
++    public static final Site ENCHANTMENT_LEVEL = CoremodSites.site("effective enchantment level on a stack",
++            new Class<?>[] {int.class, ENCHANTMENT, ITEM_STACK},
++            HELPER + "func_77506_a(Lnet/minecraft/enchantment/Enchantment;Lnet/minecraft/item/ItemStack;)I#tail").returns(int.class);
++    public static final Site ENCHANTMENT_MAP = CoremodSites.site("effective enchantments on a stack",
++            new Class<?>[] {java.util.Map.class, ITEM_STACK},
++            HELPER + "func_82781_a(Lnet/minecraft/item/ItemStack;)Ljava/util/Map;#tail").returns(java.util.Map.class);
+     /** EnchantmentHelper.getEnchantments, the stack's enchantment list as read: the hook answers the list. Values: the list, the stack. */
+     public static final Site ENCHANTMENT_LIST = CoremodSites.site("enchantment list of a stack", new Class<?>[] {NBT_LIST, ITEM_STACK},
+             HELPER + "func_82781_a(Lnet/minecraft/item/ItemStack;)Ljava/util/Map;#after:invokevirtual net/minecraft/item/ItemStack.func_77986_q()"
+@@ -364,7 +377,7 @@ public final class CoremodSitesGame1122 {
+         boolean treasure = false;
+         java.util.Map<String, Holder<net.minecraft.world.item.enchantment.Enchantment>> known = new java.util.HashMap<>();
+         for (var h : possible) {
+-            if (h.is(net.minecraft.tags.EnchantmentTags.TREASURE)) treasure = true;
++            if (h.value().isTreasureOnly()) treasure = true;
+             h.unwrapKey().ifPresent(k -> known.put(k.location().toString(), h));
+         }
+         Object[] a = TABLE_CANDIDATES.answer(level, Stacks1122.view(stack), treasure);
+@@ -373,7 +386,7 @@ public final class CoremodSitesGame1122 {
+         for (Object o : list) {
+             if (!(o instanceof legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentData data)) continue;
+             var holder = modernEnchantment(data.enchantment, known);
+-            if (holder != null && data.enchantmentLevel > 0) out.add(new net.minecraft.world.item.enchantment.EnchantmentInstance(holder, data.enchantmentLevel));
++            if (holder != null && data.enchantmentLevel > 0) out.add(new net.minecraft.world.item.enchantment.EnchantmentInstance(holder.value(), data.enchantmentLevel));
+         }
+         return out;
+     }
+@@ -385,11 +398,11 @@ public final class CoremodSitesGame1122 {
+     public static boolean removeIncompatible(List<net.minecraft.world.item.enchantment.EnchantmentInstance> list,
+             net.minecraft.world.item.enchantment.EnchantmentInstance chosen) {
+         if (!REMOVE_INCOMPATIBLE.listed() || !REMOVE_INCOMPATIBLE.active()) return false;
+-        var chosenLegacy = legacyEnchantment(chosen.enchantment);
++        var chosenLegacy = legacyEnchantment(net.minecraft.core.registries.BuiltInRegistries.ENCHANTMENT.wrapAsHolder(chosen.enchantment));
+         if (chosenLegacy == null) return false;
+         List<legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentData> legacy = new ArrayList<>(list.size());
+         for (var e : list) {
+-            var l = legacyEnchantment(e.enchantment);
++            var l = legacyEnchantment(net.minecraft.core.registries.BuiltInRegistries.ENCHANTMENT.wrapAsHolder(e.enchantment));
+             if (l == null) return false;
+             legacy.add(new legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentData(l, e.level));
+         }
+@@ -408,7 +421,7 @@ public final class CoremodSitesGame1122 {
+     public static float creatureDamage(net.minecraft.world.item.ItemStack tool, net.minecraft.world.entity.Entity target,
+             net.minecraft.world.damagesource.DamageSource source, float damage) {
+         // 1.12 asked for the bonus only when a player or mob struck with the held weapon (not for projectiles)
+-        if (!CREATURE_DAMAGE.listed() || source == null || !source.isDirect() || target == null || !CREATURE_DAMAGE.active()) return damage;
++        if (!CREATURE_DAMAGE.listed() || source == null || source.getDirectEntity() == null || source.getDirectEntity() != source.getEntity() || target == null || !CREATURE_DAMAGE.active()) return damage;
+         var kind = EntityBridge1122.wrap(target) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase living ? living.getCreatureAttribute()
+                 : legacyconnector.v1_12_2.net.minecraft.entity.EnumCreatureAttribute.UNDEFINED;
+         return CREATURE_DAMAGE.modify(0, damage, Stacks1122.view(tool), kind) instanceof Number n ? n.floatValue() : damage;
+@@ -424,6 +437,14 @@ public final class CoremodSitesGame1122 {
+         return r instanceof Number n ? value + (n.intValue() - base) : value;
+     }
+ 
++    public static int protection(Iterable<net.minecraft.world.item.ItemStack> stacks, net.minecraft.world.damagesource.DamageSource source, int value) {
++        if (!PROTECTION.listed() || !PROTECTION.active()) return value;
++        List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> armour = new ArrayList<>();
++        for (var s : stacks) armour.add(Stacks1122.view(s));
++        Object r = PROTECTION.modify(0, value, armour, legacyconnector.v1_12_2.net.minecraft.util.DamageSource.mcc$of(source));
++        return r instanceof Number n ? n.intValue() : value;
++    }
++
+     /** {@link #ENCHANTMENT_NAME} for Enchantment.getFullname: the hook's name as text, or null for the game's. */
+     public static net.minecraft.network.chat.Component enchantmentName(Holder<net.minecraft.world.item.enchantment.Enchantment> holder, int level) {
+         if (!ENCHANTMENT_NAME.listed() || !ENCHANTMENT_NAME.active()) return null;
+@@ -562,7 +583,7 @@ public final class CoremodSitesGame1122 {
+         var legacyStack = Stacks1122.view(stack);
+         var item = legacyStack.getItem() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemFood f ? f : null;
+         int hunger = food.getNutrition();
+-        float modifier = food.getNutrition() > 0 ? dev.modding.legacyconnector.host.Items.saturation(food) / (2.0F * food.getNutrition()) : 0.0F;
++        float modifier = food.getNutrition() > 0 ? food.getSaturationModifier() / (2.0F * food.getNutrition()) : 0.0F;
+         eat(legacyconnector.v1_12_2.net.minecraft.util.FoodStats.mcc$of(data), data, item, legacyStack, legacyPlayer, hunger, modifier, original, data::eat);
+     }
+ 

@@ -1,0 +1,24 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementRewards.java b/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementRewards.java
+--- a/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementRewards.java
++++ b/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementRewards.java
+@@ -21,13 +21,13 @@ public class AdvancementRewards {
+     private static net.minecraft.advancements.AdvancementRewards mcc$build(int experience, legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation[] loot,
+             legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation[] recipes,
+             legacyconnector.v1_12_2.net.minecraft.command.FunctionObject.CacheableFunction function) {
+-        var lootKeys = new java.util.ArrayList<net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable>>();
+-        if (loot != null) for (var l : loot) lootKeys.add(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, l.mcc$modern()));
+-        var recipeIds = new java.util.ArrayList<net.minecraft.resources.ResourceLocation>();
+-        if (recipes != null) for (var r : recipes) recipeIds.add(r.mcc$modern());
+-        var fn = function == null || function.getId() == null ? java.util.Optional.<net.minecraft.commands.CacheableFunction>empty()
+-                : java.util.Optional.of(new net.minecraft.commands.CacheableFunction(function.getId().mcc$modern()));
+-        return new net.minecraft.advancements.AdvancementRewards(experience, lootKeys, recipeIds, fn);
++        net.minecraft.resources.ResourceLocation[] lootIds = loot == null ? new net.minecraft.resources.ResourceLocation[0] : new net.minecraft.resources.ResourceLocation[loot.length];
++        if (loot != null) for (int i = 0; i < loot.length; i++) lootIds[i] = loot[i].mcc$modern();
++        net.minecraft.resources.ResourceLocation[] recipeIds = recipes == null ? new net.minecraft.resources.ResourceLocation[0] : new net.minecraft.resources.ResourceLocation[recipes.length];
++        if (recipes != null) for (int i = 0; i < recipes.length; i++) recipeIds[i] = recipes[i].mcc$modern();
++        var fn = function == null || function.getId() == null ? net.minecraft.commands.CommandFunction.CacheableFunction.NONE
++                : new net.minecraft.commands.CommandFunction.CacheableFunction(function.getId().mcc$modern());
++        return new net.minecraft.advancements.AdvancementRewards(experience, lootIds, recipeIds, fn);
+     }
+ 
+     public net.minecraft.advancements.AdvancementRewards mcc$modern() {

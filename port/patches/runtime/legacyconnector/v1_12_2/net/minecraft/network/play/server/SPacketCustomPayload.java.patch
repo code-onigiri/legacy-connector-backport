@@ -1,0 +1,11 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketCustomPayload.java b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketCustomPayload.java
+--- a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketCustomPayload.java
++++ b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketCustomPayload.java
+@@ -51,6 +51,6 @@ public class SPacketCustomPayload implements Packet<INetHandlerPlayClient> {
+     public net.minecraft.network.protocol.Packet<?> mcc$modern() {
+         var proxy = new legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.internal.FMLProxyPacket(
+                 new legacyconnector.v1_12_2.net.minecraft.network.PacketBuffer(data.copy()), channel);
+-        return new net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket(dev.modding.legacyconnector.v1_12_2.bridge.FmlChannelBridge1122.payload(proxy));
++        return dev.modding.legacyconnector.core.network.LegacyNetwork.toVanillaClientPacket(dev.modding.legacyconnector.v1_12_2.bridge.FmlChannelBridge1122.payload(proxy));
+     }
+ }

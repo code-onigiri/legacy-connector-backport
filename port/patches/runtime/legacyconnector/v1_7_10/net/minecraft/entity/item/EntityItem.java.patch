@@ -1,0 +1,54 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/item/EntityItem.java b/legacyconnector/v1_7_10/net/minecraft/entity/item/EntityItem.java
+--- a/legacyconnector/v1_7_10/net/minecraft/entity/item/EntityItem.java
++++ b/legacyconnector/v1_7_10/net/minecraft/entity/item/EntityItem.java
+@@ -88,6 +88,26 @@ public class EntityItem extends Entity {
+         super(modern);
+     }
+ 
++    private boolean mcc$ticking;
++
++    /** Run the mod's override; a nested tick from super.onUpdate() is vanilla physics. */
++    public final boolean mcc$tickDrop() {
++        if (mcc$ticking) return false;
++        mcc$ticking = true;
++        try {
++            onUpdate();
++            return true;
++        } finally {
++            mcc$ticking = false;
++        }
++    }
++
++    @Override
++    public void onUpdate() {
++        if (mcc$ticking) mcc$item().tick();
++        else super.onUpdate();
++    }
++
+     /** Backing item entity for a subclass hosted as a mod entity (no modern item entity behind it). */
+     private ItemEntity mcc$detached;
+ 
+@@ -184,7 +204,7 @@ public class EntityItem extends Entity {
+         this.mcc$thrower = name;
+         var server = mcc$server();
+         var player = name == null || server == null ? null : server.getPlayerList().getPlayerByName(name);
+-        if (player != null) mcc$item().setThrower(player);
++        if (player != null) mcc$item().setThrower(player.getUUID());
+     }
+ 
+     /** The player the item is reserved for, by name (1.7.10 compared names; the modern item keeps the player's id). */
+@@ -192,7 +212,13 @@ public class EntityItem extends Entity {
+ 
+     public String getOwner() {
+         if (mcc$owner != null) return mcc$owner;
+-        java.util.UUID target = mcc$item().getTarget();
++        java.util.UUID target = null;
++        try {
++            var f = dev.modding.legacyconnector.core.util.SrgReflect.field(net.minecraft.world.entity.item.ItemEntity.class, "target");
++            f.setAccessible(true);
++            target = (java.util.UUID) f.get(mcc$item());
++        } catch (ReflectiveOperationException ignored) {
++        }
+         if (target == null) return null;
+         var server = mcc$server();
+         var player = server == null ? null : server.getPlayerList().getPlayer(target);

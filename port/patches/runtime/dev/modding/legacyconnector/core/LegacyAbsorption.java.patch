@@ -1,0 +1,35 @@
+diff --git a/dev/modding/legacyconnector/core/LegacyAbsorption.java b/dev/modding/legacyconnector/core/LegacyAbsorption.java
+--- a/dev/modding/legacyconnector/core/LegacyAbsorption.java
++++ b/dev/modding/legacyconnector/core/LegacyAbsorption.java
+@@ -1,30 +1,14 @@
+ package dev.modding.legacyconnector.core;
+ 
+-import net.minecraft.resources.ResourceLocation;
+ import net.minecraft.world.entity.LivingEntity;
+-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+-import net.minecraft.world.entity.ai.attributes.Attributes;
+ 
+ /**
+- * The legacy {@code setAbsorptionAmount}: it set any amount. The modern entity clamps it to its maximum absorption attribute, which is 0
+- * until something raises it, so a mod's golden hearts never appeared. The attribute is raised by what the assigned amount needs.
++ * The legacy {@code setAbsorptionAmount}. On Minecraft 1.20.1 there is no MAX_ABSORPTION attribute cap.
+  */
+ public final class LegacyAbsorption {
+-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_absorption");
+-
+     private LegacyAbsorption() {}
+ 
+     public static void set(LivingEntity living, float amount) {
+-        var attr = living.getAttribute(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_ABSORPTION).value());
+-        if (attr != null) {
+-            var old = dev.modding.legacyconnector.host.Modifiers.get(attr, ID);
+-            double others = attr.getValue() - (old == null ? 0 : old.getAmount());
+-            double needed = Math.max(0, amount - others);
+-            if (old == null ? needed > 0 : needed != old.getAmount()) {
+-                dev.modding.legacyconnector.host.Modifiers.remove(attr, ID);
+-                if (needed > 0) attr.addPermanentModifier(dev.modding.legacyconnector.host.Modifiers.create(ID, needed, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
+-            }
+-        }
+         living.setAbsorptionAmount(Math.max(0, amount));
+     }
+ }

@@ -1,0 +1,23 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockItemAdapter.java b/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockItemAdapter.java
+--- a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockItemAdapter.java
++++ b/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockItemAdapter.java
+@@ -55,6 +55,11 @@ public class LegacyBlockItemAdapter extends BlockItem implements LegacyItemHolde
+         this.flattened = block;
+     }
+ 
++    @Override
++    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
++        consumer.accept(dev.modding.legacyconnector.v1_7_10.client.Client1710.ITEM_EXTENSIONS);
++    }
++
+     @Override
+     public InteractionResult useOn(UseOnContext context) {
+         return ItemCallbacks.useOn(binding.legacy(), context, false);
+@@ -110,7 +115,6 @@ public class LegacyBlockItemAdapter extends BlockItem implements LegacyItemHolde
+         return ItemCallbacks.hurtEnemy(binding.legacy(), stack, target, attacker);
+     }
+ 
+-    @Override
+     public float getAttackDamageBonus(net.minecraft.world.entity.Entity target, float damage, net.minecraft.world.damagesource.DamageSource source) {
+         return Math.max(-damage, ItemCallbacks.attackDamageBonus(binding.legacy(), target, source)) + super.getAttackDamageBonus(target, damage, source);
+     }

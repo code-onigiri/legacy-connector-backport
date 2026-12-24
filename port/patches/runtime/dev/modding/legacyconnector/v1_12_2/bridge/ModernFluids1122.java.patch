@@ -1,0 +1,25 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ModernFluids1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/ModernFluids1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/bridge/ModernFluids1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/bridge/ModernFluids1122.java
+@@ -9,10 +9,10 @@ import legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.IFluidHandle
+ import legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.IFluidTankProperties;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+-import net.minecraftforge.capabilities.Capabilities;
++import net.minecraftforge.common.capabilities.ForgeCapabilities;
+ 
+ /**
+- * Modern block entities seen by 1.12.2 code: the NeoForge fluid handler of the position ({@code Capabilities.FluidHandler.BLOCK}) answers Forge's
++ * Modern block entities seen by 1.12.2 code: the NeoForge fluid handler of the position ({@code net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER}) answers Forge's
+  * {@code FLUID_HANDLER_CAPABILITY}, so pumps, pipes and tanks of legacy mods find cauldrons and the tanks of modern mods. Fluids with no
+  * 1.12.2 counterpart travel as stand-in legacy fluids ({@link FluidBridge1122#fromModern}). Every call asks the level again.
+  */
+@@ -22,7 +22,7 @@ public final class ModernFluids1122 {
+     public static net.minecraftforge.fluids.capability.IFluidHandler modern(BlockEntity be, EnumFacing side) {
+         Level level = be.getLevel();
+         if (level == null || be.isRemoved()) return null;
+-        return level.getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), side == null ? null : side.mcc$modern());
++        return be.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER, side == null ? null : side.mcc$modern()).orElse(null);
+     }
+ 
+     /** Whether the block entity has a fluid handler on some side (or sideless). */

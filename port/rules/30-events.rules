@@ -1,0 +1,22 @@
+# 前後で別クラスになったティックのイベント。HostEvents が Forge のイベントから発行する
+class net.neoforged.neoforge.event.tick.ServerTickEvent => dev.modding.legacyconnector.host.event.ServerTickEvent
+class net.neoforged.neoforge.event.tick.LevelTickEvent => dev.modding.legacyconnector.host.event.LevelTickEvent
+class net.neoforged.neoforge.event.tick.PlayerTickEvent => dev.modding.legacyconnector.host.event.PlayerTickEvent
+class net.neoforged.neoforge.client.event.ClientTickEvent => dev.modding.legacyconnector.host.event.ClientTickEvent
+class net.neoforged.neoforge.client.event.RenderFrameEvent => dev.modding.legacyconnector.host.event.RenderFrameEvent
+class net.minecraft.client.DeltaTracker => dev.modding.legacyconnector.host.DeltaTracker
+method net.minecraft.client.Minecraft#getTimer() => dev.modding.legacyconnector.host.DeltaTracker.of($this)
+method net.neoforged.neoforge.client.event.RenderLevelStageEvent#getPartialTick() => dev.modding.legacyconnector.host.DeltaTracker.of($this.getPartialTick())
+method net.neoforged.neoforge.client.event.RenderGuiEvent#getPartialTick() => dev.modding.legacyconnector.host.DeltaTracker.of($this.getPartialTick())
+method net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent#getPartialTick() => dev.modding.legacyconnector.host.DeltaTracker.of($this.getPartialTick())
+
+class net.neoforged.neoforge.common.util.TriState => dev.modding.legacyconnector.host.TriState
+method net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock#setUseBlock(TriState) => $this.setUseBlock($1.result())
+method net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock#setUseItem(TriState) => $this.setUseItem($1.result())
+method net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock#getUseBlock() => dev.modding.legacyconnector.host.TriState.of($this.getUseBlock())
+method net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock#getUseItem() => dev.modding.legacyconnector.host.TriState.of($this.getUseItem())
+method net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock#setUseBlock(TriState) => $this.setUseBlock($1.result())
+method net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock#setUseItem(TriState) => $this.setUseItem($1.result())
+method net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock#getUseBlock() => dev.modding.legacyconnector.host.TriState.of($this.getUseBlock())
+method net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock#getUseItem() => dev.modding.legacyconnector.host.TriState.of($this.getUseItem())
+method net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent#getItemAbility() => $this.getToolAction()

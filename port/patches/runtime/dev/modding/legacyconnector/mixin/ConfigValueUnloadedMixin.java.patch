@@ -1,0 +1,36 @@
+diff --git a/dev/modding/legacyconnector/mixin/ConfigValueUnloadedMixin.java b/dev/modding/legacyconnector/mixin/ConfigValueUnloadedMixin.java
+--- a/dev/modding/legacyconnector/mixin/ConfigValueUnloadedMixin.java
++++ b/dev/modding/legacyconnector/mixin/ConfigValueUnloadedMixin.java
+@@ -1,7 +1,7 @@
+ package dev.modding.legacyconnector.mixin;
+ 
+ import java.util.function.Supplier;
+-import net.minecraftforge.common.ModConfigSpec;
++import net.minecraftforge.common.ForgeConfigSpec;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -9,19 +9,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+ 
+ /**
+- * Forge 1.20.1 let a mod read a config value whose file is not loaded yet (a server config read while the data packs load for a new world, a default that
+- * is computed from another value of the same spec); NeoForge throws. The read answers the value's own default and is not cached, so the loaded value is
+- * read once the config is there.
++ * Allows reading a config value whose file is not loaded yet by returning its default without caching.
+  */
+-@Mixin(ModConfigSpec.ConfigValue.class)
++@Mixin(value = ForgeConfigSpec.ConfigValue.class, remap = false)
+ public abstract class ConfigValueUnloadedMixin<T> {
+     @Shadow
+     private Supplier<T> defaultSupplier;
+ 
+     @Shadow
+-    private ModConfigSpec spec;
++    private ForgeConfigSpec spec;
+ 
+-    @Inject(method = "get()Ljava/lang/Object;", at = @At("HEAD"), cancellable = true, require = 0)
++    @Inject(method = "get()Ljava/lang/Object;", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
+     private void legacyconnector$unloadedDefault(CallbackInfoReturnable<T> cir) {
+         if (spec != null && !spec.isLoaded()) cir.setReturnValue(defaultSupplier.get());
+     }

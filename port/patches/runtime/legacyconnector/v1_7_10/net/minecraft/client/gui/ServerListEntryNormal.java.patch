@@ -1,0 +1,65 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNormal.java b/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNormal.java
+--- a/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNormal.java
++++ b/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNormal.java
+@@ -24,7 +24,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
+         return t;
+     });
+     private static final net.minecraft.client.multiplayer.ServerStatusPinger MCC_PINGER = new net.minecraft.client.multiplayer.ServerStatusPinger();
+-    private static final net.minecraft.resources.ResourceLocation MCC_UNKNOWN_ICON = net.minecraft.resources.ResourceLocation.withDefaultNamespace(
++    private static final net.minecraft.resources.ResourceLocation MCC_UNKNOWN_ICON = new net.minecraft.resources.ResourceLocation("minecraft", 
+             "textures/misc/unknown_server.png");
+ 
+     protected final GuiMultiplayer field_148303_c;
+@@ -79,7 +79,8 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
+             int bars = ms < 150L ? 5 : ms < 300L ? 4 : ms < 600L ? 3 : ms < 1000L ? 2 : 1;
+             ping = "server_list/ping_" + bars;
+         }
+-        gui.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace(ping), x + listWidth - 15, y, 10, 8);
++        int vOff = data.pingToServer < 0L ? 5 : incompatible ? 5 : (data.pingToServer < 150L ? 0 : data.pingToServer < 300L ? 1 : data.pingToServer < 600L ? 2 : data.pingToServer < 1000L ? 3 : 4);
++        gui.blit(new net.minecraft.resources.ResourceLocation("minecraft", "textures/gui/icons.png"), x + listWidth - 15, y, 0, 176 + vOff * 8, 10, 8);
+         mcc$updateIcon();
+         net.minecraft.resources.ResourceLocation icon = mcc$icon != null && mcc$iconBytes != null ? mcc$icon.textureLocation() : MCC_UNKNOWN_ICON;
+         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+@@ -90,11 +91,11 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
+     private void mcc$ping() {
+         String name = field_148301_e.serverName == null ? "" : field_148301_e.serverName;
+         String ip = field_148301_e.serverIP == null ? "" : field_148301_e.serverIP;
+-        mcc$modern = dev.modding.legacyconnector.host.ClientHost.serverData(name, ip, dev.modding.legacyconnector.host.ClientHost.ServerType.OTHER);
++        mcc$modern = new net.minecraft.client.multiplayer.ServerData(name, ip, false);
+         var modern = mcc$modern;
+         field_148302_b.submit(() -> {
+             try {
+-                MCC_PINGER.pingServer(modern, () -> {}, () -> {});
++                MCC_PINGER.pingServer(modern, () -> {});
+             } catch (java.net.UnknownHostException e) {
+                 field_148301_e.pingToServer = -1L;
+                 field_148301_e.serverMOTD = EnumChatFormatting.DARK_RED + "Can't resolve hostname";
+@@ -110,17 +111,17 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
+         if (mcc$modern == null) return;
+         MCC_PINGER.tick();
+         var modern = mcc$modern;
+-        var state = modern.state();
+-        if (state == net.minecraft.client.multiplayer.ServerData.State.SUCCESSFUL || state == net.minecraft.client.multiplayer.ServerData.State.INCOMPATIBLE) {
+-            field_148301_e.pingToServer = modern.ping;
+-            field_148301_e.serverMOTD = mcc$legacyText(modern.motd);
+-            field_148301_e.populationInfo = mcc$legacyText(modern.status);
+-            field_148301_e.gameVersion = modern.version == null ? "" : modern.version.getString();
+-            // 1.7.10's protocol is 5: a modern server answering in its own protocol reads as compatible here when it is the game's own
+-            field_148301_e.field_82821_f = modern.protocol == net.minecraft.SharedConstants.getCurrentVersion().getProtocolVersion() ? 5 : modern.protocol;
+-        } else if (state == net.minecraft.client.multiplayer.ServerData.State.UNREACHABLE) {
+-            field_148301_e.pingToServer = -1L;
+-            if (modern.motd != null && field_148301_e.serverMOTD != null && field_148301_e.serverMOTD.isEmpty()) field_148301_e.serverMOTD = mcc$legacyText(modern.motd);
++        if (modern.pinged) {
++            if (modern.ping < 0L) {
++                field_148301_e.pingToServer = -1L;
++                if (modern.motd != null && field_148301_e.serverMOTD != null && field_148301_e.serverMOTD.isEmpty()) field_148301_e.serverMOTD = mcc$legacyText(modern.motd);
++            } else {
++                field_148301_e.pingToServer = modern.ping;
++                field_148301_e.serverMOTD = mcc$legacyText(modern.motd);
++                field_148301_e.populationInfo = mcc$legacyText(modern.status);
++                field_148301_e.gameVersion = modern.version == null ? "" : modern.version.getString();
++                field_148301_e.field_82821_f = modern.protocol == net.minecraft.SharedConstants.getCurrentVersion().getProtocolVersion() ? 5 : modern.protocol;
++            }
+         }
+     }
+ 

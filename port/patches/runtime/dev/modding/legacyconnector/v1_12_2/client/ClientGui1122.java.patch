@@ -1,0 +1,46 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientGui1122.java b/dev/modding/legacyconnector/v1_12_2/client/ClientGui1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/client/ClientGui1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/client/ClientGui1122.java
+@@ -28,8 +28,12 @@ public final class ClientGui1122 {
+      */
+     private static final java.util.Map<Object, GuiScreen> PLAIN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+ 
+-    public static void onRegisterScreens(net.minecraftforge.client.event.RegisterMenuScreensEvent event) {
+-        if (GuiBridge1122.menuType() != null) event.register(GuiBridge1122.menuType(), ClientGui1122::screenFor);
++    public static void onClientSetup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
++        event.enqueueWork(() -> {
++            if (GuiBridge1122.menuType() != null) {
++                net.minecraft.client.gui.screens.MenuScreens.register(GuiBridge1122.menuType(), ClientGui1122::screenFor);
++            }
++        });
+     }
+ 
+     private static LegacyContainerScreen1122 screenFor(LegacyMenu1122 menu, Inventory inv, net.minecraft.network.chat.Component title) {
+@@ -118,7 +122,7 @@ public final class ClientGui1122 {
+     private static net.minecraft.client.gui.screens.Screen adoptedStandIn(Minecraft mc, GuiScreen screen) {
+         Class<?> c = screen.getClass();
+         if (mc.player == null || !(screen instanceof legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiContainerCreative)
+-                || c.getName().startsWith("legacyconnector.") || c.getName().startsWith("org.kylepitcock.")) {
++                || c.getName().startsWith("legacyconnector.") || c.getName().startsWith("dev.modding.legacyconnector.")) {
+             return null;
+         }
+         for (Class<?> k = c; k != null && !k.getName().startsWith("legacyconnector."); k = k.getSuperclass()) {
+@@ -167,7 +171,7 @@ public final class ClientGui1122 {
+             case "GuiOptions" -> new net.minecraft.client.gui.screens.OptionsScreen(parent, mc.options);
+             case "GuiLanguage" -> new net.minecraft.client.gui.screens.LanguageSelectScreen(parent, mc.options, mc.getLanguageManager());
+             case "GuiScreenOptionsSounds" -> new net.minecraft.client.gui.screens.SoundOptionsScreen(parent, mc.options);
+-            case "GuiVideoSettings" -> new net.minecraft.client.gui.screens.VideoSettingsScreen(parent, mc, mc.options);
++            case "GuiVideoSettings" -> new net.minecraft.client.gui.screens.VideoSettingsScreen(parent, mc.options);
+             case "GuiControls" -> new net.minecraft.client.gui.screens.controls.ControlsScreen(parent, mc.options);
+             case "GuiCustomizeSkin" -> new net.minecraft.client.gui.screens.options.SkinCustomizationScreen(parent, mc.options);
+             case "ScreenChatOptions" -> new net.minecraft.client.gui.screens.ChatOptionsScreen(parent, mc.options);
+@@ -245,8 +249,7 @@ public final class ClientGui1122 {
+         var mc = Minecraft.getInstance();
+         var modern = dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
+         var flag = mc.options.advancedItemTooltips ? net.minecraft.world.item.TooltipFlag.Default.ADVANCED : net.minecraft.world.item.TooltipFlag.Default.NORMAL;
+-        var context = mc.level == null ? net.minecraft.world.item.Item.TooltipContext.EMPTY : net.minecraft.world.item.Item.TooltipContext.of(mc.level);
+-        for (var line : modern.getTooltipLines(context, mc.player, flag)) out.add(legacyText(line));
++        for (var line : modern.getTooltipLines(mc.player, flag)) out.add(legacyText(line));
+         return out;
+     }
+ 

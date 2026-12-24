@@ -1,0 +1,36 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/ai/attributes/AttributeModifier.java b/legacyconnector/v1_7_10/net/minecraft/entity/ai/attributes/AttributeModifier.java
+--- a/legacyconnector/v1_7_10/net/minecraft/entity/ai/attributes/AttributeModifier.java
++++ b/legacyconnector/v1_7_10/net/minecraft/entity/ai/attributes/AttributeModifier.java
+@@ -65,7 +65,7 @@ public class AttributeModifier {
+     // ------------------------------------------------------------------ modern conversion
+ 
+     public static ResourceLocation mcc$id(UUID id) {
+-        return ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy/" + id);
++        return new ResourceLocation("legacyconnector", "legacy/" + id);
+     }
+ 
+     public net.minecraft.world.entity.ai.attributes.AttributeModifier mcc$modern() {
+@@ -74,21 +74,10 @@ public class AttributeModifier {
+             case 2 -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL;
+             default -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION;
+         };
+-        return dev.modding.legacyconnector.host.Modifiers.create(mcc$id(id), amount, op);
++        return new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, name != null ? name : "", amount, op);
+     }
+ 
+     public static AttributeModifier mcc$wrap(net.minecraft.world.entity.ai.attributes.AttributeModifier m) {
+-        ResourceLocation rl = dev.modding.legacyconnector.host.Modifiers.id(m);
+-        UUID id;
+-        if (rl.getNamespace().equals("legacyconnector") && rl.getPath().startsWith("legacy/")) {
+-            try {
+-                id = UUID.fromString(rl.getPath().substring("legacy/".length()));
+-            } catch (IllegalArgumentException e) {
+-                id = UUID.nameUUIDFromBytes(rl.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+-            }
+-        } else {
+-            id = UUID.nameUUIDFromBytes(rl.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+-        }
+-        return new AttributeModifier(id, rl.toString(), m.getAmount(), m.getOperation().id());
++        return new AttributeModifier(m.getId(), m.getName(), m.getAmount(), m.getOperation().toValue());
+     }
+ }

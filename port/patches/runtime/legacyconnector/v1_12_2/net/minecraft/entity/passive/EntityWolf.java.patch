@@ -1,0 +1,13 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityWolf.java b/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityWolf.java
+--- a/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityWolf.java
++++ b/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityWolf.java
+@@ -243,7 +243,8 @@ public class EntityWolf extends EntityTameable {
+     @Override
+     public boolean isBreedingItem(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+         if (!mcc$hosted()) return super.isBreedingItem(stack);
+-        return dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack).is(net.minecraft.tags.ItemTags.WOLF_FOOD);
++        var modern = dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
++        return modern.isEdible() && modern.getItem().getFoodProperties() != null && modern.getItem().getFoodProperties().isMeat();
+     }
+ 
+     @Override

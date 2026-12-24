@@ -1,0 +1,280 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/Brewing1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/Brewing1710.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/Brewing1710.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/Brewing1710.java
+@@ -1,15 +1,14 @@
+ package dev.modding.legacyconnector.v1_7_10.bridge;
+ 
++import dev.modding.legacyconnector.core.pack.GeneratedTranslations;
+ import java.util.ArrayList;
+ import java.util.HashMap;
+ import java.util.List;
+ import java.util.Map;
+-import java.util.Optional;
++import java.util.Objects;
+ import legacyconnector.v1_7_10.net.minecraft.item.Item;
+ import legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect;
+ import legacyconnector.v1_7_10.net.minecraft.potion.PotionHelper;
+-import net.minecraft.core.Holder;
+-import net.minecraft.core.component.DataComponents;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.network.chat.Component;
+@@ -18,96 +17,85 @@ import net.minecraft.world.effect.MobEffectInstance;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.Items;
+ import net.minecraft.world.item.alchemy.Potion;
+-import net.minecraft.world.item.alchemy.PotionContents;
++import net.minecraft.world.item.alchemy.PotionUtils;
+ import net.minecraft.world.item.alchemy.Potions;
+-import net.minecraft.world.item.component.CustomData;
++import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
+ import net.minecraftforge.common.brewing.IBrewingRecipe;
+-import net.minecraftforge.event.brewing.RegisterBrewingRecipesEvent;
+-import dev.modding.legacyconnector.core.pack.GeneratedTranslations;
+ import org.slf4j.LoggerFactory;
+ 
+ /**
+- * 1.7.10 brewing in the modern brewing stand. 1.7.10 potions are a 15-bit value that ingredients change through their
+- * {@code Item.getPotionEffect} expression ({@link PotionHelper#applyIngredient}); the effects follow from the value and
+- * {@code PotionHelper.potionRequirements}, where mods add their own potions. One brewing recipe runs that: a modern potion
+- * becomes its 1.7.10 value, a mod ingredient (or any ingredient on a potion made this way) changes it as in 1.7.10, and the
+- * result is the vanilla potion with those effects or, for mod effects, a potion that keeps its 1.7.10 value. Vanilla
+- * ingredients on vanilla potions stay with the modern mixes.
++ * 1.7.10 brewing in the Minecraft 1.20.1 brewing stand via Forge's {@link BrewingRecipeRegistry}.
+  */
+ public final class Brewing1710 {
+     private static final String TAG = "legacyconnector:potion";
+     private static final int SPLASH = 16384;
+-    /** Brewed 1.7.10 values of the vanilla potions (without the splash bit). */
+-    private static final Map<Integer, Holder<Potion>> VANILLA = new HashMap<>();
+-    private static final Map<Holder<Potion>, Integer> VALUE = new HashMap<>();
++    private static final Map<Integer, Potion> VANILLA = new HashMap<>();
++    private static final Map<Potion, Integer> VALUE = new HashMap<>();
+     private static boolean listening;
+ 
+     private Brewing1710() {}
+ 
+-    private static void put(int value, Holder<Potion> potion) {
++    private static void put(int value, Potion potion) {
+         VANILLA.put(value, potion);
+         VALUE.putIfAbsent(potion, value);
+     }
+ 
+     static {
+-        put(0, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.WATER));
+-        put(16, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.AWKWARD));
+-        put(32, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.THICK));
+-        put(8192, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.MUNDANE));
+-        put(64, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.MUNDANE));
+-        put(8193, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.REGENERATION));
+-        put(8257, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.LONG_REGENERATION));
+-        put(8225, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.STRONG_REGENERATION));
+-        put(8194, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.SWIFTNESS));
+-        put(8258, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.LONG_SWIFTNESS));
+-        put(8226, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.STRONG_SWIFTNESS));
+-        put(8195, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.FIRE_RESISTANCE));
+-        put(8259, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.LONG_FIRE_RESISTANCE));
+-        put(8196, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.POISON));
+-        put(8260, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.LONG_POISON));
+-        put(8228, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.STRONG_POISON));
+-        put(8197, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.HEALING));
+-        put(8229, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.STRONG_HEALING));
+-        put(8198, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.NIGHT_VISION));
+-        put(8262, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.LONG_NIGHT_VISION));
+-        put(8200, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.WEAKNESS));
+-        put(8264, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.LONG_WEAKNESS));
+-        put(8201, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.STRENGTH));
+-        put(8265, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.LONG_STRENGTH));
+-        put(8233, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.STRONG_STRENGTH));
+-        put(8202, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.SLOWNESS));
+-        put(8266, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.LONG_SLOWNESS));
+-        put(8204, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.HARMING));
+-        put(8236, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.STRONG_HARMING));
+-        put(8205, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.WATER_BREATHING));
+-        put(8269, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.LONG_WATER_BREATHING));
+-        put(8206, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.INVISIBILITY));
+-        put(8270, dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.LONG_INVISIBILITY));
++        put(0, Potions.WATER);
++        put(16, Potions.AWKWARD);
++        put(32, Potions.THICK);
++        put(8192, Potions.MUNDANE);
++        put(64, Potions.MUNDANE);
++        put(8193, Potions.REGENERATION);
++        put(8257, Potions.LONG_REGENERATION);
++        put(8225, Potions.STRONG_REGENERATION);
++        put(8194, Potions.SWIFTNESS);
++        put(8258, Potions.LONG_SWIFTNESS);
++        put(8226, Potions.STRONG_SWIFTNESS);
++        put(8195, Potions.FIRE_RESISTANCE);
++        put(8259, Potions.LONG_FIRE_RESISTANCE);
++        put(8196, Potions.POISON);
++        put(8260, Potions.LONG_POISON);
++        put(8228, Potions.STRONG_POISON);
++        put(8197, Potions.HEALING);
++        put(8229, Potions.STRONG_HEALING);
++        put(8198, Potions.NIGHT_VISION);
++        put(8262, Potions.LONG_NIGHT_VISION);
++        put(8200, Potions.WEAKNESS);
++        put(8264, Potions.LONG_WEAKNESS);
++        put(8201, Potions.STRENGTH);
++        put(8265, Potions.LONG_STRENGTH);
++        put(8233, Potions.STRONG_STRENGTH);
++        put(8202, Potions.SLOWNESS);
++        put(8266, Potions.LONG_SLOWNESS);
++        put(8204, Potions.HARMING);
++        put(8236, Potions.STRONG_HARMING);
++        put(8205, Potions.WATER_BREATHING);
++        put(8269, Potions.LONG_WATER_BREATHING);
++        put(8206, Potions.INVISIBILITY);
++        put(8270, Potions.LONG_INVISIBILITY);
+     }
+ 
+-    /** Installed once 1.7.10 mods are loaded (the event fires on every server start and data reload). */
+     public static synchronized void ensureListener() {
+         if (listening) return;
+         listening = true;
+         GeneratedTranslations.put("en_us", "legacyconnector.potion_of", "Potion of %s");
+         GeneratedTranslations.put("en_us", "legacyconnector.splash_potion_of", "Splash Potion of %s");
+-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(RegisterBrewingRecipesEvent.class, e -> e.getBuilder().addRecipe(new LegacyBrewing()));
++        BrewingRecipeRegistry.addRecipe(new LegacyBrewing());
+     }
+ 
+-    /** The 1.7.10 value of a modern potion stack, or -1. */
+     static int valueOf(ItemStack stack) {
+         boolean splash = stack.is(Items.SPLASH_POTION);
+         if (!splash && !stack.is(Items.POTION)) return -1;
+-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+-        // read in place (copyTag copied the whole tag to read one number; this runs for every potion stack's tag check)
+-        if (data != null && data.contains(TAG)) return data.getUnsafe().getInt(TAG);
+-        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+-        if (contents == null || contents.potion().isEmpty() || !contents.customEffects().isEmpty()) return -1;
+-        Integer value = VALUE.get(contents.potion().get());
++        CompoundTag tag = stack.getTag();
++        if (tag != null && tag.contains(TAG)) return tag.getInt(TAG);
++        if (!PotionUtils.getCustomEffects(stack).isEmpty()) return -1;
++        Potion potion = PotionUtils.getPotion(stack);
++        if (potion == Potions.EMPTY) return -1;
++        Integer value = VALUE.get(potion);
+         return value == null ? -1 : value | (splash ? SPLASH : 0);
+     }
+ 
+-    /** Effects of a 1.7.10 value as comparable text (id, amplifier, duration), or null for none. */
+     private static String signature(int value) {
+         List<?> effects = PotionHelper.getPotionEffects(value, (value & SPLASH) != 0);
+         if (effects == null || effects.isEmpty()) return null;
+@@ -120,10 +108,6 @@ public final class Brewing1710 {
+         return String.join(",", parts);
+     }
+ 
+-    /**
+-     * Mirrors a potion stack's legacy CustomPotionEffects list (numeric effect ids, as Roguelike Dungeons' loot writes it) into the
+-     * modern potion contents, so the potion has the effects, name and colour 1.21 shows.
+-     */
+     public static void syncCustomEffects(legacyconnector.v1_7_10.net.minecraft.item.ItemStack legacy) {
+         try {
+             ItemStack modern = legacy.mcc$modern();
+@@ -134,28 +118,25 @@ public final class Brewing1710 {
+             List<MobEffectInstance> effects = new ArrayList<>();
+             for (int i = 0; i < list.tagCount(); i++) {
+                 var e = list.getCompoundTagAt(i);
+-                Holder<MobEffect> effect = PotionBridge.effectOrNull(e.getByte("Id") & 0xFF);
++                MobEffect effect = PotionBridge.effectOrNull(e.getByte("Id") & 0xFF);
+                 if (effect == null) continue;
+-                effects.add(new net.minecraft.world.effect.MobEffectInstance(effect.value(), e.getInteger("Duration"), e.getByte("Amplifier"), e.getBoolean("Ambient"), true));
++                effects.add(new MobEffectInstance(effect, e.getInteger("Duration"), e.getByte("Amplifier"), e.getBoolean("Ambient"), true));
+             }
+-            PotionContents old = modern.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+-            modern.set(DataComponents.POTION_CONTENTS, new PotionContents(old.potion(), old.customColor(), effects));
++            PotionUtils.setCustomEffects(modern, effects);
+         } catch (Throwable t) {
+             // best effort
+         }
+     }
+ 
+-    /** The modern stack for a 1.7.10 value. */
+     public static ItemStack stackOf(int value) {
+         boolean splash = (value & SPLASH) != 0;
+         int plain = value & ~SPLASH;
+         ItemStack stack = new ItemStack(splash ? Items.SPLASH_POTION : Items.POTION);
+-        Holder<Potion> vanilla = VANILLA.get(plain);
+-        // only needed when the value is not a vanilla potion itself (it reads every potion's requirements)
++        Potion vanilla = VANILLA.get(plain);
+         String signature = vanilla == null ? signature(plain) : null;
+         if (vanilla == null) {
+             for (var e : VANILLA.entrySet()) {
+-                if (java.util.Objects.equals(signature, signature(e.getKey())) && (signature != null || (e.getKey() & 63) == (plain & 63))) {
++                if (Objects.equals(signature, signature(e.getKey())) && (signature != null || (e.getKey() & 63) == (plain & 63))) {
+                     vanilla = e.getValue();
+                     break;
+                 }
+@@ -163,30 +144,32 @@ public final class Brewing1710 {
+         }
+         if (vanilla == null && signature == null) {
+             int base = plain & 63;
+-            vanilla = plain == 0 ? dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.WATER) : base == 16 ? dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.AWKWARD) : base == 32 ? dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.THICK) : dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.MUNDANE);
++            vanilla = plain == 0 ? Potions.WATER : base == 16 ? Potions.AWKWARD : base == 32 ? Potions.THICK : Potions.MUNDANE;
+         }
+         if (vanilla != null) {
+-            stack.set(DataComponents.POTION_CONTENTS, new PotionContents(vanilla));
++            PotionUtils.setPotion(stack, vanilla);
+             return stack;
+         }
+         List<MobEffectInstance> effects = new ArrayList<>();
+         Component name = null;
+         for (Object o : PotionHelper.getPotionEffects(value, splash)) {
+             PotionEffect e = (PotionEffect) o;
+-            Holder<MobEffect> effect = PotionBridge.effectOrNull(e.getPotionID());
++            MobEffect effect = PotionBridge.effectOrNull(e.getPotionID());
+             if (effect == null) continue;
+-            effects.add(new net.minecraft.world.effect.MobEffectInstance(effect.value(), e.getDuration(), e.getAmplifier()));
+-            if (name == null) name = effect.value().getDisplayName();
++            effects.add(new MobEffectInstance(effect, e.getDuration(), e.getAmplifier()));
++            if (name == null) name = effect.getDisplayName();
+         }
+         if (effects.isEmpty()) {
+-            stack.set(DataComponents.POTION_CONTENTS, new PotionContents(dev.modding.legacyconnector.host.Holders.potion(net.minecraft.world.item.alchemy.Potions.MUNDANE)));
++            PotionUtils.setPotion(stack, Potions.MUNDANE);
+             return stack;
+         }
+-        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Optional.empty(), Optional.of(0xFF000000 | PotionHelper.func_77915_a(value, false)), effects));
+-        CompoundTag tag = new CompoundTag();
++        PotionUtils.setCustomEffects(stack, effects);
++        CompoundTag tag = stack.getOrCreateTag();
+         tag.putInt(TAG, value);
+-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+-        stack.set(DataComponents.ITEM_NAME, Component.translatable(splash ? "legacyconnector.splash_potion_of" : "legacyconnector.potion_of", name));
++        tag.putInt("CustomPotionColor", PotionHelper.func_77915_a(value, false) & 0xFFFFFF);
++        if (name != null) {
++            stack.setHoverName(Component.translatable(splash ? "legacyconnector.splash_potion_of" : "legacyconnector.potion_of", name));
++        }
+         return stack;
+     }
+ 
+@@ -202,9 +185,7 @@ public final class Brewing1710 {
+             return expression(ingredient) != null;
+         }
+ 
+-        /** The ingredient's 1.7.10 effect expression, or null. */
+         private static String expression(ItemStack ingredient) {
+-            // the pufferfish was a subtype of 1.7.10's fish item, which answered by metadata
+             if (ingredient.is(Items.PUFFERFISH)) return PotionHelper.field_151423_m;
+             try {
+                 var view = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(ingredient);
+@@ -219,15 +200,14 @@ public final class Brewing1710 {
+         public ItemStack getOutput(ItemStack input, ItemStack ingredient) {
+             if (ingredient.isEmpty()) return ItemStack.EMPTY;
+             boolean modIngredient = !BuiltInRegistries.ITEM.getKey(ingredient.getItem()).getNamespace().equals("minecraft");
+-            CustomData data = input.get(DataComponents.CUSTOM_DATA);
++            CompoundTag data = input.getTag();
+             boolean legacyPotion = data != null && data.contains(TAG);
+-            if (!modIngredient && !legacyPotion) return ItemStack.EMPTY; // vanilla on vanilla: the modern mixes
++            if (!modIngredient && !legacyPotion) return ItemStack.EMPTY;
+             int from = valueOf(input);
+             String expression = expression(ingredient);
+             if (from < 0 || expression == null) return ItemStack.EMPTY;
+             try {
+                 int to = PotionHelper.applyIngredient(from, expression);
+-                // as the 1.7.10 brewing stand: something must change, and an effect must not be brewed away
+                 String before = signature(from), after = signature(to);
+                 if (to == from || before != null && (after == null || before.equals(after))) return ItemStack.EMPTY;
+                 return stackOf(to);

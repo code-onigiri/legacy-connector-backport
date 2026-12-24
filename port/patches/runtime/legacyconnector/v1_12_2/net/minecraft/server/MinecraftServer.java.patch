@@ -1,0 +1,12 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/server/MinecraftServer.java b/legacyconnector/v1_12_2/net/minecraft/server/MinecraftServer.java
+--- a/legacyconnector/v1_12_2/net/minecraft/server/MinecraftServer.java
++++ b/legacyconnector/v1_12_2/net/minecraft/server/MinecraftServer.java
+@@ -55,7 +55,7 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
+     /** The last 100 tick lengths in nanoseconds. */
+     public static long[] mcc$get$tickTimeArray(MinecraftServer s) {
+         var m = modern();
+-        return m == null ? new long[100] : m.getTickTimesNanos();
++        return m == null ? new long[100] : m.tickTimes;
+     }
+ 
+     public static java.io.File mcc$get$anvilFile(MinecraftServer s) {
