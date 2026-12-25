@@ -80,6 +80,15 @@ diff --git a/dev/modding/legacyconnector/loader/LegacyModLocator.java b/dev/modd
              if (legacy.isEmpty()) {
                  if (runtimeJar == null) return;
                  if (moduleConflicts.jars().isEmpty()) {
+@@ -764,7 +777,7 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
+             Set<Path> libraryKeep = new HashSet<>();
+             LIBRARY_SKIPS.clear();
+             BundledLibraries.Result libraries = BundledLibraries.provide(pipeline, cacheDir,
+-                    legacy.stream().filter(j -> skipReason(j) == null && LibraryBridges.replacing(j, bridges) == null && LibraryBridges.obsoleteReason(j) == null).toList(),
++                    legacy.stream().filter(j -> skipReason(j) == null && LibraryBridges.replacing(j, bridges) == null && LibraryBridges.obsoleteReason(j) == null).toList(), legacy,
+                     List.of(modsDir, modsDir.resolve("1.4.7"), modsDir.resolve("1.5.2"), modsDir.resolve("1.6.4"), modsDir.resolve(Mc172Jars.FOLDER), modsDir.resolve("1.7.10"), modsDir.resolve("1.12.2"), modsDir.resolve(Mc1112Jars.FOLDER), modsDir.resolve(Mc1102Jars.FOLDER), modsDir.resolve(Mc189Jars.FOLDER)), LOADER_DIGEST, libraryKeep);
+             LIBRARY_SKIPS.putAll(libraries.unsupported());
+             if (forge1201Enabled(modsDir)) {
 @@ -1477,7 +1490,8 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
              List<Path> splitInputs;
              if (moduleConflicts.jars().isEmpty() || runtimeJar == null) {

@@ -43,7 +43,19 @@ diff --git a/dev/modding/legacyconnector/loader/BundledLibraries.java b/dev/modd
      }
  
      private BundledLibraries() {}
-@@ -153,7 +162,7 @@ final class BundledLibraries {
+@@ -126,9 +135,10 @@ final class BundledLibraries {
+      * Decides and registers the libraries.
+      *
+      * @param legacy the legacy jars that will be translated (skipped ones excluded)
++     * @param installed the skipped ones too: a jar that is not loaded provides nothing (UniMixins carries MixinExtras)
+      * @param scanDirs the folders whose jars may already provide a library
+      */
+-    static Result provide(dev.modding.legacyconnector.loader.host.IDiscoveryPipeline pipeline, Path cacheDir, List<LegacyJar> legacy, List<Path> scanDirs, byte[] loaderDigest, Set<Path> keep) {
++    static Result provide(dev.modding.legacyconnector.loader.host.IDiscoveryPipeline pipeline, Path cacheDir, List<LegacyJar> legacy, List<LegacyJar> installed, List<Path> scanDirs, byte[] loaderDigest, Set<Path> keep) {
+         try {
+             List<String> files = index();
+             if (files.isEmpty()) return Result.NONE;
+@@ -153,7 +163,7 @@ final class BundledLibraries {
              Map<LegacyJar, String> keys = new java.util.HashMap<>();
              for (LegacyJar jar : legacy) {
                  Path p = jar.existing();
@@ -52,7 +64,16 @@ diff --git a/dev/modding/legacyconnector/loader/BundledLibraries.java b/dev/modd
              }
              Map<LegacyJar, Set<String>> scanned = new java.util.concurrent.ConcurrentHashMap<>();
              legacy.parallelStream().filter(jar -> cache.getProperty(keys.get(jar)) == null).forEach(jar -> scanned.put(jar, scanUsage(jar.existing())));
-@@ -214,6 +223,8 @@ final class BundledLibraries {
+@@ -204,7 +214,7 @@ final class BundledLibraries {
+ 
+             // What the rest of the pack already provides.
+             Set<Path> legacyPaths = new HashSet<>();
+-            for (LegacyJar j : legacy) {
++            for (LegacyJar j : installed) {
+                 legacyPaths.add(j.path.toAbsolutePath().normalize());
+                 legacyPaths.add(j.existing().toAbsolutePath().normalize());
+             }
+@@ -214,6 +224,8 @@ final class BundledLibraries {
              List<String> notes = new ArrayList<>();
              Path libDir = cacheDir.resolve("libs-" + java.util.HexFormat.of().formatHex(loaderDigest.length > 8 ? java.util.Arrays.copyOf(loaderDigest, 8) : loaderDigest));
              Set<String> provided = new HashSet<>();
@@ -61,7 +82,7 @@ diff --git a/dev/modding/legacyconnector/loader/BundledLibraries.java b/dev/modd
              for (Group g : byGroup.keySet()) {
                  // akka reads typesafe config: it comes along with Scala
                  if (g.id.equals("config") && provided.contains("scala")) needed.add("config");
-@@ -267,9 +278,18 @@ final class BundledLibraries {
+@@ -267,9 +279,18 @@ final class BundledLibraries {
                          // a copy without the carried packages gets a name of its own (what it leaves out decides its contents)
                          Path target = libDir.resolve(carried.isEmpty() ? f
                                  : f.substring(0, f.length() - 4) + "-without-" + Integer.toHexString(new TreeSet<>(carried.keySet()).hashCode()) + ".jar");
@@ -81,7 +102,7 @@ diff --git a/dev/modding/legacyconnector/loader/BundledLibraries.java b/dev/modd
                      }
                      provided.add(g.id);
                      notes.add(g.description + ": loaded from Legacy Connector (" + String.join(", ", byGroup.get(g)) + ")");
-@@ -297,7 +317,7 @@ final class BundledLibraries {
+@@ -297,7 +318,7 @@ final class BundledLibraries {
                          usage.entrySet().stream().filter(e -> e.getValue().contains(g.id)).map(e -> e.getKey().fileName()).toList());
                  for (var e : usage.entrySet()) if (e.getValue().contains(g.id)) unsupported.put(e.getKey(), reason);
              }
@@ -90,7 +111,7 @@ diff --git a/dev/modding/legacyconnector/loader/BundledLibraries.java b/dev/modd
          } catch (IOException | RuntimeException e) {
              LOG.error("Legacy Connector: could not set up the bundled libraries", e);
              return Result.NONE;
-@@ -373,8 +393,64 @@ final class BundledLibraries {
+@@ -373,8 +394,64 @@ final class BundledLibraries {
          return "(version unknown: no version file in the jar)";
      }
  
@@ -155,7 +176,7 @@ diff --git a/dev/modding/legacyconnector/loader/BundledLibraries.java b/dev/modd
          Path tmp = target.resolveSibling(target.getFileName() + ".tmp");
          try (ZipInputStream in = new ZipInputStream(new ByteArrayInputStream(jar)); OutputStream os = Files.newOutputStream(tmp)) {
              Manifest m = new Manifest();
-@@ -388,6 +464,7 @@ final class BundledLibraries {
+@@ -388,6 +465,7 @@ final class BundledLibraries {
                      continue;
                  }
                  if (n.startsWith("META-INF/") && (n.endsWith(".SF") || n.endsWith(".RSA") || n.endsWith(".DSA") || n.endsWith(".EC"))) continue;
@@ -163,7 +184,7 @@ diff --git a/dev/modding/legacyconnector/loader/BundledLibraries.java b/dev/modd
                  int slash = n.lastIndexOf('/');
                  if (slash > 0 && n.endsWith(".class") && without.contains(n.substring(0, slash))) continue;
                  entries.put(n, in.readAllBytes());
-@@ -500,7 +577,11 @@ final class BundledLibraries {
+@@ -500,7 +578,11 @@ final class BundledLibraries {
                  ZipEntry e = en.nextElement();
                  String n = e.getName();
                  if (!n.endsWith(".class") || n.startsWith("META-INF/")) continue;
