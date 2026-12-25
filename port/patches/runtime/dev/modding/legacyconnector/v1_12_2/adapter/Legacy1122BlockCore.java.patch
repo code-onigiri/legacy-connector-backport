@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.java b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.java
 --- a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.java
 +++ b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.java
-@@ -1299,7 +1299,7 @@ public final class Legacy1122BlockCore {
+@@ -1261,7 +1261,7 @@ public final class Legacy1122BlockCore {
              try {
                  float hardness = legacy.getBlockHardness(state(state), world(level), pos(pos));
                  if (hardness < 0.0F) return 0.0F;

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraftforge/common/ForgeChunkManager.java b/legacyconnector/v1_7_10/net/minecraftforge/common/ForgeChunkManager.java
 --- a/legacyconnector/v1_7_10/net/minecraftforge/common/ForgeChunkManager.java
 +++ b/legacyconnector/v1_7_10/net/minecraftforge/common/ForgeChunkManager.java
-@@ -72,12 +72,12 @@ public class ForgeChunkManager {
+@@ -54,12 +54,12 @@ public class ForgeChunkManager {
  
      private static Store store(ServerLevel level) {
          return STORES.computeIfAbsent(level, l -> {
@@ -16,7 +16,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraftforge/common/ForgeChunkManager
              st.owner = l;
              return st;
          });
-@@ -399,7 +399,8 @@ public class ForgeChunkManager {
+@@ -381,7 +381,8 @@ public class ForgeChunkManager {
       * floating islands, when its dimension first generates) held the server for seconds and let the watchdog kill it.
       */
      public static void mcc$setForced(ServerLevel level, int x, int z, boolean add) {

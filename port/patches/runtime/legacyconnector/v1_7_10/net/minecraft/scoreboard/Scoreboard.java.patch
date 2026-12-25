@@ -1,18 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/scoreboard/Scoreboard.java b/legacyconnector/v1_7_10/net/minecraft/scoreboard/Scoreboard.java
 --- a/legacyconnector/v1_7_10/net/minecraft/scoreboard/Scoreboard.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/scoreboard/Scoreboard.java
-@@ -6,10 +6,8 @@ import java.util.HashMap;
- import java.util.List;
- import java.util.Map;
- import net.minecraft.network.chat.Component;
--import net.minecraft.world.scores.DisplaySlot;
- import net.minecraft.world.scores.Objective;
- import net.minecraft.world.scores.PlayerTeam;
--import net.minecraft.world.scores.ScoreHolder;
- 
- /**
-  * The legacy scoreboard as a view of the level's modern one (the server's on the server, the synced copy on a client), so
-@@ -72,7 +70,7 @@ public class Scoreboard {
+@@ -61,7 +61,7 @@ public class Scoreboard {
      public ScoreObjective addScoreObjective(String name, IScoreObjectiveCriteria criteria) {
          if (modern.getObjective(name) != null) throw new IllegalArgumentException("An objective with the name '" + name + "' already exists!");
          var modernCriteria = criteria instanceof ScoreDummyCriteria c ? c.mcc$modern() : net.minecraft.world.scores.criteria.ObjectiveCriteria.DUMMY;
@@ -21,7 +10,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/scoreboard/Scoreboard.java b/
      }
  
      public Collection func_96520_a(IScoreObjectiveCriteria criteria) {
-@@ -87,7 +85,7 @@ public class Scoreboard {
+@@ -76,7 +76,7 @@ public class Scoreboard {
  
      public Collection getSortedScores(ScoreObjective objective) {
          List<Score> out = new ArrayList<>();
@@ -30,7 +19,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/scoreboard/Scoreboard.java b/
          out.sort(Score.scoreComparator);
          return out;
      }
-@@ -104,20 +102,20 @@ public class Scoreboard {
+@@ -93,20 +93,20 @@ public class Scoreboard {
  
      /** Resets a holder's scores (in every objective). */
      public void func_96515_c(String name) {
@@ -54,7 +43,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/scoreboard/Scoreboard.java b/
              ScoreObjective o = view(e.getKey());
              out.put(o, new Score(this, o, name));
          }
-@@ -129,13 +127,11 @@ public class Scoreboard {
+@@ -118,13 +118,11 @@ public class Scoreboard {
      }
  
      public void setObjectiveInDisplaySlot(int slot, ScoreObjective objective) {

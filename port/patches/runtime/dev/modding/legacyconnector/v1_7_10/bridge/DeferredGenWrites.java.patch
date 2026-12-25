@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java b/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java
-@@ -151,24 +151,7 @@ public final class DeferredGenWrites {
+@@ -135,24 +135,7 @@ public final class DeferredGenWrites {
      }
  
      /** Called after the original populator has finished filling its retained stand-ins. */
@@ -27,7 +27,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DeferredGenWrites.java b
  
      /** The stand-in tile entity of a deferred block, or null. */
      public static Object standIn(ServerLevel level, BlockPos pos) {
-@@ -626,7 +609,7 @@ public final class DeferredGenWrites {
+@@ -610,7 +593,7 @@ public final class DeferredGenWrites {
                  if(w.durable!=0){applyIntercepted(level,level,w,key);continue;}
                  if (w.meta == REDSTONE_UPDATE) {
                      BlockState there = level.getBlockState(w.pos);

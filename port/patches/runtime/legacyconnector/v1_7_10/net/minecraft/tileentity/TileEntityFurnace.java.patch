@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/tileentity/TileEntityFurnace.java b/legacyconnector/v1_7_10/net/minecraft/tileentity/TileEntityFurnace.java
 --- a/legacyconnector/v1_7_10/net/minecraft/tileentity/TileEntityFurnace.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/tileentity/TileEntityFurnace.java
-@@ -308,11 +308,11 @@ public class TileEntityFurnace extends TileEntity implements ISidedInventory, le
+@@ -299,11 +299,11 @@ public class TileEntityFurnace extends TileEntity implements ISidedInventory, le
          var registries = server.registryAccess();
          var tag = mcc$furnace.saveWithoutMetadata();
          var items = net.minecraft.core.NonNullList.withSize(mcc$furnace.getContainerSize(), net.minecraft.world.item.ItemStack.EMPTY);

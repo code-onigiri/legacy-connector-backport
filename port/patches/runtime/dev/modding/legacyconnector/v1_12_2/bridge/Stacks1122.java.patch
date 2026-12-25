@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Stacks1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/Stacks1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/Stacks1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/Stacks1122.java
-@@ -364,10 +364,8 @@ public final class Stacks1122 {
+@@ -356,10 +356,8 @@ public final class Stacks1122 {
          dev.modding.legacyconnector.host.component.Components.remove(backing, meta$);
          net.minecraft.world.item.Item variant = ItemBridge1122.modern(item, meta);
          if (variant == null || variant == backing.getItem()) return;

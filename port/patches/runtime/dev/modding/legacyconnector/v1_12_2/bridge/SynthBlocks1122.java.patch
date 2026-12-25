@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/SynthBlocks1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/SynthBlocks1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/SynthBlocks1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/SynthBlocks1122.java
-@@ -20,7 +20,7 @@ public final class SynthBlocks1122 {
+@@ -12,7 +12,7 @@ public final class SynthBlocks1122 {
          Synth.addInstanceMethod("net.minecraft.block.BlockFire.setFireInfo", (self, args) -> {
              if (args.length != 3 || !(args[0] instanceof Block b)) return Synth.NONE;
              if (b.mcc$modern instanceof net.minecraft.world.level.block.Block modern) {
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/SynthBlocks1122.java b/d
              }
              return null;
          });
-@@ -74,7 +74,7 @@ public final class SynthBlocks1122 {
+@@ -66,7 +66,7 @@ public final class SynthBlocks1122 {
              if (level == null || e.mcc$entity == null || tag == null || !tag.hasKey("EntityTag", 10)) return null;
              var player = args[1] instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer p ? p.mcc$player() : null;
              net.minecraft.world.entity.EntityType.updateCustomEntityTag(level, player, e.mcc$entity,

@@ -1,22 +1,9 @@
+# + import net.minecraft.world.item.crafting.Recipe;
 diff --git a/legacyconnector/v1_12_2/morph/avaritia/recipe/NativeExtremeRecipe.java b/legacyconnector/v1_12_2/morph/avaritia/recipe/NativeExtremeRecipe.java
 --- a/legacyconnector/v1_12_2/morph/avaritia/recipe/NativeExtremeRecipe.java
 +++ b/legacyconnector/v1_12_2/morph/avaritia/recipe/NativeExtremeRecipe.java
-@@ -1,9 +1,5 @@
+@@ -1,27 +1,19 @@
  package legacyconnector.v1_12_2.morph.avaritia.recipe;
- 
--import java.util.ArrayList;
--import committee.nova.mods.avaritia.api.common.crafting.ITierCraftingRecipe;
--import committee.nova.mods.avaritia.api.common.crafting.TierInput;
--import committee.nova.mods.avaritia.common.crafting.recipe.ShapedTableCraftingRecipe;
- import legacyconnector.v1_12_2.morph.avaritia.recipe.extreme.IExtremeRecipe;
- import legacyconnector.v1_12_2.net.minecraft.inventory.InventoryCrafting;
- import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
-@@ -12,30 +8,23 @@ import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
- import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
- import legacyconnector.v1_12_2.net.minecraft.world.World;
- import legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry;
-+import net.minecraft.world.item.crafting.Recipe;
- import dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122;
  
  final class NativeExtremeRecipe extends IForgeRegistryEntry.Impl<IExtremeRecipe> implements IExtremeRecipe {
 -    private final ITierCraftingRecipe recipe;
@@ -47,7 +34,7 @@ diff --git a/legacyconnector/v1_12_2/morph/avaritia/recipe/NativeExtremeRecipe.j
      }
  
      @Override public ItemStack getRecipeOutput() {
-@@ -44,12 +33,20 @@ final class NativeExtremeRecipe extends IForgeRegistryEntry.Impl<IExtremeRecipe>
+@@ -30,12 +22,20 @@ final class NativeExtremeRecipe extends IForgeRegistryEntry.Impl<IExtremeRecipe>
      }
  
      @Override public boolean canFit(int width, int height) { return recipe.canCraftInDimensions(width, height); }

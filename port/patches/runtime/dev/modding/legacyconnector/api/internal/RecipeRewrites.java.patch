@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/api/internal/RecipeRewrites.java b/dev/modding/legacyconnector/api/internal/RecipeRewrites.java
 --- a/dev/modding/legacyconnector/api/internal/RecipeRewrites.java
 +++ b/dev/modding/legacyconnector/api/internal/RecipeRewrites.java
-@@ -228,10 +228,12 @@ public final class RecipeRewrites {
+@@ -204,10 +204,12 @@ public final class RecipeRewrites {
      static boolean swapResult(JsonObject recipe, Map<String, String> results) {
          if (!recipe.has("result") || !recipe.get("result").isJsonObject()) return false;
          JsonObject result = recipe.getAsJsonObject("result");

@@ -1,12 +1,2 @@
-diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/LegacyArmor1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/LegacyArmor1710.java
---- a/dev/modding/legacyconnector/v1_7_10/bridge/LegacyArmor1710.java
-+++ b/dev/modding/legacyconnector/v1_7_10/bridge/LegacyArmor1710.java
-@@ -5,7 +5,7 @@ import net.minecraft.world.entity.LivingEntity;
- import net.minecraft.world.entity.ai.attributes.AttributeInstance;
- import net.minecraft.world.entity.ai.attributes.AttributeModifier;
- import net.minecraft.world.entity.ai.attributes.Attributes;
--import net.minecraftforge.common.damagesource.DamageContainer;
-+import dev.modding.legacyconnector.host.event.DamageContainer;
- 
- /**
-  * Worn 1.7.10 armor keeps its own damage rule. Forge 1.7.10 took a flat 4% of the damage per armor point from each worn piece
+# + import dev.modding.legacyconnector.host.event.DamageContainer;
+# - import net.minecraftforge.common.damagesource.DamageContainer;

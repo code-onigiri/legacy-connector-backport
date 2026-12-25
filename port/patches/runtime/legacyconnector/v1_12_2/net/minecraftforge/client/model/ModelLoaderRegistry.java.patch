@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraftforge/client/model/ModelLoaderRegistry.java b/legacyconnector/v1_12_2/net/minecraftforge/client/model/ModelLoaderRegistry.java
 --- a/legacyconnector/v1_12_2/net/minecraftforge/client/model/ModelLoaderRegistry.java
 +++ b/legacyconnector/v1_12_2/net/minecraftforge/client/model/ModelLoaderRegistry.java
-@@ -471,7 +471,7 @@ public class ModelLoaderRegistry {
+@@ -459,7 +459,7 @@ public class ModelLoaderRegistry {
                  }
                  return game;
              }

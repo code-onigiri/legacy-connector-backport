@@ -1,23 +1,8 @@
+# + import com.mojang.blaze3d.vertex.PoseStack;
 diff --git a/dev/modding/legacyconnector/mixin/LevelRendererSectionHook1122r8BMixin.java b/dev/modding/legacyconnector/mixin/LevelRendererSectionHook1122r8BMixin.java
 --- a/dev/modding/legacyconnector/mixin/LevelRendererSectionHook1122r8BMixin.java
 +++ b/dev/modding/legacyconnector/mixin/LevelRendererSectionHook1122r8BMixin.java
-@@ -4,12 +4,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
- import com.llamalad7.mixinextras.sugar.Local;
- import com.mojang.blaze3d.shaders.Uniform;
--import net.minecraft.client.renderer.LevelRenderer;
--
--import net.minecraft.core.BlockPos;
--import org.joml.Matrix4f;
-+import com.mojang.blaze3d.vertex.PoseStack;
- import dev.modding.legacyconnector.mixinplugin.CoremodHook;
- import dev.modding.legacyconnector.v1_12_2.client.CoremodSitesR8B1122;
-+import net.minecraft.client.renderer.LevelRenderer;
-+import net.minecraft.core.BlockPos;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- 
-@@ -25,28 +24,28 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -12,28 +12,28 @@ package dev.modding.legacyconnector.mixin;
  // finds nothing in the replacement body (require = 0) and the hook simply does not run there.
  @Mixin(value = LevelRenderer.class, priority = 1500)
  public abstract class LevelRendererSectionHook1122r8BMixin {

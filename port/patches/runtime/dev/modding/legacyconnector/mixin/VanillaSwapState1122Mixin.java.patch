@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/VanillaSwapState1122Mixin.java b/dev/modding/legacyconnector/mixin/VanillaSwapState1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/VanillaSwapState1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/VanillaSwapState1122Mixin.java
-@@ -44,7 +44,7 @@ public abstract class VanillaSwapState1122Mixin {
+@@ -30,7 +30,7 @@ public abstract class VanillaSwapState1122Mixin {
          }
      }
  

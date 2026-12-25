@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/LivingEntityRendererRender1122Mixin.java b/dev/modding/legacyconnector/mixin/LivingEntityRendererRender1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/LivingEntityRendererRender1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/LivingEntityRendererRender1122Mixin.java
-@@ -40,7 +40,7 @@ public abstract class LivingEntityRendererRender1122Mixin {
+@@ -22,7 +22,7 @@ public abstract class LivingEntityRendererRender1122Mixin {
      }
  
      @Inject(method = RENDER, at = @At(value = "INVOKE",
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/mixin/LivingEntityRendererRender1122Mix
              shift = At.Shift.AFTER), require = 0)
      private void legacyconnector$coremodRender1122ModelDrawn(CallbackInfo ci, @Local(argsOnly = true) LivingEntity entity, @Local(argsOnly = true) PoseStack pose,
              @Local(argsOnly = true) MultiBufferSource buffers, @Local(argsOnly = true) int light) {
-@@ -58,13 +58,13 @@ public abstract class LivingEntityRendererRender1122Mixin {
+@@ -40,13 +40,13 @@ public abstract class LivingEntityRendererRender1122Mixin {
      }
  
      @Inject(method = "setupRotations", at = @At("HEAD"), require = 0)

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/ConnectedTextures1122.java b/dev/modding/legacyconnector/v1_12_2/client/ConnectedTextures1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/ConnectedTextures1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/ConnectedTextures1122.java
-@@ -64,9 +64,7 @@ final class ConnectedTextures1122 {
+@@ -28,9 +28,7 @@ final class ConnectedTextures1122 {
  
      /** Announces the atlas source; the generated atlas file names it only after this ran ({@link #sourceRegistered}). */
      static void register(net.minecraftforge.eventbus.api.IEventBus modBus) {
@@ -12,7 +12,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ConnectedTextures1122.ja
      }
  
      static boolean sourceRegistered() {
-@@ -76,7 +74,7 @@ final class ConnectedTextures1122 {
+@@ -40,7 +38,7 @@ final class ConnectedTextures1122 {
      /** Adds every tile to the block atlas; the sprite is named like the file. */
      static final class Tiles implements SpriteSource {
          private static final Tiles INSTANCE = new Tiles();

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesSprite.java b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesSprite.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesSprite.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesSprite.java
-@@ -148,13 +148,33 @@ public final class CoremodSitesSprite {
+@@ -138,13 +138,33 @@ public final class CoremodSitesSprite {
  
      /** 1.7.10's animation section of a loaded sprite: the modern section's frames as an explicit list (strip index, time), null without animation. */
      private static AnimationMetadataSection legacyAnimation(net.minecraft.client.renderer.texture.SpriteContents contents, int w, int h, int frames) {

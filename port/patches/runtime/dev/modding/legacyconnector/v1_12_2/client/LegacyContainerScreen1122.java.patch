@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/LegacyContainerScreen1122.java b/dev/modding/legacyconnector/v1_12_2/client/LegacyContainerScreen1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/LegacyContainerScreen1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/LegacyContainerScreen1122.java
-@@ -124,10 +124,9 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
+@@ -112,10 +112,9 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
      }
  
      @Override
@@ -14,7 +14,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/LegacyContainerScreen112
      }
  
      @Override
-@@ -234,9 +233,9 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
+@@ -222,9 +221,9 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
      }
  
      @Override

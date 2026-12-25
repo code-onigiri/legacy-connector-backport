@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java
-@@ -86,14 +86,14 @@ public final class EventBridge1122 {
+@@ -77,14 +77,14 @@ public final class EventBridge1122 {
              if (!(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) || sp.connection == null
                      || !(player(sp) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP mp)) return;
              post(new FMLNetworkEvent.ServerConnectionFromClientEvent(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP.mcc$get$connection(mp),
@@ -18,7 +18,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/d
          });
          bus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
              if (wants(PlayerEvent.PlayerLoggedInEvent.class) && player(e.getEntity()) != null) post(new PlayerEvent.PlayerLoggedInEvent(player(e.getEntity())));
-@@ -257,49 +257,34 @@ public final class EventBridge1122 {
+@@ -248,49 +248,34 @@ public final class EventBridge1122 {
      }
  
      private static void registerLiving(IEventBus bus) {
@@ -85,7 +85,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/d
          bus.addListener((net.minecraftforge.event.entity.living.LivingDeathEvent e) -> {
              if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingDeathEvent.class)) return;
              var entity = living(e.getEntity());
-@@ -484,48 +469,30 @@ public final class EventBridge1122 {
+@@ -475,48 +460,30 @@ public final class EventBridge1122 {
                      legacyState, player(e.getPlayer()));
              if (post(event)) e.setCanceled(true);
          });
@@ -154,7 +154,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EventBridge1122.java b/d
      }
  
      private static int dimension(net.minecraft.server.MinecraftServer server, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> key) {
-@@ -694,13 +661,12 @@ public final class EventBridge1122 {
+@@ -685,13 +652,12 @@ public final class EventBridge1122 {
              if (LOG.isInfoEnabled()) LOG.info("ItemTossEvent: canceled by a legacy handler={}", canceled);
              if (canceled) e.setCanceled(true);
          });

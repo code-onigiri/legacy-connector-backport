@@ -1,17 +1,8 @@
+# + import net.minecraft.world.level.chunk.ChunkStatus;
 diff --git a/dev/modding/legacyconnector/core/worldgen/RegionChunks.java b/dev/modding/legacyconnector/core/worldgen/RegionChunks.java
 --- a/dev/modding/legacyconnector/core/worldgen/RegionChunks.java
 +++ b/dev/modding/legacyconnector/core/worldgen/RegionChunks.java
-@@ -1,8 +1,7 @@
- package dev.modding.legacyconnector.core.worldgen;
- 
--import net.minecraft.server.level.GenerationChunkHolder;
- import net.minecraft.server.level.WorldGenRegion;
--
-+import net.minecraft.world.level.chunk.ChunkStatus;
- 
- /**
-  * Whether a generation region can serve a chunk without throwing.
-@@ -22,13 +21,7 @@ public final class RegionChunks {
+@@ -18,13 +18,7 @@ public final class RegionChunks {
          if (!(level instanceof WorldGenRegion region)) return level.hasChunk(cx, cz);
          if (!region.hasChunk(cx, cz)) return false;
          try {

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/SoundBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/SoundBridge.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/SoundBridge.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/SoundBridge.java
-@@ -32,7 +32,7 @@ public final class SoundBridge {
+@@ -14,7 +14,7 @@ public final class SoundBridge {
          SOUNDS.put("random.wood_click", SoundEvents.WOODEN_BUTTON_CLICK_ON);
          SOUNDS.put("random.orb", SoundEvents.EXPERIENCE_ORB_PICKUP);
          SOUNDS.put("random.levelup", SoundEvents.PLAYER_LEVELUP);
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/SoundBridge.java b/dev/m
          SOUNDS.put("random.fizz", SoundEvents.FIRE_EXTINGUISH);
          SOUNDS.put("random.bow", SoundEvents.ARROW_SHOOT);
          SOUNDS.put("random.bowhit", SoundEvents.ARROW_HIT);
-@@ -347,7 +347,7 @@ public final class SoundBridge {
+@@ -329,7 +329,7 @@ public final class SoundBridge {
              level.playLocalSound(x, y, z, sound(name), legacySource(name, fallback), volume, pitch, false);
              return;
          }

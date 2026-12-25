@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeChunkManager.java b/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeChunkManager.java
 --- a/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeChunkManager.java
 +++ b/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeChunkManager.java
-@@ -56,11 +56,11 @@ public class ForgeChunkManager {
+@@ -44,11 +44,11 @@ public class ForgeChunkManager {
  
      private static Store store(net.minecraft.server.level.ServerLevel level) {
          return STORES.computeIfAbsent(level, l -> {

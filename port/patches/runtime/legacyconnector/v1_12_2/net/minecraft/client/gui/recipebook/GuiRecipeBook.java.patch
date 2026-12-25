@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/gui/recipebook/GuiRecipeBook.java b/legacyconnector/v1_12_2/net/minecraft/client/gui/recipebook/GuiRecipeBook.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/gui/recipebook/GuiRecipeBook.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/gui/recipebook/GuiRecipeBook.java
-@@ -89,7 +89,7 @@ public class GuiRecipeBook extends Gui implements IRecipeUpdateListener {
+@@ -78,7 +78,7 @@ public class GuiRecipeBook extends Gui implements IRecipeUpdateListener {
          }
          var modern = net.minecraft.client.Minecraft.getInstance();
          // RecipeBookComponent.init makes its menu the player's open menu: only bind one the player already has open

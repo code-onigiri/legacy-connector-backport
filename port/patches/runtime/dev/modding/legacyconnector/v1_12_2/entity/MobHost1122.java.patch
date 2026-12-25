@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java
-@@ -228,9 +228,9 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -201,9 +201,9 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
      }
  
      @Override
@@ -14,7 +14,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
      }
  
      @Override
-@@ -363,16 +363,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -336,16 +336,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
      @Override
      public void mcc$superActuallyHurt(DamageSource source, float amount) {
          // legacy code calls damageEntity directly: NeoForge's actuallyHurt reads the damage container that only hurt() pushes
@@ -32,7 +32,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
      }
  
      /**
-@@ -406,21 +397,16 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -379,21 +370,16 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
      }
  
      @Override
@@ -57,7 +57,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
              var legacySource = legacySource(source);
              looting = ForgeEvents1122.lootingLevel(l, legacySource, looting);
              l.mcc$dropLoot(recentlyHit, looting, legacySource);
-@@ -434,25 +420,25 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -407,25 +393,25 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
  
      @Override
      public void mcc$superDropEquipment() {
@@ -89,7 +89,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
      }
  
      @Override
-@@ -1117,8 +1103,8 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -1090,8 +1076,8 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
      }
  
      @Override

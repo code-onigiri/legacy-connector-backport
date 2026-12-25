@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/item/crafting/RecipeFireworks.java b/legacyconnector/v1_7_10/net/minecraft/item/crafting/RecipeFireworks.java
 --- a/legacyconnector/v1_7_10/net/minecraft/item/crafting/RecipeFireworks.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/item/crafting/RecipeFireworks.java
-@@ -11,9 +11,9 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
+@@ -7,9 +7,9 @@ package legacyconnector.v1_7_10.net.minecraft.item.crafting;
   */
  public class RecipeFireworks implements IRecipe {
      private static final net.minecraft.world.item.crafting.CraftingRecipe[] MODERN = {

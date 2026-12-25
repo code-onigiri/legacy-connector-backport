@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ClientLivingRenderHookMixin.java b/dev/modding/legacyconnector/mixin/ClientLivingRenderHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/ClientLivingRenderHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ClientLivingRenderHookMixin.java
-@@ -24,11 +24,14 @@ public abstract class ClientLivingRenderHookMixin {
+@@ -11,11 +11,14 @@ public abstract class ClientLivingRenderHookMixin {
      private static final int SEEN_INVISIBLE = 0x26FFFFFF;
  
      @WrapOperation(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/particle/ParticleFirework.java b/legacyconnector/v1_12_2/net/minecraft/client/particle/ParticleFirework.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/particle/ParticleFirework.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/particle/ParticleFirework.java
-@@ -81,17 +81,10 @@ public class ParticleFirework {
+@@ -77,17 +77,10 @@ public class ParticleFirework {
                  setExpired();
                  return;
              }

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/LootPool.java b/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/LootPool.java
 --- a/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/LootPool.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/LootPool.java
-@@ -129,7 +129,7 @@ public class LootPool {
+@@ -121,7 +121,7 @@ public class LootPool {
          if (mcc$modern != null) {
              var params = context.mcc$params();
              if (params == null) return;

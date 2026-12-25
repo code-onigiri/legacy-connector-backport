@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/gui/LegacySlot1122.java b/dev/modding/legacyconnector/v1_12_2/gui/LegacySlot1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/gui/LegacySlot1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/gui/LegacySlot1122.java
-@@ -88,7 +88,7 @@ public final class LegacySlot1122 extends Slot {
+@@ -81,7 +81,7 @@ public final class LegacySlot1122 extends Slot {
      }
  
      @Override

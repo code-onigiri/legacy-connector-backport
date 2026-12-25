@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/OpaqueNativeLootEntry.java b/dev/modding/legacyconnector/v1_12_2/bridge/OpaqueNativeLootEntry.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/OpaqueNativeLootEntry.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/OpaqueNativeLootEntry.java
-@@ -69,7 +69,7 @@ public final class OpaqueNativeLootEntry extends LootEntry {
+@@ -60,7 +60,7 @@ public final class OpaqueNativeLootEntry extends LootEntry {
          try {
              var params = context == null ? null : context.mcc$params();
              if (params == null) throw new IllegalStateException("Native loot parameters are unavailable");

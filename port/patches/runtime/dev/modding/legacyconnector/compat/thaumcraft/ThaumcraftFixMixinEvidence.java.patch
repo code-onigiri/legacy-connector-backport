@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/thaumcraft/ThaumcraftFixMixinEvidence.java b/dev/modding/legacyconnector/compat/thaumcraft/ThaumcraftFixMixinEvidence.java
 --- a/dev/modding/legacyconnector/compat/thaumcraft/ThaumcraftFixMixinEvidence.java
 +++ b/dev/modding/legacyconnector/compat/thaumcraft/ThaumcraftFixMixinEvidence.java
-@@ -58,8 +58,8 @@ public final class ThaumcraftFixMixinEvidence {
+@@ -40,8 +40,8 @@ public final class ThaumcraftFixMixinEvidence {
          if (byName.size() != requested.size()) return false;
          for (var entry : requested.entrySet()) {
              IMixinConfig config = byName.get(entry.getValue());

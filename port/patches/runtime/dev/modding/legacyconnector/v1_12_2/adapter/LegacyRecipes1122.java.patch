@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/LegacyRecipes1122.java b/dev/modding/legacyconnector/v1_12_2/adapter/LegacyRecipes1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/adapter/LegacyRecipes1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/adapter/LegacyRecipes1122.java
-@@ -105,6 +105,11 @@ public final class LegacyRecipes1122 {
+@@ -70,6 +70,11 @@ public final class LegacyRecipes1122 {
      }
  
      /** The grid as the legacy code expects it: a crafting table's 3x3 (or larger), the trimmed input at the given offset (upper left by default). */

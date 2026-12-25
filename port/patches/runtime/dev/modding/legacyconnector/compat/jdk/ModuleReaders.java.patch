@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/jdk/ModuleReaders.java b/dev/modding/legacyconnector/compat/jdk/ModuleReaders.java
 --- a/dev/modding/legacyconnector/compat/jdk/ModuleReaders.java
 +++ b/dev/modding/legacyconnector/compat/jdk/ModuleReaders.java
-@@ -86,7 +86,7 @@ public final class ModuleReaders {
+@@ -80,7 +80,7 @@ public final class ModuleReaders {
              }
              if (owner == null) return null;
              // VirtualJar's provider has no resources: both findFile and open return Optional.empty().

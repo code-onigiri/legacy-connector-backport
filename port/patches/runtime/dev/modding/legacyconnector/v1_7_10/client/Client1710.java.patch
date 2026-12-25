@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/Client1710.java b/dev/modding/legacyconnector/v1_7_10/client/Client1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/Client1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/Client1710.java
-@@ -16,7 +16,7 @@ public final class Client1710 {
+@@ -5,7 +5,7 @@ public final class Client1710 {
      private Client1710() {}
  
      public static void register(IEventBus modBus) {
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/Client1710.java b/dev/mo
          LegacyFontLines.register(modBus);
          modBus.addListener(LegacyDepthMaskShader::register);
          modBus.addListener(LegacySkyFogShader::register);
-@@ -84,7 +84,7 @@ public final class Client1710 {
+@@ -73,7 +73,7 @@ public final class Client1710 {
          ClientCommands1710.register();
          modBus.addListener((net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent e) ->
                  e.register(dev.modding.legacyconnector.v1_7_10.dimension.LegacyDimensions.EFFECTS, new LegacyDimensionEffects()));
@@ -19,7 +19,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/Client1710.java b/dev/mo
              if (!e.getAtlas().location().equals(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS)) return;
              AtlasUV.invalidate();
              TextureAlpha.clear(); // the block atlas is stitched again on every resource reload
-@@ -111,7 +111,7 @@ public final class Client1710 {
+@@ -100,7 +100,7 @@ public final class Client1710 {
                  player.addLayer(new LegacyPlayerSpecialsLayer(player));
              }
          }

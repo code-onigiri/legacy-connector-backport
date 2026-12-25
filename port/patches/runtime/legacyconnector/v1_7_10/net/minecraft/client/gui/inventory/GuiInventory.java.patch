@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiInventory.java b/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiInventory.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiInventory.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiInventory.java
-@@ -53,8 +53,8 @@ public class GuiInventory extends InventoryEffectRenderer {
+@@ -48,8 +48,8 @@ public class GuiInventory extends InventoryEffectRenderer {
          living.yHeadRot = living.getYRot();
          living.yHeadRotO = living.getYRot();
          try {

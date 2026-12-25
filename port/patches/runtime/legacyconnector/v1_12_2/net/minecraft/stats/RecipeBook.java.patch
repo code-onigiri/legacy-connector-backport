@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBook.java b/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBook.java
 --- a/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBook.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBook.java
-@@ -32,11 +32,11 @@ public class RecipeBook {
+@@ -29,11 +29,11 @@ public class RecipeBook {
      }
  
      /** The modern recipe of the legacy one's name, if the running game knows it. */
@@ -15,7 +15,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBook.java b/legac
          if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) return ClientAccess.holder(id);
          return null;
      }
-@@ -127,9 +127,9 @@ public class RecipeBook {
+@@ -124,9 +124,9 @@ public class RecipeBook {
  
      /** The client level's recipes, kept apart so this class verifies on a dedicated server. */
      private static final class ClientAccess {

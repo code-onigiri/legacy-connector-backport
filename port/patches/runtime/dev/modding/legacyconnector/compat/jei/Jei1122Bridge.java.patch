@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java b/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java
 --- a/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java
 +++ b/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java
-@@ -525,8 +525,8 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+@@ -489,8 +489,8 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
                  LOG.debug("JEI refused a 1.12.2 brewing recipe: {}", e.toString());
              }
          }
@@ -12,7 +12,7 @@ diff --git a/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java b/dev/mod
          int n = 0;
          for (Object o : registry.recipes.getOrDefault(legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.CRAFTING, List.of())) {
              try {
-@@ -707,7 +707,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+@@ -671,7 +671,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
              mezz.jei.api.recipe.IFocus<?> focus, net.minecraftforge.fluids.FluidStack placeholder, List<List<FluidUseRule.Part>> out) {
          try (var recipes = runtime.getRecipeManager().createRecipeLookup(category.getRecipeType()).limitFocus(List.of(focus)).get()) {
              for (T recipe : (Iterable<T>) recipes::iterator) {
@@ -21,7 +21,7 @@ diff --git a/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java b/dev/mod
                  List<FluidUseRule.Part> parts = new ArrayList<>();
                  for (var role : new RecipeIngredientRole[] {RecipeIngredientRole.INPUT, RecipeIngredientRole.OUTPUT}) {
                      for (var ingredient : supplier.getIngredients(role)) parts.add(partOf(ingredient, placeholder));
-@@ -723,7 +723,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+@@ -687,7 +687,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
              return fluid.getFluid() == placeholder.getFluid() ? FluidUseRule.Part.SAME_FLUID : FluidUseRule.Part.OTHER;
          }
          if (value instanceof net.minecraft.world.item.ItemStack item && !item.isEmpty()
@@ -30,7 +30,7 @@ diff --git a/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java b/dev/mod
              return FluidUseRule.Part.CONTAINER;
          }
          return FluidUseRule.Part.OTHER;
-@@ -1652,7 +1652,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+@@ -1616,7 +1616,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
          @Override
          public void draw(legacyconnector.v1_12_2.net.minecraft.client.Minecraft mc, int x, int y) {
              var g = RenderContext.gui();

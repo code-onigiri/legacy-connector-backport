@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/PlayerSwapAbstractClientMixin.java b/dev/modding/legacyconnector/mixin/PlayerSwapAbstractClientMixin.java
 --- a/dev/modding/legacyconnector/mixin/PlayerSwapAbstractClientMixin.java
 +++ b/dev/modding/legacyconnector/mixin/PlayerSwapAbstractClientMixin.java
-@@ -25,14 +25,12 @@ public abstract class PlayerSwapAbstractClientMixin {
+@@ -15,14 +15,12 @@ public abstract class PlayerSwapAbstractClientMixin {
          if (result != PlayerSwapRuntime.NOT_HANDLED) cir.setReturnValue((Boolean) result);
      }
  

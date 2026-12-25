@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/inworldcrafting/InWorldCrafting1122.java b/dev/modding/legacyconnector/compat/inworldcrafting/InWorldCrafting1122.java
 --- a/dev/modding/legacyconnector/compat/inworldcrafting/InWorldCrafting1122.java
 +++ b/dev/modding/legacyconnector/compat/inworldcrafting/InWorldCrafting1122.java
-@@ -124,7 +124,7 @@ public final class InWorldCrafting1122 {
+@@ -106,7 +106,7 @@ public final class InWorldCrafting1122 {
  
      static Object legacyIngredient(IIngredientWithAmount ingredient) {
          if (ingredient == null) throw new IllegalArgumentException("InWorldCrafting ingredient must not be null");

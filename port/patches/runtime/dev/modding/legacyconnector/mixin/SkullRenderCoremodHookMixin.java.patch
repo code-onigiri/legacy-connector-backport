@@ -1,27 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/SkullRenderCoremodHookMixin.java b/dev/modding/legacyconnector/mixin/SkullRenderCoremodHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/SkullRenderCoremodHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/SkullRenderCoremodHookMixin.java
-@@ -2,6 +2,8 @@ package dev.modding.legacyconnector.mixin;
- 
- import com.mojang.authlib.GameProfile;
- import com.mojang.blaze3d.vertex.PoseStack;
-+import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSites;
-+import dev.modding.legacyconnector.v1_7_10.client.RenderContext;
- import javax.annotation.Nullable;
- import net.minecraft.client.model.SkullModelBase;
- import net.minecraft.client.renderer.MultiBufferSource;
-@@ -9,10 +11,7 @@ import net.minecraft.client.renderer.RenderType;
- import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
- import net.minecraft.client.renderer.texture.OverlayTexture;
- import net.minecraft.core.Direction;
--
- import net.minecraft.world.level.block.SkullBlock;
--import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSites;
--import dev.modding.legacyconnector.v1_7_10.client.RenderContext;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.Inject;
-@@ -32,10 +31,10 @@ public abstract class SkullRenderCoremodHookMixin {
+@@ -13,10 +13,10 @@ public abstract class SkullRenderCoremodHookMixin {
      /** The render type getRenderType answered for it: a renderSkull call with another one is not that head. */
      private static RenderType lc$pendingType;
  

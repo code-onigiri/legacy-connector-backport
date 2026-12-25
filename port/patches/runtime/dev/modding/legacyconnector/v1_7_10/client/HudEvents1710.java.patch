@@ -1,19 +1,9 @@
+# + import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+# + import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java b/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java
-@@ -10,9 +10,8 @@ import net.minecraft.client.Minecraft;
- import net.minecraft.client.gui.GuiGraphics;
- import net.minecraft.resources.ResourceLocation;
- import net.minecraftforge.client.event.RenderGuiEvent;
--import net.minecraftforge.client.event.RenderGuiLayerEvent;
--
--
-+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
- 
- /**
-  * The 1.7.10 HUD events: {@code ElementType.ALL} around the whole HUD and the per-element types around their vanilla GUI
-@@ -20,20 +19,20 @@ import net.minecraftforge.client.event.RenderGuiLayerEvent;
+@@ -6,20 +6,20 @@ package dev.modding.legacyconnector.v1_7_10.client;
   */
  public final class HudEvents1710 {
      private static final Map<ResourceLocation, ElementType> LAYERS = Map.ofEntries(
@@ -48,7 +38,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java b/dev
  
      private HudEvents1710() {}
  
-@@ -98,9 +97,9 @@ public final class HudEvents1710 {
+@@ -84,9 +84,9 @@ public final class HudEvents1710 {
      private static ResourceLocation transformed;
  
      private static void registerLayers() {
@@ -61,7 +51,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/HudEvents1710.java b/dev
              org.joml.Matrix4f move = null;
              if (type != null && wants(RenderGameOverlayEvent.Pre.class) && drawnForMode(type)) {
                  preTransform = null;
-@@ -110,21 +109,20 @@ public final class HudEvents1710 {
+@@ -96,21 +96,20 @@ public final class HudEvents1710 {
                  }
                  move = preTransform;
                  if (type == ElementType.EXPERIENCE) experienceTransform = move;

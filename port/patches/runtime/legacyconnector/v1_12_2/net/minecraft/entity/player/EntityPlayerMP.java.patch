@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayerMP.java b/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayerMP.java
 --- a/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayerMP.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayerMP.java
-@@ -104,7 +104,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
+@@ -102,7 +102,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
  
      public static int mcc$get$ping(EntityPlayerMP p) {
          var player = p.mcc$serverPlayer();
@@ -10,7 +10,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayerMP.
      }
  
      /** Operators of the needed level may use a command (single player's host and cheats-enabled worlds included). */
-@@ -235,7 +235,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
+@@ -233,7 +233,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
  
      public static String mcc$get$language(EntityPlayerMP p) {
          var sp = p.mcc$serverPlayer();
@@ -19,7 +19,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/player/EntityPlayerMP.
      }
  
      public static void mcc$set$language(EntityPlayerMP p, String v) {
-@@ -384,7 +384,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
+@@ -382,7 +382,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
      public void loadResourcePack(String url, String hash) {
          var sp = mcc$serverPlayer();
          if (sp == null || sp.connection == null || url == null) return;

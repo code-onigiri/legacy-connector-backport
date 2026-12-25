@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/client/LegacyConnectorConfigScreen.java b/dev/modding/legacyconnector/client/LegacyConnectorConfigScreen.java
 --- a/dev/modding/legacyconnector/client/LegacyConnectorConfigScreen.java
 +++ b/dev/modding/legacyconnector/client/LegacyConnectorConfigScreen.java
-@@ -97,7 +97,7 @@ public final class LegacyConnectorConfigScreen extends Screen {
+@@ -77,7 +77,7 @@ public final class LegacyConnectorConfigScreen extends Screen {
  
      private final class SettingsList extends ContainerObjectSelectionList<SettingsList.Line> {
          SettingsList(Minecraft mc, int width, int height, int y) {

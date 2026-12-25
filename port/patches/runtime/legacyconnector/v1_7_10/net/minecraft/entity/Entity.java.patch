@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java b/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java
 --- a/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java
-@@ -957,8 +957,7 @@ public abstract class Entity implements ICommandSender {
+@@ -939,8 +939,7 @@ public abstract class Entity implements ICommandSender {
          var m = e.mcc$entity;
          e.mcc$oddStepHeight = m instanceof net.minecraft.world.entity.LivingEntity && (v < 0.0F || v > 10.0F) ? v : Float.NaN;
          if (m instanceof net.minecraft.world.entity.LivingEntity living) {
@@ -11,7 +11,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java b/legacyco
              if (attr != null) {
                  var id = new net.minecraft.resources.ResourceLocation("legacyconnector", "legacy_step_height");
                  double wanted = v - attr.getBaseValue();
-@@ -1398,9 +1397,9 @@ public abstract class Entity implements ICommandSender {
+@@ -1380,9 +1379,9 @@ public abstract class Entity implements ICommandSender {
      public void setInPortal() {
          // only the class swap replays it: the game's portal call, with the arguments of the dispatch that reached the mod's override
          var pending = dev.modding.legacyconnector.core.swap.PlayerSwapRuntime.pending(mcc$entity, dev.modding.legacyconnector.core.swap.SwapSlot.PORTAL);

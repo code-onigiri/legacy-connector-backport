@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/Minecraft1122.java b/dev/modding/legacyconnector/v1_12_2/client/Minecraft1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/Minecraft1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/Minecraft1122.java
-@@ -32,7 +32,7 @@ public final class Minecraft1122 {
+@@ -30,7 +30,7 @@ public final class Minecraft1122 {
  
      public static legacyconnector.v1_12_2.net.minecraft.util.Session session() {
          var user = mc().getUser();
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Minecraft1122.java b/dev
          return new legacyconnector.v1_12_2.net.minecraft.util.Session(user.getName(), id, user.getAccessToken(),
                  user.getType() == null ? "legacy" : user.getType().getName());
      }
-@@ -114,8 +114,7 @@ public final class Minecraft1122 {
+@@ -112,8 +112,7 @@ public final class Minecraft1122 {
          dev.modding.legacyconnector.v1_12_2.bridge.GeneratorOptions1122.forNextWorld(folder,
                  type == null ? "default" : type.getName(), settings.getGeneratorOptions());
          mc().createWorldOpenFlows().createFreshLevel(folder, level, options,

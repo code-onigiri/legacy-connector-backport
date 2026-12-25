@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/loader/transform/CustomMainMenuVersionFix.java b/dev/modding/legacyconnector/loader/transform/CustomMainMenuVersionFix.java
 --- a/dev/modding/legacyconnector/loader/transform/CustomMainMenuVersionFix.java
 +++ b/dev/modding/legacyconnector/loader/transform/CustomMainMenuVersionFix.java
-@@ -12,7 +12,7 @@ import org.objectweb.asm.tree.MethodNode;
+@@ -7,7 +7,7 @@ package dev.modding.legacyconnector.loader.transform;
   */
  public final class CustomMainMenuVersionFix {
      private static final String CLASS = "lumien/custommainmenu/lib/StringReplacer";

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/scripts/ScriptRecipeJson.java b/dev/modding/legacyconnector/core/scripts/ScriptRecipeJson.java
 --- a/dev/modding/legacyconnector/core/scripts/ScriptRecipeJson.java
 +++ b/dev/modding/legacyconnector/core/scripts/ScriptRecipeJson.java
-@@ -336,12 +336,7 @@ public final class ScriptRecipeJson {
+@@ -314,12 +314,7 @@ public final class ScriptRecipeJson {
      }
  
      /** Without registries: the same item id and equal {@code components} objects (absent: none). */

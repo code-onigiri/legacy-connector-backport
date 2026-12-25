@@ -1,21 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ItemEntityHook1122r8CMixin.java b/dev/modding/legacyconnector/mixin/ItemEntityHook1122r8CMixin.java
 --- a/dev/modding/legacyconnector/mixin/ItemEntityHook1122r8CMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ItemEntityHook1122r8CMixin.java
-@@ -2,11 +2,11 @@ package dev.modding.legacyconnector.mixin;
- 
- import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-+import dev.modding.legacyconnector.mixinplugin.CoremodHook;
-+import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesR8C1122;
- import net.minecraft.world.entity.item.ItemEntity;
- import net.minecraft.world.phys.Vec3;
- import net.minecraftforge.fluids.FluidType;
--import dev.modding.legacyconnector.mixinplugin.CoremodHook;
--import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesR8C1122;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.Inject;
-@@ -23,10 +23,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -11,10 +11,11 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(ItemEntity.class)
  public abstract class ItemEntityHook1122r8CMixin {
@@ -31,7 +17,7 @@ diff --git a/dev/modding/legacyconnector/mixin/ItemEntityHook1122r8CMixin.java b
      }
  
      @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;setUnderwaterMovement()V"), require = 0)
-@@ -66,7 +67,7 @@ public abstract class ItemEntityHook1122r8CMixin {
+@@ -54,7 +55,7 @@ public abstract class ItemEntityHook1122r8CMixin {
  
      /** After the game's drag: the drag hook (vertical drag, bounce). */
      @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V",

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/renderer/entity/RenderLiving.java b/legacyconnector/v1_12_2/net/minecraft/client/renderer/entity/RenderLiving.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/renderer/entity/RenderLiving.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/renderer/entity/RenderLiving.java
-@@ -59,7 +59,7 @@ public abstract class RenderLiving<T extends EntityLiving> extends RenderLivingB
+@@ -48,7 +48,7 @@ public abstract class RenderLiving<T extends EntityLiving> extends RenderLivingB
          double cos = Math.cos(holderYaw);
          double sin = Math.sin(holderYaw);
          double pitchSin = Math.sin(holderPitch);

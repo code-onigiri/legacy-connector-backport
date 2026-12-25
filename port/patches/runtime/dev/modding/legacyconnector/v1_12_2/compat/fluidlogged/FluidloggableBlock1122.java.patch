@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/compat/fluidlogged/FluidloggableBlock1122.java b/dev/modding/legacyconnector/v1_12_2/compat/fluidlogged/FluidloggableBlock1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/compat/fluidlogged/FluidloggableBlock1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/compat/fluidlogged/FluidloggableBlock1122.java
-@@ -93,8 +93,8 @@ public class FluidloggableBlock1122 extends Legacy1122PlainBlock implements Simp
+@@ -66,8 +66,8 @@ public class FluidloggableBlock1122 extends Legacy1122PlainBlock implements Simp
      }
  
      @Override
@@ -12,7 +12,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/compat/fluidlogged/Fluidloggabl
      }
  
      /** A bucket or flowing source fills the block: the legacy onFluidChange may handle it (SUCCESS) or refuse (FAIL). */
-@@ -110,7 +110,7 @@ public class FluidloggableBlock1122 extends Legacy1122PlainBlock implements Simp
+@@ -83,7 +83,7 @@ public class FluidloggableBlock1122 extends Legacy1122PlainBlock implements Simp
  
      /** A bucket or sponge drains the block: the legacy onFluidChange (drain) may handle or refuse it. */
      @Override
@@ -21,7 +21,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/compat/fluidlogged/Fluidloggabl
          if (!state.getValue(WATERLOGGED)) return ItemStack.EMPTY;
          if (!level.isClientSide()) {
              EnumActionResult result = callback(level, pos, state, FluidState.EMPTY);
-@@ -121,7 +121,7 @@ public class FluidloggableBlock1122 extends Legacy1122PlainBlock implements Simp
+@@ -94,7 +94,7 @@ public class FluidloggableBlock1122 extends Legacy1122PlainBlock implements Simp
          }
          ItemStack[] out = new ItemStack[1];
          FluidloggedBridge1122.explicitly(() -> {

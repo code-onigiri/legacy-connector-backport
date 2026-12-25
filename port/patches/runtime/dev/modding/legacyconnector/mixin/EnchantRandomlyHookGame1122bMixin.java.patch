@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/EnchantRandomlyHookGame1122bMixin.java b/dev/modding/legacyconnector/mixin/EnchantRandomlyHookGame1122bMixin.java
 --- a/dev/modding/legacyconnector/mixin/EnchantRandomlyHookGame1122bMixin.java
 +++ b/dev/modding/legacyconnector/mixin/EnchantRandomlyHookGame1122bMixin.java
-@@ -22,12 +22,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+@@ -7,12 +7,12 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(EnchantRandomlyFunction.class)
  public abstract class EnchantRandomlyHookGame1122bMixin {

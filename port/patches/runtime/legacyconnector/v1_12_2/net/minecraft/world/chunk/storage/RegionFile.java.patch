@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/world/chunk/storage/RegionFile.java b/legacyconnector/v1_12_2/net/minecraft/world/chunk/storage/RegionFile.java
 --- a/legacyconnector/v1_12_2/net/minecraft/world/chunk/storage/RegionFile.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/world/chunk/storage/RegionFile.java
-@@ -14,8 +14,7 @@ public class RegionFile {
+@@ -11,8 +11,7 @@ public class RegionFile {
      public RegionFile(File fileNameIn) {
          this.fileName = fileNameIn;
          try {

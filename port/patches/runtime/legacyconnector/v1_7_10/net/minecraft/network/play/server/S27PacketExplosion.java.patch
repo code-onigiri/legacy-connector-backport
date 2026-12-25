@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/network/play/server/S27PacketExplosion.java b/legacyconnector/v1_7_10/net/minecraft/network/play/server/S27PacketExplosion.java
 --- a/legacyconnector/v1_7_10/net/minecraft/network/play/server/S27PacketExplosion.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/network/play/server/S27PacketExplosion.java
-@@ -112,12 +112,7 @@ public class S27PacketExplosion extends Packet {
+@@ -104,12 +104,7 @@ public class S27PacketExplosion extends Packet {
          for (Object o : field_149155_e) {
              if (o instanceof ChunkPosition p) blocks.add(new net.minecraft.core.BlockPos(p.chunkPosX, p.chunkPosY, p.chunkPosZ));
          }

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DispenserBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/DispenserBridge.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/DispenserBridge.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/DispenserBridge.java
-@@ -102,37 +102,37 @@ public final class DispenserBridge {
+@@ -92,37 +92,37 @@ public final class DispenserBridge {
      private record Source(net.minecraft.core.BlockSource source) implements IBlockSource {
          @Override
          public double getX() {
@@ -46,7 +46,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DispenserBridge.java b/d
              return state.hasProperty(DispenserBlock.FACING) ? state.getValue(DispenserBlock.FACING).get3DDataValue() : BlockBridge.legacyMeta(state);
          }
  
-@@ -143,7 +143,7 @@ public final class DispenserBridge {
+@@ -133,7 +133,7 @@ public final class DispenserBridge {
  
          @Override
          public World getWorld() {

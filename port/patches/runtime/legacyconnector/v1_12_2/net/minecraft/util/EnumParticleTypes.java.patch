@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/util/EnumParticleTypes.java b/legacyconnector/v1_12_2/net/minecraft/util/EnumParticleTypes.java
 --- a/legacyconnector/v1_12_2/net/minecraft/util/EnumParticleTypes.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/util/EnumParticleTypes.java
-@@ -135,8 +135,7 @@ public enum EnumParticleTypes {
+@@ -130,8 +130,7 @@ public enum EnumParticleTypes {
              case SMOKE_LARGE -> ParticleTypes.LARGE_SMOKE;
              case SPELL -> ParticleTypes.EFFECT;
              case SPELL_INSTANT -> ParticleTypes.INSTANT_EFFECT;

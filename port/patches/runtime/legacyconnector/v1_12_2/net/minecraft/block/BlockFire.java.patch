@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/block/BlockFire.java b/legacyconnector/v1_12_2/net/minecraft/block/BlockFire.java
 --- a/legacyconnector/v1_12_2/net/minecraft/block/BlockFire.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/block/BlockFire.java
-@@ -41,6 +41,20 @@ public class BlockFire extends Block {
+@@ -25,6 +25,20 @@ public class BlockFire extends Block {
      public static void init() {
      }
  
@@ -22,7 +22,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/block/BlockFire.java b/legacy
      /** How eagerly fire spreads to the block and how fast it burns away; the modern fire learns it too. */
      public void setFireInfo(Block blockIn, int encouragement, int flammability) {
          if (blockIn == legacyconnector.v1_12_2.net.minecraft.init.Blocks.AIR) throw new IllegalArgumentException("Tried to set air on fire... This is bad.");
-@@ -48,7 +62,7 @@ public class BlockFire extends Block {
+@@ -32,7 +46,7 @@ public class BlockFire extends Block {
          flammabilities.put(blockIn, flammability);
          Object modern = blockIn.mcc$modern;
          if (modern instanceof net.minecraft.world.level.block.Block m) {

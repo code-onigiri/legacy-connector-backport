@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/client/LegacyCodecs.java b/dev/modding/legacyconnector/core/client/LegacyCodecs.java
 --- a/dev/modding/legacyconnector/core/client/LegacyCodecs.java
 +++ b/dev/modding/legacyconnector/core/client/LegacyCodecs.java
-@@ -35,7 +35,7 @@ public final class LegacyCodecs {
+@@ -25,7 +25,7 @@ public final class LegacyCodecs {
  
      /** Ogg Vorbis through the game's JOrbis decoder. */
      public static final class Ogg implements ICodec {
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/core/client/LegacyCodecs.java b/dev/mod
          private AudioFormat format;
          private boolean reverse;
          private boolean end;
-@@ -47,7 +47,7 @@ public final class LegacyCodecs {
+@@ -37,7 +37,7 @@ public final class LegacyCodecs {
              cleanup();
              try {
                  InputStream in = url.openStream();

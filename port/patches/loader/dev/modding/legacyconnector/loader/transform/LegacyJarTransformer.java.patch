@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.java b/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.java
 --- a/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.java
 +++ b/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.java
-@@ -1048,10 +1048,12 @@ public final class LegacyJarTransformer {
+@@ -1016,10 +1016,12 @@ public final class LegacyJarTransformer {
          if (!jar.hasMods() && jar.containerMod != null) {
              // a coremod's mod container listed as a mod (CoreModContainers): a mod file, so NeoForge registers its mixin configs; no legacy lifecycle
              outResources.put("META-INF/mods.toml", ModMetadataGenerator.modsToml(jar));
@@ -14,7 +14,7 @@ diff --git a/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.j
              outResources.put(ModMetadataGenerator.LEGACY_JSON, ModMetadataGenerator.legacyJson(jar));
              for (LegacyModDecl mod : jar.mods) {
                  outClasses.put(ModMetadataGenerator.entrypointName(mod) + ".class", ModMetadataGenerator.entrypointClass(jar, mod));
-@@ -1147,7 +1149,7 @@ public final class LegacyJarTransformer {
+@@ -1115,7 +1117,7 @@ public final class LegacyJarTransformer {
              // the client ships JOrbis/JOgg (sound); mods that bundle them for their own sound code (MTS) would split the package
              "com/jcraft/jorbis/", "com/jcraft/jogg/");
  
@@ -23,7 +23,7 @@ diff --git a/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.j
          for (String prefix : PLATFORM_LIBRARIES) {
              if (className.startsWith(prefix)) return true;
          }
-@@ -1238,6 +1240,7 @@ public final class LegacyJarTransformer {
+@@ -1206,6 +1208,7 @@ public final class LegacyJarTransformer {
          }
          attrs.putValue("LegacyConnector-Legacy-Version", jar.version.id());
          attrs.putValue("LegacyConnector-Source", jar.fileName());

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/AdvancementVisibilityHook1122Mixin.java b/dev/modding/legacyconnector/mixin/AdvancementVisibilityHook1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/AdvancementVisibilityHook1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/AdvancementVisibilityHook1122Mixin.java
-@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
+@@ -4,9 +4,9 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(AdvancementVisibilityEvaluator.class)
  public abstract class AdvancementVisibilityHook1122Mixin {

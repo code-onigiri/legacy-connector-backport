@@ -1,20 +1,8 @@
+# - import net.minecraftforge.capabilities.Capabilities;
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ModernItems1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/ModernItems1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/ModernItems1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/ModernItems1122.java
-@@ -7,10 +7,10 @@ import legacyconnector.v1_12_2.net.minecraftforge.items.CapabilityItemHandler;
- import legacyconnector.v1_12_2.net.minecraftforge.items.IItemHandler;
- import net.minecraft.world.level.Level;
- import net.minecraft.world.level.block.entity.BlockEntity;
--import net.minecraftforge.capabilities.Capabilities;
-+import net.minecraftforge.common.capabilities.ForgeCapabilities;
- 
- /**
-- * Modern block entities seen by 1.12.2 code: the NeoForge item handler capability of the position ({@code Capabilities.ItemHandler.BLOCK}) answers
-+ * Modern block entities seen by 1.12.2 code: the NeoForge item handler capability of the position ({@code net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER}) answers
-  * Forge's {@code ITEM_HANDLER_CAPABILITY}, so transport pipes, quarries, hoppers of legacy mods find barrels and the chests of modern mods. Each call
-  * asks the level again, so the handler is always the live one.
-  */
-@@ -20,7 +20,7 @@ public final class ModernItems1122 {
+@@ -11,7 +11,7 @@ public final class ModernItems1122 {
      public static net.minecraftforge.items.IItemHandler modern(BlockEntity be, EnumFacing side) {
          Level level = be.getLevel();
          if (level == null || be.isRemoved()) return null;

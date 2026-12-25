@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/PlayerRendererRender1122Mixin.java b/dev/modding/legacyconnector/mixin/PlayerRendererRender1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/PlayerRendererRender1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/PlayerRendererRender1122Mixin.java
-@@ -27,7 +27,7 @@ public abstract class PlayerRendererRender1122Mixin {
+@@ -12,7 +12,7 @@ public abstract class PlayerRendererRender1122Mixin {
              + "Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/client/model/geom/ModelPart;"
              + "Lnet/minecraft/client/model/geom/ModelPart;)V";
  

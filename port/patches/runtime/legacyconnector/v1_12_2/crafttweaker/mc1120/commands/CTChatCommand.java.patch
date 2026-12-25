@@ -1,15 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/crafttweaker/mc1120/commands/CTChatCommand.java b/legacyconnector/v1_12_2/crafttweaker/mc1120/commands/CTChatCommand.java
 --- a/legacyconnector/v1_12_2/crafttweaker/mc1120/commands/CTChatCommand.java
 +++ b/legacyconnector/v1_12_2/crafttweaker/mc1120/commands/CTChatCommand.java
-@@ -14,7 +14,6 @@ import legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLServerStar
- import net.minecraft.commands.CommandSourceStack;
- import net.minecraftforge.eventbus.api.EventPriority;
- import net.minecraftforge.fml.loading.FMLPaths;
--
- import net.minecraftforge.event.RegisterCommandsEvent;
- import net.minecraftforge.server.ServerLifecycleHooks;
- import dev.modding.legacyconnector.v1_12_2.bridge.CommandBridge1122;
-@@ -25,7 +24,7 @@ public class CTChatCommand extends CommandBase {
+@@ -6,7 +6,7 @@ public class CTChatCommand extends CommandBase {
      private static final Map<String, CraftTweakerCommand> commands = new ConcurrentSkipListMap<>();
  
      static {

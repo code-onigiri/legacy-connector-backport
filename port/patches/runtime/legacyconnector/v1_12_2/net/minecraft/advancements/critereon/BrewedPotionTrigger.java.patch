@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/advancements/critereon/BrewedPotionTrigger.java b/legacyconnector/v1_12_2/net/minecraft/advancements/critereon/BrewedPotionTrigger.java
 --- a/legacyconnector/v1_12_2/net/minecraft/advancements/critereon/BrewedPotionTrigger.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/advancements/critereon/BrewedPotionTrigger.java
-@@ -37,7 +37,7 @@ public class BrewedPotionTrigger implements ICriterionTrigger<BrewedPotionTrigge
+@@ -33,7 +33,7 @@ public class BrewedPotionTrigger implements ICriterionTrigger<BrewedPotionTrigge
          var sp = player == null ? null : player.mcc$serverPlayer();
          if (sp == null) return;
          if (potion == null || potion.getRegistryName() == null) return;

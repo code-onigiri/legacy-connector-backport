@@ -1,18 +1,8 @@
+# + import net.minecraftforge.common.ForgeMod;
 diff --git a/dev/modding/legacyconnector/core/SilentFailureChecks.java b/dev/modding/legacyconnector/core/SilentFailureChecks.java
 --- a/dev/modding/legacyconnector/core/SilentFailureChecks.java
 +++ b/dev/modding/legacyconnector/core/SilentFailureChecks.java
-@@ -15,8 +15,8 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
- import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
- import net.minecraft.world.entity.ai.attributes.Attributes;
- import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
--
--
-+import net.minecraftforge.common.ForgeMod;
-+import net.minecraftforge.common.MinecraftForge;
- import net.minecraftforge.event.server.ServerStartedEvent;
- import dev.modding.legacyconnector.core.network.LegacyPayload;
- import org.slf4j.Logger;
-@@ -60,9 +60,7 @@ public final class SilentFailureChecks {
+@@ -38,9 +38,7 @@ public final class SilentFailureChecks {
          check("1.7.10 forge hooks: onLivingAttack is true only when an attack was cancelled", this::livingAttackHook);
          check("1.7.10 entity tracker: an entity removed this tick can still be looked up", this::trackerRemovedEntity);
          check("oredict: an ore name registered for (id, damage) tags only that subtype", this::oreTagsPerSubtype);
@@ -23,7 +13,7 @@ diff --git a/dev/modding/legacyconnector/core/SilentFailureChecks.java b/dev/mod
          LOG.info("SILENT FAILURE CHECKS: {} passed, {} failed", passed, failures.size());
          for (String f : failures) LOG.error("SILENT FAILURE CHECK FAILED: {}", f);
          if (Flags.SELF_TEST_FAIL_FAST.on() && !failures.isEmpty()) {
-@@ -84,6 +82,22 @@ public final class SilentFailureChecks {
+@@ -62,6 +60,22 @@ public final class SilentFailureChecks {
      /** Tags whose legacy items are added by what their blocks are (saplings, leaves, logs), not only by registrations (RecipeBridge.generateTags): extras are expected there. */
      private static final java.util.Set<String> AUTO_TAGGED = java.util.Set.of("treeSapling", "treeLeaves", "logWood");
  
@@ -46,7 +36,7 @@ diff --git a/dev/modding/legacyconnector/core/SilentFailureChecks.java b/dev/mod
      private List<String> oreTagsPerSubtype() {
          List<String> out = new ArrayList<>();
          Map<net.minecraft.world.item.Item, Map<Integer, String>> byModern = new LinkedHashMap<>();
-@@ -131,81 +145,6 @@ public final class SilentFailureChecks {
+@@ -109,81 +123,6 @@ public final class SilentFailureChecks {
          return out;
      }
  
@@ -128,7 +118,7 @@ diff --git a/dev/modding/legacyconnector/core/SilentFailureChecks.java b/dev/mod
      private void check(String name, Supplier<List<String>> body) {
          List<String> problems;
          try {
-@@ -308,33 +247,27 @@ public final class SilentFailureChecks {
+@@ -286,33 +225,27 @@ public final class SilentFailureChecks {
          if (!DefaultAttributes.hasSupplier(living)) return List.of(name + " has no default attribute map");
          AttributeSupplier map = DefaultAttributes.getSupplier(living);
          List<String> out = new ArrayList<>();
@@ -174,7 +164,7 @@ diff --git a/dev/modding/legacyconnector/core/SilentFailureChecks.java b/dev/mod
          if (!(v > 0) || Double.isInfinite(v)) out.add(name + " attribute " + key + " = " + v);
      }
  
-@@ -348,7 +281,6 @@ public final class SilentFailureChecks {
+@@ -326,7 +259,6 @@ public final class SilentFailureChecks {
          return phase.equals("CONFIGURATION") && id.equals((net.minecraft.resources.ResourceLocation) null);
      }
  

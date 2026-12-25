@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ClientLevelHookRender1122bMixin.java b/dev/modding/legacyconnector/mixin/ClientLevelHookRender1122bMixin.java
 --- a/dev/modding/legacyconnector/mixin/ClientLevelHookRender1122bMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ClientLevelHookRender1122bMixin.java
-@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -9,7 +9,7 @@ package dev.modding.legacyconnector.mixin;
  @Mixin(ClientLevel.class)
  public abstract class ClientLevelHookRender1122bMixin {
      @Inject(method = "addEntity", at = @At("HEAD"), cancellable = true, require = 0)

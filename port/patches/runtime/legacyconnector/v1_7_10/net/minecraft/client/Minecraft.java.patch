@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/Minecraft.java b/legacyconnector/v1_7_10/net/minecraft/client/Minecraft.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/Minecraft.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/Minecraft.java
-@@ -548,7 +548,7 @@ public class Minecraft {
+@@ -539,7 +539,7 @@ public class Minecraft {
      /** 1.2.5 {@code debugInfoRenders()}: the chunk statistics line ("C: 12/200. F: 0, ..."). */
      public String debugInfoRenders() {
          var renderer = mc().levelRenderer;
@@ -10,7 +10,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/Minecraft.java b/legac
      }
  
      /** 1.2.5 {@code getEntityDebug()}: the entity statistics line of the renderer ("E: 5/20, B: 0, ..."). */
-@@ -571,7 +571,7 @@ public class Minecraft {
+@@ -562,7 +562,7 @@ public class Minecraft {
  
      /** True while the F3 screen is shown (static, like {@code isGuiEnabled} and the other screen switches of 1.2.5's Minecraft). */
      public static boolean isDebugInfoEnabled() {

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacySoundFiles.java b/dev/modding/legacyconnector/v1_7_10/client/LegacySoundFiles.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/LegacySoundFiles.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/LegacySoundFiles.java
-@@ -57,7 +57,7 @@ public final class LegacySoundFiles {
+@@ -32,7 +32,7 @@ public final class LegacySoundFiles {
  
          LegacyFile(ResourceLocation id, boolean stream, IoSupplier<InputStream> data) {
              this.id = id;

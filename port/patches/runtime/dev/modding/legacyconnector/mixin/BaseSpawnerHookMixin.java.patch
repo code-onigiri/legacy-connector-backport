@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/BaseSpawnerHookMixin.java b/dev/modding/legacyconnector/mixin/BaseSpawnerHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/BaseSpawnerHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/BaseSpawnerHookMixin.java
-@@ -32,7 +32,7 @@ public abstract class BaseSpawnerHookMixin {
+@@ -15,7 +15,7 @@ public abstract class BaseSpawnerHookMixin {
          if (answer != null) cir.setReturnValue(answer);
      }
  

@@ -1,24 +1,13 @@
+# + import net.minecraftforge.common.capabilities.ForgeCapabilities;
+# + import net.minecraftforge.common.capabilities.ICapabilityProvider;
+# + import net.minecraftforge.common.util.LazyOptional;
+# + import net.minecraftforge.event.AttachCapabilitiesEvent;
+# + import net.minecraftforge.fluids.ForgeFlowingFluid;
+# - import net.minecraftforge.fluids.BaseFlowingFluid;
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java
-@@ -30,11 +30,13 @@ import net.minecraft.world.level.material.FluidState;
- import net.minecraft.world.phys.Vec3;
- import net.minecraft.world.phys.shapes.Shapes;
- import net.minecraft.world.phys.shapes.VoxelShape;
--import net.minecraftforge.capabilities.Capabilities;
--import net.minecraftforge.capabilities.RegisterCapabilitiesEvent;
-+import net.minecraftforge.common.capabilities.ForgeCapabilities;
-+import net.minecraftforge.common.capabilities.ICapabilityProvider;
-+import net.minecraftforge.common.util.LazyOptional;
-+import net.minecraftforge.event.AttachCapabilitiesEvent;
- import net.minecraftforge.common.SoundAction;
- import net.minecraftforge.common.SoundActions;
--import net.minecraftforge.fluids.BaseFlowingFluid;
-+import net.minecraftforge.fluids.ForgeFlowingFluid;
- import net.minecraftforge.fluids.FluidStack;
- import net.minecraftforge.fluids.FluidType;
- import net.minecraftforge.fluids.capability.IFluidHandler;
-@@ -126,7 +128,7 @@ public final class FluidBridge1122 {
+@@ -80,7 +80,7 @@ public final class FluidBridge1122 {
                      var modernBlock = block == null ? null : BlockBridge1122.modern(block);
                      if (modernBlock instanceof Legacy1122FluidBlock fluidBlock && fluidBlock.mcc$fluid() == null) {
                          Binding binding = new Binding(fluidBlock);
@@ -27,7 +16,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
                                  .bucket(() -> bucketOrAir(name));
                          binding.source = new LegacySource(props, binding);
                          binding.flowing = new LegacyFlowing(props, binding);
-@@ -258,7 +260,7 @@ public final class FluidBridge1122 {
+@@ -212,7 +212,7 @@ public final class FluidBridge1122 {
       * refill their air while {@code inWater} and drowned in the dimension's swamp water, which is not vanilla water here.
       */
      public static boolean isWaterType(FluidType type) {
@@ -36,7 +25,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
      }
  
      /** Whether the entity is in water in 1.12 terms (see {@link #isWaterType}). */
-@@ -285,6 +287,7 @@ public final class FluidBridge1122 {
+@@ -239,6 +239,7 @@ public final class FluidBridge1122 {
  
      public static void register(net.minecraftforge.eventbus.api.IEventBus game) {
          game.addListener(FluidBridge1122::onEntityTick);
@@ -44,7 +33,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
      }
  
      /**
-@@ -529,7 +532,7 @@ public final class FluidBridge1122 {
+@@ -483,7 +484,7 @@ public final class FluidBridge1122 {
      /** The generated buckets and their modern source fluids (item models and colours, creative tab). */
      public static synchronized Map<net.minecraft.world.item.Item, Fluid> generatedBuckets() {
          Map<net.minecraft.world.item.Item, Fluid> out = new LinkedHashMap<>();
@@ -53,7 +42,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
          return out;
      }
  
-@@ -556,20 +559,33 @@ public final class FluidBridge1122 {
+@@ -510,20 +511,33 @@ public final class FluidBridge1122 {
       * Fluid handlers of the buckets: a generated bucket is a {@link net.minecraft.world.item.BucketItem} (NeoForge's own bucket wrapper);
       * a mod's own bucket answers through its legacy capability when it has one, else holds a bucket of its fluid.
       */
@@ -101,15 +90,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
      }
  
      /** A mod's own filled bucket without a legacy fluid capability: a bucket of its fluid, emptied into the vanilla bucket. */
-@@ -775,6 +791,7 @@ public final class FluidBridge1122 {
-             return FluidRegistry.getFluid(name);
-         }
- 
-+
-         // what a legacy script set on the legacy fluid after it was built (core/scripts/ScriptLegacyProperties): every reading asks it
-         @Override
-         public int getTemperature() {
-@@ -843,8 +860,8 @@ public final class FluidBridge1122 {
+@@ -797,8 +811,8 @@ public final class FluidBridge1122 {
       */
      private static final class Binding {
          final Legacy1122FluidBlock block;
@@ -120,7 +101,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
          final FluidState[] byMeta = new FluidState[16];
          int sourceMeta;
  
-@@ -929,7 +946,7 @@ public final class FluidBridge1122 {
+@@ -883,7 +897,7 @@ public final class FluidBridge1122 {
       * The source and flowing fluid of a legacy fluid block: the legacy block flows by its own ticks, so the modern fluid never ticks or
       * spreads, and no modern fluid replaces it (1.12's liquids did not flow into each other's blocks either).
       */
@@ -129,7 +110,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/FluidBridge1122.java b/d
          private final Binding binding;
  
          LegacySource(Properties properties, Binding binding) {
-@@ -966,7 +983,7 @@ public final class FluidBridge1122 {
+@@ -920,7 +934,7 @@ public final class FluidBridge1122 {
          }
      }
  

@@ -1,22 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/EntityCollisionBoxes1122Mixin.java b/dev/modding/legacyconnector/mixin/EntityCollisionBoxes1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/EntityCollisionBoxes1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/EntityCollisionBoxes1122Mixin.java
-@@ -4,13 +4,13 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
- import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
- import com.llamalad7.mixinextras.sugar.Local;
-+import dev.modding.legacyconnector.v1_12_2.bridge.CollisionBoxes1122;
- import java.util.List;
- import net.minecraft.world.entity.Entity;
- import net.minecraft.world.level.Level;
- import net.minecraft.world.phys.AABB;
- import net.minecraft.world.phys.Vec3;
- import net.minecraft.world.phys.shapes.VoxelShape;
--import dev.modding.legacyconnector.v1_12_2.bridge.CollisionBoxes1122;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- 
-@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -8,7 +8,7 @@ package dev.modding.legacyconnector.mixin;
   */
  @Mixin(Entity.class)
  public abstract class EntityCollisionBoxes1122Mixin {

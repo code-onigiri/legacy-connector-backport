@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyCraftingRecipe.java b/dev/modding/legacyconnector/v1_7_10/adapter/LegacyCraftingRecipe.java
 --- a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyCraftingRecipe.java
 +++ b/dev/modding/legacyconnector/v1_7_10/adapter/LegacyCraftingRecipe.java
-@@ -118,7 +118,7 @@ public final class LegacyCraftingRecipe implements dev.modding.legacyconnector.h
+@@ -92,7 +92,7 @@ public final class LegacyCraftingRecipe implements dev.modding.legacyconnector.h
      /** The container items, plus what a recipe that declares more leaves ({@link LegacyRecipeRemainder}). */
      @Override
      public NonNullList<ItemStack> getRemainingItems(net.minecraft.world.inventory.CraftingContainer input) {

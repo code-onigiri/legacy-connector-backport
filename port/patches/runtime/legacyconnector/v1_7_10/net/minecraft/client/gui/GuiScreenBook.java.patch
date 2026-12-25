@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiScreenBook.java b/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiScreenBook.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiScreenBook.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiScreenBook.java
-@@ -32,6 +32,6 @@ public class GuiScreenBook extends GuiScreen {
+@@ -25,6 +25,6 @@ public class GuiScreenBook extends GuiScreen {
              for (int i = 0; i < list.tagCount(); i++) pages.add(net.minecraft.network.chat.Component.literal(list.getStringTagAt(i)));
          }
          if (pages.isEmpty()) pages.add(net.minecraft.network.chat.Component.empty());

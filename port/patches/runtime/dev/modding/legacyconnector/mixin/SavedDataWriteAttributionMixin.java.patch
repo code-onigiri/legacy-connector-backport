@@ -1,20 +1,9 @@
+# + import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+# + import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 diff --git a/dev/modding/legacyconnector/mixin/SavedDataWriteAttributionMixin.java b/dev/modding/legacyconnector/mixin/SavedDataWriteAttributionMixin.java
 --- a/dev/modding/legacyconnector/mixin/SavedDataWriteAttributionMixin.java
 +++ b/dev/modding/legacyconnector/mixin/SavedDataWriteAttributionMixin.java
-@@ -1,10 +1,11 @@
- package dev.modding.legacyconnector.mixin;
- 
-+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import net.minecraft.world.level.saveddata.SavedData;
- import org.slf4j.Logger;
- import org.slf4j.LoggerFactory;
- import org.spongepowered.asm.mixin.Mixin;
--import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.ModifyArg;
- 
- /**
-@@ -16,17 +17,13 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
+@@ -9,17 +9,13 @@ package dev.modding.legacyconnector.mixin;
  public abstract class SavedDataWriteAttributionMixin {
      private static final Logger LEGACYCONNECTOR$LOG = LoggerFactory.getLogger("LegacyConnector/SavedData");
  

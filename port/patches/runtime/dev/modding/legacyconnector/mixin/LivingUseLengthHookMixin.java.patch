@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/LivingUseLengthHookMixin.java b/dev/modding/legacyconnector/mixin/LivingUseLengthHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/LivingUseLengthHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/LivingUseLengthHookMixin.java
-@@ -37,10 +37,10 @@ public abstract class LivingUseLengthHookMixin {
+@@ -22,10 +22,10 @@ public abstract class LivingUseLengthHookMixin {
          if (CoremodSitesFood.USE_LENGTH.listed()) legacyconnector$useStarted = isUsingItem() ? getUseItemRemainingTicks() : 0;
      }
  

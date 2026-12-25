@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/renderer/RenderItem.java b/legacyconnector/v1_12_2/net/minecraft/client/renderer/RenderItem.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/renderer/RenderItem.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/renderer/RenderItem.java
-@@ -300,10 +300,10 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
+@@ -287,10 +287,10 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
              if (color == -1) a = r = g = b = 1.0F;
              for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
                  random.setSeed(42L);

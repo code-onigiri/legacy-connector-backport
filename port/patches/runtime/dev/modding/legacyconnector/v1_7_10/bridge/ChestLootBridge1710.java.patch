@@ -1,19 +1,8 @@
+# + import net.minecraft.world.level.storage.loot.functions.SetNbtFunction;
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java
-@@ -9,10 +9,9 @@ import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.StructureChestF
- import legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks;
- 
- import net.minecraft.world.level.storage.loot.LootPool;
--import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
--import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
- import net.minecraft.world.level.storage.loot.entries.LootItem;
- import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
-+import net.minecraft.world.level.storage.loot.functions.SetNbtFunction;
- import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
- import net.minecraftforge.eventbus.api.IEventBus;
- import net.minecraftforge.event.LootTableLoadEvent;
-@@ -47,11 +46,6 @@ public final class ChestLootBridge1710 {
+@@ -28,11 +28,6 @@ public final class ChestLootBridge1710 {
  
      private ChestLootBridge1710() {}
  
@@ -25,7 +14,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ChestLootBridge1710.java
      /** The modern loot table of a 1.7.10 chest category, or null (mod categories, the jungle dispenser is not a chest). */
      public static net.minecraft.resources.ResourceLocation tableFor(String category) {
          if (category == null || ChestGenHooks.PYRAMID_JUNGLE_DISPENSER.equals(category)) return null;
-@@ -108,9 +102,9 @@ public final class ChestLootBridge1710 {
+@@ -89,9 +84,9 @@ public final class ChestLootBridge1710 {
                  int max = Math.max(min, r.theMaximumChanceToGenerateItem);
                  var item = LootItem.lootTableItem(stack.getItem()).setWeight(Math.max(1, r.itemWeight) * (VARIANT_ROLLS / rolls.size()))
                          .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)));

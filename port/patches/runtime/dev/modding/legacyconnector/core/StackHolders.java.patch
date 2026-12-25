@@ -1,24 +1,9 @@
+# + import java.util.function.Function;
+# + import net.minecraft.nbt.Tag;
 diff --git a/dev/modding/legacyconnector/core/StackHolders.java b/dev/modding/legacyconnector/core/StackHolders.java
 --- a/dev/modding/legacyconnector/core/StackHolders.java
 +++ b/dev/modding/legacyconnector/core/StackHolders.java
-@@ -2,14 +2,9 @@ package dev.modding.legacyconnector.core;
- 
- import net.minecraft.core.Holder;
- import net.minecraft.core.HolderLookup;
--
--
--import net.minecraft.core.registries.Registries;
-+import net.minecraft.nbt.Tag;
- import net.minecraft.world.item.ItemStack;
--import net.minecraft.world.item.enchantment.Enchantment;
--
--import org.slf4j.Logger;
--import org.slf4j.LoggerFactory;
-+import java.util.function.Function;
- 
- /**
-  * Keeps a stack's enchantment holders in the registry set it is saved with. A holder belongs to the registry instance that made it (the
-@@ -19,148 +14,27 @@ import org.slf4j.LoggerFactory;
+@@ -8,148 +8,27 @@ package dev.modding.legacyconnector.core;
   * have stored; shared by every hosted legacy version (called from the ItemStack save mixin).
   */
  public final class StackHolders {

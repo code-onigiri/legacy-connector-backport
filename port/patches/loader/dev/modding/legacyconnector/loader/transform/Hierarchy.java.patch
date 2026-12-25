@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/loader/transform/Hierarchy.java b/dev/modding/legacyconnector/loader/transform/Hierarchy.java
 --- a/dev/modding/legacyconnector/loader/transform/Hierarchy.java
 +++ b/dev/modding/legacyconnector/loader/transform/Hierarchy.java
-@@ -49,8 +49,8 @@ public final class Hierarchy {
+@@ -35,8 +35,8 @@ public final class Hierarchy {
      /** Library namespaces present at runtime but possibly invisible to the loader's class loader (game layer). */
      private static final String[] RUNTIME_LIBRARIES = {"java/", "javax/", "jdk/", "sun/", "com/google/", "io/netty/", "org/apache/",
              "com/mojang/", "org/lwjgl/", "gnu/trove/", "it/unimi/", "org/slf4j/", "com/typesafe/", "org/objectweb/", "net/minecraft/",

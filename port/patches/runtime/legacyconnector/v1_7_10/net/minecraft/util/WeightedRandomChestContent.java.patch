@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/util/WeightedRandomChestContent.java b/legacyconnector/v1_7_10/net/minecraft/util/WeightedRandomChestContent.java
 --- a/legacyconnector/v1_7_10/net/minecraft/util/WeightedRandomChestContent.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/util/WeightedRandomChestContent.java
-@@ -39,7 +39,7 @@ public class WeightedRandomChestContent extends WeightedRandom.Item {
+@@ -34,7 +34,7 @@ public class WeightedRandomChestContent extends WeightedRandom.Item {
                  legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks.mcc$categoryOf(items));
          if (table != null && inventory instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest chest
                  && chest.mcc$container() instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity r) {

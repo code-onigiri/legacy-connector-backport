@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/DimensionWeather.java b/dev/modding/legacyconnector/core/DimensionWeather.java
 --- a/dev/modding/legacyconnector/core/DimensionWeather.java
 +++ b/dev/modding/legacyconnector/core/DimensionWeather.java
-@@ -62,7 +62,7 @@ public final class DimensionWeather extends SavedData {
+@@ -54,7 +54,7 @@ public final class DimensionWeather extends SavedData {
          if (!level.dimensionType().hasSkyLight() || !legacyDimension(level)) return;
          try {
              ServerLevelData overworld = level.getServer().getWorldData().overworldData();
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/core/DimensionWeather.java b/dev/moddin
                  DimensionWeather fresh = new DimensionWeather();
                  fresh.raining = overworld.isRaining();
                  fresh.thundering = overworld.isThundering();
-@@ -71,7 +71,7 @@ public final class DimensionWeather extends SavedData {
+@@ -63,7 +63,7 @@ public final class DimensionWeather extends SavedData {
                  fresh.clearWeatherTime = overworld.getClearWeatherTime();
                  fresh.setDirty();
                  return fresh;
@@ -19,7 +19,7 @@ diff --git a/dev/modding/legacyconnector/core/DimensionWeather.java b/dev/moddin
              holder.legacyconnector$setOwnWeather(weather);
              level.setRainLevel(weather.raining ? 1.0F : 0.0F);
              level.setThunderLevel(weather.thundering ? 1.0F : 0.0F);
-@@ -87,7 +87,7 @@ public final class DimensionWeather extends SavedData {
+@@ -79,7 +79,7 @@ public final class DimensionWeather extends SavedData {
          return server.overworld();
      }
  

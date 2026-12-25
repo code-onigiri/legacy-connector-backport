@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/Models1122.java b/dev/modding/legacyconnector/v1_12_2/client/Models1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/Models1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/Models1122.java
-@@ -200,7 +200,7 @@ public final class Models1122 {
+@@ -168,7 +168,7 @@ public final class Models1122 {
          BakedModel missing = manager == null ? null : manager.getMissingModel();
          if (missing == null) {
              var baking = CustomModels1122.baking();
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Models1122.java b/dev/mo
          }
          return missing;
      }
-@@ -313,7 +313,8 @@ public final class Models1122 {
+@@ -281,7 +281,8 @@ public final class Models1122 {
                      var own = StatesBridge1122.metaHolds(e.getKey()) ? null : dev.modding.legacyconnector.v1_12_2.Assets1122.stateModel(name);
                      if (own != null) {
                          // a state beyond the metadata with a model of its own (see Assets1122.stateModel)
@@ -20,7 +20,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Models1122.java b/dev/mo
                          map.put(name, new ArrayList<>(List.of(target)));
                          byState.put(e.getKey(), target);
                          continue;
-@@ -348,7 +349,9 @@ public final class Models1122 {
+@@ -316,7 +317,9 @@ public final class Models1122 {
          }
          // models an item registered beside its own: found under their inventory location, baked as standalone models
          for (var e : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$allItemVariantModels().entrySet()) {

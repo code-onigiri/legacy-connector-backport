@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiRepair.java b/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiRepair.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiRepair.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiRepair.java
-@@ -110,13 +110,12 @@ public class GuiRepair extends GuiContainer implements ICrafting {
+@@ -95,13 +95,12 @@ public class GuiRepair extends GuiContainer implements ICrafting {
          var gui = RenderContext.gui();
          if (gui == null) return;
          int left = (width - xSize) / 2, top = (height - ySize) / 2;

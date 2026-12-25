@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/LibraryCompat.java b/dev/modding/legacyconnector/compat/LibraryCompat.java
 --- a/dev/modding/legacyconnector/compat/LibraryCompat.java
 +++ b/dev/modding/legacyconnector/compat/LibraryCompat.java
-@@ -17,45 +17,7 @@ public final class LibraryCompat {
+@@ -8,45 +8,7 @@ public final class LibraryCompat {
      private LibraryCompat() {}
  
      public static void init(IEventBus modBus) {

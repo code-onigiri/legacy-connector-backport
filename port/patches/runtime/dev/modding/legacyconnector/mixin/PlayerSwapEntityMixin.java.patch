@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/PlayerSwapEntityMixin.java b/dev/modding/legacyconnector/mixin/PlayerSwapEntityMixin.java
 --- a/dev/modding/legacyconnector/mixin/PlayerSwapEntityMixin.java
 +++ b/dev/modding/legacyconnector/mixin/PlayerSwapEntityMixin.java
-@@ -52,9 +52,9 @@ public abstract class PlayerSwapEntityMixin {
+@@ -42,9 +42,9 @@ public abstract class PlayerSwapEntityMixin {
          if (result != PlayerSwapRuntime.NOT_HANDLED) cir.setReturnValue((Float) result);
      }
  

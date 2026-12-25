@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementRewards.java b/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementRewards.java
 --- a/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementRewards.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/advancements/AdvancementRewards.java
-@@ -21,13 +21,13 @@ public class AdvancementRewards {
+@@ -19,13 +19,13 @@ public class AdvancementRewards {
      private static net.minecraft.advancements.AdvancementRewards mcc$build(int experience, legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation[] loot,
              legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation[] recipes,
              legacyconnector.v1_12_2.net.minecraft.command.FunctionObject.CacheableFunction function) {

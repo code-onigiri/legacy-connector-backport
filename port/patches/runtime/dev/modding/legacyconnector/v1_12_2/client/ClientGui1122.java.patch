@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientGui1122.java b/dev/modding/legacyconnector/v1_12_2/client/ClientGui1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/ClientGui1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/ClientGui1122.java
-@@ -28,8 +28,12 @@ public final class ClientGui1122 {
+@@ -11,8 +11,12 @@ public final class ClientGui1122 {
       */
      private static final java.util.Map<Object, GuiScreen> PLAIN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
  
@@ -16,7 +16,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientGui1122.java b/dev
      }
  
      private static LegacyContainerScreen1122 screenFor(LegacyMenu1122 menu, Inventory inv, net.minecraft.network.chat.Component title) {
-@@ -167,7 +171,7 @@ public final class ClientGui1122 {
+@@ -150,7 +154,7 @@ public final class ClientGui1122 {
              case "GuiOptions" -> new net.minecraft.client.gui.screens.OptionsScreen(parent, mc.options);
              case "GuiLanguage" -> new net.minecraft.client.gui.screens.LanguageSelectScreen(parent, mc.options, mc.getLanguageManager());
              case "GuiScreenOptionsSounds" -> new net.minecraft.client.gui.screens.SoundOptionsScreen(parent, mc.options);

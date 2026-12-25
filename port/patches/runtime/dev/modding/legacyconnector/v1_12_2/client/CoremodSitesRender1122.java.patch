@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/CoremodSitesRender1122.java b/dev/modding/legacyconnector/v1_12_2/client/CoremodSitesRender1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/CoremodSitesRender1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/CoremodSitesRender1122.java
-@@ -532,20 +532,18 @@ public final class CoremodSitesRender1122 {
+@@ -516,20 +516,18 @@ public final class CoremodSitesRender1122 {
  
      private static boolean capeAsking;
  

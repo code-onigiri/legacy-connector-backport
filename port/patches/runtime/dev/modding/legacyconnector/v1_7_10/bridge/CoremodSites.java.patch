@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSites.java b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSites.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSites.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSites.java
-@@ -1977,7 +1977,7 @@ public final class CoremodSites {
+@@ -1957,7 +1957,7 @@ public final class CoremodSites {
              });
          }
          if (PLAYER_DAMAGE.listed()) {
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSites.java b/dev/
                  if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player player) || !PLAYER_DAMAGE.active()) return;
                  float amount = e.getAmount();
                  float changed = ((Number) PLAYER_DAMAGE.modify(2, EntityBridge.wrap(player), EventBridge1710.legacySource(e.getSource()), amount)).floatValue();
-@@ -2000,10 +2000,10 @@ public final class CoremodSites {
+@@ -1980,10 +1980,10 @@ public final class CoremodSites {
              });
          }
          if (FAR_DESPAWN.listed()) {
@@ -23,7 +23,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSites.java b/dev/
                  }
              });
          }
-@@ -2021,9 +2021,9 @@ public final class CoremodSites {
+@@ -2001,9 +2001,9 @@ public final class CoremodSites {
              });
          }
          if (IN_BED.listed()) {

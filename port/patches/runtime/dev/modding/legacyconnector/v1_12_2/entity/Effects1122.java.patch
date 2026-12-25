@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/entity/Effects1122.java b/dev/modding/legacyconnector/v1_12_2/entity/Effects1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/entity/Effects1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/entity/Effects1122.java
-@@ -206,7 +206,7 @@ public final class Effects1122 {
+@@ -192,7 +192,7 @@ public final class Effects1122 {
          @Override
          public void addAttributeModifiers(net.minecraft.world.entity.LivingEntity lcEntity, net.minecraft.world.entity.ai.attributes.AttributeMap map, int amplifier) {
              if (!ownAttributes) {
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/Effects1122.java b/dev/m
                  return;
              }
              EntityLivingBase target = view(owner(map));
-@@ -222,7 +222,7 @@ public final class Effects1122 {
+@@ -208,7 +208,7 @@ public final class Effects1122 {
          @Override
          public void removeAttributeModifiers(net.minecraft.world.entity.LivingEntity lcEntity, net.minecraft.world.entity.ai.attributes.AttributeMap map, int lcAmplifier) {
              if (!ownAttributes) {

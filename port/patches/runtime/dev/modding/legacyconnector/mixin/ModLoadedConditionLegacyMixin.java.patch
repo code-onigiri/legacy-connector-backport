@@ -1,21 +1,13 @@
+# + import net.minecraftforge.common.crafting.conditions.ICondition;
+# + import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
+# + import org.spongepowered.asm.mixin.Final;
+# + import org.spongepowered.asm.mixin.Shadow;
+# - import net.minecraftforge.common.conditions.ICondition;
+# - import net.minecraftforge.common.conditions.ModLoadedCondition;
 diff --git a/dev/modding/legacyconnector/mixin/ModLoadedConditionLegacyMixin.java b/dev/modding/legacyconnector/mixin/ModLoadedConditionLegacyMixin.java
 --- a/dev/modding/legacyconnector/mixin/ModLoadedConditionLegacyMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ModLoadedConditionLegacyMixin.java
-@@ -1,9 +1,11 @@
- package dev.modding.legacyconnector.mixin;
- 
--import net.minecraftforge.common.conditions.ICondition;
--import net.minecraftforge.common.conditions.ModLoadedCondition;
-+import net.minecraftforge.common.crafting.conditions.ICondition;
-+import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
- import dev.modding.legacyconnector.core.LegacyMods;
-+import org.spongepowered.asm.mixin.Final;
- import org.spongepowered.asm.mixin.Mixin;
-+import org.spongepowered.asm.mixin.Shadow;
- import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.Inject;
- import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-@@ -18,9 +20,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+@@ -10,9 +10,11 @@ package dev.modding.legacyconnector.mixin;
   */
  @Mixin(value = ModLoadedCondition.class, remap = false)
  public abstract class ModLoadedConditionLegacyMixin {

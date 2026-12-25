@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/curios/CuriosBaubles1122.java b/dev/modding/legacyconnector/compat/curios/CuriosBaubles1122.java
 --- a/dev/modding/legacyconnector/compat/curios/CuriosBaubles1122.java
 +++ b/dev/modding/legacyconnector/compat/curios/CuriosBaubles1122.java
-@@ -202,7 +202,7 @@ public final class CuriosBaubles1122 {
+@@ -172,7 +172,7 @@ public final class CuriosBaubles1122 {
  
          private Optional<ICurioStacksHandler> curios(int slot) {
              if (slot < 0 || slot >= INV_ID.length || player == null || !(player.mcc$entity instanceof LivingEntity living)) return Optional.empty();

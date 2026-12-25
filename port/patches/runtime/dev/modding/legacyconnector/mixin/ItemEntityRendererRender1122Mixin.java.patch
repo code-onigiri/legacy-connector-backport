@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ItemEntityRendererRender1122Mixin.java b/dev/modding/legacyconnector/mixin/ItemEntityRendererRender1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/ItemEntityRendererRender1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/ItemEntityRendererRender1122Mixin.java
-@@ -46,20 +46,4 @@ public abstract class ItemEntityRendererRender1122Mixin {
+@@ -29,20 +29,4 @@ public abstract class ItemEntityRendererRender1122Mixin {
              CallbackInfo ci) {
          CoremodSitesRender1122.itemEntityDrawn();
      }

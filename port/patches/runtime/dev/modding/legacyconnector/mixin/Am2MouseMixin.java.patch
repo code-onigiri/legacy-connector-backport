@@ -1,19 +1,10 @@
+# + import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+# + import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+# + import net.minecraft.client.player.LocalPlayer;
 diff --git a/dev/modding/legacyconnector/mixin/Am2MouseMixin.java b/dev/modding/legacyconnector/mixin/Am2MouseMixin.java
 --- a/dev/modding/legacyconnector/mixin/Am2MouseMixin.java
 +++ b/dev/modding/legacyconnector/mixin/Am2MouseMixin.java
-@@ -1,20 +1,20 @@
- package dev.modding.legacyconnector.mixin;
- 
-+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
- import net.minecraft.client.Minecraft;
- import net.minecraft.client.MouseHandler;
-+import net.minecraft.client.player.LocalPlayer;
- import dev.modding.legacyconnector.v1_7_10.compat.am2.Am2Camera;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
--import org.spongepowered.asm.mixin.injection.ModifyArgs;
--import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+@@ -2,11 +2,10 @@ package dev.modding.legacyconnector.mixin;
  
  @Mixin(MouseHandler.class)
  public abstract class Am2MouseMixin {

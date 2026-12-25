@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/gui/inventory/GuiInventory.java b/legacyconnector/v1_12_2/net/minecraft/client/gui/inventory/GuiInventory.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/gui/inventory/GuiInventory.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/gui/inventory/GuiInventory.java
-@@ -184,8 +184,8 @@ public class GuiInventory extends InventoryEffectRenderer implements IRecipeShow
+@@ -169,8 +169,8 @@ public class GuiInventory extends InventoryEffectRenderer implements IRecipeShow
          living.yHeadRot = living.getYRot();
          living.yHeadRotO = living.getYRot();
          try {

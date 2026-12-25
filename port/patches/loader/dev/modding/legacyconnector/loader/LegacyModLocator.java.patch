@@ -1,16 +1,9 @@
+# + import dev.modding.legacyconnector.loader.host.ModLoadingIssue;
+# - import net.minecraftforge.fml.ModLoadingIssue;
 diff --git a/dev/modding/legacyconnector/loader/LegacyModLocator.java b/dev/modding/legacyconnector/loader/LegacyModLocator.java
 --- a/dev/modding/legacyconnector/loader/LegacyModLocator.java
 +++ b/dev/modding/legacyconnector/loader/LegacyModLocator.java
-@@ -27,7 +27,7 @@ import java.util.stream.Stream;
- import java.util.zip.ZipEntry;
- import java.util.Locale;
- import java.util.zip.ZipFile;
--import net.minecraftforge.fml.ModLoadingIssue;
-+import dev.modding.legacyconnector.loader.host.ModLoadingIssue;
- import net.minecraftforge.fml.loading.FMLPaths;
- 
- 
-@@ -49,7 +49,7 @@ import org.slf4j.LoggerFactory;
+@@ -7,7 +7,7 @@ package dev.modding.legacyconnector.loader;
   * folder via {@link ILaunchContext#addLocated(Path)} so FML does not reject it as "made for an older Forge",
   * translates it into a cached NeoForge jar and submits that instead. The original jar is never modified.</p>
   */
@@ -19,7 +12,7 @@ diff --git a/dev/modding/legacyconnector/loader/LegacyModLocator.java b/dev/modd
      private static final Logger LOG = LoggerFactory.getLogger("Legacy Connector");
      /** Nested runtime (shim) mod inside the distributed loader jar. Absent in development. */
      static final String EMBEDDED_RUNTIME = "/META-INF/legacyconnector/runtime";
-@@ -466,13 +466,32 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
+@@ -424,13 +424,32 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
          return LibraryBridges.forge1201On(modsDir);
      }
  
@@ -56,7 +49,7 @@ diff --git a/dev/modding/legacyconnector/loader/LegacyModLocator.java b/dev/modd
          Path gameDir = FMLPaths.GAMEDIR.get();
          dev.modding.legacyconnector.loader.transform.compat.MixinAdmissionPolicy.configure(gameDir);
          dev.modding.legacyconnector.loader.transform.MixinToggleConfigs.configure(gameDir);
-@@ -524,7 +543,7 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
+@@ -482,7 +501,7 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
              unreadableNotes.clear();
              notSupportedNotes.clear();
              List<LegacyJar> legacy = new ArrayList<>();
@@ -65,7 +58,7 @@ diff --git a/dev/modding/legacyconnector/loader/LegacyModLocator.java b/dev/modd
              java.util.Set<String> seenNames = new java.util.HashSet<>();
              // FML also loaded mods/<minecraft version>/ (where dependency downloaders such as CodeChickenCore's put
              // CodeChickenLib); a jar present in both places is taken from mods/. These folders are also where jars that ship
-@@ -695,13 +714,7 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
+@@ -653,13 +672,7 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
              }
              SplitPackageResolver.PackageConflicts moduleConflicts = new SplitPackageResolver.PackageConflicts(List.of(), Set.of());
              SplitPackageResolver.nativeLibraries(nativeModArchives);
@@ -80,7 +73,7 @@ diff --git a/dev/modding/legacyconnector/loader/LegacyModLocator.java b/dev/modd
              if (legacy.isEmpty()) {
                  if (runtimeJar == null) return;
                  if (moduleConflicts.jars().isEmpty()) {
-@@ -764,7 +777,7 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
+@@ -722,7 +735,7 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
              Set<Path> libraryKeep = new HashSet<>();
              LIBRARY_SKIPS.clear();
              BundledLibraries.Result libraries = BundledLibraries.provide(pipeline, cacheDir,
@@ -89,7 +82,7 @@ diff --git a/dev/modding/legacyconnector/loader/LegacyModLocator.java b/dev/modd
                      List.of(modsDir, modsDir.resolve("1.4.7"), modsDir.resolve("1.5.2"), modsDir.resolve("1.6.4"), modsDir.resolve(Mc172Jars.FOLDER), modsDir.resolve("1.7.10"), modsDir.resolve("1.12.2"), modsDir.resolve(Mc1112Jars.FOLDER), modsDir.resolve(Mc1102Jars.FOLDER), modsDir.resolve(Mc189Jars.FOLDER)), LOADER_DIGEST, libraryKeep);
              LIBRARY_SKIPS.putAll(libraries.unsupported());
              if (forge1201Enabled(modsDir)) {
-@@ -1477,7 +1490,8 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
+@@ -1435,7 +1448,8 @@ public final class LegacyModLocator implements dev.modding.legacyconnector.loade
              List<Path> splitInputs;
              if (moduleConflicts.jars().isEmpty() || runtimeJar == null) {
                  if (runtimeJar != null) pipeline.addPath(runtimeJar, dev.modding.legacyconnector.loader.host.ModFileDiscoveryAttributes.DEFAULT, dev.modding.legacyconnector.loader.host.IncompatibleFileReporting.ERROR);

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/ai/attributes/AttributeModifier.java b/legacyconnector/v1_7_10/net/minecraft/entity/ai/attributes/AttributeModifier.java
 --- a/legacyconnector/v1_7_10/net/minecraft/entity/ai/attributes/AttributeModifier.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/entity/ai/attributes/AttributeModifier.java
-@@ -78,17 +78,6 @@ public class AttributeModifier {
+@@ -75,17 +75,6 @@ public class AttributeModifier {
      }
  
      public static AttributeModifier mcc$wrap(net.minecraft.world.entity.ai.attributes.AttributeModifier m) {

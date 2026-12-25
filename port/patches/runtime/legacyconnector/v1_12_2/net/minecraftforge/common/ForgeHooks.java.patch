@@ -1,15 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeHooks.java b/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeHooks.java
 --- a/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeHooks.java
 +++ b/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeHooks.java
-@@ -16,7 +16,6 @@ import legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d;
- import legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent;
- import legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString;
- import legacyconnector.v1_12_2.net.minecraft.world.World;
--
- import dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122;
- import dev.modding.legacyconnector.v1_12_2.bridge.StatesBridge1122;
- 
-@@ -123,13 +122,13 @@ public class ForgeHooks {
+@@ -103,13 +103,13 @@ public class ForgeHooks {
      public static boolean onCropsGrowPre(World worldIn, BlockPos pos, IBlockState state, boolean def) {
          if (worldIn == null || worldIn.mcc$level() == null) return def;
          var modern = StatesBridge1122.toModern(state);
@@ -25,7 +17,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeHooks.java b
      }
  
      /** The chance the anvil is damaged by this repair. */
-@@ -224,8 +223,7 @@ public class ForgeHooks {
+@@ -204,8 +204,7 @@ public class ForgeHooks {
          var sp = entityPlayer == null ? null : entityPlayer.mcc$serverPlayer();
          if (level == null || sp == null || pos == null) return 0;
          var p = pos(pos);
@@ -35,7 +27,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeHooks.java b
      }
  
      /** Whether the player can harvest the block at {@code pos} (right tool, or no tool needed; mods' harvest check events decide too). */
-@@ -236,7 +234,7 @@ public class ForgeHooks {
+@@ -216,7 +215,7 @@ public class ForgeHooks {
          if (level == null || p == null || pos == null) return true;
          var mp = pos(pos);
          var state = level.getBlockState(mp);
@@ -44,7 +36,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeHooks.java b
      }
  
      /** Whether the stack is a tool that breaks the block at {@code pos} faster (its tool type matches). */
-@@ -418,16 +416,16 @@ public class ForgeHooks {
+@@ -398,16 +397,16 @@ public class ForgeHooks {
              return crit ? event : null;
          }
          // the modern event reaches 1.12 handlers through the event bridge
@@ -67,7 +59,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeHooks.java b
                  : legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DEFAULT;
      }
  
-@@ -440,14 +438,15 @@ public class ForgeHooks {
+@@ -420,14 +419,15 @@ public class ForgeHooks {
              mcc$bus().post(event);
              return event;
          }
@@ -87,7 +79,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/common/ForgeHooks.java b
          }
          return event;
      }
-@@ -469,8 +468,8 @@ public class ForgeHooks {
+@@ -449,8 +449,8 @@ public class ForgeHooks {
              event.setCanceled(true);
              event.setCancellationResult(legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.mcc$of(modern.getCancellationResult()));
          } else {

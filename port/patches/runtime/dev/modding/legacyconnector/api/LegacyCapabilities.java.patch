@@ -1,23 +1,8 @@
+# + import net.minecraftforge.common.capabilities.Capability;
 diff --git a/dev/modding/legacyconnector/api/LegacyCapabilities.java b/dev/modding/legacyconnector/api/LegacyCapabilities.java
 --- a/dev/modding/legacyconnector/api/LegacyCapabilities.java
 +++ b/dev/modding/legacyconnector/api/LegacyCapabilities.java
-@@ -1,13 +1,13 @@
- package dev.modding.legacyconnector.api;
- 
-+import dev.modding.legacyconnector.api.internal.BuiltinAdapters;
- import net.minecraft.core.Direction;
- import net.minecraft.world.level.block.entity.BlockEntity;
--import net.minecraftforge.capabilities.BlockCapability;
-+import net.minecraftforge.common.capabilities.Capability;
- import net.minecraftforge.energy.IEnergyStorage;
- import net.minecraftforge.fluids.capability.IFluidHandler;
- import net.minecraftforge.items.IItemHandler;
- import org.jetbrains.annotations.Nullable;
--import dev.modding.legacyconnector.api.internal.BuiltinAdapters;
- 
- /**
-  * Registrar for exposing legacy tile entities as NeoForge block capabilities. Passed to
-@@ -54,10 +54,10 @@ public interface LegacyCapabilities {
+@@ -45,10 +45,10 @@ public interface LegacyCapabilities {
       * Provides {@code capability} for legacy tiles that are instances of the class {@code tileClassName} (a class, superclass or
       * interface) of the legacy mod {@code modId}. The class is resolved lazily; if the mod or class is missing the rule never matches.
       */
@@ -31,7 +16,7 @@ diff --git a/dev/modding/legacyconnector/api/LegacyCapabilities.java b/dev/moddi
  
      /** 1.7.10 {@code IInventory}/{@code ISidedInventory} tiles as an item handler. */
      TileAdapter<IItemHandler> INVENTORY_ITEMS = BuiltinAdapters::inventory1710;
-@@ -65,9 +65,6 @@ public interface LegacyCapabilities {
+@@ -56,9 +56,6 @@ public interface LegacyCapabilities {
      TileAdapter<IFluidHandler> FLUIDS_1710 = BuiltinAdapters::fluids1710;
      /** 1.7.10 CoFH RF tiles as energy storage. */
      TileAdapter<IEnergyStorage> RF_ENERGY = BuiltinAdapters::rf1710;

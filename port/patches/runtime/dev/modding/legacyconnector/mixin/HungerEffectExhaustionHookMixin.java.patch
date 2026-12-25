@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/HungerEffectExhaustionHookMixin.java b/dev/modding/legacyconnector/mixin/HungerEffectExhaustionHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/HungerEffectExhaustionHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/HungerEffectExhaustionHookMixin.java
-@@ -10,7 +10,7 @@ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+@@ -2,7 +2,7 @@ package dev.modding.legacyconnector.mixin;
  
  /** Coremod hook site (generic, {@code CoremodSites1122.EXHAUSTION_HUNGER_EFFECT}): the exhaustion of the hunger effect goes through the hunger hooks. */
  @CoremodHook

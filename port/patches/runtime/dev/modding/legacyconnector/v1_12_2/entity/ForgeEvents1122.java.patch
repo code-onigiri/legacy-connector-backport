@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/entity/ForgeEvents1122.java b/dev/modding/legacyconnector/v1_12_2/entity/ForgeEvents1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/entity/ForgeEvents1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/entity/ForgeEvents1122.java
-@@ -63,14 +63,14 @@ public final class ForgeEvents1122 {
+@@ -39,14 +39,14 @@ public final class ForgeEvents1122 {
      }
  
      public static void register(net.minecraftforge.eventbus.api.IEventBus game) {
@@ -18,7 +18,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/ForgeEvents1122.java b/d
                  case OK -> null;
                  case NOT_POSSIBLE_HERE -> net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
                  case NOT_POSSIBLE_NOW -> net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_NOW;
-@@ -89,13 +89,13 @@ public final class ForgeEvents1122 {
+@@ -65,13 +65,13 @@ public final class ForgeEvents1122 {
              if (post(new PlayerSetSpawnEvent(p, e.getNewSpawn() == null ? null : BlockPos.mcc$of(e.getNewSpawn()), e.isForced()))) e.setCanceled(true);
          });
          game.addListener((net.minecraftforge.event.entity.player.BonemealEvent e) -> {
@@ -36,7 +36,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/ForgeEvents1122.java b/d
          });
          game.addListener((net.minecraftforge.event.level.BlockEvent.BlockToolModificationEvent e) -> {
              if (e.getToolAction() != net.minecraftforge.common.ToolActions.HOE_TILL || e.isSimulated()) return;
-@@ -108,7 +108,8 @@ public final class ForgeEvents1122 {
+@@ -84,7 +84,8 @@ public final class ForgeEvents1122 {
                  // the handler tilled the block itself; the modern change is skipped, the hoe is worn as 1.12 did
                  e.setCanceled(true);
                  var context = e.getContext();
@@ -46,7 +46,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/ForgeEvents1122.java b/d
              }
          });
          game.addListener((net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem e) -> {
-@@ -175,11 +176,11 @@ public final class ForgeEvents1122 {
+@@ -151,11 +152,11 @@ public final class ForgeEvents1122 {
          game.addListener((net.minecraftforge.event.entity.player.CriticalHitEvent e) -> {
              EntityPlayer p = player(e.getEntity());
              if (p == null) return;
@@ -62,7 +62,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/ForgeEvents1122.java b/d
          });
          game.addListener((net.minecraftforge.event.brewing.PotionBrewEvent.Pre e) -> {
              var stacks = brewStacks(e);
-@@ -250,11 +251,10 @@ public final class ForgeEvents1122 {
+@@ -226,11 +227,10 @@ public final class ForgeEvents1122 {
              var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn(mob, WorldBridge1122.wrap(e.getLevel()),
                      (float) e.getX(), (float) e.getY(), (float) e.getZ(), e.getSpawner() != null);
              post(event);
@@ -77,7 +77,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/ForgeEvents1122.java b/d
              if (e.getSpawnType() == net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION) return;
              if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.SpecialSpawn.class)) return;
              if (!(entity(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving mob)) return;
-@@ -262,13 +262,13 @@ public final class ForgeEvents1122 {
+@@ -238,13 +238,13 @@ public final class ForgeEvents1122 {
                      (float) e.getX(), (float) e.getY(), (float) e.getZ(), null);
              if (post(event)) e.setCanceled(true);
          });
@@ -94,7 +94,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/ForgeEvents1122.java b/d
          });
          game.addListener((net.minecraftforge.event.PlayLevelSoundEvent.AtEntity e) -> {
              if (e.getSound() == null || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.PlaySoundAtEntityEvent.class)) return;
-@@ -334,10 +334,7 @@ public final class ForgeEvents1122 {
+@@ -310,10 +310,7 @@ public final class ForgeEvents1122 {
          });
          game.addListener((net.minecraftforge.event.entity.EntityTravelToDimensionEvent e) -> {
              if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.EntityTravelToDimensionEvent.class)) return;
@@ -106,7 +106,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/ForgeEvents1122.java b/d
              var view = entity(e.getEntity());
              if (view == null) return;
              int id = dev.modding.legacyconnector.v1_12_2.bridge.EventBridge1122.dimensionId(e.getDimension());
-@@ -363,8 +360,8 @@ public final class ForgeEvents1122 {
+@@ -339,8 +336,8 @@ public final class ForgeEvents1122 {
              if (view == null) return;
              var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.EntityMobGriefingEvent(view);
              post(event);
@@ -117,7 +117,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/ForgeEvents1122.java b/d
          });
          game.addListener((net.minecraftforge.event.entity.living.BabyEntitySpawnEvent e) -> {
              if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.BabyEntitySpawnEvent.class)) return;
-@@ -383,28 +380,27 @@ public final class ForgeEvents1122 {
+@@ -359,28 +356,27 @@ public final class ForgeEvents1122 {
                  e.setChild(child instanceof net.minecraft.world.entity.AgeableMob m ? m : null);
              }
          });

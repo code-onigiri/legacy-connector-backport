@@ -1,26 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/GameRendererHookModern1122Mixin.java b/dev/modding/legacyconnector/mixin/GameRendererHookModern1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/GameRendererHookModern1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/GameRendererHookModern1122Mixin.java
-@@ -2,7 +2,6 @@ package dev.modding.legacyconnector.mixin;
- 
- import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
--
- import net.minecraft.client.gui.Gui;
- import net.minecraft.client.gui.GuiGraphics;
- import net.minecraft.client.renderer.GameRenderer;
-@@ -15,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
- 
- /**
-  * Coremod hook sites (generic, {@code CoremodSitesModern1122.Client}): 1.12.2 coremods are told when the crosshair target was picked
-- * ({@code EntityRenderer.getMouseOver}, 1.21's {@code pick}), and around the in-game GUI and after the world in {@code updateCameraAndRender}
-- * (1.21's {@code render}). A no-op without such a hook.
-+ * ({@code EntityRenderer.getMouseOver}, 1.20.1's {@code pick}), and around the in-game GUI and after the world in {@code updateCameraAndRender}
-+ * (1.20.1's {@code render}). A no-op without such a hook.
-  */
- @CoremodHook
- @Mixin(GameRenderer.class)
-@@ -27,15 +26,15 @@ public abstract class GameRendererHookModern1122Mixin {
+@@ -14,15 +14,15 @@ public abstract class GameRendererHookModern1122Mixin {
      }
  
      @WrapOperation(method = "render", at = @At(value = "INVOKE",

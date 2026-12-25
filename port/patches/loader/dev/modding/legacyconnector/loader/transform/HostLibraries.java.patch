@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/loader/transform/HostLibraries.java b/dev/modding/legacyconnector/loader/transform/HostLibraries.java
 --- a/dev/modding/legacyconnector/loader/transform/HostLibraries.java
 +++ b/dev/modding/legacyconnector/loader/transform/HostLibraries.java
-@@ -33,7 +33,8 @@ final class HostLibraries {
+@@ -17,7 +17,8 @@ final class HostLibraries {
      static URL classFile(String path) {
          if (!path.endsWith(".class") || hidden(path)) return null;
          Library library = index().get(path);
@@ -11,7 +11,7 @@ diff --git a/dev/modding/legacyconnector/loader/transform/HostLibraries.java b/d
          return bytes == null ? null : url("legacyconnector-host:/" + path, bytes);
      }
  
-@@ -61,7 +62,7 @@ final class HostLibraries {
+@@ -45,7 +46,7 @@ final class HostLibraries {
      }
  
      static boolean hidden(String path) {
@@ -20,7 +20,7 @@ diff --git a/dev/modding/legacyconnector/loader/transform/HostLibraries.java b/d
                  || path.startsWith("com/mojang/") || path.startsWith("java/") || path.startsWith("javax/") || path.startsWith("jdk/")
                  || path.startsWith("sun/") || path.startsWith("dev/modding/legacyconnector/") || path.startsWith("legacyconnector/");
      }
-@@ -73,7 +74,7 @@ final class HostLibraries {
+@@ -57,7 +58,7 @@ final class HostLibraries {
                  map = index;
                  if (map == null) {
                      map = new java.util.HashMap<>();
@@ -29,7 +29,7 @@ diff --git a/dev/modding/legacyconnector/loader/transform/HostLibraries.java b/d
                          for (String name : library.classFiles()) if (!hidden(name)) map.putIfAbsent(name, library);
                      }
                      index = map;
-@@ -146,14 +147,14 @@ final class HostLibraries {
+@@ -130,14 +131,14 @@ final class HostLibraries {
          return out;
      }
  

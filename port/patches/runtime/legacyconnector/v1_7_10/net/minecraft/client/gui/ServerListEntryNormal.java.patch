@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNormal.java b/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNormal.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNormal.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNormal.java
-@@ -78,7 +78,8 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
+@@ -66,7 +66,8 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
              int bars = ms < 150L ? 5 : ms < 300L ? 4 : ms < 600L ? 3 : ms < 1000L ? 2 : 1;
              ping = "server_list/ping_" + bars;
          }
@@ -11,7 +11,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNor
          mcc$updateIcon();
          net.minecraft.resources.ResourceLocation icon = mcc$icon != null && mcc$iconBytes != null ? mcc$icon.textureLocation() : MCC_UNKNOWN_ICON;
          com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-@@ -93,7 +94,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
+@@ -81,7 +82,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
          var modern = mcc$modern;
          field_148302_b.submit(() -> {
              try {
@@ -20,7 +20,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/ServerListEntryNor
              } catch (java.net.UnknownHostException e) {
                  field_148301_e.pingToServer = -1L;
                  field_148301_e.serverMOTD = EnumChatFormatting.DARK_RED + "Can't resolve hostname";
-@@ -109,17 +110,17 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
+@@ -97,17 +98,17 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
          if (mcc$modern == null) return;
          MCC_PINGER.tick();
          var modern = mcc$modern;

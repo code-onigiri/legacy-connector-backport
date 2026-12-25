@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/renderer/tileentity/TileEntityBeaconRenderer.java b/legacyconnector/v1_7_10/net/minecraft/client/renderer/tileentity/TileEntityBeaconRenderer.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/renderer/tileentity/TileEntityBeaconRenderer.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/renderer/tileentity/TileEntityBeaconRenderer.java
-@@ -33,7 +33,7 @@ public class TileEntityBeaconRenderer extends TileEntitySpecialRenderer {
+@@ -28,7 +28,7 @@ public class TileEntityBeaconRenderer extends TileEntitySpecialRenderer {
          try {
              net.minecraft.client.renderer.blockentity.BeaconRenderer.renderBeaconBeam(pose, buffers,
                      TextureLocations.modern(field_147523_b.getResourceDomain(), field_147523_b.getResourcePath()), partialTicks, 1.0F, time, 0,

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntityBeacon.java b/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntityBeacon.java
 --- a/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntityBeacon.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntityBeacon.java
-@@ -129,7 +129,7 @@ public class TileEntityBeacon extends TileEntity implements dev.modding.legacyco
+@@ -126,7 +126,7 @@ public class TileEntityBeacon extends TileEntity implements dev.modding.legacyco
          if (mcc$beacon != null) {
              beamSegments.clear();
              for (var section : mcc$beacon.getBeamSections()) {

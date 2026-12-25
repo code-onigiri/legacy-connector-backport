@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/BlockBridge1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/BlockBridge1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/BlockBridge1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/BlockBridge1122.java
-@@ -272,8 +272,8 @@ public final class BlockBridge1122 {
+@@ -260,8 +260,8 @@ public final class BlockBridge1122 {
              net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.EntityType<?> type) {
          try {
              var placement = net.minecraft.world.entity.SpawnPlacements.getPlacementType(type);

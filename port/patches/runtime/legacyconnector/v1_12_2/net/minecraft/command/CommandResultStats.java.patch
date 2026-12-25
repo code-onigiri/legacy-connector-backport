@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/command/CommandResultStats.java b/legacyconnector/v1_12_2/net/minecraft/command/CommandResultStats.java
 --- a/legacyconnector/v1_12_2/net/minecraft/command/CommandResultStats.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/command/CommandResultStats.java
-@@ -34,7 +34,7 @@ public class CommandResultStats {
+@@ -31,7 +31,7 @@ public class CommandResultStats {
          var scoreboard = m.getScoreboard();
          var objective = scoreboard.getObjective(objectiveName);
          if (objective == null) return;

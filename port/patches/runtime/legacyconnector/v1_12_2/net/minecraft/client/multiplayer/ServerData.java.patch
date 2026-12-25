@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/multiplayer/ServerData.java b/legacyconnector/v1_12_2/net/minecraft/client/multiplayer/ServerData.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/multiplayer/ServerData.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/multiplayer/ServerData.java
-@@ -124,9 +124,7 @@ public class ServerData {
+@@ -122,9 +122,7 @@ public class ServerData {
              case DISABLED -> ServerResourceMode.DISABLED;
              default -> ServerResourceMode.PROMPT;
          };

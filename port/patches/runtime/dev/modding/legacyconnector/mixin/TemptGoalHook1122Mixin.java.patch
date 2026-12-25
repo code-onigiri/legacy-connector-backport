@@ -1,25 +1,8 @@
+# + import net.minecraft.world.item.crafting.Ingredient;
 diff --git a/dev/modding/legacyconnector/mixin/TemptGoalHook1122Mixin.java b/dev/modding/legacyconnector/mixin/TemptGoalHook1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/TemptGoalHook1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/TemptGoalHook1122Mixin.java
-@@ -2,13 +2,13 @@ package dev.modding.legacyconnector.mixin;
- 
- import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
--import java.util.function.Predicate;
--import net.minecraft.world.entity.ai.goal.TemptGoal;
--import net.minecraft.world.item.ItemStack;
--import org.spongepowered.asm.mixin.injection.At;
- import dev.modding.legacyconnector.mixinplugin.CoremodHook;
- import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesMore1122;
-+import net.minecraft.world.entity.ai.goal.TemptGoal;
-+import net.minecraft.world.item.ItemStack;
-+import net.minecraft.world.item.crafting.Ingredient;
- import org.spongepowered.asm.mixin.Mixin;
-+import org.spongepowered.asm.mixin.injection.At;
- 
- /**
-  * Coremod hook sites (generic, {@code CoremodSitesMore1122.TEMPTS}): 1.12.2 coremods answer whether a held stack tempts an animal last thing in {@code EntityAITempt.isTempting}. A no-op without such a hook.
-@@ -16,10 +16,9 @@ import org.spongepowered.asm.mixin.Mixin;
+@@ -6,10 +6,9 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(TemptGoal.class)
  public abstract class TemptGoalHook1122Mixin {

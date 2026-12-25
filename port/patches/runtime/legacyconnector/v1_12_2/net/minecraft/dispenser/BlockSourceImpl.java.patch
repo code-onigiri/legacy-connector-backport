@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/dispenser/BlockSourceImpl.java b/legacyconnector/v1_12_2/net/minecraft/dispenser/BlockSourceImpl.java
 --- a/legacyconnector/v1_12_2/net/minecraft/dispenser/BlockSourceImpl.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/dispenser/BlockSourceImpl.java
-@@ -16,8 +16,8 @@ public class BlockSourceImpl implements IBlockSource {
+@@ -11,8 +11,8 @@ public class BlockSourceImpl implements IBlockSource {
      }
  
      public static BlockSourceImpl mcc$of(net.minecraft.core.BlockSource source) {

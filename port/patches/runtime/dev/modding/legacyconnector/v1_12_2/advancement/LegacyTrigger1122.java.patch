@@ -1,17 +1,9 @@
+# + import net.minecraft.advancements.critereon.DeserializationContext;
+# + import net.minecraft.advancements.critereon.SerializationContext;
 diff --git a/dev/modding/legacyconnector/v1_12_2/advancement/LegacyTrigger1122.java b/dev/modding/legacyconnector/v1_12_2/advancement/LegacyTrigger1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/advancement/LegacyTrigger1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/advancement/LegacyTrigger1122.java
-@@ -19,7 +19,8 @@ import legacyconnector.v1_12_2.net.minecraft.advancements.ICriterionTrigger;
- import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
- import net.minecraft.advancements.CriterionTrigger;
- import net.minecraft.advancements.CriterionTriggerInstance;
--import net.minecraft.advancements.critereon.CriterionValidator;
-+import net.minecraft.advancements.critereon.DeserializationContext;
-+import net.minecraft.advancements.critereon.SerializationContext;
- import net.minecraft.server.PlayerAdvancements;
- import org.slf4j.Logger;
- import org.slf4j.LoggerFactory;
-@@ -53,6 +54,13 @@ public final class LegacyTrigger1122 implements CriterionTrigger<LegacyTrigger11
+@@ -29,6 +29,13 @@ public final class LegacyTrigger1122 implements CriterionTrigger<LegacyTrigger11
  
      private LegacyTrigger1122() {}
  
@@ -25,7 +17,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/advancement/LegacyTrigger1122.j
      public static final class Instance implements CriterionTriggerInstance {
          private final String trigger;
          private final JsonElement conditions;
-@@ -71,7 +79,16 @@ public final class LegacyTrigger1122 implements CriterionTrigger<LegacyTrigger11
+@@ -47,7 +54,16 @@ public final class LegacyTrigger1122 implements CriterionTrigger<LegacyTrigger11
          }
  
          @Override
@@ -43,7 +35,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/advancement/LegacyTrigger1122.j
          }
      }
  
-@@ -137,8 +154,10 @@ public final class LegacyTrigger1122 implements CriterionTrigger<LegacyTrigger11
+@@ -113,8 +129,10 @@ public final class LegacyTrigger1122 implements CriterionTrigger<LegacyTrigger11
      }
  
      @Override

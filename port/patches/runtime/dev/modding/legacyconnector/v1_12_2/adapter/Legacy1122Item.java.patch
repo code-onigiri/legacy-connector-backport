@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122Item.java b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122Item.java
 --- a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122Item.java
 +++ b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122Item.java
-@@ -222,38 +222,29 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
+@@ -218,38 +218,29 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
       * hit like a fist.
       */
      @Override
@@ -60,7 +60,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122Item.java b/d
              }
              return any ? builder.build() : base;
          } catch (RuntimeException | LinkageError e) {
-@@ -526,11 +517,11 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
+@@ -522,11 +513,11 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
  
      /** The enchanting table offers an enchantment as the item's canApplyAtEnchantingTable says, when the mod answers it itself. */
      @Override

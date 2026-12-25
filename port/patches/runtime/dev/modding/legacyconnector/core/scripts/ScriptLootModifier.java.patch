@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/scripts/ScriptLootModifier.java b/dev/modding/legacyconnector/core/scripts/ScriptLootModifier.java
 --- a/dev/modding/legacyconnector/core/scripts/ScriptLootModifier.java
 +++ b/dev/modding/legacyconnector/core/scripts/ScriptLootModifier.java
-@@ -40,10 +40,10 @@ public final class ScriptLootModifier extends LootModifier {
+@@ -22,10 +22,10 @@ public final class ScriptLootModifier extends LootModifier {
              .and(ResourceLocation.CODEC.listOf().optionalFieldOf("remove", List.of()).forGetter(m -> m.remove))
              .and(Drop.CODEC.listOf().optionalFieldOf("add", List.of()).forGetter(m -> m.add))
              .apply(inst, ScriptLootModifier::new));

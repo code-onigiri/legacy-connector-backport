@@ -1,15 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/ScreenEvents1122.java b/dev/modding/legacyconnector/v1_12_2/client/ScreenEvents1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/ScreenEvents1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/ScreenEvents1122.java
-@@ -18,7 +18,6 @@ import net.minecraft.client.gui.screens.Screen;
- import net.minecraft.client.gui.screens.TitleScreen;
- import net.minecraft.network.chat.Component;
- import net.minecraftforge.client.event.ScreenEvent;
--
- import dev.modding.legacyconnector.v1_7_10.client.RenderContext;
- 
- /**
-@@ -342,7 +341,7 @@ public final class ScreenEvents1122 {
+@@ -321,7 +321,7 @@ public final class ScreenEvents1122 {
      private static void followRecipeBook(Screen screen) {
          if (!(screen instanceof net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener listener)) return;
          var mc = net.minecraft.client.Minecraft.getInstance();
@@ -18,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ScreenEvents1122.java b/
          if (listener.getRecipeBookComponent().isVisible() == mc.player.getRecipeBook().isOpen(menu.getRecipeBookType())) return;
          mc.tell(() -> {
              if (mc.screen == screen) screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
-@@ -504,8 +503,8 @@ public final class ScreenEvents1122 {
+@@ -483,8 +483,8 @@ public final class ScreenEvents1122 {
      }
  
      private static boolean recipeBookButton(net.minecraft.client.gui.components.AbstractButton w) {

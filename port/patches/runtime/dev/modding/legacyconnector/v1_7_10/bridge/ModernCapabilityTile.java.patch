@@ -1,16 +1,8 @@
+# + import net.minecraftforge.common.capabilities.ForgeCapabilities;
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ModernCapabilityTile.java b/dev/modding/legacyconnector/v1_7_10/bridge/ModernCapabilityTile.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/ModernCapabilityTile.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/ModernCapabilityTile.java
-@@ -10,7 +10,7 @@ import legacyconnector.v1_7_10.net.minecraftforge.fluids.IFluidHandler;
- import net.minecraft.core.Direction;
- import net.minecraft.world.level.Level;
- import net.minecraft.world.level.block.entity.BlockEntity;
--import net.minecraftforge.capabilities.Capabilities;
-+import net.minecraftforge.common.capabilities.ForgeCapabilities;
- import net.minecraftforge.energy.IEnergyStorage;
- import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
- 
-@@ -37,22 +37,21 @@ public class ModernCapabilityTile extends TileEntity implements IEnergyHandler,
+@@ -23,22 +23,21 @@ public class ModernCapabilityTile extends TileEntity implements IEnergyHandler,
      public static boolean offers(BlockEntity be) {
          Level level = be.getLevel();
          if (level == null || be.isRemoved()) return false;

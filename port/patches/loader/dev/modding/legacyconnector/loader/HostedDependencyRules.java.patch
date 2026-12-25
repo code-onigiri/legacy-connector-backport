@@ -1,15 +1,7 @@
 diff --git a/dev/modding/legacyconnector/loader/HostedDependencyRules.java b/dev/modding/legacyconnector/loader/HostedDependencyRules.java
 --- a/dev/modding/legacyconnector/loader/HostedDependencyRules.java
 +++ b/dev/modding/legacyconnector/loader/HostedDependencyRules.java
-@@ -12,7 +12,6 @@ import net.minecraftforge.forgespi.language.IModInfo;
- import net.minecraftforge.forgespi.locating.IDependencyLocator;
- 
- import net.minecraftforge.forgespi.locating.IModFile;
--import net.minecraftforge.forgespi.locating.IOrderedProvider;
- 
- 
- import org.apache.maven.artifact.versioning.ArtifactVersion;
-@@ -28,9 +27,9 @@ import org.slf4j.LoggerFactory;
+@@ -7,9 +7,9 @@ package dev.modding.legacyconnector.loader;
   * above; currently jei is 9.7.2"). Here, after every mod file is known and before FML sorts and checks them:
   * <ul>
   *   <li>a required or optional dependency on a hosted id whose range leaves the hosted version out accepts any version (a required one still needs
@@ -21,7 +13,7 @@ diff --git a/dev/modding/legacyconnector/loader/HostedDependencyRules.java b/dev
   * FML reads each mod list a second time in its first validation ({@code ModFile.identifyMods}); the native file's parser is wrapped so that copy is
   * relaxed too. Each relaxed rule is logged once at INFO (native mod, target, range, hosted version). Rules on ids no hosted mod provides, and mandatory presence,
   * are untouched.
-@@ -49,20 +48,36 @@ public final class HostedDependencyRules implements IDependencyLocator {
+@@ -28,20 +28,36 @@ public final class HostedDependencyRules implements IDependencyLocator {
          }
      }
  
@@ -63,7 +55,7 @@ diff --git a/dev/modding/legacyconnector/loader/HostedDependencyRules.java b/dev
      }
  
      /** Relaxes the rules in place (the mods' dependency lists) and answers one report line per relaxed rule. */
-@@ -70,14 +85,14 @@ public final class HostedDependencyRules implements IDependencyLocator {
+@@ -49,14 +65,14 @@ public final class HostedDependencyRules implements IDependencyLocator {
          Map<String, ArtifactVersion> hosted = new HashMap<>();
          for (IModFile file : mods) {
              if (!isHosted(file)) continue;
@@ -80,7 +72,7 @@ diff --git a/dev/modding/legacyconnector/loader/HostedDependencyRules.java b/dev
              if (lines.isEmpty()) continue;
              // FML parses the mods.toml again in its first validation (ModFile.identifyMods), after discovery: the file's parser relaxes that copy too
              if (!wrapParser(file, frozen)) lines.add("could not hook the mod list parser of " + file.getFileName() + "; FML may still apply the rules above");
-@@ -129,9 +144,13 @@ public final class HostedDependencyRules implements IDependencyLocator {
+@@ -108,9 +124,13 @@ public final class HostedDependencyRules implements IDependencyLocator {
          }
      }
  
@@ -96,7 +88,7 @@ diff --git a/dev/modding/legacyconnector/loader/HostedDependencyRules.java b/dev
      }
  
      /**
-@@ -148,28 +167,14 @@ public final class HostedDependencyRules implements IDependencyLocator {
+@@ -127,28 +147,14 @@ public final class HostedDependencyRules implements IDependencyLocator {
                  out.add(d);
                  continue;
              }
@@ -132,7 +124,7 @@ diff --git a/dev/modding/legacyconnector/loader/HostedDependencyRules.java b/dev
          }
          return changed ? List.copyOf(out) : null;
      }
-@@ -196,8 +201,7 @@ public final class HostedDependencyRules implements IDependencyLocator {
+@@ -175,8 +181,7 @@ public final class HostedDependencyRules implements IDependencyLocator {
      record Relaxed(IModInfo.ModVersion original, VersionRange range) implements IModInfo.ModVersion {
          @Override public String getModId() { return original.getModId(); }
          @Override public VersionRange getVersionRange() { return range; }

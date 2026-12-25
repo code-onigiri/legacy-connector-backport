@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/BlockTagMirror.java b/dev/modding/legacyconnector/v1_7_10/bridge/BlockTagMirror.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/BlockTagMirror.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/BlockTagMirror.java
-@@ -41,14 +41,27 @@ public final class BlockTagMirror {
+@@ -28,14 +28,27 @@ public final class BlockTagMirror {
          return out;
      }
  

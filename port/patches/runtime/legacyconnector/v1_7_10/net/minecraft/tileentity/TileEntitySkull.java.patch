@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/tileentity/TileEntitySkull.java b/legacyconnector/v1_7_10/net/minecraft/tileentity/TileEntitySkull.java
 --- a/legacyconnector/v1_7_10/net/minecraft/tileentity/TileEntitySkull.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/tileentity/TileEntitySkull.java
-@@ -28,7 +28,7 @@ public class TileEntitySkull extends TileEntity {
+@@ -25,7 +25,7 @@ public class TileEntitySkull extends TileEntity {
          }
          if (state.hasProperty(net.minecraft.world.level.block.SkullBlock.ROTATION)) skullRotation = state.getValue(net.minecraft.world.level.block.SkullBlock.ROTATION);
          var owner = be.getOwnerProfile();

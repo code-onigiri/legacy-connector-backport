@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntitySkull.java b/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntitySkull.java
 --- a/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntitySkull.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntitySkull.java
-@@ -45,7 +45,7 @@ public class TileEntitySkull extends TileEntity implements ITickable, dev.moddin
+@@ -41,7 +41,7 @@ public class TileEntitySkull extends TileEntity implements ITickable, dev.moddin
          }
          if (state.hasProperty(net.minecraft.world.level.block.SkullBlock.ROTATION)) skullRotation = state.getValue(net.minecraft.world.level.block.SkullBlock.ROTATION);
          var owner = mcc$skull.getOwnerProfile();
@@ -10,7 +10,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntitySkull.ja
      }
  
      public static void setSessionService(com.mojang.authlib.minecraft.MinecraftSessionService sessionServiceIn) {
-@@ -117,7 +117,7 @@ public class TileEntitySkull extends TileEntity implements ITickable, dev.moddin
+@@ -113,7 +113,7 @@ public class TileEntitySkull extends TileEntity implements ITickable, dev.moddin
          this.skullType = 3;
          this.playerProfile = playerProfile;
          updatePlayerProfile();
@@ -19,7 +19,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntitySkull.ja
      }
  
      private void updatePlayerProfile() {
-@@ -130,9 +130,9 @@ public class TileEntitySkull extends TileEntity implements ITickable, dev.moddin
+@@ -126,9 +126,9 @@ public class TileEntitySkull extends TileEntity implements ITickable, dev.moddin
          if (input == null || input.getName() == null || input.getName().isEmpty()) return input;
          if (input.getProperties().containsKey("textures")) return input;
          try {

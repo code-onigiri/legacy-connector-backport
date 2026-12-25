@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/mods/dimdoors/SchematicSections.java b/dev/modding/legacyconnector/compat/mods/dimdoors/SchematicSections.java
 --- a/dev/modding/legacyconnector/compat/mods/dimdoors/SchematicSections.java
 +++ b/dev/modding/legacyconnector/compat/mods/dimdoors/SchematicSections.java
-@@ -38,7 +38,6 @@ public final class SchematicSections {
+@@ -32,7 +32,6 @@ public final class SchematicSections {
          int minChunkX = x >> 4, maxChunkX = (int) (maxX >> 4), minChunkZ = z >> 4, maxChunkZ = (int) (maxZ >> 4);
          if (access instanceof net.minecraft.server.level.WorldGenRegion region) {
              var center = region.getCenter();
@@ -9,7 +9,7 @@ diff --git a/dev/modding/legacyconnector/compat/mods/dimdoors/SchematicSections.
              var centerChunk = region.getChunk(center.x, center.z);
              if (centerChunk.isUpgrading()) {
                  var generationHeight = centerChunk.getHeightAccessorForGeneration();
-@@ -46,7 +45,7 @@ public final class SchematicSections {
+@@ -40,7 +39,7 @@ public final class SchematicSections {
                      throw new IllegalStateException("Dimensional Doors schematic exceeds the generation height");
              }
              for (int cx = minChunkX; cx <= maxChunkX; cx++) for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {

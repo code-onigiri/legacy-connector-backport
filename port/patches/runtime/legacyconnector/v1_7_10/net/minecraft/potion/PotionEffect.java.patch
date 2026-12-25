@@ -1,16 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/potion/PotionEffect.java b/legacyconnector/v1_7_10/net/minecraft/potion/PotionEffect.java
 --- a/legacyconnector/v1_7_10/net/minecraft/potion/PotionEffect.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/potion/PotionEffect.java
-@@ -4,8 +4,6 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
- import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
- import net.minecraft.world.effect.MobEffectInstance;
- import net.minecraft.world.entity.LivingEntity;
--import net.minecraftforge.common.EffectCure;
--import net.minecraftforge.common.EffectCures;
- import dev.modding.legacyconnector.v1_7_10.bridge.PotionBridge;
- 
- /**
-@@ -178,14 +176,6 @@ public class PotionEffect {
+@@ -170,14 +170,6 @@ public class PotionEffect {
          mcc$apply();
      }
  
@@ -25,12 +16,9 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/potion/PotionEffect.java b/le
      // ------------------------------------------------------------------ modern
  
      public static PotionEffect mcc$wrap(MobEffectInstance modern) {
-@@ -210,12 +200,14 @@ public class PotionEffect {
-     }
- 
+@@ -204,10 +196,12 @@ public class PotionEffect {
      public MobEffectInstance mcc$modern() {
--        MobEffectInstance instance = new net.minecraft.world.effect.MobEffectInstance(PotionBridge.effect(potionID).value(), duration, amplifier, isAmbient, true);
-+        MobEffectInstance instance = new MobEffectInstance(PotionBridge.effect(potionID).value(), duration, amplifier, isAmbient, true);
+         MobEffectInstance instance = new net.minecraft.world.effect.MobEffectInstance(PotionBridge.effect(potionID).value(), duration, amplifier, isAmbient, true);
          if (curativeItems != null) {
 -            instance.getCures().remove(EffectCures.MILK); // the legacy list decides about milk; modern cures (totem, honey) stay
 +            java.util.List<net.minecraft.world.item.ItemStack> cures = new java.util.ArrayList<>();

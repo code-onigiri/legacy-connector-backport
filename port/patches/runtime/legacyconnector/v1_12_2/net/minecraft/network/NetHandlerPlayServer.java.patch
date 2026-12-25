@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/network/NetHandlerPlayServer.java b/legacyconnector/v1_12_2/net/minecraft/network/NetHandlerPlayServer.java
 --- a/legacyconnector/v1_12_2/net/minecraft/network/NetHandlerPlayServer.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/network/NetHandlerPlayServer.java
-@@ -183,7 +183,7 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
+@@ -180,7 +180,7 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
      public NetworkManager getNetworkManager() {
          if (mcc$manager != null) return mcc$manager;
          var m = modern();

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/worldgen/LegacyStructureRegistry.java b/dev/modding/legacyconnector/core/worldgen/LegacyStructureRegistry.java
 --- a/dev/modding/legacyconnector/core/worldgen/LegacyStructureRegistry.java
 +++ b/dev/modding/legacyconnector/core/worldgen/LegacyStructureRegistry.java
-@@ -73,8 +73,8 @@ public final class LegacyStructureRegistry {
+@@ -40,8 +40,8 @@ public final class LegacyStructureRegistry {
          if (registered || !enabled() || !LegacyLifecycle.isRegistrationOpen()) return;
          registered = true;
          try {

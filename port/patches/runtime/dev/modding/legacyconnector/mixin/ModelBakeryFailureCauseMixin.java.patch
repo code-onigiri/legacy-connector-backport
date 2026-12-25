@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ModelBakeryFailureCauseMixin.java b/dev/modding/legacyconnector/mixin/ModelBakeryFailureCauseMixin.java
 --- a/dev/modding/legacyconnector/mixin/ModelBakeryFailureCauseMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ModelBakeryFailureCauseMixin.java
-@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -7,7 +7,7 @@ package dev.modding.legacyconnector.mixin;
   */
  @Mixin(ModelBakery.class)
  public abstract class ModelBakeryFailureCauseMixin {

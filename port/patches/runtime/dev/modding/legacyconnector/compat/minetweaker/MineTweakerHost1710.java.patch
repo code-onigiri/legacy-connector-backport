@@ -1,15 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/minetweaker/MineTweakerHost1710.java b/dev/modding/legacyconnector/compat/minetweaker/MineTweakerHost1710.java
 --- a/dev/modding/legacyconnector/compat/minetweaker/MineTweakerHost1710.java
 +++ b/dev/modding/legacyconnector/compat/minetweaker/MineTweakerHost1710.java
-@@ -20,7 +20,6 @@ import net.minecraft.network.chat.Component;
- import net.minecraft.server.level.ServerPlayer;
- import net.minecraft.world.level.GameType;
- import net.minecraftforge.eventbus.api.EventPriority;
--
- import net.minecraftforge.event.RegisterCommandsEvent;
- import net.minecraftforge.server.ServerLifecycleHooks;
- import org.apache.logging.log4j.Logger;
-@@ -133,7 +132,7 @@ public final class MineTweakerHost1710 {
+@@ -107,7 +107,7 @@ public final class MineTweakerHost1710 {
      private static synchronized void ensureListener() {
          if (listening) return;
          listening = true;

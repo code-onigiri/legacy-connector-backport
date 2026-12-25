@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/loader/LibraryBridges.java b/dev/modding/legacyconnector/loader/LibraryBridges.java
 --- a/dev/modding/legacyconnector/loader/LibraryBridges.java
 +++ b/dev/modding/legacyconnector/loader/LibraryBridges.java
-@@ -163,9 +163,7 @@ public final class LibraryBridges {
+@@ -145,9 +145,7 @@ public final class LibraryBridges {
       * {@code experimental.forge1201=false} (config) or {@code -Dlegacyconnector.forge1201=false} turns it off.
       */
      static boolean forge1201On(Path modsDir) {

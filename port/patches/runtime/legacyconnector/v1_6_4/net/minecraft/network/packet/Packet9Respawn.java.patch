@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_6_4/net/minecraft/network/packet/Packet9Respawn.java b/legacyconnector/v1_6_4/net/minecraft/network/packet/Packet9Respawn.java
 --- a/legacyconnector/v1_6_4/net/minecraft/network/packet/Packet9Respawn.java
 +++ b/legacyconnector/v1_6_4/net/minecraft/network/packet/Packet9Respawn.java
-@@ -55,7 +55,10 @@ public class Packet9Respawn extends Packet {
+@@ -46,7 +46,10 @@ public class Packet9Respawn extends Packet {
  
      @Override
      public void mcc$send(ServerPlayer player) {

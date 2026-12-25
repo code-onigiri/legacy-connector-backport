@@ -1,24 +1,8 @@
+# + import net.minecraft.core.registries.BuiltInRegistries;
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/StoredEnchantments1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/StoredEnchantments1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/StoredEnchantments1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/StoredEnchantments1122.java
-@@ -4,6 +4,8 @@ import legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment;
- import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
- import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
- 
-+import java.util.Map;
-+import net.minecraft.core.registries.BuiltInRegistries;
- import net.minecraft.core.registries.Registries;
- import net.minecraft.nbt.CompoundTag;
- import net.minecraft.nbt.ListTag;
-@@ -36,7 +38,6 @@ public final class StoredEnchantments1122 {
-         return null;
-     }
- 
--    /** Converts an explicit legacy list, retaining native enchantments with no legacy representation. */
-     public static boolean toModern(CompoundTag tag, net.minecraft.world.item.ItemStack stack) {
-         return toModern(tag, stack, KEY, dev.modding.legacyconnector.host.component.DataComponents.STORED_ENCHANTMENTS);
-     }
-@@ -64,7 +65,7 @@ public final class StoredEnchantments1122 {
+@@ -53,7 +53,7 @@ public final class StoredEnchantments1122 {
      private static boolean toModern(CompoundTag tag, net.minecraft.world.item.ItemStack stack, String KEY,
              dev.modding.legacyconnector.host.component.DataComponentType<dev.modding.legacyconnector.host.component.ItemEnchantments> type) {
          if (tag == null || !tag.contains(KEY, 9)) return true;
@@ -27,7 +11,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/StoredEnchantments1122.j
          if (registry == null) return false; // the data-driven registry does not exist before a world or connection
          var old = dev.modding.legacyconnector.host.component.Components.getOrDefault(stack, type, dev.modding.legacyconnector.host.component.ItemEnchantments.EMPTY);
          var result = new dev.modding.legacyconnector.host.component.ItemEnchantments.Mutable(old);
-@@ -129,7 +130,7 @@ public final class StoredEnchantments1122 {
+@@ -118,7 +118,7 @@ public final class StoredEnchantments1122 {
                  nativeLevels.put(numeric, entry.getIntValue());
          }
          java.util.Set<Integer> emitted = new java.util.HashSet<>();

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/renderer/ThreadDownloadImageData.java b/legacyconnector/v1_7_10/net/minecraft/client/renderer/ThreadDownloadImageData.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/renderer/ThreadDownloadImageData.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/renderer/ThreadDownloadImageData.java
-@@ -111,11 +111,12 @@ public class ThreadDownloadImageData extends SimpleTexture {
+@@ -102,11 +102,12 @@ public class ThreadDownloadImageData extends SimpleTexture {
          String name = url.substring(url.lastIndexOf('/') + 1);
          if (name.toLowerCase(java.util.Locale.ROOT).endsWith(".png")) name = name.substring(0, name.length() - 4);
          try {

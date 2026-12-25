@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacyBlockEntityRenderer.java b/dev/modding/legacyconnector/v1_7_10/client/LegacyBlockEntityRenderer.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/LegacyBlockEntityRenderer.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/LegacyBlockEntityRenderer.java
-@@ -201,19 +201,18 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
+@@ -189,19 +189,18 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
       * The frustum cull box: the tile entity's {@code getRenderBoundingBox()}, as 1.7.10's RenderGlobal tested it (renderers that
       * draw beyond their block declare a bigger or the infinite box; the block's own cube cut them off whenever it left the view).
       */

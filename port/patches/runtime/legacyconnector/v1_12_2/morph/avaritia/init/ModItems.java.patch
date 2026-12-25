@@ -1,18 +1,10 @@
+# + import net.minecraft.core.registries.BuiltInRegistries;
+# + import net.minecraft.nbt.CompoundTag;
+# + import net.minecraft.world.item.Items;
 diff --git a/legacyconnector/v1_12_2/morph/avaritia/init/ModItems.java b/legacyconnector/v1_12_2/morph/avaritia/init/ModItems.java
 --- a/legacyconnector/v1_12_2/morph/avaritia/init/ModItems.java
 +++ b/legacyconnector/v1_12_2/morph/avaritia/init/ModItems.java
-@@ -1,16 +1,21 @@
- package legacyconnector.v1_12_2.morph.avaritia.init;
- 
--import committee.nova.mods.avaritia.init.registry.ModDataComponents;
- import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
-+import net.minecraft.core.registries.BuiltInRegistries;
-+import net.minecraft.nbt.CompoundTag;
- import net.minecraft.resources.ResourceLocation;
-+import net.minecraft.world.item.Items;
- import dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122;
- 
- public class ModItems {
+@@ -4,8 +4,11 @@ public class ModItems {
      public static final ItemStack redstoneSingularity = redstone();
  
      private static ItemStack redstone() {

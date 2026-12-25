@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/OversizedCraftingMenuMixin.java b/dev/modding/legacyconnector/mixin/OversizedCraftingMenuMixin.java
 --- a/dev/modding/legacyconnector/mixin/OversizedCraftingMenuMixin.java
 +++ b/dev/modding/legacyconnector/mixin/OversizedCraftingMenuMixin.java
-@@ -25,7 +25,7 @@ abstract class OversizedCraftingMenuMixin {
+@@ -13,7 +13,7 @@ abstract class OversizedCraftingMenuMixin {
          if (!(menu.getSlot(0) instanceof ResultSlot slot) || !(slot.container instanceof ResultContainer result)) return null;
          var recipe = result.getRecipeUsed();
          if (recipe == null) return null;

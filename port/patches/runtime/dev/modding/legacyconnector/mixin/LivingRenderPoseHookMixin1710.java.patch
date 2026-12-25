@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/LivingRenderPoseHookMixin1710.java b/dev/modding/legacyconnector/mixin/LivingRenderPoseHookMixin1710.java
 --- a/dev/modding/legacyconnector/mixin/LivingRenderPoseHookMixin1710.java
 +++ b/dev/modding/legacyconnector/mixin/LivingRenderPoseHookMixin1710.java
-@@ -39,12 +39,12 @@ public abstract class LivingRenderPoseHookMixin1710 {
+@@ -25,12 +25,12 @@ public abstract class LivingRenderPoseHookMixin1710 {
      }
  
      @Inject(method = "setupRotations", at = @At("HEAD"), require = 0)

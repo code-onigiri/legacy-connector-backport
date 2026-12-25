@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraftforge/common/ForgeHooks.java b/legacyconnector/v1_7_10/net/minecraftforge/common/ForgeHooks.java
 --- a/legacyconnector/v1_7_10/net/minecraftforge/common/ForgeHooks.java
 +++ b/legacyconnector/v1_7_10/net/minecraftforge/common/ForgeHooks.java
-@@ -210,11 +210,10 @@ public class ForgeHooks {
+@@ -205,11 +205,10 @@ public class ForgeHooks {
          mcc$pendingBreak.set(event);
          mcc$legacyBreakDepth.set(mcc$legacyBreakDepth.get() + 1);
          try {

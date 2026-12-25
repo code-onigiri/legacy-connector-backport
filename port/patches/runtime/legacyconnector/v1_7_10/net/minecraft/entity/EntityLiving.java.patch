@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/EntityLiving.java b/legacyconnector/v1_7_10/net/minecraft/entity/EntityLiving.java
 --- a/legacyconnector/v1_7_10/net/minecraft/entity/EntityLiving.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/entity/EntityLiving.java
-@@ -204,16 +204,15 @@ public abstract class EntityLiving extends EntityLivingBase {
+@@ -188,16 +188,15 @@ public abstract class EntityLiving extends EntityLivingBase {
              if (c.getName().startsWith("legacyconnector.v1_7_10.net.minecraft.entity.")) table = MCC_VANILLA_LOOT.get(c.getSimpleName());
          }
          if (table == null) return;
@@ -22,7 +22,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/EntityLiving.java b/le
          if (recentlyHit && source.getEntity() instanceof net.minecraft.world.entity.player.Player player) {
              params = params.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.LAST_DAMAGE_PLAYER, player).withLuck(player.getLuck());
          }
-@@ -440,7 +439,7 @@ public abstract class EntityLiving extends EntityLivingBase {
+@@ -424,7 +423,7 @@ public abstract class EntityLiving extends EntityLivingBase {
  
      public boolean allowLeashing() {
          Mob m = mcc$mob();

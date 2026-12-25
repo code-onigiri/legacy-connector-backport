@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122b.java b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122b.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122b.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122b.java
-@@ -512,12 +512,12 @@ public final class CoremodSitesGame1122b {
+@@ -494,12 +494,12 @@ public final class CoremodSitesGame1122b {
  
      /** {@link #ENCHANT_RANDOMLY} in the game's loot function: the hook's stack, or null for the game's own. An empty choice means every enchantment (as in 1.12). */
      public static net.minecraft.world.item.ItemStack enchantRandomly(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.storage.loot.LootContext context,

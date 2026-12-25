@@ -1,25 +1,8 @@
+# + import net.minecraft.world.entity.SpawnPlacements;
 diff --git a/dev/modding/legacyconnector/mixin/NaturalSpawnCheckHookMixin.java b/dev/modding/legacyconnector/mixin/NaturalSpawnCheckHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/NaturalSpawnCheckHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/NaturalSpawnCheckHookMixin.java
-@@ -3,14 +3,15 @@ package dev.modding.legacyconnector.mixin;
- import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
- import com.llamalad7.mixinextras.sugar.Local;
-+import dev.modding.legacyconnector.mixinplugin.CoremodHook;
-+import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSitesWorld;
- import net.minecraft.core.BlockPos;
- import net.minecraft.server.level.ServerLevel;
- import net.minecraft.world.entity.EntityType;
- import net.minecraft.world.entity.MobCategory;
-+import net.minecraft.world.entity.SpawnPlacements;
- import net.minecraft.world.level.LevelReader;
- import net.minecraft.world.level.NaturalSpawner;
--import dev.modding.legacyconnector.mixinplugin.CoremodHook;
--import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSitesWorld;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- 
-@@ -22,11 +23,11 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -8,11 +8,11 @@ package dev.modding.legacyconnector.mixin;
  @Mixin(NaturalSpawner.class)
  public abstract class NaturalSpawnCheckHookMixin {
      @WrapOperation(method = "isValidSpawnPostitionForType", at = @At(value = "INVOKE",

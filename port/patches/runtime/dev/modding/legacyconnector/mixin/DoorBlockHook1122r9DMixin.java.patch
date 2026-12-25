@@ -1,25 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/DoorBlockHook1122r9DMixin.java b/dev/modding/legacyconnector/mixin/DoorBlockHook1122r9DMixin.java
 --- a/dev/modding/legacyconnector/mixin/DoorBlockHook1122r9DMixin.java
 +++ b/dev/modding/legacyconnector/mixin/DoorBlockHook1122r9DMixin.java
-@@ -3,6 +3,8 @@ package dev.modding.legacyconnector.mixin;
- import com.llamalad7.mixinextras.injector.ModifyReturnValue;
- import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-+import dev.modding.legacyconnector.mixinplugin.CoremodHook;
-+import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesR9D1122;
- import net.minecraft.core.BlockPos;
- import net.minecraft.core.Direction;
- import net.minecraft.world.InteractionResult;
-@@ -14,8 +16,6 @@ import net.minecraft.world.level.block.Block;
- import net.minecraft.world.level.block.DoorBlock;
- import net.minecraft.world.level.block.state.BlockState;
- import net.minecraft.world.phys.BlockHitResult;
--import dev.modding.legacyconnector.mixinplugin.CoremodHook;
--import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesR9D1122;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.Inject;
-@@ -32,10 +32,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+@@ -10,10 +10,10 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(DoorBlock.class)
  public abstract class DoorBlockHook1122r9DMixin {
@@ -32,7 +14,7 @@ diff --git a/dev/modding/legacyconnector/mixin/DoorBlockHook1122r9DMixin.java b/
              CallbackInfoReturnable<InteractionResult> cir) {
          if (!CoremodSitesR9D1122.doors()) return;
          CoremodSitesR9D1122.doorToggled(CoremodSitesR9D1122.USED, level, pos);
-@@ -57,15 +57,15 @@ public abstract class DoorBlockHook1122r9DMixin {
+@@ -35,15 +35,15 @@ public abstract class DoorBlockHook1122r9DMixin {
          CoremodSitesR9D1122.doorToggled(CoremodSitesR9D1122.POWERED, level, pos);
      }
  

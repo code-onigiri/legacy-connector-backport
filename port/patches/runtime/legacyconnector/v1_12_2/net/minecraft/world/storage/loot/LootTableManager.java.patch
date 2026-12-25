@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/LootTableManager.java b/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/LootTableManager.java
 --- a/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/LootTableManager.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/LootTableManager.java
-@@ -54,9 +54,8 @@ public class LootTableManager {
+@@ -52,9 +52,8 @@ public class LootTableManager {
              LootTable own = dev.modding.legacyconnector.v1_12_2.bridge.LootTables1122.parse(location.toString());
              return own != null ? own : LootTable.EMPTY_LOOT_TABLE;
          }

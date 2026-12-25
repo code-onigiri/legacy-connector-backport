@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketRespawn.java b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketRespawn.java
 --- a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketRespawn.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketRespawn.java
-@@ -64,9 +64,8 @@ public class SPacketRespawn implements Packet<INetHandlerPlayClient> {
+@@ -56,9 +56,8 @@ public class SPacketRespawn implements Packet<INetHandlerPlayClient> {
          var level = legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$level(dimensionID);
          if (level == null) return null;
          var mode = gameType == null || gameType.mcc$modern() == null ? net.minecraft.world.level.GameType.SURVIVAL : gameType.mcc$modern();

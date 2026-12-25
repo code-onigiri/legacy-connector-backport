@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/FoodDataEatHook1710Mixin.java b/dev/modding/legacyconnector/mixin/FoodDataEatHook1710Mixin.java
 --- a/dev/modding/legacyconnector/mixin/FoodDataEatHook1710Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/FoodDataEatHook1710Mixin.java
-@@ -20,10 +20,4 @@ public abstract class FoodDataEatHook1710Mixin {
+@@ -11,10 +11,4 @@ public abstract class FoodDataEatHook1710Mixin {
      private void legacyconnector$coremodFoodAdded(int food, float modifier, CallbackInfo ci) {
          if (CoremodSitesFood.FOOD_ADDED.listed() && CoremodSitesFood.added(this, food, modifier)) ci.cancel();
      }

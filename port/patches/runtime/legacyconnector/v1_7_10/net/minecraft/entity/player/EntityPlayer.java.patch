@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/player/EntityPlayer.java b/legacyconnector/v1_7_10/net/minecraft/entity/player/EntityPlayer.java
 --- a/legacyconnector/v1_7_10/net/minecraft/entity/player/EntityPlayer.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/entity/player/EntityPlayer.java
-@@ -807,9 +807,9 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
+@@ -792,9 +792,9 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
          var pos = new BlockPos(coordinates.posX, coordinates.posY, coordinates.posZ);
          var state = level.getBlockState(pos);
          if (state.isBed(level, pos, null)) {

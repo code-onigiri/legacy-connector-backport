@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/api/internal/BuiltinAdapters.java b/dev/modding/legacyconnector/api/internal/BuiltinAdapters.java
 --- a/dev/modding/legacyconnector/api/internal/BuiltinAdapters.java
 +++ b/dev/modding/legacyconnector/api/internal/BuiltinAdapters.java
-@@ -48,8 +48,7 @@ public final class BuiltinAdapters {
+@@ -32,8 +32,7 @@ public final class BuiltinAdapters {
  
      /** A Beta {@code IInventory} tile as an item handler (Beta has no sided inventories: the side is ignored). */
      public static IItemHandler inventoryB173(Object tile, Direction side, BlockEntity host) {

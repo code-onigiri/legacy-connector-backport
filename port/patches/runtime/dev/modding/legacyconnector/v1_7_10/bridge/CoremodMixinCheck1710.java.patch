@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodMixinCheck1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodMixinCheck1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodMixinCheck1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodMixinCheck1710.java
-@@ -41,15 +41,14 @@ public final class CoremodMixinCheck1710 {
+@@ -36,15 +36,14 @@ public final class CoremodMixinCheck1710 {
          "net.minecraft.world.level.block.SpreadingSnowyDirtBlock=legacyconnector$coremodSpreadTick",
          "net.minecraft.world.entity.Entity=legacyconnector$coremodPushOut",
          "net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal=legacyconnector$coremodClosestVulnerable",
@@ -20,7 +20,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodMixinCheck1710.ja
          "net.minecraft.world.entity.Entity=legacyconnector$coremodStepDown"
      };
      private static final String[] CLIENT = {
-@@ -69,18 +68,17 @@ public final class CoremodMixinCheck1710 {
+@@ -64,18 +63,17 @@ public final class CoremodMixinCheck1710 {
          "net.minecraft.client.sounds.MusicManager=legacyconnector$coremodMusicStarted",
          "net.minecraft.util.profiling.ActiveProfiler=legacyconnector$coremodProfileSection",
          "net.minecraft.client.renderer.GameRenderer=legacyconnector$coremodGuiSection",

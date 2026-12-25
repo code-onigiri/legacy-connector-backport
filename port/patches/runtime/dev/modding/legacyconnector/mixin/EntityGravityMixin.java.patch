@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/EntityGravityMixin.java b/dev/modding/legacyconnector/mixin/EntityGravityMixin.java
 --- a/dev/modding/legacyconnector/mixin/EntityGravityMixin.java
 +++ b/dev/modding/legacyconnector/mixin/EntityGravityMixin.java
-@@ -14,18 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+@@ -8,18 +8,6 @@ package dev.modding.legacyconnector.mixin;
   */
  @Mixin(Entity.class)
  public abstract class EntityGravityMixin {

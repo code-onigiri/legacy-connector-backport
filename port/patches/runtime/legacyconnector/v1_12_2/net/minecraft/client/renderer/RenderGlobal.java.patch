@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/renderer/RenderGlobal.java b/legacyconnector/v1_12_2/net/minecraft/client/renderer/RenderGlobal.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/renderer/RenderGlobal.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/renderer/RenderGlobal.java
-@@ -266,7 +266,7 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
+@@ -249,7 +249,7 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
  
      public String getDebugInfoRenders() {
          var mc = net.minecraft.client.Minecraft.getInstance();
@@ -10,7 +10,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/client/renderer/RenderGlobal.
      }
  
      public String getDebugInfoEntities() {
-@@ -388,7 +388,7 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
+@@ -371,7 +371,7 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
      /** The chunk sections drawn last frame (the F3 "C:" count). */
      public int getRenderedChunks() {
          var renderer = net.minecraft.client.Minecraft.getInstance().levelRenderer;

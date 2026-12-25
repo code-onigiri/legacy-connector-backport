@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/FortuneLootHookMixin.java b/dev/modding/legacyconnector/mixin/FortuneLootHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/FortuneLootHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/FortuneLootHookMixin.java
-@@ -21,11 +21,11 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -8,11 +8,11 @@ package dev.modding.legacyconnector.mixin;
  @Mixin(ApplyBonusCount.class)
  public abstract class FortuneLootHookMixin {
      @WrapOperation(method = "run", at = @At(value = "INVOKE",

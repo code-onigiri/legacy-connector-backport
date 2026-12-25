@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/LootModifierListMissingEntryMixin.java b/dev/modding/legacyconnector/mixin/LootModifierListMissingEntryMixin.java
 --- a/dev/modding/legacyconnector/mixin/LootModifierListMissingEntryMixin.java
 +++ b/dev/modding/legacyconnector/mixin/LootModifierListMissingEntryMixin.java
-@@ -23,10 +23,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+@@ -10,10 +10,10 @@ package dev.modding.legacyconnector.mixin;
  public abstract class LootModifierListMissingEntryMixin {
      private static final Logger LEGACYCONNECTOR$LOG = LoggerFactory.getLogger("LegacyConnector/LootModifiers");
  

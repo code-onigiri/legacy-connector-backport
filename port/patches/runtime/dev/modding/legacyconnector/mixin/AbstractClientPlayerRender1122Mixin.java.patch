@@ -1,22 +1,8 @@
+# + import net.minecraft.resources.ResourceLocation;
 diff --git a/dev/modding/legacyconnector/mixin/AbstractClientPlayerRender1122Mixin.java b/dev/modding/legacyconnector/mixin/AbstractClientPlayerRender1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/AbstractClientPlayerRender1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/AbstractClientPlayerRender1122Mixin.java
-@@ -1,7 +1,7 @@
- package dev.modding.legacyconnector.mixin;
- 
- import net.minecraft.client.player.AbstractClientPlayer;
--
-+import net.minecraft.resources.ResourceLocation;
- import dev.modding.legacyconnector.mixinplugin.CoremodHook;
- import dev.modding.legacyconnector.v1_12_2.client.CoremodSitesRender1122;
- import org.spongepowered.asm.mixin.Mixin;
-@@ -11,16 +11,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
- 
- /**
-  * Coremod hook site (generic, {@code CoremodSitesRender1122.CAPE}): 1.12.2 coremods answered a player's cape texture (AbstractClientPlayer.getLocationCape).
-- * Here a hook's cape reaches the skin vanilla's cape and elytra layers read. A no-op without such hooks.
-+ * Here a hook's cape reaches the cape texture vanilla's cape and elytra layers read. A no-op without such hooks.
-  */
+@@ -7,11 +7,11 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(AbstractClientPlayer.class)
  public abstract class AbstractClientPlayerRender1122Mixin {

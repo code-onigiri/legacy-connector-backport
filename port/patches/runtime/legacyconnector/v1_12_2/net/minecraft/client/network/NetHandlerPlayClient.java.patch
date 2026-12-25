@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/network/NetHandlerPlayClient.java b/legacyconnector/v1_12_2/net/minecraft/client/network/NetHandlerPlayClient.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/network/NetHandlerPlayClient.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/network/NetHandlerPlayClient.java
-@@ -68,7 +68,7 @@ public class NetHandlerPlayClient implements legacyconnector.v1_12_2.net.minecra
+@@ -60,7 +60,7 @@ public class NetHandlerPlayClient implements legacyconnector.v1_12_2.net.minecra
      public com.mojang.authlib.GameProfile getGameProfile() {
          if (profile != null) return profile;
          var connection = modern();

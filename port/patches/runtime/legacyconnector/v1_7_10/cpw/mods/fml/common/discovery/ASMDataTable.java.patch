@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/cpw/mods/fml/common/discovery/ASMDataTable.java b/legacyconnector/v1_7_10/cpw/mods/fml/common/discovery/ASMDataTable.java
 --- a/legacyconnector/v1_7_10/cpw/mods/fml/common/discovery/ASMDataTable.java
 +++ b/legacyconnector/v1_7_10/cpw/mods/fml/common/discovery/ASMDataTable.java
-@@ -68,26 +68,7 @@ public class ASMDataTable {
+@@ -60,26 +60,7 @@ public class ASMDataTable {
  
      /** NeoForge's scan data holds its own enum holders; legacy code casts them to FML's (or to an accessor mixin of FML's). */
      private static Map<String, Object> convert(Map<String, Object> data) {

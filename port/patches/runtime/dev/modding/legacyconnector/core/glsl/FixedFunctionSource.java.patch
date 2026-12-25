@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/glsl/FixedFunctionSource.java b/dev/modding/legacyconnector/core/glsl/FixedFunctionSource.java
 --- a/dev/modding/legacyconnector/core/glsl/FixedFunctionSource.java
 +++ b/dev/modding/legacyconnector/core/glsl/FixedFunctionSource.java
-@@ -126,7 +126,7 @@ public final class FixedFunctionSource {
+@@ -124,7 +124,7 @@ public final class FixedFunctionSource {
          s.append("    gl_Position = ProjMat * eye;\n");
          s.append("    clipA = eye * LegacyClipA;\n");
          s.append("    clipB = (eye * LegacyClipB).xy;\n");
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/core/glsl/FixedFunctionSource.java b/de
          s.append("    eyeDepth = abs(eye.z);\n");
          String color = a.color ? "Color" : "vec4(1.0)";
          if (a.normal) s.append("    vertexColor = LegacyShading.x > 0.5 ? legacy_light(Normal, ").append(color)
-@@ -158,7 +158,9 @@ public final class FixedFunctionSource {
+@@ -156,7 +156,9 @@ public final class FixedFunctionSource {
       */
      public static String json(String vertexName, Attributes a) {
          StringBuilder s = new StringBuilder(2048);

@@ -1,16 +1,8 @@
+# + import net.minecraftforge.common.capabilities.ForgeCapabilities;
 diff --git a/dev/modding/legacyconnector/compat/nei/MachineAudit.java b/dev/modding/legacyconnector/compat/nei/MachineAudit.java
 --- a/dev/modding/legacyconnector/compat/nei/MachineAudit.java
 +++ b/dev/modding/legacyconnector/compat/nei/MachineAudit.java
-@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
- import net.minecraft.world.phys.AABB;
- import net.minecraft.world.phys.BlockHitResult;
- import net.minecraft.world.phys.Vec3;
--import net.minecraftforge.capabilities.Capabilities;
-+import net.minecraftforge.common.capabilities.ForgeCapabilities;
- import net.minecraftforge.energy.IEnergyStorage;
- import net.minecraftforge.fluids.FluidStack;
- import net.minecraftforge.fluids.capability.IFluidHandler;
-@@ -397,11 +397,16 @@ public final class MachineAudit {
+@@ -368,11 +368,16 @@ public final class MachineAudit {
          return List.of();
      }
  
@@ -28,7 +20,7 @@ diff --git a/dev/modding/legacyconnector/compat/nei/MachineAudit.java b/dev/modd
              if (h != null && seen.put(h, Boolean.TRUE) == null) out.add(h);
          }
          return out;
-@@ -441,7 +446,7 @@ public final class MachineAudit {
+@@ -412,7 +417,7 @@ public final class MachineAudit {
                  FluidStack fluid = slot.fluids().get(0).copy();
                  fluid.setAmount(Math.max(fluid.getAmount(), 1000) * 4);
                  for (Direction d : sides()) {
@@ -37,7 +29,7 @@ diff --git a/dev/modding/legacyconnector/compat/nei/MachineAudit.java b/dev/modd
                      if (f != null && f.fill(fluid, IFluidHandler.FluidAction.EXECUTE) > 0) {
                          accepted++;
                          break;
-@@ -461,7 +466,7 @@ public final class MachineAudit {
+@@ -432,7 +437,7 @@ public final class MachineAudit {
          // fuel for a burning machine: coal into a fuel slot, an empty slot that takes coal but refuses cobblestone (output and plain
          // input slots take anything through the unsided handler). A machine with an energy buffer burns nothing.
          boolean buffered = !burnsFuel(level, at);
@@ -46,7 +38,7 @@ diff --git a/dev/modding/legacyconnector/compat/nei/MachineAudit.java b/dev/modd
          fuel:
          for (IItemHandler h : buffered || (!placed.isEmpty() && placed.size() == recipe.inputs().stream().filter(i -> !i.stacks().isEmpty()).count())
                  ? List.<IItemHandler>of() : handlers) {
-@@ -585,7 +590,7 @@ public final class MachineAudit {
+@@ -556,7 +561,7 @@ public final class MachineAudit {
          refeed(level, m);
          // water for machines that use it (an insolator, a cooler): not part of the recipe the viewers show
          for (Direction d : sides()) {
@@ -55,7 +47,7 @@ diff --git a/dev/modding/legacyconnector/compat/nei/MachineAudit.java b/dev/modd
              if (f != null) {
                  f.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
                  break;
-@@ -608,7 +613,7 @@ public final class MachineAudit {
+@@ -579,7 +584,7 @@ public final class MachineAudit {
              elementEnergy(te, m);
          }
          for (Direction d : sides()) {
@@ -64,7 +56,7 @@ diff --git a/dev/modding/legacyconnector/compat/nei/MachineAudit.java b/dev/modd
              if (e != null && e.canReceive()) {
                  m.energyCap = true;
                  for (int i = 0; i < 4 && e.receiveEnergy(Integer.MAX_VALUE, false) > 0; i++) {
-@@ -835,7 +840,7 @@ public final class MachineAudit {
+@@ -806,7 +811,7 @@ public final class MachineAudit {
              }
              for (FluidStack f : slot.fluids()) {
                  for (Direction d : sides()) {

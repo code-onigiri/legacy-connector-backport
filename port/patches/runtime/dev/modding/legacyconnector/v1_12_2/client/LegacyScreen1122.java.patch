@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/LegacyScreen1122.java b/dev/modding/legacyconnector/v1_12_2/client/LegacyScreen1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/LegacyScreen1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/LegacyScreen1122.java
-@@ -59,7 +59,7 @@ public class LegacyScreen1122 extends Screen implements ScreenGuard.Host {
+@@ -51,7 +51,7 @@ public class LegacyScreen1122 extends Screen implements ScreenGuard.Host {
      }
  
      @Override
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/LegacyScreen1122.java b/
          // legacy drawScreen draws its own background (drawDefaultBackground)
      }
  
-@@ -89,7 +89,7 @@ public class LegacyScreen1122 extends Screen implements ScreenGuard.Host {
+@@ -81,7 +81,7 @@ public class LegacyScreen1122 extends Screen implements ScreenGuard.Host {
      }
  
      @Override

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/client/hud/HudLayoutScreen.java b/dev/modding/legacyconnector/client/hud/HudLayoutScreen.java
 --- a/dev/modding/legacyconnector/client/hud/HudLayoutScreen.java
 +++ b/dev/modding/legacyconnector/client/hud/HudLayoutScreen.java
-@@ -71,7 +71,7 @@ public final class HudLayoutScreen extends Screen {
+@@ -63,7 +63,7 @@ public final class HudLayoutScreen extends Screen {
      }
  
      @Override
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/client/hud/HudLayoutScreen.java b/dev/m
          // no blur: the overlays being placed are the HUD behind this screen
          g.fill(0, 0, width, height, 0x30000000);
      }
-@@ -132,8 +132,8 @@ public final class HudLayoutScreen extends Screen {
+@@ -124,8 +124,8 @@ public final class HudLayoutScreen extends Screen {
      }
  
      @Override

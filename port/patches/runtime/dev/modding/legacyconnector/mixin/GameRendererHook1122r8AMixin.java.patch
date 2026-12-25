@@ -1,28 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/GameRendererHook1122r8AMixin.java b/dev/modding/legacyconnector/mixin/GameRendererHook1122r8AMixin.java
 --- a/dev/modding/legacyconnector/mixin/GameRendererHook1122r8AMixin.java
 +++ b/dev/modding/legacyconnector/mixin/GameRendererHook1122r8AMixin.java
-@@ -3,8 +3,9 @@ package dev.modding.legacyconnector.mixin;
- import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
- import com.llamalad7.mixinextras.sugar.Local;
-+import dev.modding.legacyconnector.mixinplugin.CoremodHook;
-+import dev.modding.legacyconnector.v1_12_2.client.CoremodSitesR8A1122;
- import java.util.function.Predicate;
--
- import net.minecraft.client.renderer.GameRenderer;
- import net.minecraft.world.entity.Entity;
- import net.minecraft.world.entity.projectile.ProjectileUtil;
-@@ -12,9 +13,6 @@ import net.minecraft.world.phys.AABB;
- import net.minecraft.world.phys.EntityHitResult;
- import net.minecraft.world.phys.Vec3;
- import org.joml.Matrix4f;
--import org.joml.Matrix4fc;
--import dev.modding.legacyconnector.mixinplugin.CoremodHook;
--import dev.modding.legacyconnector.v1_12_2.client.CoremodSitesR8A1122;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.Shadow;
- import org.spongepowered.asm.mixin.injection.At;
-@@ -32,28 +30,32 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -13,28 +13,32 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(GameRenderer.class)
  public abstract class GameRendererHook1122r8AMixin {

@@ -1,17 +1,8 @@
+# + import java.lang.reflect.Method;
 diff --git a/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.java b/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.java
-@@ -1,17 +1,64 @@
- package dev.modding.legacyconnector.v1_7_10.entity;
- 
-+import java.lang.reflect.Method;
- import java.util.Collections;
- import java.util.Set;
- import net.minecraft.world.entity.Entity;
- import net.minecraft.world.entity.EntityDimensions;
--import virtuoel.pehkui.api.ScaleData;
--import virtuoel.pehkui.api.ScaleType;
--import virtuoel.pehkui.api.ScaleTypes;
+@@ -2,8 +2,57 @@ package dev.modding.legacyconnector.v1_7_10.entity;
  
  /** Loaded reflectively by {@link EntitySizes1710} only when the optional Pehkui mod is present. */
  public final class PehkuiEntitySizes1710 {
@@ -71,7 +62,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.ja
  
      private PehkuiEntitySizes1710() {}
  
-@@ -19,12 +66,12 @@ public final class PehkuiEntitySizes1710 {
+@@ -11,12 +60,12 @@ public final class PehkuiEntitySizes1710 {
          EntityDimensions own = entity.getType().getDimensions();
          if (own.width <= 0 || own.height <= 0) return;
          float h = height / own.height;
@@ -87,7 +78,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/PehkuiEntitySizes1710.ja
      }
  
      public static void setEyeHeight(Entity entity, float eye) {
-@@ -33,16 +80,23 @@ public final class PehkuiEntitySizes1710 {
+@@ -25,16 +74,23 @@ public final class PehkuiEntitySizes1710 {
          float scale = eye / own;
          if (Math.abs(scale - 1.0F) < 1.0E-4F) EXPLICIT_EYE.remove(entity);
          else EXPLICIT_EYE.add(entity);

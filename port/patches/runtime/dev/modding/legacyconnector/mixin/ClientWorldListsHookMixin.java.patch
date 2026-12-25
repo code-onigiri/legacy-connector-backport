@@ -1,16 +1,8 @@
+# + import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 diff --git a/dev/modding/legacyconnector/mixin/ClientWorldListsHookMixin.java b/dev/modding/legacyconnector/mixin/ClientWorldListsHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/ClientWorldListsHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ClientWorldListsHookMixin.java
-@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
- import com.mojang.blaze3d.vertex.VertexBuffer;
- import net.minecraft.client.renderer.LevelRenderer;
- import net.minecraft.client.renderer.RenderType;
--
-+import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
- import net.minecraft.core.BlockPos;
- import org.joml.Matrix4f;
- import dev.modding.legacyconnector.mixinplugin.CoremodHook;
-@@ -32,29 +32,29 @@ public abstract class ClientWorldListsHookMixin {
+@@ -15,21 +15,21 @@ public abstract class ClientWorldListsHookMixin {
      @Unique private static Matrix4f legacyconnector$frustum, legacyconnector$projection;
      @Unique private static BlockPos legacyconnector$origin;
  
@@ -35,10 +27,9 @@ diff --git a/dev/modding/legacyconnector/mixin/ClientWorldListsHookMixin.java b/
 -                    target = "Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection;getOrigin()Lnet/minecraft/core/BlockPos;"),
 +                    target = "Lnet/minecraft/client/renderer/chunk/ChunkRenderDispatcher$RenderChunk;getOrigin()Lnet/minecraft/core/BlockPos;"),
              require = 0)
--    private BlockPos legacyconnector$coremodSectionOrigin(net.minecraft.client.renderer.chunk.ChunkRenderDispatcher.RenderChunk section, Operation<BlockPos> original) {
-+    private BlockPos legacyconnector$coremodSectionOrigin(ChunkRenderDispatcher.RenderChunk section, Operation<BlockPos> original) {
+     private BlockPos legacyconnector$coremodSectionOrigin(net.minecraft.client.renderer.chunk.ChunkRenderDispatcher.RenderChunk section, Operation<BlockPos> original) {
          BlockPos origin = original.call(section);
-         legacyconnector$origin = origin;
+@@ -37,7 +37,7 @@ public abstract class ClientWorldListsHookMixin {
          return origin;
      }
  

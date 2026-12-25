@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/BlockBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/BlockBridge.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/BlockBridge.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/BlockBridge.java
-@@ -414,7 +414,7 @@ public final class BlockBridge {
+@@ -388,7 +388,7 @@ public final class BlockBridge {
          var sound = s.getSoundType();
          if (block instanceof net.minecraft.world.level.block.LeavesBlock) return Material.leaves;
          if (block instanceof net.minecraft.world.level.block.SpreadingSnowyDirtBlock) return Material.grass;

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/pathfinding/NodeProcessor.java b/legacyconnector/v1_12_2/net/minecraft/pathfinding/NodeProcessor.java
 --- a/legacyconnector/v1_12_2/net/minecraft/pathfinding/NodeProcessor.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/pathfinding/NodeProcessor.java
-@@ -96,7 +96,7 @@ public abstract class NodeProcessor {
+@@ -88,7 +88,7 @@ public abstract class NodeProcessor {
          var view = mcc$modernView(access);
          if (view == null || mob == null || !(mob.mcc$entity instanceof net.minecraft.world.entity.Mob m)) return null;
          try {

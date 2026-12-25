@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/renderer/InventoryEffectRenderer.java b/legacyconnector/v1_12_2/net/minecraft/client/renderer/InventoryEffectRenderer.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/renderer/InventoryEffectRenderer.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/renderer/InventoryEffectRenderer.java
-@@ -47,14 +47,14 @@ public abstract class InventoryEffectRenderer extends GuiContainer {
+@@ -43,14 +43,14 @@ public abstract class InventoryEffectRenderer extends GuiContainer {
          int step = effects.size() > 5 ? 132 / (effects.size() - 1) : 33;
          int y = guiTop;
          for (var effect : effects) {

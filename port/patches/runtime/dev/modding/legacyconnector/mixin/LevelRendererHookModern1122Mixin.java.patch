@@ -1,17 +1,8 @@
+# + import com.mojang.blaze3d.vertex.PoseStack;
 diff --git a/dev/modding/legacyconnector/mixin/LevelRendererHookModern1122Mixin.java b/dev/modding/legacyconnector/mixin/LevelRendererHookModern1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/LevelRendererHookModern1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/LevelRendererHookModern1122Mixin.java
-@@ -2,8 +2,8 @@ package dev.modding.legacyconnector.mixin;
- 
- import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-+import com.mojang.blaze3d.vertex.PoseStack;
- import net.minecraft.client.Camera;
--
- import net.minecraft.client.renderer.GameRenderer;
- import net.minecraft.client.renderer.LevelRenderer;
- import net.minecraft.client.renderer.LightTexture;
-@@ -36,11 +36,13 @@ public abstract class LevelRendererHookModern1122Mixin {
+@@ -19,11 +19,13 @@ public abstract class LevelRendererHookModern1122Mixin {
          else if (CoremodSitesModern1122.Client.RAIN_STRENGTH_TEST.listed() && CoremodSitesModern1122.Client.rainTestCancelled(ticks)) ci.cancel();
      }
  
@@ -29,7 +20,7 @@ diff --git a/dev/modding/legacyconnector/mixin/LevelRendererHookModern1122Mixin.
      }
  
      @WrapOperation(method = "tickRain", at = @At(value = "INVOKE",
-@@ -63,9 +65,9 @@ public abstract class LevelRendererHookModern1122Mixin {
+@@ -46,9 +48,9 @@ public abstract class LevelRendererHookModern1122Mixin {
  
      @Inject(method = "renderLevel", at = @At(value = "INVOKE_STRING",
              target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V", args = "ldc=destroyProgress"), require = 0)

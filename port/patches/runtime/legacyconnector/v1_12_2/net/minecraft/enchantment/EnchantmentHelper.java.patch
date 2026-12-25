@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/enchantment/EnchantmentHelper.java b/legacyconnector/v1_12_2/net/minecraft/enchantment/EnchantmentHelper.java
 --- a/legacyconnector/v1_12_2/net/minecraft/enchantment/EnchantmentHelper.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/enchantment/EnchantmentHelper.java
-@@ -72,39 +72,13 @@ public class EnchantmentHelper {
+@@ -66,39 +66,13 @@ public class EnchantmentHelper {
          }
      }
  

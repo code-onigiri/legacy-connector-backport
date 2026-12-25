@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java b/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java
 --- a/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java
-@@ -654,30 +654,16 @@ public abstract class EntityLivingBase extends Entity {
+@@ -642,30 +642,16 @@ public abstract class EntityLivingBase extends Entity {
          }
          if (isEntityInvulnerable(source)) return;
          // a modern entity: its own actuallyHurt (armour, enchantments, resistance, absorption, LivingDamageEvent), as 1.12's damageEntity did.
@@ -40,7 +40,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java 
              }
          }
          float absorbed = Math.min(amount, l.getAbsorptionAmount());
-@@ -803,10 +789,26 @@ public abstract class EntityLivingBase extends Entity {
+@@ -791,10 +777,26 @@ public abstract class EntityLivingBase extends Entity {
          else if (mcc$entity instanceof LivingEntity l) l.travel(new net.minecraft.world.phys.Vec3(strafe, vertical, forward));
      }
  
@@ -68,7 +68,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java 
      }
  
      public final void mcc$jump() {
-@@ -902,9 +904,10 @@ public abstract class EntityLivingBase extends Entity {
+@@ -890,9 +892,10 @@ public abstract class EntityLivingBase extends Entity {
      public EnumCreatureAttribute getCreatureAttribute() {
          LivingEntity l = mcc$living();
          if (l != null && !mcc$hosted()) {
@@ -82,7 +82,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java 
          }
          return EnumCreatureAttribute.UNDEFINED;
      }
-@@ -1597,7 +1600,7 @@ public abstract class EntityLivingBase extends Entity {
+@@ -1585,7 +1588,7 @@ public abstract class EntityLivingBase extends Entity {
          var l = mcc$living();
          if (l == null || l.level().isClientSide()) return;
          if (stack != null && stack.getItem() == legacyconnector.v1_12_2.net.minecraft.init.Items.MILK_BUCKET) {
@@ -91,7 +91,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/EntityLivingBase.java 
          }
      }
  
-@@ -1695,7 +1698,7 @@ public abstract class EntityLivingBase extends Entity {
+@@ -1683,7 +1686,7 @@ public abstract class EntityLivingBase extends Entity {
          var l = mcc$living();
          if (l == null || stack == null || stack.isEmpty()) return;
          var modern = dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);

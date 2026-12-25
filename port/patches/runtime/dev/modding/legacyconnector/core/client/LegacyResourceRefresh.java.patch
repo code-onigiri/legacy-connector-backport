@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/client/LegacyResourceRefresh.java b/dev/modding/legacyconnector/core/client/LegacyResourceRefresh.java
 --- a/dev/modding/legacyconnector/core/client/LegacyResourceRefresh.java
 +++ b/dev/modding/legacyconnector/core/client/LegacyResourceRefresh.java
-@@ -32,7 +32,7 @@ public final class LegacyResourceRefresh {
+@@ -26,7 +26,7 @@ public final class LegacyResourceRefresh {
          Minecraft mc = Minecraft.getInstance();
          // asked while the game is still starting (mod construction, init): the first reload has not finished yet and reads
          // every pack the mod has added by then, so a second full reload would only cost its time again

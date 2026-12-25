@@ -1,15 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java
-@@ -21,7 +21,6 @@ import net.minecraft.core.Holder;
- import net.minecraft.core.registries.BuiltInRegistries;
- import net.minecraft.resources.ResourceLocation;
- import net.minecraft.world.item.Items;
--
- import net.minecraft.world.item.enchantment.Enchantment;
- 
- import dev.modding.legacyconnector.core.Ids;
-@@ -1148,7 +1147,7 @@ public final class ItemBridge {
+@@ -1112,7 +1112,7 @@ public final class ItemBridge {
      private static net.minecraft.world.item.Item.Properties properties(Item item) {
          var p = dev.modding.legacyconnector.core.host.HostProperties.item();
          if (wornByDamage(item)) p.durability(item.getMaxDamage());
@@ -18,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/mo
          float damage;
          try {
              damage = item.mcc$attackDamage();
-@@ -1192,8 +1191,6 @@ public final class ItemBridge {
+@@ -1156,8 +1156,6 @@ public final class ItemBridge {
              }
              dev.modding.legacyconnector.host.component.ItemDefaults.attributes(p, weapon.build());
          }
@@ -27,7 +19,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/mo
          if (item.hasContainerItem() && item.getContainerItem() != null && item.getContainerItem().mcc$variants.containsKey(0)) {
              p.craftRemainder(item.getContainerItem().mcc$variants.get(0));
          }
-@@ -1670,11 +1667,8 @@ public final class ItemBridge {
+@@ -1634,11 +1632,8 @@ public final class ItemBridge {
       */
      public static void adoptInPlace(net.minecraft.world.item.ItemStack target, net.minecraft.world.item.ItemStack source) {
          if (target == source || target.isEmpty() || source.isEmpty()) return;
@@ -41,7 +33,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/mo
      }
  
      public static net.minecraft.world.item.ItemStack withLegacyDamage(Item item, net.minecraft.world.item.ItemStack stack, int damage) {
-@@ -1780,7 +1774,7 @@ public final class ItemBridge {
+@@ -1744,7 +1739,7 @@ public final class ItemBridge {
              String key = stored ? "StoredEnchantments" : "ench";
              if (tag == null || !tag.hasKey(key, 9)) return;
              NBTTagList list = tag.getTagList(key, 10);
@@ -50,16 +42,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/mo
              dev.modding.legacyconnector.host.component.ItemEnchantments.Mutable m = new dev.modding.legacyconnector.host.component.ItemEnchantments.Mutable(dev.modding.legacyconnector.host.component.ItemEnchantments.EMPTY);
              for (int i = 0; i < list.tagCount(); i++) {
                  NBTTagCompound e = list.getCompoundTagAt(i);
-@@ -1808,7 +1802,7 @@ public final class ItemBridge {
-         NBTTagList list = new NBTTagList();
-         dev.modding.legacyconnector.host.component.ItemEnchantments enchants = dev.modding.legacyconnector.host.component.Components.getOrDefault(stack, dev.modding.legacyconnector.host.component.DataComponents.ENCHANTMENTS, dev.modding.legacyconnector.host.component.ItemEnchantments.EMPTY);
-         for (var entry : enchants.entrySet()) {
--            Holder<Enchantment> h = entry.getKey();
-+            net.minecraft.core.Holder<Enchantment> h = entry.getKey();
-             var key = h.unwrapKey().map(k -> k.location()).orElse(null);
-             // only enchantments 1.7.10 had: legacy code indexes Enchantment.enchantmentsList with the id, and the -1 written for the rest
-             // (mending, modern mods' enchantments; the layer's own mod enchantments have ids, Enchantments1710) threw in every tooltip handler that did (EnderCore). They stay on the modern stack.
-@@ -2077,7 +2071,7 @@ public final class ItemBridge {
+@@ -2041,7 +2036,7 @@ public final class ItemBridge {
              } else {
                  // NeoForge built the defaults already: rebuild them as Item.modifyDefaultComponentsFrom does; stacks made before read the item's
                  // current defaults through the adapters (ItemCallbacks.currentDefault, onAttributeModifiers)

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/block/SoundType.java b/legacyconnector/v1_12_2/net/minecraft/block/SoundType.java
 --- a/legacyconnector/v1_12_2/net/minecraft/block/SoundType.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/block/SoundType.java
-@@ -67,7 +67,7 @@ public class SoundType {
+@@ -64,7 +64,7 @@ public class SoundType {
          if (mcc$modern != null) return mcc$modern;
          var converted = mcc$converted;
          if (converted == null) {

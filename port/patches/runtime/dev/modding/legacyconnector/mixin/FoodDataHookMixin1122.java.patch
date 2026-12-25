@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/FoodDataHookMixin1122.java b/dev/modding/legacyconnector/mixin/FoodDataHookMixin1122.java
 --- a/dev/modding/legacyconnector/mixin/FoodDataHookMixin1122.java
 +++ b/dev/modding/legacyconnector/mixin/FoodDataHookMixin1122.java
-@@ -33,7 +33,7 @@ public abstract class FoodDataHookMixin1122 {
+@@ -20,7 +20,7 @@ public abstract class FoodDataHookMixin1122 {
          if (changed != value) cir.setReturnValue(changed);
      }
  

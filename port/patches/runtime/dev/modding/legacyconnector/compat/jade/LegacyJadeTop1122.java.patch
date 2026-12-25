@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/jade/LegacyJadeTop1122.java b/dev/modding/legacyconnector/compat/jade/LegacyJadeTop1122.java
 --- a/dev/modding/legacyconnector/compat/jade/LegacyJadeTop1122.java
 +++ b/dev/modding/legacyconnector/compat/jade/LegacyJadeTop1122.java
-@@ -63,7 +63,6 @@ final class LegacyJadeTop1122 {
+@@ -39,7 +39,6 @@ final class LegacyJadeTop1122 {
              }
          }
  
@@ -9,7 +9,7 @@ diff --git a/dev/modding/legacyconnector/compat/jade/LegacyJadeTop1122.java b/de
          public boolean shouldRequestData(BlockAccessor accessor) {
              return TopServer1122.appliesToBlock(accessor.getBlockState());
          }
-@@ -81,7 +80,6 @@ final class LegacyJadeTop1122 {
+@@ -57,7 +56,6 @@ final class LegacyJadeTop1122 {
              if (tree != null) data.put(TopServer1122.KEY, tree);
          }
  
@@ -17,7 +17,7 @@ diff --git a/dev/modding/legacyconnector/compat/jade/LegacyJadeTop1122.java b/de
          public boolean shouldRequestData(EntityAccessor accessor) {
              return TopServer1122.appliesToEntity(accessor.getEntity());
          }
-@@ -162,7 +160,7 @@ final class LegacyJadeTop1122 {
+@@ -138,7 +136,7 @@ final class LegacyJadeTop1122 {
              float ratio = p.max() <= 0 ? 0f : (float) Math.max(0.0, Math.min(1.0, (double) p.current() / p.max()));
              Component text = p.showText() ? Component.literal(progressText(p)) : Component.empty();
              var style = helper.progressStyle().color(p.filled(), p.alternate());

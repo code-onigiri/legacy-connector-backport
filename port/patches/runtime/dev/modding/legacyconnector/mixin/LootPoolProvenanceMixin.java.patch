@@ -1,27 +1,8 @@
+# + import net.minecraft.server.packs.resources.ResourceManager;
 diff --git a/dev/modding/legacyconnector/mixin/LootPoolProvenanceMixin.java b/dev/modding/legacyconnector/mixin/LootPoolProvenanceMixin.java
 --- a/dev/modding/legacyconnector/mixin/LootPoolProvenanceMixin.java
 +++ b/dev/modding/legacyconnector/mixin/LootPoolProvenanceMixin.java
-@@ -1,41 +1,25 @@
- package dev.modding.legacyconnector.mixin;
- 
- import com.google.gson.JsonElement;
--import com.mojang.serialization.DynamicOps;
--import com.mojang.serialization.JsonOps;
- import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
- import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
--import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
--import java.util.Optional;
--import net.minecraft.core.HolderLookup;
--import net.minecraft.resources.ResourceLocation;
--import net.minecraft.world.level.storage.loot.LootDataType;
--import net.minecraft.world.level.storage.loot.LootTable;
- import dev.modding.legacyconnector.v1_12_2.bridge.LootPoolProvenance1122;
-+import java.util.Optional;
-+import net.minecraft.resources.ResourceLocation;
-+import net.minecraft.server.packs.resources.ResourceManager;
-+import net.minecraft.world.level.storage.loot.LootDataType;
- import org.spongepowered.asm.mixin.Mixin;
--import org.spongepowered.asm.mixin.injection.At;
+@@ -2,25 +2,14 @@ package dev.modding.legacyconnector.mixin;
  
  @Mixin(LootDataType.class)
  public abstract class LootPoolProvenanceMixin {

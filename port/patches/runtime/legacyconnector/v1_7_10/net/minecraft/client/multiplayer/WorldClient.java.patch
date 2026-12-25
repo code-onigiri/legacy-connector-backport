@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/multiplayer/WorldClient.java b/legacyconnector/v1_7_10/net/minecraft/client/multiplayer/WorldClient.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/multiplayer/WorldClient.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/multiplayer/WorldClient.java
-@@ -61,7 +61,7 @@ public class WorldClient extends World {
+@@ -58,7 +58,7 @@ public class WorldClient extends World {
          var old = level.getEntity(id);
          if (old != null && old != modern) level.removeEntity(id, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
          modern.setId(id);

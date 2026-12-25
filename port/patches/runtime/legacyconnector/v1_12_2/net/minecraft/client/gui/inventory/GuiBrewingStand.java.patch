@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/gui/inventory/GuiBrewingStand.java b/legacyconnector/v1_12_2/net/minecraft/client/gui/inventory/GuiBrewingStand.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/gui/inventory/GuiBrewingStand.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/gui/inventory/GuiBrewingStand.java
-@@ -55,15 +55,16 @@ public class GuiBrewingStand extends GuiContainer {
+@@ -48,15 +48,16 @@ public class GuiBrewingStand extends GuiContainer {
          drawTexturedModalRect(i, j, 0, 0, xSize, ySize);
          var gui = RenderContext.gui();
          if (gui == null || tileBrewingStand == null) return;

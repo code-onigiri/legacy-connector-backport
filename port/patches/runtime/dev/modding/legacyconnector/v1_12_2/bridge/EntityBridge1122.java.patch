@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EntityBridge1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/EntityBridge1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/EntityBridge1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/EntityBridge1122.java
-@@ -261,8 +261,7 @@ public final class EntityBridge1122 {
+@@ -251,8 +251,7 @@ public final class EntityBridge1122 {
              sp.teleportTo(target, sp.getX(), sp.getY(), sp.getZ(), sp.getYRot(), sp.getXRot());
              return entity;
          }
@@ -11,7 +11,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EntityBridge1122.java b/
          return moved == null ? null : wrap(moved);
      }
  
-@@ -417,7 +416,7 @@ public final class EntityBridge1122 {
+@@ -407,7 +406,7 @@ public final class EntityBridge1122 {
  
          @Override
          protected legacyconnector.v1_12_2.net.minecraft.item.ItemStack getArrowStack() {

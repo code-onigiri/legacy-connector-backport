@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/block/Block.java b/legacyconnector/v1_7_10/net/minecraft/block/Block.java
 --- a/legacyconnector/v1_7_10/net/minecraft/block/Block.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/block/Block.java
-@@ -746,7 +746,7 @@ public class Block {
+@@ -723,7 +723,7 @@ public class Block {
      /** 1.7.10's misnamed query: true when entities can walk through (an open door, a fence gate, water but not lava). */
      public boolean getBlocksMovement(IBlockAccess world, int x, int y, int z) {
          var state = mcc$shellState(world, x, y, z);

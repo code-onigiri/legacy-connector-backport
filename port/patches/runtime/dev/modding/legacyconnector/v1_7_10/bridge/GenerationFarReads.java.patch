@@ -1,16 +1,8 @@
+# + import net.minecraft.world.level.chunk.ChunkStatus;
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/GenerationFarReads.java b/dev/modding/legacyconnector/v1_7_10/bridge/GenerationFarReads.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/GenerationFarReads.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/GenerationFarReads.java
-@@ -11,7 +11,7 @@ import net.minecraft.world.level.NoiseColumn;
- import net.minecraft.world.level.block.Blocks;
- import net.minecraft.world.level.block.state.BlockState;
- import net.minecraft.world.level.chunk.ChunkAccess;
--
-+import net.minecraft.world.level.chunk.ChunkStatus;
- 
- /**
-  * What a legacy populator reads past the chunks its generation region covers. 1.7.10 generated the chunk a read touched; a modern region
-@@ -77,11 +77,11 @@ public final class GenerationFarReads {
+@@ -64,11 +64,11 @@ public final class GenerationFarReads {
          try {
              var holder = dev.modding.legacyconnector.core.ReadyChunks.holder(level, pos.getX() >> 4, pos.getZ() >> 4);
              if (holder != null) {

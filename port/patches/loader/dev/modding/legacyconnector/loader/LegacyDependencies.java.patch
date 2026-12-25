@@ -1,16 +1,9 @@
+# + import dev.modding.legacyconnector.loader.host.ModLoadingIssue;
+# - import net.minecraftforge.fml.ModLoadingIssue;
 diff --git a/dev/modding/legacyconnector/loader/LegacyDependencies.java b/dev/modding/legacyconnector/loader/LegacyDependencies.java
 --- a/dev/modding/legacyconnector/loader/LegacyDependencies.java
 +++ b/dev/modding/legacyconnector/loader/LegacyDependencies.java
-@@ -8,7 +8,7 @@ import java.util.Locale;
- import java.util.Map;
- import java.util.Optional;
- import java.util.Set;
--import net.minecraftforge.fml.ModLoadingIssue;
-+import dev.modding.legacyconnector.loader.host.ModLoadingIssue;
- import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
- import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
- import org.apache.maven.artifact.versioning.VersionRange;
-@@ -190,11 +190,11 @@ public final class LegacyDependencies {
+@@ -177,11 +177,11 @@ public final class LegacyDependencies {
       */
      public static String issueKey(Problem p) {
          if (p.modernMod() == null && nativeLibrary(p) != null) {
@@ -24,7 +17,7 @@ diff --git a/dev/modding/legacyconnector/loader/LegacyDependencies.java b/dev/mo
      }
  
      /** Arguments of {@link #issueKey}: mod name, Minecraft version, dependency, " <version range>" or empty, modern mod. */
-@@ -212,9 +212,9 @@ public final class LegacyDependencies {
+@@ -199,9 +199,9 @@ public final class LegacyDependencies {
          String mc = owner != null && owner.version != null ? owner.version.id() : "";
          String hint;
          if (p.modernMod() != null) {
@@ -36,7 +29,7 @@ diff --git a/dev/modding/legacyconnector/loader/LegacyDependencies.java b/dev/mo
          } else if (!mc.isEmpty()) {
              hint = "Put its jar for Minecraft " + mc + " into mods/" + mc + "/";
          } else {
-@@ -257,7 +257,7 @@ public final class LegacyDependencies {
+@@ -244,7 +244,7 @@ public final class LegacyDependencies {
          }
      }
  

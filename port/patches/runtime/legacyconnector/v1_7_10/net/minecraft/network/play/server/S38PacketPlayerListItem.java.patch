@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/network/play/server/S38PacketPlayerListItem.java b/legacyconnector/v1_7_10/net/minecraft/network/play/server/S38PacketPlayerListItem.java
 --- a/legacyconnector/v1_7_10/net/minecraft/network/play/server/S38PacketPlayerListItem.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/network/play/server/S38PacketPlayerListItem.java
-@@ -72,6 +72,6 @@ public class S38PacketPlayerListItem extends Packet {
+@@ -62,6 +62,6 @@ public class S38PacketPlayerListItem extends Packet {
          buf.writeVarInt(0);
          buf.writeBoolean(true);
          buf.writeVarInt(Math.max(0, field_149125_c));

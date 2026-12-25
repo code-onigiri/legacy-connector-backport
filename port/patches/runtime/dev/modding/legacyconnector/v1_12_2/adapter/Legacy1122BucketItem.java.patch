@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BucketItem.java b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BucketItem.java
 --- a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BucketItem.java
 +++ b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BucketItem.java
-@@ -16,6 +16,6 @@ public class Legacy1122BucketItem extends BucketItem {
+@@ -11,6 +11,6 @@ public class Legacy1122BucketItem extends BucketItem {
  
      @Override
      public Component getName(ItemStack stack) {

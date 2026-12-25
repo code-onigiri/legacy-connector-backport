@@ -1,27 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/problems/ProblemsClient.java b/dev/modding/legacyconnector/core/problems/ProblemsClient.java
 --- a/dev/modding/legacyconnector/core/problems/ProblemsClient.java
 +++ b/dev/modding/legacyconnector/core/problems/ProblemsClient.java
-@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
- import net.minecraftforge.eventbus.api.IEventBus;
- import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
- import net.minecraftforge.client.event.ModelEvent;
--
-+import net.minecraftforge.common.MinecraftForge;
- import dev.modding.legacyconnector.core.problems.LegacyProblems.Kind;
- import org.slf4j.Logger;
- import org.slf4j.LoggerFactory;
-@@ -43,8 +43,8 @@ final class ProblemsClient {
-         modBus.addListener(ProblemsClient::onBaked);
-         dev.modding.legacyconnector.core.report.ProbeKey.register(modBus);
-         startLoadingWatchdog();
--        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> onJoin());
--        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.ScreenEvent.Opening e) -> {
-+        MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> onJoin());
-+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.ScreenEvent.Opening e) -> {
-             if (!titleSummaryDone && e.getNewScreen() instanceof net.minecraft.client.gui.screens.TitleScreen) {
-                 titleSummaryDone = true;
-                 dev.modding.legacyconnector.core.degraded.Degraded.finish("title screen");
-@@ -102,7 +102,7 @@ final class ProblemsClient {
+@@ -78,7 +78,7 @@ final class ProblemsClient {
              if (!render && (th.getState() == Thread.State.BLOCKED || th.getState() == Thread.State.WAITING || th.getState() == Thread.State.TIMED_WAITING)) {
                  for (StackTraceElement f : st) {
                      String c = f.getClassName();
@@ -30,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/core/problems/ProblemsClient.java b/dev
                          relevant = true;
                          break;
                      }
-@@ -121,8 +121,8 @@ final class ProblemsClient {
+@@ -97,8 +97,8 @@ final class ProblemsClient {
  
      private static void onBaked(ModelEvent.BakingCompleted event) {
          try {
@@ -41,7 +21,7 @@ diff --git a/dev/modding/legacyconnector/core/problems/ProblemsClient.java b/dev
              long t0 = System.nanoTime();
              scanModels(models, missing);
              scanBlocks(models, missing);
-@@ -153,12 +153,12 @@ final class ProblemsClient {
+@@ -129,12 +129,12 @@ final class ProblemsClient {
      }
  
      /** Models of legacy namespaces that are the missing model, or whose static quads and particle use the missing sprite. */
@@ -57,7 +37,7 @@ diff --git a/dev/modding/legacyconnector/core/problems/ProblemsClient.java b/dev
              if (!LegacyProblems.isLegacyNamespace(ns)) continue;
              BakedModel model = e.getValue();
              if (model == null) continue;
-@@ -168,12 +168,13 @@ final class ProblemsClient {
+@@ -144,12 +144,13 @@ final class ProblemsClient {
              }
              // only the plain baked models of vanilla's loader: custom (legacy renderer, wrapper) models draw by code and are not asked here
              if (!model.getClass().getName().startsWith("net.minecraft.client.resources.model.")) continue;
@@ -74,7 +54,7 @@ diff --git a/dev/modding/legacyconnector/core/problems/ProblemsClient.java b/dev
              try {
                  // a model that picks its geometry through overrides (an item property) may have none of its own
                  if (itemModel && !model.isCustomRenderer() && isEmpty(model, random) && !hasOverrideGeometry(model, random)) {
-@@ -236,7 +237,7 @@ final class ProblemsClient {
+@@ -212,7 +213,7 @@ final class ProblemsClient {
          return sprite != null && sprite.contents().name().equals(missingSprite);
      }
  
@@ -83,7 +63,7 @@ diff --git a/dev/modding/legacyconnector/core/problems/ProblemsClient.java b/dev
          Map<String, long[]> perMod = new java.util.HashMap<>(); // blocks, with a model
          for (var entry : BuiltInRegistries.BLOCK.entrySet()) {
              ResourceLocation id = entry.getKey().location();
-@@ -270,7 +271,7 @@ final class ProblemsClient {
+@@ -246,7 +247,7 @@ final class ProblemsClient {
          });
      }
  
@@ -92,12 +72,3 @@ diff --git a/dev/modding/legacyconnector/core/problems/ProblemsClient.java b/dev
          Map<String, long[]> perMod = new java.util.HashMap<>();
          int checkedNames = 0, skippedNames = 0, failedNames = 0;
          dev.modding.legacyconnector.v1_7_10.adapter.ItemCallbacks.QUIET_NAMES.set(Boolean.TRUE);
-@@ -281,7 +282,7 @@ final class ProblemsClient {
-             var item = entry.getValue();
-             long[] c = perMod.computeIfAbsent(id.getNamespace(), k -> new long[2]);
-             c[0]++;
--            BakedModel m = models.get(new net.minecraft.client.resources.model.ModelResourceLocation(id, "inventory"));
-+            BakedModel m = models.get(new ModelResourceLocation(id, "inventory"));
-             if (m == null || m == missing) LegacyProblems.record(Kind.NO_ITEM_MODEL, id, "no item model, or the missing model");
-             else c[1]++;
-             try {

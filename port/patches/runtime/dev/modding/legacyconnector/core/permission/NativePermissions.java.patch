@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/permission/NativePermissions.java b/dev/modding/legacyconnector/core/permission/NativePermissions.java
 --- a/dev/modding/legacyconnector/core/permission/NativePermissions.java
 +++ b/dev/modding/legacyconnector/core/permission/NativePermissions.java
-@@ -70,8 +70,8 @@ public final class NativePermissions {
+@@ -47,8 +47,8 @@ public final class NativePermissions {
              var opProfile = new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("lc-op".getBytes(StandardCharsets.UTF_8)), "lcop");
              var userProfile = new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("lc-user".getBytes(StandardCharsets.UTF_8)), "lcuser");
              server.getPlayerList().op(opProfile);

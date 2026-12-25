@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/PlayerFoodHook1710Mixin.java b/dev/modding/legacyconnector/mixin/PlayerFoodHook1710Mixin.java
 --- a/dev/modding/legacyconnector/mixin/PlayerFoodHook1710Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/PlayerFoodHook1710Mixin.java
-@@ -20,13 +20,13 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -8,13 +8,13 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(Player.class)
  public abstract class PlayerFoodHook1710Mixin {

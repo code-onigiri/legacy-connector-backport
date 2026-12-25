@@ -1,15 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/ClientGui.java b/dev/modding/legacyconnector/v1_7_10/client/ClientGui.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/ClientGui.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/ClientGui.java
-@@ -10,7 +10,6 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
- import net.minecraft.client.Minecraft;
- import net.minecraft.world.entity.player.Inventory;
- import net.minecraft.world.inventory.MenuType;
--import net.minecraftforge.client.event.RegisterMenuScreensEvent;
- import dev.modding.legacyconnector.v1_7_10.bridge.EntityBridge;
- import dev.modding.legacyconnector.v1_7_10.bridge.GuiBridge;
- import dev.modding.legacyconnector.v1_7_10.gui.LegacyMenu;
-@@ -27,8 +26,12 @@ public final class ClientGui {
+@@ -11,8 +11,12 @@ public final class ClientGui {
       */
      private static final java.util.Map<Object, GuiScreen> PLAIN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
  
@@ -24,7 +16,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/ClientGui.java b/dev/mod
      }
  
      private static net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<LegacyMenu> screenFor(LegacyMenu menu, Inventory inv, net.minecraft.network.chat.Component title) {
-@@ -122,7 +125,7 @@ public final class ClientGui {
+@@ -106,7 +110,7 @@ public final class ClientGui {
              case "GuiOptions", "GuiSnooper", "GuiScreenResourcePacks" -> new net.minecraft.client.gui.screens.OptionsScreen(parent, mc.options);
              case "GuiLanguage" -> new net.minecraft.client.gui.screens.LanguageSelectScreen(parent, mc.options, mc.getLanguageManager());
              case "GuiScreenOptionsSounds" -> new net.minecraft.client.gui.screens.SoundOptionsScreen(parent, mc.options);
@@ -33,7 +25,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/ClientGui.java b/dev/mod
              case "GuiControls" -> new net.minecraft.client.gui.screens.controls.ControlsScreen(parent, mc.options);
              case "GuiIngameMenu" -> new net.minecraft.client.gui.screens.PauseScreen(true);
              case "GuiModList" -> new net.minecraftforge.client.gui.ModListScreen(parent);
-@@ -136,9 +139,7 @@ public final class ClientGui {
+@@ -120,9 +124,7 @@ public final class ClientGui {
              case "GuiGameOver" -> new net.minecraft.client.gui.screens.DeathScreen(null, mc.level != null && mc.level.getLevelData().isHardcore());
              case "GuiShareToLan" -> new net.minecraft.client.gui.screens.ShareToLanScreen(parent);
              case "GuiSleepMP" -> mc.player == null || !mc.player.isSleeping() ? null : new net.minecraft.client.gui.screens.InBedChatScreen();

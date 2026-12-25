@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/LegacyFood1122.java b/dev/modding/legacyconnector/v1_12_2/adapter/LegacyFood1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/adapter/LegacyFood1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/adapter/LegacyFood1122.java
-@@ -23,8 +23,16 @@ final class LegacyFood1122 {
+@@ -15,8 +15,16 @@ final class LegacyFood1122 {
              var view = Stacks1122.fromModern(stack);
              int nutrition = food.getHealAmount(view);
              float modifier = food.getSaturationModifier(view);

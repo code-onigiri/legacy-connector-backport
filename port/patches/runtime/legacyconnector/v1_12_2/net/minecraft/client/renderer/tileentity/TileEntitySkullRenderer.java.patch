@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/renderer/tileentity/TileEntitySkullRenderer.java b/legacyconnector/v1_12_2/net/minecraft/client/renderer/tileentity/TileEntitySkullRenderer.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/renderer/tileentity/TileEntitySkullRenderer.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/renderer/tileentity/TileEntitySkullRenderer.java
-@@ -78,7 +78,7 @@ public class TileEntitySkullRenderer extends TileEntitySpecialRenderer<legacycon
+@@ -69,7 +69,7 @@ public class TileEntitySkullRenderer extends TileEntitySpecialRenderer<legacycon
              SkullBlock.Type type = type(skullType);
              SkullModelBase model = models.get(type);
              if (model == null) return;

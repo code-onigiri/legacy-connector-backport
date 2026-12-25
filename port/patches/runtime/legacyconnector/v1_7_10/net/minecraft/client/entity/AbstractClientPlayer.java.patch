@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientPlayer.java b/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientPlayer.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientPlayer.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientPlayer.java
-@@ -163,10 +163,12 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
+@@ -155,10 +155,12 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
  
          private void mcc$fetch() {
              try {

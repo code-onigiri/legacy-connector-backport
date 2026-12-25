@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/Varint21FrameDecoderMixin.java b/dev/modding/legacyconnector/mixin/Varint21FrameDecoderMixin.java
 --- a/dev/modding/legacyconnector/mixin/Varint21FrameDecoderMixin.java
 +++ b/dev/modding/legacyconnector/mixin/Varint21FrameDecoderMixin.java
-@@ -11,13 +11,8 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
+@@ -6,13 +6,8 @@ package dev.modding.legacyconnector.mixin;
   */
  @Mixin(Varint21FrameDecoder.class)
  public abstract class Varint21FrameDecoderMixin {

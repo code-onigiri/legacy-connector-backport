@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/gui/toasts/SystemToast.java b/legacyconnector/v1_12_2/net/minecraft/client/gui/toasts/SystemToast.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/gui/toasts/SystemToast.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/gui/toasts/SystemToast.java
-@@ -137,7 +137,7 @@ public class SystemToast implements IToast {
+@@ -130,7 +130,7 @@ public class SystemToast implements IToast {
              owner.firstDrawTime = shownAt;
              owner.newDisplay = false;
              var font = toasts.getMinecraft().font;

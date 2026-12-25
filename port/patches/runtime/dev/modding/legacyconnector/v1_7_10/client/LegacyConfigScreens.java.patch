@@ -1,16 +1,8 @@
+# - import net.minecraftforge.client.gui.IConfigScreenFactory;
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacyConfigScreens.java b/dev/modding/legacyconnector/v1_7_10/client/LegacyConfigScreens.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/LegacyConfigScreens.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/LegacyConfigScreens.java
-@@ -7,7 +7,7 @@ import legacyconnector.v1_7_10.cpw.mods.fml.common.Mod;
- import legacyconnector.v1_7_10.net.minecraft.client.Minecraft;
- import legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen;
- import net.minecraft.client.gui.screens.Screen;
--import net.minecraftforge.client.gui.IConfigScreenFactory;
-+import net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory;
- import dev.modding.legacyconnector.core.LegacyModRecord;
- import org.slf4j.LoggerFactory;
- 
-@@ -26,7 +26,8 @@ public final class LegacyConfigScreens {
+@@ -15,7 +15,8 @@ public final class LegacyConfigScreens {
          String factoryClass = factoryClass(mod);
          if (factoryClass == null) return;
          try {

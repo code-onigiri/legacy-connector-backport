@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketMultiBlockChange.java b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketMultiBlockChange.java
 --- a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketMultiBlockChange.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketMultiBlockChange.java
-@@ -46,7 +46,7 @@ public class SPacketMultiBlockChange implements Packet<INetHandlerPlayClient> {
+@@ -37,7 +37,7 @@ public class SPacketMultiBlockChange implements Packet<INetHandlerPlayClient> {
      @Override
      public net.minecraft.network.protocol.Packet<?> mcc$modern() {
          if (changedBlocks == null || changedBlocks.length == 0) return null;

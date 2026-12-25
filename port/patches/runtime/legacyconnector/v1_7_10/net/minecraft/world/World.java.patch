@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/world/World.java b/legacyconnector/v1_7_10/net/minecraft/world/World.java
 --- a/legacyconnector/v1_7_10/net/minecraft/world/World.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/world/World.java
-@@ -2136,7 +2136,7 @@ public class World implements IBlockAccess {
+@@ -2105,7 +2105,7 @@ public class World implements IBlockAccess {
              var holder = dev.modding.legacyconnector.core.ReadyChunks.holder(sl, cx, cz);
              if (holder != null) {
                  net.minecraft.world.level.chunk.ChunkAccess now = dev.modding.legacyconnector.core.ReadyChunks.now(sl, cx, cz);
@@ -10,7 +10,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/world/World.java b/legacyconn
                  if (now != null) return mcc$view(now);
              }
              if (lvl() != mcc$liveLevel()) return null;
-@@ -2243,7 +2243,7 @@ public class World implements IBlockAccess {
+@@ -2212,7 +2212,7 @@ public class World implements IBlockAccess {
          var hit = view.clip(new net.minecraft.world.level.ClipContext(start.mcc$modern(), end.mcc$modern(),
                  ignoreNoBoundingBox ? net.minecraft.world.level.ClipContext.Block.COLLIDER : net.minecraft.world.level.ClipContext.Block.OUTLINE,
                  liquids ? net.minecraft.world.level.ClipContext.Fluid.ANY : net.minecraft.world.level.ClipContext.Fluid.NONE,

@@ -1,26 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/FireCatchHook1122Mixin.java b/dev/modding/legacyconnector/mixin/FireCatchHook1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/FireCatchHook1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/FireCatchHook1122Mixin.java
-@@ -1,14 +1,14 @@
- package dev.modding.legacyconnector.mixin;
- 
-+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-+import dev.modding.legacyconnector.mixinplugin.CoremodHook;
-+import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSites1122;
- import net.minecraft.core.BlockPos;
- import net.minecraft.core.Direction;
- import net.minecraft.world.level.BlockGetter;
- import net.minecraft.world.level.block.FireBlock;
- import net.minecraft.world.level.block.state.BlockState;
--import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
--import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
--import dev.modding.legacyconnector.mixinplugin.CoremodHook;
--import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSites1122;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.Inject;
-@@ -22,7 +22,7 @@ public abstract class FireCatchHook1122Mixin {
+@@ -8,7 +8,7 @@ public abstract class FireCatchHook1122Mixin {
          if (CoremodSites1122.FIRE_CATCH.listed()) cir.setReturnValue(CoremodSites1122.canCatchFire(cir.getReturnValueZ(), level, pos));
      }
  

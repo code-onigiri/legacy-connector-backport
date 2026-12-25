@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/scoreboard/Scoreboard.java b/legacyconnector/v1_12_2/net/minecraft/scoreboard/Scoreboard.java
 --- a/legacyconnector/v1_12_2/net/minecraft/scoreboard/Scoreboard.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/scoreboard/Scoreboard.java
-@@ -29,10 +29,6 @@ public class Scoreboard {
+@@ -23,10 +23,6 @@ public class Scoreboard {
          return scoreboard;
      }
  
@@ -12,7 +12,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/scoreboard/Scoreboard.java b/
      public ScoreObjective getObjective(String name) {
          return ScoreObjective.mcc$of(scoreboard.getObjective(name));
      }
-@@ -41,8 +37,7 @@ public class Scoreboard {
+@@ -35,8 +31,7 @@ public class Scoreboard {
          if (name.length() > 16) throw new IllegalArgumentException("The objective name '" + name + "' is too long!");
          if (scoreboard.getObjective(name) != null) throw new IllegalArgumentException("An objective with the name '" + name + "' already exists!");
          var modern = criteria == null ? net.minecraft.world.scores.criteria.ObjectiveCriteria.DUMMY : criteria.mcc$modern();
@@ -22,7 +22,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/scoreboard/Scoreboard.java b/
      }
  
      public Collection<ScoreObjective> getObjectivesFromCriteria(IScoreCriteria criteria) {
-@@ -53,18 +48,18 @@ public class Scoreboard {
+@@ -47,18 +42,18 @@ public class Scoreboard {
      }
  
      public boolean entityHasObjective(String name, ScoreObjective objective) {
@@ -44,7 +44,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/scoreboard/Scoreboard.java b/
          out.sort((a, b) -> Integer.compare(a.getScorePoints(), b.getScorePoints()));
          return out;
      }
-@@ -76,28 +71,25 @@ public class Scoreboard {
+@@ -70,28 +65,25 @@ public class Scoreboard {
      }
  
      public Collection<String> getObjectiveNames() {
@@ -77,7 +77,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/scoreboard/Scoreboard.java b/
              ScoreObjective objective = ScoreObjective.mcc$of(e);
              out.put(objective, new Score(this, objective, name));
          }
-@@ -110,13 +102,11 @@ public class Scoreboard {
+@@ -104,13 +96,11 @@ public class Scoreboard {
  
      /** Slot 0 is the player list, 1 the sidebar, 2 below names, 3-18 the team-coloured sidebars. */
      public void setObjectiveInDisplaySlot(int slot, ScoreObjective objective) {
@@ -93,7 +93,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/scoreboard/Scoreboard.java b/
      }
  
      public ScorePlayerTeam getTeam(String teamName) {
-@@ -171,20 +161,15 @@ public class Scoreboard {
+@@ -165,20 +155,15 @@ public class Scoreboard {
      }
  
      public static String getObjectiveDisplaySlot(int id) {

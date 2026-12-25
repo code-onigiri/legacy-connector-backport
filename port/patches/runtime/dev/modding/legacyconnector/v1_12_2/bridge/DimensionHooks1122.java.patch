@@ -1,22 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/DimensionHooks1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/DimensionHooks1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/DimensionHooks1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/DimensionHooks1122.java
-@@ -4,13 +4,8 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
- import legacyconnector.v1_12_2.net.minecraft.world.WorldProvider;
- import legacyconnector.v1_12_2.net.minecraft.world.WorldServer;
- import net.minecraft.server.level.ServerLevel;
--import net.minecraft.server.level.ServerPlayer;
--import net.minecraft.world.level.Level;
--import net.minecraft.world.level.portal.DimensionTransition;
--import net.minecraft.world.phys.Vec3;
-+import net.minecraftforge.event.TickEvent;
- import net.minecraftforge.eventbus.api.IEventBus;
--import net.minecraftforge.event.entity.player.PlayerRespawnPositionEvent;
--
- import org.slf4j.Logger;
- import org.slf4j.LoggerFactory;
- 
-@@ -22,7 +17,6 @@ public final class DimensionHooks1122 {
+@@ -8,7 +8,6 @@ public final class DimensionHooks1122 {
      private DimensionHooks1122() {}
  
      public static void register(IEventBus bus) {
@@ -24,7 +9,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/DimensionHooks1122.java 
          dev.modding.legacyconnector.v1_12_2.compat.StructureMarkers1122.register(bus);
          bus.addListener((dev.modding.legacyconnector.host.event.LevelTickEvent.Post e) -> {
              if (!(e.getLevel() instanceof ServerLevel level) || (level.getGameTime() % 20L) != 0L) return;
-@@ -33,31 +27,4 @@ public final class DimensionHooks1122 {
+@@ -19,31 +18,4 @@ public final class DimensionHooks1122 {
              }
          });
      }

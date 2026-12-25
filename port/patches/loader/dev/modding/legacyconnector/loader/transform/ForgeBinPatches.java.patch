@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/loader/transform/ForgeBinPatches.java b/dev/modding/legacyconnector/loader/transform/ForgeBinPatches.java
 --- a/dev/modding/legacyconnector/loader/transform/ForgeBinPatches.java
 +++ b/dev/modding/legacyconnector/loader/transform/ForgeBinPatches.java
-@@ -97,15 +97,16 @@ public final class ForgeBinPatches {
+@@ -79,15 +79,16 @@ public final class ForgeBinPatches {
       * (the loader does not bundle it). Null when it is not on the class path.
       */
      private static byte[] unpack200(byte[] packed) throws IOException {

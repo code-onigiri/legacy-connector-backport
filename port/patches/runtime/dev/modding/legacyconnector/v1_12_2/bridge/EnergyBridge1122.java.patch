@@ -1,23 +1,14 @@
+# + import net.minecraft.resources.ResourceLocation;
+# + import net.minecraft.world.item.ItemStack;
+# + import net.minecraftforge.common.capabilities.Capability;
+# + import net.minecraftforge.common.capabilities.ForgeCapabilities;
+# + import net.minecraftforge.common.capabilities.ICapabilityProvider;
+# + import net.minecraftforge.common.util.LazyOptional;
+# + import net.minecraftforge.event.AttachCapabilitiesEvent;
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EnergyBridge1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/EnergyBridge1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/EnergyBridge1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/EnergyBridge1122.java
-@@ -8,8 +8,13 @@ import legacyconnector.v1_12_2.net.minecraft.item.Item;
- import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity;
- import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
- import net.minecraft.core.Direction;
--import net.minecraftforge.capabilities.Capabilities;
--import net.minecraftforge.capabilities.RegisterCapabilitiesEvent;
-+import net.minecraft.resources.ResourceLocation;
-+import net.minecraft.world.item.ItemStack;
-+import net.minecraftforge.common.capabilities.Capability;
-+import net.minecraftforge.common.capabilities.ForgeCapabilities;
-+import net.minecraftforge.common.capabilities.ICapabilityProvider;
-+import net.minecraftforge.common.util.LazyOptional;
-+import net.minecraftforge.event.AttachCapabilitiesEvent;
- import net.minecraftforge.energy.IEnergyStorage;
- import dev.modding.legacyconnector.api.internal.BuiltinAdapters;
- 
-@@ -37,14 +42,21 @@ public final class EnergyBridge1122 {
+@@ -24,14 +24,21 @@ public final class EnergyBridge1122 {
          return null;
      }
  

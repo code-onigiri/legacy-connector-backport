@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/LegacyDimensionEffects1122.java b/dev/modding/legacyconnector/v1_12_2/client/LegacyDimensionEffects1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/LegacyDimensionEffects1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/LegacyDimensionEffects1122.java
-@@ -144,7 +144,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
+@@ -125,7 +125,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
      }
  
      @Override
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/LegacyDimensionEffects11
              Runnable setupFog) {
          WorldProvider p = provider();
          IRenderHandler handler = p == null || FAILED.contains(p.getClass().getName() + ":sky") ? null : p.getSkyRenderer();
-@@ -154,16 +154,16 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
+@@ -135,16 +135,16 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
          }
          if (handler == null) return false;
          setupFog.run();

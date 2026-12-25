@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBookServer.java b/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBookServer.java
 --- a/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBookServer.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/stats/RecipeBookServer.java
-@@ -26,14 +26,14 @@ public class RecipeBookServer extends RecipeBook {
+@@ -21,14 +21,14 @@ public class RecipeBookServer extends RecipeBook {
          return modern == null ? null : new RecipeBookServer(modern);
      }
  

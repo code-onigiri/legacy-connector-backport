@@ -1,16 +1,8 @@
+# + import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/renderer/chunk/RenderChunk.java b/legacyconnector/v1_12_2/net/minecraft/client/renderer/chunk/RenderChunk.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/renderer/chunk/RenderChunk.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/renderer/chunk/RenderChunk.java
-@@ -12,7 +12,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer;
- import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
- import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
- import legacyconnector.v1_12_2.net.minecraft.world.World;
--
-+import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
- import dev.modding.legacyconnector.v1_12_2.client.CoremodSitesR8B1122;
- 
- /**
-@@ -193,8 +193,8 @@ public class RenderChunk {
+@@ -178,8 +178,8 @@ public class RenderChunk {
      public synchronized CompiledChunk getCompiledChunk() {
          net.minecraft.client.renderer.chunk.ChunkRenderDispatcher.RenderChunk section = mcc$section();
          if (section == null) return mcc$section == null ? mcc$detachedCompiled : CompiledChunk.DUMMY;

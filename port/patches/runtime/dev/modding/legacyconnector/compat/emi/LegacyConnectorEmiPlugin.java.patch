@@ -1,16 +1,8 @@
+# + import dev.emi.emi.api.forge.ForgeEmiStack;
 diff --git a/dev/modding/legacyconnector/compat/emi/LegacyConnectorEmiPlugin.java b/dev/modding/legacyconnector/compat/emi/LegacyConnectorEmiPlugin.java
 --- a/dev/modding/legacyconnector/compat/emi/LegacyConnectorEmiPlugin.java
 +++ b/dev/modding/legacyconnector/compat/emi/LegacyConnectorEmiPlugin.java
-@@ -3,7 +3,7 @@ package dev.modding.legacyconnector.compat.emi;
- import dev.emi.emi.api.EmiEntrypoint;
- import dev.emi.emi.api.EmiPlugin;
- import dev.emi.emi.api.EmiRegistry;
--import dev.emi.emi.api.neoforge.NeoForgeEmiStack;
-+import dev.emi.emi.api.forge.ForgeEmiStack;
- import dev.emi.emi.api.recipe.EmiRecipe;
- import dev.emi.emi.api.recipe.EmiRecipeCategory;
- import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
-@@ -297,7 +297,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
+@@ -268,7 +268,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
      private static EmiIngredient ingredient(NeiBridge.Slot s) {
          List<EmiStack> stacks = new ArrayList<>();
          for (ItemStack st : s.stacks()) stacks.add(EmiStack.of(st));

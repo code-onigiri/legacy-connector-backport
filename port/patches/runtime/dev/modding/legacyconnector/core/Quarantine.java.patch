@@ -1,16 +1,8 @@
+# - import net.minecraftforge.fml.ModLoadingIssue;
 diff --git a/dev/modding/legacyconnector/core/Quarantine.java b/dev/modding/legacyconnector/core/Quarantine.java
 --- a/dev/modding/legacyconnector/core/Quarantine.java
 +++ b/dev/modding/legacyconnector/core/Quarantine.java
-@@ -9,8 +9,6 @@ import java.util.LinkedHashMap;
- import java.util.List;
- import java.util.Map;
- import java.util.Set;
--import net.minecraftforge.fml.ModLoader;
--import net.minecraftforge.fml.ModLoadingIssue;
- import net.minecraftforge.fml.loading.FMLPaths;
- import org.slf4j.Logger;
- import org.slf4j.LoggerFactory;
-@@ -27,14 +25,7 @@ public final class Quarantine {
+@@ -12,14 +12,7 @@ public final class Quarantine {
      private Quarantine() {}
  
      public static void install(Set<String> modIds) {
@@ -26,7 +18,7 @@ diff --git a/dev/modding/legacyconnector/core/Quarantine.java b/dev/modding/lega
      }
  
      /** Writes one mod to the list at once (a handler of the mod threw during loading and was contained, see {@code LoadGuard1201}). */
-@@ -55,21 +46,6 @@ public final class Quarantine {
+@@ -40,21 +33,6 @@ public final class Quarantine {
          }
      }
  
@@ -48,7 +40,7 @@ diff --git a/dev/modding/legacyconnector/core/Quarantine.java b/dev/modding/lega
      public static synchronized void mark(String modId, String reason) {
          if (modId == null || !LegacyConfig.quarantineEnabled()) return;
          String text = reason == null ? "" : reason.replaceAll("[\\t\\r\\n]+", " ");
-@@ -116,21 +92,6 @@ public final class Quarantine {
+@@ -101,21 +79,6 @@ public final class Quarantine {
          return null;
      }
  

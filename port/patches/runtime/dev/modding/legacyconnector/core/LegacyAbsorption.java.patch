@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/LegacyAbsorption.java b/dev/modding/legacyconnector/core/LegacyAbsorption.java
 --- a/dev/modding/legacyconnector/core/LegacyAbsorption.java
 +++ b/dev/modding/legacyconnector/core/LegacyAbsorption.java
-@@ -15,16 +15,6 @@ public final class LegacyAbsorption {
+@@ -10,16 +10,6 @@ public final class LegacyAbsorption {
      private LegacyAbsorption() {}
  
      public static void set(LivingEntity living, float amount) {

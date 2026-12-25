@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/EnchantmentHelperHook1122Mixin.java b/dev/modding/legacyconnector/mixin/EnchantmentHelperHook1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/EnchantmentHelperHook1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/EnchantmentHelperHook1122Mixin.java
-@@ -17,8 +17,13 @@ import org.spongepowered.asm.mixin.Mixin;
+@@ -6,8 +6,13 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(EnchantmentHelper.class)
  public abstract class EnchantmentHelperHook1122Mixin {

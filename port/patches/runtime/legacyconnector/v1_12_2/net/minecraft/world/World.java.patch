@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/world/World.java b/legacyconnector/v1_12_2/net/minecraft/world/World.java
 --- a/legacyconnector/v1_12_2/net/minecraft/world/World.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/world/World.java
-@@ -1335,7 +1335,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+@@ -1307,7 +1307,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
                      var from = new net.minecraft.world.phys.Vec3(bb.minX + (bb.maxX - bb.minX) * fx + ox, bb.minY + (bb.maxY - bb.minY) * fy,
                              bb.minZ + (bb.maxZ - bb.minZ) * fz + oz);
                      var hit = acc().clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
@@ -10,7 +10,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/world/World.java b/legacyconn
                      if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) clear++;
                      total++;
                  }
-@@ -3009,7 +3009,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+@@ -2981,7 +2981,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
          var context = new net.minecraft.world.level.ClipContext(start.mcc$modern(), end.mcc$modern(),
                  ignoreBlockWithoutBoundingBox ? net.minecraft.world.level.ClipContext.Block.COLLIDER : net.minecraft.world.level.ClipContext.Block.OUTLINE,
                  stopOnLiquid ? net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY : net.minecraft.world.level.ClipContext.Fluid.NONE,

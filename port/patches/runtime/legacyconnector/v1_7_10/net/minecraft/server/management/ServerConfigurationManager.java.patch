@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/server/management/ServerConfigurationManager.java b/legacyconnector/v1_7_10/net/minecraft/server/management/ServerConfigurationManager.java
 --- a/legacyconnector/v1_7_10/net/minecraft/server/management/ServerConfigurationManager.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/server/management/ServerConfigurationManager.java
-@@ -257,8 +257,7 @@ public class ServerConfigurationManager {
+@@ -250,8 +250,7 @@ public class ServerConfigurationManager {
          if (m instanceof net.minecraft.server.level.ServerPlayer sp) {
              sp.teleportTo(target, x, y, z, yaw, sp.getXRot());
          } else if (m.level() != target) {
@@ -11,7 +11,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/server/management/ServerConfi
              if (copy == null) return;
              moved = EntityBridge.wrap(copy);
          }
-@@ -380,8 +379,7 @@ public class ServerConfigurationManager {
+@@ -373,8 +372,7 @@ public class ServerConfigurationManager {
          var server = mcc$server.mcc$modern();
          var online = profile.getId() == null ? null : server.getPlayerList().getPlayer(profile.getId());
          if (online != null) return (EntityPlayerMP) EntityBridge.wrap(online);
@@ -21,7 +21,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/server/management/ServerConfi
          return (EntityPlayerMP) EntityBridge.wrap(player);
      }
  
-@@ -446,8 +444,8 @@ public class ServerConfigurationManager {
+@@ -439,8 +437,8 @@ public class ServerConfigurationManager {
              }
              var objective = scoreboard.getObjective(key);
              if (objective == null) return false;
@@ -32,7 +32,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/server/management/ServerConfi
              int value = ((Number) e.getValue()).intValue();
              if (score < value && min) return false;
              if (score > value && !min) return false;
-@@ -460,8 +458,7 @@ public class ServerConfigurationManager {
+@@ -453,8 +451,7 @@ public class ServerConfigurationManager {
       * host decides where: the player's bed or respawn anchor, else the world spawn; the dimension argument is not honoured.
       */
      public EntityPlayerMP respawnPlayer(EntityPlayerMP player, int dimension, boolean conqueredEnd) {

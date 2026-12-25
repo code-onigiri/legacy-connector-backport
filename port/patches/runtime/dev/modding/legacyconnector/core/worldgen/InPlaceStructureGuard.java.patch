@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/worldgen/InPlaceStructureGuard.java b/dev/modding/legacyconnector/core/worldgen/InPlaceStructureGuard.java
 --- a/dev/modding/legacyconnector/core/worldgen/InPlaceStructureGuard.java
 +++ b/dev/modding/legacyconnector/core/worldgen/InPlaceStructureGuard.java
-@@ -197,7 +197,7 @@ public final class InPlaceStructureGuard {
+@@ -168,7 +168,7 @@ public final class InPlaceStructureGuard {
                  CompoundTag be = null;
                  if (prev.hasBlockEntity()) {
                      try {

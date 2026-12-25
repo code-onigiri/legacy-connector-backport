@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/loader/LegacyJarInspector.java b/dev/modding/legacyconnector/loader/LegacyJarInspector.java
 --- a/dev/modding/legacyconnector/loader/LegacyJarInspector.java
 +++ b/dev/modding/legacyconnector/loader/LegacyJarInspector.java
-@@ -71,7 +71,14 @@ public final class LegacyJarInspector {
+@@ -45,7 +45,14 @@ public final class LegacyJarInspector {
                  && (zip.getEntry("cpw/mods/fml/common/Loader.class") != null || zip.getEntry("net/minecraftforge/fml/common/Loader.class") != null);
      }
  

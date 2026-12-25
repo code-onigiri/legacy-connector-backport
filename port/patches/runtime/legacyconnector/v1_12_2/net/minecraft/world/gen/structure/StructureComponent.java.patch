@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/world/gen/structure/StructureComponent.java b/legacyconnector/v1_12_2/net/minecraft/world/gen/structure/StructureComponent.java
 --- a/legacyconnector/v1_12_2/net/minecraft/world/gen/structure/StructureComponent.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/world/gen/structure/StructureComponent.java
-@@ -316,8 +316,7 @@ public abstract class StructureComponent {
+@@ -305,8 +305,7 @@ public abstract class StructureComponent {
          worldIn.setBlockState(posIn, chestState != null ? chestState : dev.modding.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(state), 2);
          var be = access.getBlockEntity(p);
          if (be instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity container && resourceLocationIn != null) {
@@ -11,7 +11,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/world/gen/structure/Structure
          }
          return true;
      }
-@@ -334,8 +333,7 @@ public abstract class StructureComponent {
+@@ -323,8 +322,7 @@ public abstract class StructureComponent {
          access.setBlock(p, state, 2);
          var be = access.getBlockEntity(p);
          if (be instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity container && lootTableIn != null) {

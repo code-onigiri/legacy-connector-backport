@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/LightTextureNightVisionHookMixin.java b/dev/modding/legacyconnector/mixin/LightTextureNightVisionHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/LightTextureNightVisionHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/LightTextureNightVisionHookMixin.java
-@@ -22,10 +22,10 @@ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+@@ -9,10 +9,10 @@ package dev.modding.legacyconnector.mixin;
  @Mixin(LightTexture.class)
  public abstract class LightTextureNightVisionHookMixin {
      @WrapOperation(method = "updateLightTexture", at = @At(value = "INVOKE",
@@ -15,7 +15,7 @@ diff --git a/dev/modding/legacyconnector/mixin/LightTextureNightVisionHookMixin.
          return has;
      }
  
-@@ -33,7 +33,7 @@ public abstract class LightTextureNightVisionHookMixin {
+@@ -20,7 +20,7 @@ public abstract class LightTextureNightVisionHookMixin {
              target = "Lnet/minecraft/client/renderer/GameRenderer;getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F"), require = 0)
      private float legacyconnector$coremodNightVisionAmount(LivingEntity entity, float partialTick, Operation<Float> original) {
          // vanilla's scale needs the effect; without it (a hook turned night vision on) the base amount is nothing

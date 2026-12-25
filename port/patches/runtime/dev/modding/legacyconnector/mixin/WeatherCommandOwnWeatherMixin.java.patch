@@ -1,19 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/WeatherCommandOwnWeatherMixin.java b/dev/modding/legacyconnector/mixin/WeatherCommandOwnWeatherMixin.java
 --- a/dev/modding/legacyconnector/mixin/WeatherCommandOwnWeatherMixin.java
 +++ b/dev/modding/legacyconnector/mixin/WeatherCommandOwnWeatherMixin.java
-@@ -1,10 +1,9 @@
- package dev.modding.legacyconnector.mixin;
- 
-+import dev.modding.legacyconnector.core.DimensionWeather;
- import net.minecraft.commands.CommandSourceStack;
--import net.minecraft.server.MinecraftServer;
- import net.minecraft.server.commands.WeatherCommand;
- import net.minecraft.server.level.ServerLevel;
--import dev.modding.legacyconnector.core.DimensionWeather;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.Redirect;
-@@ -13,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
+@@ -4,9 +4,9 @@ package dev.modding.legacyconnector.mixin;
  @Mixin(WeatherCommand.class)
  public abstract class WeatherCommandOwnWeatherMixin {
      @Redirect(method = {"setClear", "setRain", "setThunder"},

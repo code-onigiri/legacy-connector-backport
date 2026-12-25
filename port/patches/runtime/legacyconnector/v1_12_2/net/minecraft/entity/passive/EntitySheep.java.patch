@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntitySheep.java b/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntitySheep.java
 --- a/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntitySheep.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntitySheep.java
-@@ -121,7 +121,7 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_12_2
+@@ -107,7 +107,7 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_12_2
      public static float[] getDyeRgb(legacyconnector.v1_12_2.net.minecraft.item.EnumDyeColor color) {
          var modern = net.minecraft.world.item.DyeColor.byId(color.getMetadata());
          if (modern == net.minecraft.world.item.DyeColor.WHITE) return new float[] {0.9019608F, 0.9019608F, 0.9019608F};

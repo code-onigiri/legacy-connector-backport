@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityItem.java b/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityItem.java
 --- a/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityItem.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityItem.java
-@@ -262,12 +262,6 @@ public class EntityItem extends Entity {
+@@ -254,12 +254,6 @@ public class EntityItem extends Entity {
      }
  
      public String getOwner() {
@@ -14,7 +14,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityItem.java b
          return mcc$owner;
      }
  
-@@ -292,7 +286,7 @@ public class EntityItem extends Entity {
+@@ -284,7 +278,7 @@ public class EntityItem extends Entity {
          var i = mcc$item();
          var id = thrower == null ? null : mcc$uuidOf(i, thrower);
          var player = i == null || id == null ? null : i.level().getPlayerByUUID(id);

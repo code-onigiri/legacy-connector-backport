@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/server/MinecraftServer.java b/legacyconnector/v1_7_10/net/minecraft/server/MinecraftServer.java
 --- a/legacyconnector/v1_7_10/net/minecraft/server/MinecraftServer.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/server/MinecraftServer.java
-@@ -305,7 +305,7 @@ public class MinecraftServer implements ICommandSender, Runnable {
+@@ -291,7 +291,7 @@ public class MinecraftServer implements ICommandSender, Runnable {
      public long[] tickTimeArray;
  
      public static long[] mcc$get$tickTimeArray(MinecraftServer s) {

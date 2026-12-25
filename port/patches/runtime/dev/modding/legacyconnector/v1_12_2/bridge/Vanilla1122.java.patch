@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java
-@@ -251,14 +251,14 @@ public final class Vanilla1122 {
+@@ -241,14 +241,14 @@ public final class Vanilla1122 {
              if (modern instanceof net.minecraft.world.item.ShovelItem) return new VanillaSpade(m);
              if (modern instanceof net.minecraft.world.item.HoeItem) return new VanillaHoe(m);
          }
@@ -21,7 +21,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java b/dev/m
                      : legacyconnector.v1_12_2.net.minecraft.item.ItemArmor.ArmorMaterial.DIAMOND; // diamond, netherite, turtle
              var slot = switch (armor.getType()) {
                  case HELMET -> legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.HEAD;
-@@ -420,7 +420,7 @@ public final class Vanilla1122 {
+@@ -410,7 +410,7 @@ public final class Vanilla1122 {
          var name = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("minecraft", oldId == null ? field.toLowerCase(java.util.Locale.ROOT).replace('_', '.') : oldId);
          var sound = new legacyconnector.v1_12_2.net.minecraft.util.SoundEvent(name);
          sound.setRegistryName(name);

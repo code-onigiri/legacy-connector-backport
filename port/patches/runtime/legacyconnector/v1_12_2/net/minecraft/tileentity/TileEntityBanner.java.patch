@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntityBanner.java b/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntityBanner.java
 --- a/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntityBanner.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/tileentity/TileEntityBanner.java
-@@ -162,9 +162,19 @@ public class TileEntityBanner extends TileEntity implements dev.modding.legacyco
+@@ -152,9 +152,19 @@ public class TileEntityBanner extends TileEntity implements dev.modding.legacyco
              if (target.getBaseColor() != base) target = mcc$recolor(target, base);
              if (target == null) return;
              var carrier = new net.minecraft.world.item.ItemStack(net.minecraft.world.level.block.BannerBlock.byColor(base).asItem());

@@ -1,16 +1,8 @@
+# + import net.minecraftforge.event.server.ServerAboutToStartEvent;
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Brewing1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/Brewing1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/Brewing1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/Brewing1122.java
-@@ -8,7 +8,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.brewing.BrewingRecipe;
- import legacyconnector.v1_12_2.net.minecraftforge.common.brewing.BrewingRecipeRegistry;
- import legacyconnector.v1_12_2.net.minecraftforge.common.brewing.IBrewingRecipe;
- import legacyconnector.v1_12_2.net.minecraftforge.common.brewing.VanillaBrewingRecipe;
--import net.minecraftforge.event.brewing.RegisterBrewingRecipesEvent;
-+import net.minecraftforge.event.server.ServerAboutToStartEvent;
- import org.slf4j.Logger;
- import org.slf4j.LoggerFactory;
- 
-@@ -20,46 +20,23 @@ import org.slf4j.LoggerFactory;
+@@ -8,46 +8,23 @@ package dev.modding.legacyconnector.v1_12_2.bridge;
  public final class Brewing1122 {
      private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Brewing");
      private static boolean listening;
@@ -63,7 +55,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Brewing1122.java b/dev/m
                  mixes++;
              } catch (RuntimeException | LinkageError e) {
                  LOG.warn("Cannot add a legacy potion mix: {}", e.toString());
-@@ -74,13 +51,14 @@ public final class Brewing1122 {
+@@ -62,13 +39,14 @@ public final class Brewing1122 {
                      var ingredient = Stacks1122.toModern(simple.getIngredient());
                      var output = Stacks1122.toModern(simple.getOutput());
                      if (!input.isEmpty() && !ingredient.isEmpty() && !output.isEmpty()) {

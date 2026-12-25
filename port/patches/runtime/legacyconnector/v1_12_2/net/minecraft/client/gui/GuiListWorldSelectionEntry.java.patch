@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/gui/GuiListWorldSelectionEntry.java b/legacyconnector/v1_12_2/net/minecraft/client/gui/GuiListWorldSelectionEntry.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/gui/GuiListWorldSelectionEntry.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/gui/GuiListWorldSelectionEntry.java
-@@ -111,10 +111,10 @@ public class GuiListWorldSelectionEntry implements GuiListExtended.IGuiListEntry
+@@ -103,10 +103,10 @@ public class GuiListWorldSelectionEntry implements GuiListExtended.IGuiListEntry
              var previous = mc.screen;
              try {
                  var access = mc.getLevelSource().validateAndCreateAccess(folder);

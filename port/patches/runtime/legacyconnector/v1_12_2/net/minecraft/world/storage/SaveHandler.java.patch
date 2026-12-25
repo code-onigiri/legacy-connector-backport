@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/world/storage/SaveHandler.java b/legacyconnector/v1_12_2/net/minecraft/world/storage/SaveHandler.java
 --- a/legacyconnector/v1_12_2/net/minecraft/world/storage/SaveHandler.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/world/storage/SaveHandler.java
-@@ -109,13 +109,13 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
+@@ -107,13 +107,13 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
      public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound readPlayerData(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
          var storage = mcc$playerStorage();
          if (storage == null || player == null || !(player.mcc$modern() instanceof net.minecraft.world.entity.player.Player p)) return null;

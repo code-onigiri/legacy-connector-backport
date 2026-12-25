@@ -1,24 +1,9 @@
+# + import java.util.Set;
+# + import net.minecraft.server.packs.resources.ResourceManager;
 diff --git a/dev/modding/legacyconnector/mixin/ClientLanguageHookRender1122bMixin.java b/dev/modding/legacyconnector/mixin/ClientLanguageHookRender1122bMixin.java
 --- a/dev/modding/legacyconnector/mixin/ClientLanguageHookRender1122bMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ClientLanguageHookRender1122bMixin.java
-@@ -4,11 +4,13 @@ import com.google.common.collect.ImmutableMap;
- import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
- import com.llamalad7.mixinextras.sugar.Local;
--import java.util.List;
--import java.util.Map;
--import net.minecraft.client.resources.language.ClientLanguage;
- import dev.modding.legacyconnector.mixinplugin.CoremodHook;
- import dev.modding.legacyconnector.v1_12_2.client.CoremodSitesRender1122b;
-+import java.util.List;
-+import java.util.Map;
-+import java.util.Set;
-+import net.minecraft.client.resources.language.ClientLanguage;
-+import net.minecraft.server.packs.resources.ResourceManager;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- 
-@@ -20,11 +22,13 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -8,11 +8,13 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(ClientLanguage.class)
  public abstract class ClientLanguageHookRender1122bMixin {

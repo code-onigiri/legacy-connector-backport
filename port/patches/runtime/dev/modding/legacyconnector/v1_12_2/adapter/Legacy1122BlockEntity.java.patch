@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockEntity.java b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockEntity.java
 --- a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockEntity.java
 +++ b/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockEntity.java
-@@ -470,7 +470,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
+@@ -456,7 +456,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
      }
  
      /** The keys every modern block entity tag may carry; anything else at the top level is a 1.12 tile entity field. */

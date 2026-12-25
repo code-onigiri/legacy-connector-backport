@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/LootMetadata1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/LootMetadata1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/LootMetadata1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/LootMetadata1122.java
-@@ -25,11 +25,11 @@ public final class LootMetadata1122 {
+@@ -16,11 +16,11 @@ public final class LootMetadata1122 {
      }
  
      public static List<LootItemCondition> conditions(LootPool pool) {
@@ -15,7 +15,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/LootMetadata1122.java b/
      }
  
      public static List<LootPool> pools(LootTable table) {
-@@ -44,8 +44,8 @@ public final class LootMetadata1122 {
+@@ -35,8 +35,8 @@ public final class LootMetadata1122 {
      /** Copies the source's modern-only table metadata onto replacement pools, without mutating either input. */
      public static LootTable withReplacementPools(LootTable source, LootTable replacement) {
          List<LootPool> pools = read(LootTable.class, "pools", replacement);

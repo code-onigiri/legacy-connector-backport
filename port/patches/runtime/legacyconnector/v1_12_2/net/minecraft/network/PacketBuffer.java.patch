@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/network/PacketBuffer.java b/legacyconnector/v1_12_2/net/minecraft/network/PacketBuffer.java
 --- a/legacyconnector/v1_12_2/net/minecraft/network/PacketBuffer.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/network/PacketBuffer.java
-@@ -160,7 +160,7 @@ public class PacketBuffer extends ByteBuf {
+@@ -148,7 +148,7 @@ public class PacketBuffer extends ByteBuf {
              writeByte(0);
          } else {
              try {
@@ -10,7 +10,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/network/PacketBuffer.java b/l
              } catch (IOException e) {
                  throw new io.netty.handler.codec.EncoderException(e);
              }
-@@ -173,8 +173,8 @@ public class PacketBuffer extends ByteBuf {
+@@ -161,8 +161,8 @@ public class PacketBuffer extends ByteBuf {
          if (readByte() == 0) return null;
          readerIndex(start);
          try {

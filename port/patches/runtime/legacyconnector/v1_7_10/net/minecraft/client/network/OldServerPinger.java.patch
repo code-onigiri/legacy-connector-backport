@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/network/OldServerPinger.java b/legacyconnector/v1_7_10/net/minecraft/client/network/OldServerPinger.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/network/OldServerPinger.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/network/OldServerPinger.java
-@@ -25,7 +25,6 @@ public class OldServerPinger {
+@@ -19,7 +19,6 @@ public class OldServerPinger {
          }
          try {
              pinger.pingServer(modern, () -> {
@@ -9,7 +9,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/network/OldServerPinge
              });
          } catch (Throwable t) {
              // dead or unresolvable host: the vanilla list shows "Can't connect to server" instead of failing the screen
-@@ -46,23 +45,20 @@ public class OldServerPinger {
+@@ -40,23 +39,20 @@ public class OldServerPinger {
                  Object[] entry = it.next();
                  ServerData data = (ServerData) entry[0];
                  var modern = (net.minecraft.client.multiplayer.ServerData) entry[1];

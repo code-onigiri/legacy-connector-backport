@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/block/BlockJukebox.java b/legacyconnector/v1_7_10/net/minecraft/block/BlockJukebox.java
 --- a/legacyconnector/v1_7_10/net/minecraft/block/BlockJukebox.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/block/BlockJukebox.java
-@@ -24,7 +24,7 @@ public class BlockJukebox extends BlockContainer {
+@@ -20,7 +20,7 @@ public class BlockJukebox extends BlockContainer {
      public void func_149925_e(World world, int x, int y, int z) {
          var level = VanillaOps.server(world);
          if (level != null && level.getBlockEntity(VanillaOps.pos(x, y, z)) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) {
@@ -10,7 +10,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/block/BlockJukebox.java b/leg
          }
      }
  
-@@ -35,7 +35,7 @@ public class BlockJukebox extends BlockContainer {
+@@ -31,7 +31,7 @@ public class BlockJukebox extends BlockContainer {
          if (level == null) return;
          if (level.getBlockEntity(VanillaOps.pos(x, y, z)) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) {
              var copy = record.mcc$modern().copyWithCount(1);
@@ -19,7 +19,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/block/BlockJukebox.java b/leg
          }
      }
  
-@@ -56,7 +56,7 @@ public class BlockJukebox extends BlockContainer {
+@@ -52,7 +52,7 @@ public class BlockJukebox extends BlockContainer {
          /** The record in the jukebox (null when empty). */
          public ItemStack func_145856_a() {
              if (mcc$jukebox != null) {
@@ -28,7 +28,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/block/BlockJukebox.java b/leg
                  return stack.isEmpty() ? null : ItemStack.mcc$wrap(stack);
              }
              return record;
-@@ -65,7 +65,7 @@ public class BlockJukebox extends BlockContainer {
+@@ -61,7 +61,7 @@ public class BlockJukebox extends BlockContainer {
          /** Puts a record in (null empties it). */
          public void func_145857_a(ItemStack stack) {
              if (mcc$jukebox != null) {
@@ -37,7 +37,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/block/BlockJukebox.java b/leg
                  mcc$jukebox.setChanged();
              } else {
                  record = stack;
-@@ -83,7 +83,7 @@ public class BlockJukebox extends BlockContainer {
+@@ -79,7 +79,7 @@ public class BlockJukebox extends BlockContainer {
      public int getComparatorInputOverride(World world, int x, int y, int z, int side) {
          var level = VanillaOps.live(world);
          if (level != null && level.getBlockEntity(VanillaOps.pos(x, y, z)) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) {

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketRemoveEntityEffect.java b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketRemoveEntityEffect.java
 --- a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketRemoveEntityEffect.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketRemoveEntityEffect.java
-@@ -40,6 +40,6 @@ public class SPacketRemoveEntityEffect implements Packet<INetHandlerPlayClient>
+@@ -35,6 +35,6 @@ public class SPacketRemoveEntityEffect implements Packet<INetHandlerPlayClient>
      @Override
      public net.minecraft.network.protocol.Packet<?> mcc$modern() {
          var modern = effectId == null ? null : effectId.mcc$modern();

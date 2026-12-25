@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ItemBridge1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/ItemBridge1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/ItemBridge1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/ItemBridge1122.java
-@@ -361,6 +361,12 @@ public final class ItemBridge1122 {
+@@ -343,6 +343,12 @@ public final class ItemBridge1122 {
          }
          return id;
      }
@@ -14,7 +14,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ItemBridge1122.java b/de
      private static boolean completingSubtypes;
  
      public static synchronized void completeSubtypes() {
-@@ -576,14 +582,14 @@ public final class ItemBridge1122 {
+@@ -558,14 +564,14 @@ public final class ItemBridge1122 {
          if (damageable(item) && maxDamage > 0) p.durability(maxDamage + 1); // 1.12 broke at damage > max (max + 1 uses), the modern game at damage >= max
          else p.stacksTo(Math.max(1, Math.min(99, stackLimit(item))));
          var songKey = Records1122.songKey(item);

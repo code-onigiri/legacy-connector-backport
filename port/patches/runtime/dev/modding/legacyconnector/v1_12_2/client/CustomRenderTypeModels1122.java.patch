@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/CustomRenderTypeModels1122.java b/dev/modding/legacyconnector/v1_12_2/client/CustomRenderTypeModels1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/CustomRenderTypeModels1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/CustomRenderTypeModels1122.java
-@@ -59,7 +59,7 @@ final class CustomRenderTypeModels1122 {
+@@ -26,7 +26,7 @@ final class CustomRenderTypeModels1122 {
      /** Replaces the models of the meta states of every block with a mod-defined render type (after ModelBakeEvent: a mod's own replacement is left). */
      static void wrap(Map<ModelResourceLocation, BakedModel> models) {
          int wrapped = 0;

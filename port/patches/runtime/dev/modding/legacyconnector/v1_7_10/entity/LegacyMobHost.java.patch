@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java b/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java
 --- a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java
 +++ b/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java
-@@ -93,9 +93,9 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+@@ -67,9 +67,9 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
      }
  
      @Override
@@ -14,7 +14,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java b/dev
      }
  
      @Override
-@@ -413,16 +413,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+@@ -387,16 +387,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
      public void mcc$superActuallyHurt(DamageSource source, float amount) {
          // legacy code calls damageEntity directly (Thaumcraft's taintacles wither away): NeoForge's actuallyHurt reads
          // the damage container that only hurt() pushes
@@ -32,7 +32,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java b/dev
      }
  
      /**
-@@ -453,13 +444,13 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+@@ -427,13 +418,13 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
      }
  
      @Override
@@ -49,7 +49,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java b/dev
          dropSource = source;
          dropRecentlyHit = recentlyHit;
          try {
-@@ -472,12 +463,12 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+@@ -446,12 +437,12 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
  
      @Override
      public void mcc$superDropEquipment() {
@@ -65,7 +65,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java b/dev
      }
  
      @Override
-@@ -694,7 +685,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+@@ -668,7 +659,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
      @Override
      public boolean canDrownInFluidType(net.minecraftforge.fluids.FluidType type) {
          EntityLivingBase l = living();
@@ -74,7 +74,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java b/dev
          return super.canDrownInFluidType(type);
      }
  
-@@ -914,14 +905,8 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+@@ -888,14 +879,8 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
      }
  
      @Override

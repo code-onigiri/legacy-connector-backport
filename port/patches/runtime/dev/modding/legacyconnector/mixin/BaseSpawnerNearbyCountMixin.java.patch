@@ -1,19 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/BaseSpawnerNearbyCountMixin.java b/dev/modding/legacyconnector/mixin/BaseSpawnerNearbyCountMixin.java
 --- a/dev/modding/legacyconnector/mixin/BaseSpawnerNearbyCountMixin.java
 +++ b/dev/modding/legacyconnector/mixin/BaseSpawnerNearbyCountMixin.java
-@@ -4,11 +4,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
- import com.llamalad7.mixinextras.sugar.Local;
- import java.util.List;
--import java.util.function.Predicate;
- import net.minecraft.server.level.ServerLevel;
- import net.minecraft.world.entity.Entity;
- import net.minecraft.world.level.BaseSpawner;
--import net.minecraft.world.level.entity.EntityTypeTest;
- import net.minecraft.world.phys.AABB;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
-@@ -24,15 +22,15 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -11,15 +11,15 @@ package dev.modding.legacyconnector.mixin;
  public abstract class BaseSpawnerNearbyCountMixin {
      @SuppressWarnings({"unchecked", "rawtypes"})
      @WrapOperation(method = "serverTick", at = @At(value = "INVOKE",

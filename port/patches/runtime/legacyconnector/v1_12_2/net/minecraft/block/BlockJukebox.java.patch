@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/block/BlockJukebox.java b/legacyconnector/v1_12_2/net/minecraft/block/BlockJukebox.java
 --- a/legacyconnector/v1_12_2/net/minecraft/block/BlockJukebox.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/block/BlockJukebox.java
-@@ -47,7 +47,7 @@ public class BlockJukebox extends BlockContainer {
+@@ -31,7 +31,7 @@ public class BlockJukebox extends BlockContainer {
          if (level != null) {
              var be = level.getBlockEntity(dev.modding.legacyconnector.v1_12_2.bridge.Inventories1122.pos(pos));
              if (be instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) {

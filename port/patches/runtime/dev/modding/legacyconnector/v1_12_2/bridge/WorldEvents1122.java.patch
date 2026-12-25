@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/WorldEvents1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/WorldEvents1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/WorldEvents1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/WorldEvents1122.java
-@@ -108,7 +108,7 @@ public final class WorldEvents1122 {
+@@ -94,7 +94,7 @@ public final class WorldEvents1122 {
  
      public static void register() {
          var b = net.minecraftforge.common.MinecraftForge.EVENT_BUS;

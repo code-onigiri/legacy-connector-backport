@@ -1,15 +1,8 @@
+# + import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ForeignEnergy1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/ForeignEnergy1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/ForeignEnergy1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/ForeignEnergy1710.java
-@@ -1,6 +1,7 @@
- package dev.modding.legacyconnector.v1_7_10.bridge;
- 
- import java.lang.reflect.Method;
-+import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
- import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
- import legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection;
- import net.minecraft.core.Direction;
-@@ -65,148 +66,127 @@ public final class ForeignEnergy1710 {
+@@ -57,148 +57,127 @@ public final class ForeignEnergy1710 {
  
      // ------------------------------------------------------------------ IC2 electric items
  

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/jei/Jei1122Screens.java b/dev/modding/legacyconnector/compat/jei/Jei1122Screens.java
 --- a/dev/modding/legacyconnector/compat/jei/Jei1122Screens.java
 +++ b/dev/modding/legacyconnector/compat/jei/Jei1122Screens.java
-@@ -80,7 +80,7 @@ final class Jei1122Screens {
+@@ -61,7 +61,7 @@ final class Jei1122Screens {
          bookmarking = legacy;
          try {
              var event = new net.minecraftforge.client.event.ScreenEvent.KeyPressed.Pre(screen, keyCode, scanCode, modifiers);
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/compat/jei/Jei1122Screens.java b/dev/mo
          } finally {
              bookmarking = before;
          }
-@@ -137,8 +137,8 @@ final class Jei1122Screens {
+@@ -118,8 +118,8 @@ final class Jei1122Screens {
                  screen.width, screen.height);
      }
  

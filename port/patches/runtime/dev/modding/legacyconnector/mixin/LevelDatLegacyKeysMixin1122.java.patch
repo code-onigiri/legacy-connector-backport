@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/LevelDatLegacyKeysMixin1122.java b/dev/modding/legacyconnector/mixin/LevelDatLegacyKeysMixin1122.java
 --- a/dev/modding/legacyconnector/mixin/LevelDatLegacyKeysMixin1122.java
 +++ b/dev/modding/legacyconnector/mixin/LevelDatLegacyKeysMixin1122.java
-@@ -15,8 +15,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -5,8 +5,10 @@ package dev.modding.legacyconnector.mixin;
  public abstract class LevelDatLegacyKeysMixin1122 {
      @Shadow @Final LevelStorageSource.LevelDirectory levelDirectory;
  

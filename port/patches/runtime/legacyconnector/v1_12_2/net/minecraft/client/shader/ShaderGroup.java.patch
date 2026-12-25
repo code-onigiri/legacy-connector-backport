@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/shader/ShaderGroup.java b/legacyconnector/v1_12_2/net/minecraft/client/shader/ShaderGroup.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/shader/ShaderGroup.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/shader/ShaderGroup.java
-@@ -83,7 +83,7 @@ public class ShaderGroup {
+@@ -75,7 +75,7 @@ public class ShaderGroup {
      public Shader addShader(String programName, Framebuffer framebufferIn, Framebuffer framebufferOut) {
          if (mcc$chain == null || framebufferIn == null || framebufferOut == null) return null;
          try {

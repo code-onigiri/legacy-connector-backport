@@ -1,16 +1,8 @@
+# + import net.minecraftforge.common.ToolAction;
 diff --git a/dev/modding/legacyconnector/mixin/PlayerGame1122Mixin.java b/dev/modding/legacyconnector/mixin/PlayerGame1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/PlayerGame1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/PlayerGame1122Mixin.java
-@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.PlayerModelPart;
- import net.minecraft.world.food.FoodData;
- import net.minecraft.world.food.FoodProperties;
- import net.minecraft.world.item.ItemStack;
--
-+import net.minecraftforge.common.ToolAction;
- import dev.modding.legacyconnector.mixinplugin.CoremodHook;
- import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122;
- import org.spongepowered.asm.mixin.Mixin;
-@@ -25,14 +25,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+@@ -9,14 +9,19 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(Player.class)
  public abstract class PlayerGame1122Mixin {
@@ -35,7 +27,7 @@ diff --git a/dev/modding/legacyconnector/mixin/PlayerGame1122Mixin.java b/dev/mo
      }
  
      @Inject(method = "isModelPartShown", at = @At("HEAD"), cancellable = true, require = 0)
-@@ -43,8 +48,8 @@ public abstract class PlayerGame1122Mixin {
+@@ -27,8 +32,8 @@ public abstract class PlayerGame1122Mixin {
      }
  
      @WrapOperation(method = "attack", at = @At(value = "INVOKE",

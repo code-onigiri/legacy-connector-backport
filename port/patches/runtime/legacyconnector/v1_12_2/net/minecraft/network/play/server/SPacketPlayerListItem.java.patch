@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketPlayerListItem.java b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketPlayerListItem.java
 --- a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketPlayerListItem.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketPlayerListItem.java
-@@ -30,7 +30,7 @@ public class SPacketPlayerListItem implements Packet<INetHandlerPlayClient> {
+@@ -19,7 +19,7 @@ public class SPacketPlayerListItem implements Packet<INetHandlerPlayClient> {
              var sp = p == null ? null : p.mcc$serverPlayer();
              if (sp == null) continue;
              mcc$players.add(sp);

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/entity/Hosts1122.java b/dev/modding/legacyconnector/v1_12_2/entity/Hosts1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/entity/Hosts1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/entity/Hosts1122.java
-@@ -217,7 +217,7 @@ public final class Hosts1122 {
+@@ -189,7 +189,7 @@ public final class Hosts1122 {
              ResourceLocation eggId = new net.minecraft.resources.ResourceLocation(id.getNamespace(), id.getPath() + "_spawn_egg");
              if (BuiltInRegistries.ITEM.containsKey(eggId)) return;
              // named as 1.12's one spawn egg item was: "Spawn <entity name>" (the mod's own translation of the entity), not an item key no lang file has
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/Hosts1122.java b/dev/mod
                      dev.modding.legacyconnector.core.host.HostProperties.item()) {
                  @Override
                  public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
-@@ -497,17 +497,17 @@ public final class Hosts1122 {
+@@ -469,17 +469,17 @@ public final class Hosts1122 {
       * Spawn rules of legacy mobs: on the ground, monsters in the dark, others on a solid block (1.7.10/1.12 mobs checked light and the
       * block below in getCanSpawnHere). Without a placement NeoForge lets them spawn anywhere, inside blocks and in the air.
       */

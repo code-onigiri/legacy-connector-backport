@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/AdvancementProgressAccess.java b/dev/modding/legacyconnector/mixin/AdvancementProgressAccess.java
 --- a/dev/modding/legacyconnector/mixin/AdvancementProgressAccess.java
 +++ b/dev/modding/legacyconnector/mixin/AdvancementProgressAccess.java
-@@ -11,5 +11,5 @@ public interface AdvancementProgressAccess {
+@@ -7,5 +7,5 @@ public interface AdvancementProgressAccess {
      java.util.Map<String, net.minecraft.advancements.CriterionProgress> legacyconnector$criteria();
  
      @Accessor("requirements")

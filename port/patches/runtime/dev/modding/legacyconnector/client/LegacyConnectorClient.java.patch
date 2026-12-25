@@ -1,16 +1,7 @@
 diff --git a/dev/modding/legacyconnector/client/LegacyConnectorClient.java b/dev/modding/legacyconnector/client/LegacyConnectorClient.java
 --- a/dev/modding/legacyconnector/client/LegacyConnectorClient.java
 +++ b/dev/modding/legacyconnector/client/LegacyConnectorClient.java
-@@ -1,7 +1,7 @@
- package dev.modding.legacyconnector.client;
- 
- import net.minecraftforge.fml.ModContainer;
--import net.minecraftforge.client.gui.IConfigScreenFactory;
-+import net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory;
- 
- /**
-  * Client entry point for Legacy Connector's own settings: the Config button of the mod list, and the legacy HUD layout (its editor opens from
-@@ -11,7 +11,8 @@ public final class LegacyConnectorClient {
+@@ -8,7 +8,8 @@ public final class LegacyConnectorClient {
      private LegacyConnectorClient() {}
  
      public static void register(ModContainer container) {

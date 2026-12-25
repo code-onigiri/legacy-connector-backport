@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/item/Item.java b/legacyconnector/v1_7_10/net/minecraft/item/Item.java
 --- a/legacyconnector/v1_7_10/net/minecraft/item/Item.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/item/Item.java
-@@ -826,7 +826,6 @@ public class Item {
+@@ -811,7 +811,6 @@ public class Item {
              try {
                  var modern = mcc$shellModern(stack);
                  boolean hit = modern.getItem().hurtEnemy(modern, t, a);
@@ -9,7 +9,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/item/Item.java b/legacyconnec
                  return hit;
              } catch (RuntimeException e) {
                  return false;
-@@ -995,7 +994,7 @@ public class Item {
+@@ -980,7 +979,7 @@ public class Item {
          var modern = ItemStack.mcc$toModern(stack);
          if (modern.isEmpty()) return null;
          try {

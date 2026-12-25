@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EntityEvents1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/EntityEvents1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/EntityEvents1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/EntityEvents1122.java
-@@ -166,7 +166,7 @@ public final class EntityEvents1122 {
+@@ -156,7 +156,7 @@ public final class EntityEvents1122 {
              if (e.isCanceled() || IN_TARGET.get() || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent.class)) return;
              EntityLivingBase mob = living(e.getEntity());
              if (mob == null) return;
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EntityEvents1122.java b/
              IN_TARGET.set(Boolean.TRUE);
              var before = e.getEntity() instanceof net.minecraft.world.entity.Mob m ? m.getTarget() : null;
              net.minecraft.world.entity.LivingEntity after = before;
-@@ -176,7 +176,7 @@ public final class EntityEvents1122 {
+@@ -166,7 +166,7 @@ public final class EntityEvents1122 {
              } finally {
                  IN_TARGET.set(Boolean.FALSE);
              }
@@ -19,7 +19,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EntityEvents1122.java b/
          });
          bus.addListener((net.minecraftforge.event.entity.living.LivingKnockBackEvent e) -> {
              if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingKnockBackEvent.class)) return;
-@@ -253,14 +253,14 @@ public final class EntityEvents1122 {
+@@ -243,14 +243,14 @@ public final class EntityEvents1122 {
                  e.setCanceled(true);
              }
          });
@@ -38,7 +38,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/EntityEvents1122.java b/
              if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.CropGrowEvent.Post.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
              post(new legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.CropGrowEvent.Post(world(level), pos(e.getPos()),
                      StatesBridge1122.toLegacy(e.getOriginalState()), StatesBridge1122.toLegacy(e.getState())));
-@@ -270,15 +270,15 @@ public final class EntityEvents1122 {
+@@ -260,15 +260,15 @@ public final class EntityEvents1122 {
      // ------------------------------------------------------------------ players
  
      private static void registerPlayer(IEventBus bus) {

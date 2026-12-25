@@ -1,13 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Records1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/Records1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/Records1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/Records1122.java
-@@ -8,13 +8,13 @@ import legacyconnector.v1_12_2.net.minecraft.item.ItemRecord;
- import net.minecraft.core.registries.Registries;
- import net.minecraft.resources.ResourceKey;
- import net.minecraft.resources.ResourceLocation;
--import net.minecraft.world.item.JukeboxSong;
- 
- /** 1.12.2 mod music discs: a generated native jukebox song per disc, and the item's {@code jukebox_playable} component pointing at it. */
+@@ -4,7 +4,8 @@ package dev.modding.legacyconnector.v1_12_2.bridge;
  public final class Records1122 {
      private Records1122() {}
  
@@ -17,7 +11,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Records1122.java b/dev/m
          var sound = disc.getSound();
          if (sound == null) return null;
          var event = sound.mcc$event();
-@@ -24,66 +24,19 @@ public final class Records1122 {
+@@ -14,66 +15,19 @@ public final class Records1122 {
          return new net.minecraft.resources.ResourceLocation("legacyconnector", "records1122/" + loc.getNamespace() + "/" + loc.getPath());
      }
  

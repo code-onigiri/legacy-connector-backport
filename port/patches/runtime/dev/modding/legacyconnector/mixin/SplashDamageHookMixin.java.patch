@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/SplashDamageHookMixin.java b/dev/modding/legacyconnector/mixin/SplashDamageHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/SplashDamageHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/SplashDamageHookMixin.java
-@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -5,7 +5,7 @@ package dev.modding.legacyconnector.mixin;
   * themselves. A no-op without such hooks.
   */
  @CoremodHook

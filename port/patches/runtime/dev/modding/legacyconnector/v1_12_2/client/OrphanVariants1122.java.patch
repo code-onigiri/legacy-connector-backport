@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/OrphanVariants1122.java b/dev/modding/legacyconnector/v1_12_2/client/OrphanVariants1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/OrphanVariants1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/OrphanVariants1122.java
-@@ -38,7 +38,7 @@ public final class OrphanVariants1122 {
+@@ -26,7 +26,7 @@ public final class OrphanVariants1122 {
          // an OBJ variant: written with the generated assets and baked by the game as a standalone model (Assets1122.orphanModel)
          var generated = dev.modding.legacyconnector.v1_12_2.Assets1122.orphanModel(location.toString());
          if (generated != null) {

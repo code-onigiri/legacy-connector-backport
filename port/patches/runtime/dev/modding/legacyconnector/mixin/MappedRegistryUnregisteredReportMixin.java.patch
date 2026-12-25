@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/MappedRegistryUnregisteredReportMixin.java b/dev/modding/legacyconnector/mixin/MappedRegistryUnregisteredReportMixin.java
 --- a/dev/modding/legacyconnector/mixin/MappedRegistryUnregisteredReportMixin.java
 +++ b/dev/modding/legacyconnector/mixin/MappedRegistryUnregisteredReportMixin.java
-@@ -76,7 +76,7 @@ public abstract class MappedRegistryUnregisteredReportMixin {
+@@ -65,7 +65,7 @@ public abstract class MappedRegistryUnregisteredReportMixin {
                      key.location(), dropped.size(), dropped);
          // objects a failed supplier was building when a plain stand-in took its id (ForgeApi1201.standIn): the failure is already reported
          // and objects of mods that failed and were contained: their later registration never ran

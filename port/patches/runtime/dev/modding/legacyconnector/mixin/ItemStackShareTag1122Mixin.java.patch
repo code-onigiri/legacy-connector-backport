@@ -1,23 +1,11 @@
+# + import dev.modding.legacyconnector.host.component.Components;
+# + import net.minecraft.nbt.CompoundTag;
+# + import net.minecraft.network.FriendlyByteBuf;
+# + import org.spongepowered.asm.mixin.Unique;
 diff --git a/dev/modding/legacyconnector/mixin/ItemStackShareTag1122Mixin.java b/dev/modding/legacyconnector/mixin/ItemStackShareTag1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/ItemStackShareTag1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/ItemStackShareTag1122Mixin.java
-@@ -3,11 +3,12 @@ package dev.modding.legacyconnector.mixin;
- import com.llamalad7.mixinextras.injector.ModifyReturnValue;
- import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
--
--
--
-+import dev.modding.legacyconnector.host.component.Components;
-+import net.minecraft.nbt.CompoundTag;
-+import net.minecraft.network.FriendlyByteBuf;
- import net.minecraft.world.item.ItemStack;
- import org.spongepowered.asm.mixin.Mixin;
-+import org.spongepowered.asm.mixin.Unique;
- import org.spongepowered.asm.mixin.injection.At;
- 
- /**
-@@ -17,18 +18,30 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -7,18 +7,30 @@ package dev.modding.legacyconnector.mixin;
   * or older item whose getShareTag answers false sends no tag) is applied on the same call
   * ({@link dev.modding.legacyconnector.v1_7_10.bridge.ShareTags1710}). Every other stack is untouched.
   */

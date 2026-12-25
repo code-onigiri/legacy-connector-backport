@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraftforge/common/util/BlockSnapshot.java b/legacyconnector/v1_12_2/net/minecraftforge/common/util/BlockSnapshot.java
 --- a/legacyconnector/v1_12_2/net/minecraftforge/common/util/BlockSnapshot.java
 +++ b/legacyconnector/v1_12_2/net/minecraftforge/common/util/BlockSnapshot.java
-@@ -47,8 +47,8 @@ public class BlockSnapshot {
+@@ -41,8 +41,8 @@ public class BlockSnapshot {
          if (modern == null) return null;
          World world = modern.getLevel() instanceof net.minecraft.world.level.Level l ? dev.modding.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(l) : null;
          var tag = modern.getTag();
@@ -12,7 +12,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraftforge/common/util/BlockSnapsho
          out.mcc$modern = modern;
          return out;
      }
-@@ -154,10 +154,10 @@ public class BlockSnapshot {
+@@ -148,10 +148,10 @@ public class BlockSnapshot {
          if (level == null || replacedBlock == null) return false;
          var target = pos.mcc$modern();
          int flags = notifyNeighbors ? flag : flag & ~1;

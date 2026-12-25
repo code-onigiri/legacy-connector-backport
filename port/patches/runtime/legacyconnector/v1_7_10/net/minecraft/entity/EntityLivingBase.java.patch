@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/EntityLivingBase.java b/legacyconnector/v1_7_10/net/minecraft/entity/EntityLivingBase.java
 --- a/legacyconnector/v1_7_10/net/minecraft/entity/EntityLivingBase.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/entity/EntityLivingBase.java
-@@ -702,8 +702,8 @@ public abstract class EntityLivingBase extends Entity {
+@@ -695,8 +695,8 @@ public abstract class EntityLivingBase extends Entity {
  
      public EnumCreatureAttribute getCreatureAttribute() {
          if (mcc$entity instanceof LivingEntity l && !mcc$hosted()) {
@@ -12,7 +12,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/EntityLivingBase.java 
          }
          return EnumCreatureAttribute.UNDEFINED;
      }
-@@ -982,8 +982,7 @@ public abstract class EntityLivingBase extends Entity {
+@@ -975,8 +975,7 @@ public abstract class EntityLivingBase extends Entity {
      /** Forge: removes every effect {@code stack} cures (milk cures all vanilla effects). */
      public void curePotionEffects(ItemStack stack) {
          if (!(mcc$entity instanceof LivingEntity l) || l.level().isClientSide()) return;

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/item/ItemMap.java b/legacyconnector/v1_12_2/net/minecraft/item/ItemMap.java
 --- a/legacyconnector/v1_12_2/net/minecraft/item/ItemMap.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/item/ItemMap.java
-@@ -86,10 +86,10 @@ public class ItemMap extends ItemMapBase {
+@@ -83,10 +83,10 @@ public class ItemMap extends ItemMapBase {
          var level = worldIn == null ? null : worldIn.mcc$level();
          if (level == null) return;
          var m = modern(stack);

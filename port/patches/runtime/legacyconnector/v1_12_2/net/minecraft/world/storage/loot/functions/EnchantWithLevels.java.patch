@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/functions/EnchantWithLevels.java b/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/functions/EnchantWithLevels.java
 --- a/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/functions/EnchantWithLevels.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/functions/EnchantWithLevels.java
-@@ -26,12 +26,9 @@ public class EnchantWithLevels extends LootFunction {
+@@ -20,12 +20,9 @@ public class EnchantWithLevels extends LootFunction {
          var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
          if (stack == null || server == null) return stack;
          try {

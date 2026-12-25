@@ -1,26 +1,10 @@
+# + import com.mojang.serialization.Codec;
+# + import net.minecraftforge.registries.ForgeRegistries;
+# + import net.minecraftforge.registries.RegistryObject;
 diff --git a/dev/modding/legacyconnector/core/emulation/LegacyEmulationLoot.java b/dev/modding/legacyconnector/core/emulation/LegacyEmulationLoot.java
 --- a/dev/modding/legacyconnector/core/emulation/LegacyEmulationLoot.java
 +++ b/dev/modding/legacyconnector/core/emulation/LegacyEmulationLoot.java
-@@ -1,6 +1,6 @@
- package dev.modding.legacyconnector.core.emulation;
- 
--import com.mojang.serialization.MapCodec;
-+import com.mojang.serialization.Codec;
- import com.mojang.serialization.codecs.RecordCodecBuilder;
- import it.unimi.dsi.fastutil.objects.ObjectArrayList;
- import net.minecraft.world.item.Item;
-@@ -13,20 +13,20 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
- import net.minecraftforge.common.Tags;
- import net.minecraftforge.common.loot.IGlobalLootModifier;
- import net.minecraftforge.common.loot.LootModifier;
--
-+import net.minecraftforge.registries.RegistryObject;
- import net.minecraftforge.registries.DeferredRegister;
--
-+import net.minecraftforge.registries.ForgeRegistries;
- 
- /**
-  * Loot of legacy emulation mode ({@link LegacyEmulation}): an ore ({@code c:ores}, any mod) whose drops hold raw materials drops one of
+@@ -5,11 +5,11 @@ package dev.modding.legacyconnector.core.emulation;
   * itself in their place, and the game's copper items leave every loot table. Does nothing when those switches are off.
   */
  public final class LegacyEmulationLoot extends LootModifier {

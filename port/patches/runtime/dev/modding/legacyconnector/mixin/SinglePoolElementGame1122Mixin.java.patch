@@ -1,15 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/SinglePoolElementGame1122Mixin.java b/dev/modding/legacyconnector/mixin/SinglePoolElementGame1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/SinglePoolElementGame1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/SinglePoolElementGame1122Mixin.java
-@@ -11,7 +11,6 @@ import net.minecraft.world.level.block.Rotation;
- import net.minecraft.world.level.chunk.ChunkGenerator;
- import net.minecraft.world.level.levelgen.structure.BoundingBox;
- import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
--import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
- import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
- import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
- import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-@@ -49,7 +48,7 @@ public abstract class SinglePoolElementGame1122Mixin {
+@@ -27,7 +27,7 @@ public abstract class SinglePoolElementGame1122Mixin {
  
      @ModifyReturnValue(method = "place", at = @At("RETURN"), require = 0)
      private boolean legacyconnector$coremodTempleBuilt(boolean placed, StructureTemplateManager templates, WorldGenLevel level, StructureManager structures,

@@ -1,16 +1,8 @@
+# + import com.mojang.blaze3d.audio.OggAudioStream;
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/LegacySoundSystem1122.java b/dev/modding/legacyconnector/v1_12_2/client/LegacySoundSystem1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/LegacySoundSystem1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/LegacySoundSystem1122.java
-@@ -8,7 +8,7 @@ import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
- import net.minecraft.client.resources.sounds.Sound;
- import net.minecraft.client.resources.sounds.SoundInstance;
- import net.minecraft.client.sounds.AudioStream;
--import net.minecraft.client.sounds.JOrbisAudioStream;
-+import com.mojang.blaze3d.audio.OggAudioStream;
- import net.minecraft.client.sounds.LoopingAudioStream;
- import net.minecraft.client.sounds.SoundBufferLibrary;
- import net.minecraft.client.sounds.WeighedSoundEvents;
-@@ -139,7 +139,7 @@ public final class LegacySoundSystem1122 implements Library.Backend {
+@@ -116,7 +116,7 @@ public final class LegacySoundSystem1122 implements Library.Backend {
  
          @Override
          public WeighedSoundEvents resolve(net.minecraft.client.sounds.SoundManager manager) {
@@ -19,7 +11,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/LegacySoundSystem1122.ja
              return new WeighedSoundEvents(ID, null);
          }
  
-@@ -148,7 +148,7 @@ public final class LegacySoundSystem1122 implements Library.Backend {
+@@ -125,7 +125,7 @@ public final class LegacySoundSystem1122 implements Library.Backend {
              return CompletableFuture.supplyAsync(() -> {
                  try {
                      InputStream in = url.openStream();

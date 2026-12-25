@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/LegacyLifecycle.java b/dev/modding/legacyconnector/core/LegacyLifecycle.java
 --- a/dev/modding/legacyconnector/core/LegacyLifecycle.java
 +++ b/dev/modding/legacyconnector/core/LegacyLifecycle.java
-@@ -105,16 +105,18 @@ public final class LegacyLifecycle {
+@@ -91,16 +91,18 @@ public final class LegacyLifecycle {
          return sb.toString().trim();
      }
  
@@ -23,7 +23,7 @@ diff --git a/dev/modding/legacyconnector/core/LegacyLifecycle.java b/dev/modding
              registrationOpen = false;
              dev.modding.legacyconnector.core.SafeLog.repairAfter("legacy mod loading");
              int orphans = dev.modding.legacyconnector.core.registry.LegacyRegistrar.discardOrphans();
-@@ -168,10 +170,7 @@ public final class LegacyLifecycle {
+@@ -154,10 +156,7 @@ public final class LegacyLifecycle {
      private static final java.util.Map<net.minecraftforge.fml.loading.progress.ProgressMeter, String> RENAMED = new java.util.IdentityHashMap<>();
  
      private static void renameRegistryBars() {

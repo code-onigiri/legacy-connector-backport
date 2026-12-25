@@ -1,31 +1,12 @@
+# + import com.google.common.collect.MapMaker;
+# + import java.util.function.Supplier;
+# + import net.minecraft.nbt.Tag;
+# + import net.minecraft.world.level.chunk.ChunkAccess;
+# + import net.minecraftforge.event.level.ChunkDataEvent;
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ChunkCapabilities1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/ChunkCapabilities1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/ChunkCapabilities1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/ChunkCapabilities1122.java
-@@ -1,8 +1,10 @@
- package dev.modding.legacyconnector.v1_12_2.bridge;
- 
-+import com.google.common.collect.MapMaker;
- import java.util.Map;
- import java.util.Set;
- import java.util.concurrent.ConcurrentHashMap;
-+import java.util.function.Supplier;
- import legacyconnector.v1_12_2.net.minecraft.nbt.NBTBase;
- import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
- import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
-@@ -14,24 +16,40 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.util.INBTSerializable;
- import legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent;
- import net.minecraft.core.HolderLookup;
- import net.minecraft.nbt.CompoundTag;
-+import net.minecraft.nbt.Tag;
-+import net.minecraft.world.level.chunk.ChunkAccess;
-+import net.minecraftforge.event.level.ChunkDataEvent;
- import net.minecraftforge.eventbus.api.IEventBus;
--import net.minecraftforge.attachment.AttachmentType;
--import net.minecraftforge.attachment.IAttachmentHolder;
--import net.minecraftforge.attachment.IAttachmentSerializer;
--import net.minecraftforge.registries.DeferredRegister;
--
- import org.slf4j.LoggerFactory;
+@@ -2,14 +2,32 @@ package dev.modding.legacyconnector.v1_12_2.bridge;
  
  /** Forge providers belong to the native chunk. Legacy chunk views are short lived. */
  public final class ChunkCapabilities1122 {
@@ -62,7 +43,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ChunkCapabilities1122.ja
      }
  
      public static boolean listened() {
-@@ -40,29 +58,27 @@ public final class ChunkCapabilities1122 {
+@@ -18,9 +36,8 @@ public final class ChunkCapabilities1122 {
  
      public static Data attach(Chunk view) {
          if (!listened()) return null;
@@ -74,11 +55,9 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ChunkCapabilities1122.ja
          if (data == null) return null;
          data.attach(view);
          return data;
-     }
- 
--    /** The native chunk a generated primer chunk filled takes over the capabilities the generator saw (and wrote) on it. */
--    public static void adopt(Chunk generated, net.minecraft.world.level.chunk.ChunkAccess target) {
-+    public static void adopt(Chunk generated, ChunkAccess target) {
+@@ -29,18 +46,18 @@ public final class ChunkCapabilities1122 {
+     /** The native chunk a generated primer chunk filled takes over the capabilities the generator saw (and wrote) on it. */
+     public static void adopt(Chunk generated, net.minecraft.world.level.chunk.ChunkAccess target) {
          if (generated == null || target == null) return;
 -        var data = generated.mcc$primerCapabilities(false);
 -        if (data != null && data.providers != null) target.setData(DATA, data);
@@ -101,7 +80,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ChunkCapabilities1122.ja
      }
  
      public static final class Data {
-@@ -100,6 +116,7 @@ public final class ChunkCapabilities1122 {
+@@ -78,6 +95,7 @@ public final class ChunkCapabilities1122 {
          }
  
          public <T> T get(Capability<T> capability, EnumFacing side) {
@@ -109,7 +88,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ChunkCapabilities1122.ja
              for (var entry : providers.entrySet()) {
                  try {
                      T value = entry.getValue().getCapability(capability, side);
-@@ -112,6 +129,7 @@ public final class ChunkCapabilities1122 {
+@@ -90,6 +108,7 @@ public final class ChunkCapabilities1122 {
          }
  
          public boolean has(Capability<?> capability, EnumFacing side) {
@@ -117,7 +96,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ChunkCapabilities1122.ja
              for (var entry : providers.entrySet()) {
                  try {
                      if (entry.getValue().hasCapability(capability, side)) return true;
-@@ -124,29 +142,19 @@ public final class ChunkCapabilities1122 {
+@@ -102,29 +121,19 @@ public final class ChunkCapabilities1122 {
  
          private synchronized CompoundTag save() {
              var tag = saved.copy();

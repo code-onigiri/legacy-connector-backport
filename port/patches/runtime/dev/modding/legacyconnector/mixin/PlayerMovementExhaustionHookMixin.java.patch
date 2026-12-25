@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/PlayerMovementExhaustionHookMixin.java b/dev/modding/legacyconnector/mixin/PlayerMovementExhaustionHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/PlayerMovementExhaustionHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/PlayerMovementExhaustionHookMixin.java
-@@ -13,9 +13,9 @@ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+@@ -6,9 +6,9 @@ package dev.modding.legacyconnector.mixin;
   * has the same calls in another order (swimming, diving, in water, sprinting, crouching, walking). No-ops without hooks.
   */
  @CoremodHook
@@ -13,7 +13,7 @@ diff --git a/dev/modding/legacyconnector/mixin/PlayerMovementExhaustionHookMixin
  
      @ModifyArg(method = "checkMovementStatistics", at = @At(value = "INVOKE", target = CAUSE, ordinal = 0), index = 0, require = 0)
      private float legacyconnector$coremodSwimming(float amount) {
-@@ -48,15 +48,15 @@ public abstract class PlayerMovementExhaustionHookMixin {
+@@ -41,15 +41,15 @@ public abstract class PlayerMovementExhaustionHookMixin {
      }
  
      private float legacyconnector$exhaust(dev.modding.legacyconnector.v1_7_10.bridge.CoremodSites.Site site, float amount) {

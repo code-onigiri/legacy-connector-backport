@@ -1,20 +1,10 @@
+# + import net.minecraft.world.level.Level;
+# + import net.minecraft.world.level.block.Block;
+# + import net.minecraftforge.event.level.BlockEvent;
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/GrassSeeds1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/GrassSeeds1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/GrassSeeds1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/GrassSeeds1122.java
-@@ -4,9 +4,10 @@ import java.util.ArrayList;
- import java.util.List;
- import java.util.concurrent.ThreadLocalRandom;
- import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
--import net.minecraft.world.entity.item.ItemEntity;
-+import net.minecraft.world.level.Level;
-+import net.minecraft.world.level.block.Block;
- import net.minecraft.world.level.block.Blocks;
--import net.minecraftforge.event.level.BlockDropsEvent;
-+import net.minecraftforge.event.level.BlockEvent;
- 
- /**
-  * Forge 1.12's grass seed list ({@code MinecraftForge.addGrassSeed}): broken tall grass dropped, one time in eight, a seed picked by
-@@ -28,14 +29,17 @@ public final class GrassSeeds1122 {
+@@ -20,14 +20,17 @@ public final class GrassSeeds1122 {
          SEEDS.add(new Seed(seed.copy(), weight));
          if (!listening) {
              listening = true;
@@ -36,7 +26,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/GrassSeeds1122.java b/de
          var random = ThreadLocalRandom.current();
          if (random.nextInt(8) != 0) return;
          ItemStack picked = null;
-@@ -55,7 +59,6 @@ public final class GrassSeeds1122 {
+@@ -47,7 +50,6 @@ public final class GrassSeeds1122 {
          if (picked == null) return;
          var modern = Stacks1122.toModern(picked);
          if (modern.isEmpty()) return;

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ItemStackHookMixin.java b/dev/modding/legacyconnector/mixin/ItemStackHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/ItemStackHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ItemStackHookMixin.java
-@@ -27,6 +27,6 @@ public abstract class ItemStackHookMixin {
+@@ -14,6 +14,6 @@ public abstract class ItemStackHookMixin {
  
      @Inject(method = "useOn", at = @At("RETURN"), require = 0)
      private void legacyconnector$coremodItemUsed(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {

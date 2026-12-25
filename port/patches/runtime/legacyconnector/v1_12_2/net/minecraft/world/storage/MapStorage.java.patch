@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/world/storage/MapStorage.java b/legacyconnector/v1_12_2/net/minecraft/world/storage/MapStorage.java
 --- a/legacyconnector/v1_12_2/net/minecraft/world/storage/MapStorage.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/world/storage/MapStorage.java
-@@ -51,8 +51,7 @@ public class MapStorage {
+@@ -43,8 +43,7 @@ public class MapStorage {
          if (cached != null || storage == null) return cached;
          Adapter adapter;
          try {

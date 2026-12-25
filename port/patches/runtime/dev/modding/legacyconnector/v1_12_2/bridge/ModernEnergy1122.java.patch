@@ -1,16 +1,8 @@
+# + import net.minecraftforge.common.capabilities.ForgeCapabilities;
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/ModernEnergy1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/ModernEnergy1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/ModernEnergy1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/ModernEnergy1122.java
-@@ -9,7 +9,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.energy.CapabilityEnergy;
- import net.minecraft.core.Direction;
- import net.minecraft.world.level.Level;
- import net.minecraft.world.level.block.entity.BlockEntity;
--import net.minecraftforge.capabilities.Capabilities;
-+import net.minecraftforge.common.capabilities.ForgeCapabilities;
- import net.minecraftforge.energy.IEnergyStorage;
- 
- /**
-@@ -33,19 +33,17 @@ public final class ModernEnergy1122 {
+@@ -21,19 +21,17 @@ public final class ModernEnergy1122 {
      private static final java.util.Map<net.minecraft.world.level.block.entity.BlockEntityType<?>, Boolean> OFFERS = new java.util.concurrent.ConcurrentHashMap<>();
  
      private static boolean probe(BlockEntity be, Level level) {

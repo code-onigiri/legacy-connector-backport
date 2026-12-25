@@ -1,23 +1,9 @@
+# + import java.util.Set;
+# + import java.util.function.Consumer;
 diff --git a/dev/modding/legacyconnector/mixin/ModelBakeryProgressMixin.java b/dev/modding/legacyconnector/mixin/ModelBakeryProgressMixin.java
 --- a/dev/modding/legacyconnector/mixin/ModelBakeryProgressMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ModelBakeryProgressMixin.java
-@@ -2,12 +2,11 @@ package dev.modding.legacyconnector.mixin;
- 
- import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
--import java.util.Map;
--import java.util.function.BiConsumer;
-+import dev.modding.legacyconnector.client.ModelLoaderProgress;
-+import java.util.Set;
-+import java.util.function.Consumer;
- import net.minecraft.client.resources.model.ModelBakery;
- import net.minecraft.core.registries.BuiltInRegistries;
--import net.minecraft.resources.ResourceLocation;
--import dev.modding.legacyconnector.client.ModelLoaderProgress;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.Inject;
-@@ -17,8 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -4,8 +4,9 @@ package dev.modding.legacyconnector.mixin;
  @Mixin(ModelBakery.class)
  public abstract class ModelBakeryProgressMixin {
      @WrapOperation(method = "<init>", require = 0, at = @At(value = "INVOKE",
@@ -29,7 +15,7 @@ diff --git a/dev/modding/legacyconnector/mixin/ModelBakeryProgressMixin.java b/d
          // the first item starts the bar (the block states' bar has ended by then)
          if (legacyconnector$items++ == 0) ModelLoaderProgress.begin("items", BuiltInRegistries.ITEM.size());
          ModelLoaderProgress.step(id);
-@@ -30,13 +30,13 @@ public abstract class ModelBakeryProgressMixin {
+@@ -17,13 +18,13 @@ public abstract class ModelBakeryProgressMixin {
          ModelLoaderProgress.end();
      }
  

@@ -1,19 +1,8 @@
+# + import dev.modding.legacyconnector.host.Holders;
 diff --git a/dev/modding/legacyconnector/mixin/EnchantmentNames1710Mixin.java b/dev/modding/legacyconnector/mixin/EnchantmentNames1710Mixin.java
 --- a/dev/modding/legacyconnector/mixin/EnchantmentNames1710Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/EnchantmentNames1710Mixin.java
-@@ -1,9 +1,9 @@
- package dev.modding.legacyconnector.mixin;
- 
--import net.minecraft.core.Holder;
-+import dev.modding.legacyconnector.host.Holders;
-+import dev.modding.legacyconnector.v1_7_10.bridge.Enchantments1710;
- import net.minecraft.network.chat.Component;
- import net.minecraft.world.item.enchantment.Enchantment;
--import dev.modding.legacyconnector.v1_7_10.bridge.Enchantments1710;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.Inject;
-@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+@@ -7,8 +7,8 @@ package dev.modding.legacyconnector.mixin;
  @Mixin(Enchantment.class)
  public abstract class EnchantmentNames1710Mixin {
      @Inject(method = "getFullname", at = @At("HEAD"), cancellable = true, require = 0)

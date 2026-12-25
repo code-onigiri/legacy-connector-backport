@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/RandomValueRange.java b/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/RandomValueRange.java
 --- a/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/RandomValueRange.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/world/storage/loot/RandomValueRange.java
-@@ -36,12 +36,21 @@ public class RandomValueRange {
+@@ -34,12 +34,21 @@ public class RandomValueRange {
      public static java.util.Optional<RandomValueRange> mcc$view(net.minecraft.world.level.storage.loot.providers.number.NumberProvider provider,
              net.minecraft.world.level.storage.loot.LootPool modernPool) {
          if (provider instanceof net.minecraft.world.level.storage.loot.providers.number.ConstantValue c) {

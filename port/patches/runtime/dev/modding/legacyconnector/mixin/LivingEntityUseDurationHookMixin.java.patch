@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/LivingEntityUseDurationHookMixin.java b/dev/modding/legacyconnector/mixin/LivingEntityUseDurationHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/LivingEntityUseDurationHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/LivingEntityUseDurationHookMixin.java
-@@ -17,9 +17,9 @@ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+@@ -8,9 +8,9 @@ package dev.modding.legacyconnector.mixin;
  @Mixin(LivingEntity.class)
  public abstract class LivingEntityUseDurationHookMixin {
      @WrapOperation(method = "getTicksUsingItem", at = @At(value = "INVOKE",

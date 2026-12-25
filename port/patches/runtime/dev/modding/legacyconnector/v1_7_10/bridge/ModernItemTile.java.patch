@@ -1,16 +1,8 @@
+# + import net.minecraftforge.common.capabilities.ForgeCapabilities;
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ModernItemTile.java b/dev/modding/legacyconnector/v1_7_10/bridge/ModernItemTile.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/ModernItemTile.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/ModernItemTile.java
-@@ -6,7 +6,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
- import net.minecraft.core.Direction;
- import net.minecraft.world.level.Level;
- import net.minecraft.world.level.block.entity.BlockEntity;
--import net.minecraftforge.capabilities.Capabilities;
-+import net.minecraftforge.common.capabilities.ForgeCapabilities;
- import net.minecraftforge.items.IItemHandler;
- 
- /**
-@@ -25,13 +25,11 @@ public final class ModernItemTile extends ModernCapabilityTile implements ISided
+@@ -16,13 +16,11 @@ public final class ModernItemTile extends ModernCapabilityTile implements ISided
      }
  
      private static IItemHandler base(BlockEntity be) {
@@ -27,7 +19,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ModernItemTile.java b/de
              if (h != null) return h;
          }
          return null;
-@@ -42,9 +40,8 @@ public final class ModernItemTile extends ModernCapabilityTile implements ISided
+@@ -33,9 +31,8 @@ public final class ModernItemTile extends ModernCapabilityTile implements ISided
      }
  
      private IItemHandler side(int side) {

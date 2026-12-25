@@ -1,18 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java
-@@ -40,10 +40,7 @@ import net.minecraft.network.chat.Component;
- import net.minecraft.world.entity.LivingEntity;
- import net.minecraft.world.level.LevelAccessor;
- import net.minecraftforge.eventbus.api.IEventBus;
--
- import net.minecraftforge.event.entity.EntityJoinLevelEvent;
--import net.minecraftforge.event.entity.living.LivingIncomingDamageEvent;
--import net.minecraftforge.event.entity.player.ItemEntityPickupEvent;
- import net.minecraftforge.event.level.LevelEvent;
- import net.minecraftforge.event.server.ServerAboutToStartEvent;
- import net.minecraftforge.event.server.ServerStartedEvent;
-@@ -224,7 +221,7 @@ public final class EventBridge1710 {
+@@ -168,7 +168,7 @@ public final class EventBridge1710 {
              // FML 1.7.10 completed the connection's handshake (channel pipelines told) and fired the connection event just
              // before the login event
              if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp && sp.connection != null) {
@@ -21,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
                  var handler = legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP.mcc$get$playerNetServerHandler(
                          (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP) player(sp));
                  FmlChannelBridge.fireHandshake(legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side.SERVER,
-@@ -243,7 +240,7 @@ public final class EventBridge1710 {
+@@ -187,7 +187,7 @@ public final class EventBridge1710 {
                      && wants(fml(), legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLNetworkEvent.ServerDisconnectionFromClientEvent.class)) {
                  fml().post(new legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLNetworkEvent.ServerDisconnectionFromClientEvent(
                          legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP.mcc$get$playerNetServerHandler((legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP) player(sp)),
@@ -30,7 +19,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
              }
          });
          gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> {
-@@ -271,9 +268,9 @@ public final class EventBridge1710 {
+@@ -215,9 +215,9 @@ public final class EventBridge1710 {
                  fml().post(new PlayerEvent.ItemSmeltedEvent(player(e.getEntity()), ItemStack.mcc$wrap(e.getSmelting())));
              }
          });
@@ -42,7 +31,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
              }
          });
  
-@@ -395,76 +392,35 @@ public final class EventBridge1710 {
+@@ -339,76 +339,35 @@ public final class EventBridge1710 {
                      player(pl), ItemStack.mcc$wrap(pl.getMainHandItem()));
              if (forge().post(legacy)) e.setCanceled(true);
          });
@@ -127,7 +116,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
              }
          });
          gameBus.addListener((net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed e) -> {
-@@ -525,13 +481,12 @@ public final class EventBridge1710 {
+@@ -469,13 +428,12 @@ public final class EventBridge1710 {
              var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.item.ItemTossEvent((EntityItem) EntityBridge.wrap(e.getEntity()), player(e.getPlayer()));
              if (forge().post(legacy)) e.setCanceled(true);
          });
@@ -146,7 +135,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
          });
          gameBus.addListener((net.minecraftforge.event.AnvilUpdateEvent e) -> {
              if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.AnvilUpdateEvent.class)) return;
-@@ -541,7 +496,7 @@ public final class EventBridge1710 {
+@@ -485,7 +443,7 @@ public final class EventBridge1710 {
                  e.setCanceled(true);
              } else if (legacy.output != null) {
                  e.setOutput(legacy.output.mcc$modern());
@@ -155,7 +144,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
                  e.setMaterialCost(legacy.materialCost);
              }
          });
-@@ -564,15 +519,15 @@ public final class EventBridge1710 {
+@@ -508,15 +466,15 @@ public final class EventBridge1710 {
              TerrainEvents1710.exclusive(() -> forge().post(event));
          });
          // a sapling of the modern game grows a tree: the legacy terrain bus may veto it (Forge's SaplingGrowTreeEvent, which also gated the vanilla saplings)
@@ -174,7 +163,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
          });
          // like Save: hook the modern event only once a 1.7.10 mod listens (other mods, ByePregen and C2ME among them, look for ChunkDataEvent listeners)
          forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load.class, () -> gameBus.addListener((net.minecraftforge.event.level.ChunkDataEvent.Load e) -> {
-@@ -603,8 +558,8 @@ public final class EventBridge1710 {
+@@ -547,8 +505,8 @@ public final class EventBridge1710 {
              var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn(
                      (EntityLivingBase) EntityBridge.wrap(e.getEntity()), World.mcc$wrap(e.getLevel()), (float) e.getX(), (float) e.getY(), (float) e.getZ());
              forge().post(legacy);
@@ -185,7 +174,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
          });
          // 1.21's bow zoom (vanilla gives it to its own bow only): a legacy bow narrows the view while drawn, by vanilla's formula
          gameBus.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGH, (net.minecraftforge.client.event.ComputeFovModifierEvent e) -> {
-@@ -663,49 +618,45 @@ public final class EventBridge1710 {
+@@ -607,49 +565,45 @@ public final class EventBridge1710 {
              if (!(e.getEntity() instanceof LivingEntity l) || l instanceof net.minecraft.world.entity.player.Player) return;
              if (livingUpdate(l)) e.setCanceled(true);
          });
@@ -266,7 +255,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
          gameBus.addListener((net.minecraftforge.event.entity.living.LivingDeathEvent e) -> {
              if (!wants(forge(), LivingDeathEvent.class)) return;
              if (forge().post(new LivingDeathEvent((EntityLivingBase) EntityBridge.wrap(e.getEntity()), legacySource(e.getSource())))) e.setCanceled(true);
-@@ -1210,7 +1161,7 @@ public final class EventBridge1710 {
+@@ -1154,7 +1108,7 @@ public final class EventBridge1710 {
              if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.MouseEvent.class)) return;
              if (!mouseEventsInGame()) return;
              // LWJGL 2 coordinates (origin bottom left), as Mouse.getX/getY: mods compare them with displayHeight - y (DragonAPI's popup button)
@@ -275,7 +264,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
              var event = new legacyconnector.v1_7_10.net.minecraftforge.client.event.MouseEvent(legacyconnector.v1_7_10.org.lwjgl.input.Mouse.getX(),
                      legacyconnector.v1_7_10.org.lwjgl.input.Mouse.getY(), 0, 0,
                      wheel, -1, false);
-@@ -1528,11 +1479,11 @@ public final class EventBridge1710 {
+@@ -1472,11 +1426,11 @@ public final class EventBridge1710 {
       * (IC2's bronze, Thaumcraft's thaumium) never lost durability. {@code ISpecialArmor} pieces take theirs in {@link #specialArmor}
       * (Forge's {@code damageArmor} of the piece).
       */
@@ -290,7 +279,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
          for (var slot : ARMOR_SLOTS) {
              var stack = player.getItemBySlot(slot);
              if (stack.isEmpty() || stack.getItem() instanceof net.minecraft.world.item.ArmorItem || !stack.isDamageableItem()
-@@ -1562,13 +1513,13 @@ public final class EventBridge1710 {
+@@ -1506,13 +1460,13 @@ public final class EventBridge1710 {
                  && stack.getUseAnimation() == net.minecraft.world.item.UseAnim.BLOCK;
      }
  
@@ -306,7 +295,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/d
          if (e.isCanceled() || e.getAmount() <= 0.0F || specialArmorFailures > 20) return;
          var living = e.getEntity();
          boolean formula = dev.modding.legacyconnector.core.LegacyConfig.legacyArmor();
-@@ -1594,11 +1545,11 @@ public final class EventBridge1710 {
+@@ -1538,11 +1492,11 @@ public final class EventBridge1710 {
              // it whole); the legacy result is applied at the game's armor-reduction stage
              if (e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) {
                  // the game skips its armor stage for these (fall, drowning, ...): the legacy result goes in the amount

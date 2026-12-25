@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/worldgen/LegacyStructureIndex.java b/dev/modding/legacyconnector/core/worldgen/LegacyStructureIndex.java
 --- a/dev/modding/legacyconnector/core/worldgen/LegacyStructureIndex.java
 +++ b/dev/modding/legacyconnector/core/worldgen/LegacyStructureIndex.java
-@@ -46,15 +46,11 @@ public final class LegacyStructureIndex extends SavedData {
+@@ -15,15 +15,11 @@ public final class LegacyStructureIndex extends SavedData {
      /** Structure id to the block positions (x and z, y 0) of the middle of each recorded build. */
      private final Map<ResourceLocation, Set<Long>> origins = new HashMap<>();
  

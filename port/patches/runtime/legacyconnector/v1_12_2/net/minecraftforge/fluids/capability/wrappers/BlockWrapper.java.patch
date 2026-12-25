@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraftforge/fluids/capability/wrappers/BlockWrapper.java b/legacyconnector/v1_12_2/net/minecraftforge/fluids/capability/wrappers/BlockWrapper.java
 --- a/legacyconnector/v1_12_2/net/minecraftforge/fluids/capability/wrappers/BlockWrapper.java
 +++ b/legacyconnector/v1_12_2/net/minecraftforge/fluids/capability/wrappers/BlockWrapper.java
-@@ -100,7 +100,7 @@ public class BlockWrapper implements IFluidHandler {
+@@ -90,7 +90,7 @@ public class BlockWrapper implements IFluidHandler {
              if (doDrain) {
                  var state = level.getBlockState(pos);
                  if (state.getBlock() instanceof net.minecraft.world.level.block.BucketPickup pickup) {

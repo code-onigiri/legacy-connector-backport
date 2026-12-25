@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/EnchantLevelHookMixin.java b/dev/modding/legacyconnector/mixin/EnchantLevelHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/EnchantLevelHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/EnchantLevelHookMixin.java
-@@ -21,15 +21,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+@@ -7,15 +7,10 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(EnchantmentHelper.class)
  public abstract class EnchantLevelHookMixin {

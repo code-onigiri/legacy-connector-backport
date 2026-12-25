@@ -1,13 +1,8 @@
+# + import net.minecraft.client.gui.components.AbstractWidget;
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiButton.java b/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiButton.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiButton.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiButton.java
-@@ -2,14 +2,11 @@ package legacyconnector.v1_7_10.net.minecraft.client.gui;
- 
- import legacyconnector.v1_7_10.net.minecraft.client.Minecraft;
- import legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation;
--import net.minecraft.client.gui.components.WidgetSprites;
-+import net.minecraft.client.gui.components.AbstractWidget;
- import dev.modding.legacyconnector.v1_7_10.client.RenderContext;
+@@ -2,9 +2,6 @@ package legacyconnector.v1_7_10.net.minecraft.client.gui;
  
  public class GuiButton extends Gui {
      protected static final ResourceLocation buttonTextures = new ResourceLocation("textures/gui/widgets.png");
@@ -17,7 +12,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiButton.java b/l
  
      /** Public as FML's access transformer made them (its config entries resize their buttons). */
      public int width;
-@@ -39,7 +36,7 @@ public class GuiButton extends Gui {
+@@ -34,7 +31,7 @@ public class GuiButton extends Gui {
      /** The button face for a hover state (0 disabled, 1 normal, 2 highlighted), nine-sliced to any size like the modern buttons. */
      public static void mcc$drawBackground(int hoverState, int x, int y, int width, int height) {
          var gui = RenderContext.gui();

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/VanillaSwapEffectTick1122Mixin.java b/dev/modding/legacyconnector/mixin/VanillaSwapEffectTick1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/VanillaSwapEffectTick1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/VanillaSwapEffectTick1122Mixin.java
-@@ -12,17 +12,17 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -3,17 +3,17 @@ package dev.modding.legacyconnector.mixin;
  /** A vanilla effect a 1.12.2 mod's potion replaced in the registry ({@link VanillaSwap1122}): its ticks run the mod's potion. */
  @Mixin(MobEffectInstance.class)
  public abstract class VanillaSwapEffectTick1122Mixin {

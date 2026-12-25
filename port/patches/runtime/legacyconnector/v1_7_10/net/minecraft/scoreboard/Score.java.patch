@@ -1,15 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/scoreboard/Score.java b/legacyconnector/v1_7_10/net/minecraft/scoreboard/Score.java
 --- a/legacyconnector/v1_7_10/net/minecraft/scoreboard/Score.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/scoreboard/Score.java
-@@ -2,7 +2,6 @@ package legacyconnector.v1_7_10.net.minecraft.scoreboard;
- 
- import java.util.Comparator;
- import java.util.List;
--import net.minecraft.world.scores.ScoreHolder;
- 
- /** One holder's score in an objective, read from and written to the modern scoreboard. */
- public class Score {
-@@ -23,8 +22,8 @@ public class Score {
+@@ -19,8 +19,8 @@ public class Score {
          this.name = name;
      }
  
@@ -20,7 +12,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/scoreboard/Score.java b/legac
      }
  
      public void increseScore(int amount) {
-@@ -41,13 +40,12 @@ public class Score {
+@@ -37,13 +37,12 @@ public class Score {
  
      public int getScorePoints() {
          if (objective == null) return detachedPoints;

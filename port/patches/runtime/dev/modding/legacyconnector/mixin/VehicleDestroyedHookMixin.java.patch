@@ -1,19 +1,10 @@
+# + import net.minecraft.world.damagesource.DamageSource;
+# + import net.minecraft.world.entity.Entity;
+# + import net.minecraft.world.entity.vehicle.Boat;
 diff --git a/dev/modding/legacyconnector/mixin/VehicleDestroyedHookMixin.java b/dev/modding/legacyconnector/mixin/VehicleDestroyedHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/VehicleDestroyedHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/VehicleDestroyedHookMixin.java
-@@ -1,7 +1,9 @@
- package dev.modding.legacyconnector.mixin;
- 
--import net.minecraft.world.entity.vehicle.VehicleEntity;
--import net.minecraft.world.item.Item;
-+import net.minecraft.world.damagesource.DamageSource;
-+import net.minecraft.world.entity.Entity;
-+import net.minecraft.world.entity.vehicle.AbstractMinecart;
-+import net.minecraft.world.entity.vehicle.Boat;
- import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSites1122;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
-@@ -14,10 +16,10 @@ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
+@@ -5,10 +5,10 @@ package dev.modding.legacyconnector.mixin;
   * or minecart dropped (to drop what was attached to it as well). No-ops without such hooks.
   */
  @CoremodHook

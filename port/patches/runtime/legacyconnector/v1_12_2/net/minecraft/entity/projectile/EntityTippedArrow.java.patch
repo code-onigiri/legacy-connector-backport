@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/projectile/EntityTippedArrow.java b/legacyconnector/v1_12_2/net/minecraft/entity/projectile/EntityTippedArrow.java
 --- a/legacyconnector/v1_12_2/net/minecraft/entity/projectile/EntityTippedArrow.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/entity/projectile/EntityTippedArrow.java
-@@ -88,7 +88,7 @@ public class EntityTippedArrow extends EntityArrow {
+@@ -79,7 +79,7 @@ public class EntityTippedArrow extends EntityArrow {
      @Override
      protected ItemStack getArrowStack() {
          var a = mcc$modernArrow();

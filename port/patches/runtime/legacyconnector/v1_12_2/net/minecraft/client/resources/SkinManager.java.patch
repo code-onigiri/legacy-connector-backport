@@ -1,15 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/resources/SkinManager.java b/legacyconnector/v1_12_2/net/minecraft/client/resources/SkinManager.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/resources/SkinManager.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/resources/SkinManager.java
-@@ -2,7 +2,6 @@ package legacyconnector.v1_12_2.net.minecraft.client.resources;
- 
- import com.mojang.authlib.GameProfile;
- import com.mojang.authlib.minecraft.MinecraftProfileTexture;
--import com.mojang.authlib.minecraft.MinecraftProfileTextures;
- import java.util.HashMap;
- import java.util.Map;
- import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
-@@ -84,16 +83,12 @@ public class SkinManager {
+@@ -77,16 +77,12 @@ public class SkinManager {
          if (profile == null) return out;
          try {
              var service = mc().getMinecraftSessionService();

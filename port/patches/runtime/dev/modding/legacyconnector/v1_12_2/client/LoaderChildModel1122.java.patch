@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/LoaderChildModel1122.java b/dev/modding/legacyconnector/v1_12_2/client/LoaderChildModel1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/LoaderChildModel1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/LoaderChildModel1122.java
-@@ -167,7 +167,7 @@ final class LoaderChildModel1122 extends BakedModelWrapper<BakedModel> {
+@@ -149,7 +149,7 @@ final class LoaderChildModel1122 extends BakedModelWrapper<BakedModel> {
  
      private static boolean holds(ItemOverride override, ItemStack stack, ClientLevel level, LivingEntity entity, int seed) {
          return override.getPredicates().allMatch(p -> {

@@ -1,23 +1,11 @@
+# + import cpw.mods.modlauncher.api.IEnvironment;
+# + import cpw.mods.modlauncher.api.ITransformationService;
+# + import cpw.mods.modlauncher.api.IncompatibleEnvironmentException;
 diff --git a/dev/modding/legacyconnector/loader/NativeCrossCallsCoreMod.java b/dev/modding/legacyconnector/loader/NativeCrossCallsCoreMod.java
 --- a/dev/modding/legacyconnector/loader/NativeCrossCallsCoreMod.java
 +++ b/dev/modding/legacyconnector/loader/NativeCrossCallsCoreMod.java
-@@ -1,23 +1,40 @@
+@@ -1,12 +1,28 @@
  package dev.modding.legacyconnector.loader;
- 
-+import cpw.mods.modlauncher.api.IEnvironment;
-+import cpw.mods.modlauncher.api.ITransformationService;
- import cpw.mods.modlauncher.api.ITransformer;
- import cpw.mods.modlauncher.api.ITransformerVotingContext;
--import cpw.mods.modlauncher.api.TargetType;
-+import cpw.mods.modlauncher.api.IncompatibleEnvironmentException;
- import cpw.mods.modlauncher.api.TransformerVoteResult;
-+import dev.modding.legacyconnector.loader.transform.NativeCrossCalls;
- import java.util.List;
- import java.util.Set;
- import java.util.stream.Collectors;
--import net.minecraftforge.forgespi.coremod.ICoreMod;
--import dev.modding.legacyconnector.loader.transform.NativeCrossCalls;
- import org.objectweb.asm.tree.ClassNode;
  
  /**
 - * FML Java coremod (a service of the loader jar, asked for its transformers after the mods are discovered): rewrites the classes of native 1.21.1
@@ -49,7 +37,7 @@ diff --git a/dev/modding/legacyconnector/loader/NativeCrossCallsCoreMod.java b/d
          Set<String> targets = NativeCrossCalls.targets();
          return targets.isEmpty() ? List.of() : List.of(new Rewrite(targets));
      }
-@@ -35,15 +52,10 @@ public final class NativeCrossCallsCoreMod implements ICoreMod {
+@@ -24,15 +40,10 @@ public final class NativeCrossCallsCoreMod implements ICoreMod {
          }
  
          @Override

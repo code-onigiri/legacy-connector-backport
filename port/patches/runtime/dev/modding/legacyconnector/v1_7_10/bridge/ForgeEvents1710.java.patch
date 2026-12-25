@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ForgeEvents1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/ForgeEvents1710.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/ForgeEvents1710.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/ForgeEvents1710.java
-@@ -44,7 +44,10 @@ public final class ForgeEvents1710 {
+@@ -28,7 +28,10 @@ public final class ForgeEvents1710 {
              ItemStack stack = item.getEntityItem();
              int life = stack == null || stack.getItem() == null ? 6000 : stack.getItem().getEntityLifespan(stack, item.mcc$world());
              var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.item.ItemExpireEvent(item, life);
@@ -13,7 +13,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ForgeEvents1710.java b/d
          });
  
          game.addListener(EventPriority.LOW, (net.minecraftforge.event.CommandEvent e) -> {
-@@ -148,7 +151,7 @@ public final class ForgeEvents1710 {
+@@ -132,7 +135,7 @@ public final class ForgeEvents1710 {
              if (legacy.displayname != null && !legacy.displayname.equals(current)) e.setDisplayname(net.minecraft.network.chat.Component.literal(legacy.displayname));
          });
  
@@ -22,7 +22,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ForgeEvents1710.java b/d
              if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerSleepInBedEvent.class)) return;
              EntityPlayer p = player(e.getEntity());
              if (p == null) return;
-@@ -156,7 +159,7 @@ public final class ForgeEvents1710 {
+@@ -140,7 +143,7 @@ public final class ForgeEvents1710 {
              var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerSleepInBedEvent(p, pos.getX(), pos.getY(), pos.getZ());
              forge().post(legacy);
              if (legacy.result == null) return;
@@ -31,7 +31,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ForgeEvents1710.java b/d
                  case OK -> null;
                  case NOT_POSSIBLE_HERE -> Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
                  case NOT_POSSIBLE_NOW -> Player.BedSleepingProblem.NOT_POSSIBLE_NOW;
-@@ -234,19 +237,19 @@ public final class ForgeEvents1710 {
+@@ -218,19 +221,19 @@ public final class ForgeEvents1710 {
          game.addListener(EventPriority.LOWEST, (net.minecraftforge.event.entity.living.LivingChangeTargetEvent e) -> {
              if (e.isCanceled() || !wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent.class)) return;
              if (!(EntityBridge.wrap(e.getEntity()) instanceof EntityLivingBase living)) return;

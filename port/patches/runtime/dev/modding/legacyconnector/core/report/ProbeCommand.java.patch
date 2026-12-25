@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/report/ProbeCommand.java b/dev/modding/legacyconnector/core/report/ProbeCommand.java
 --- a/dev/modding/legacyconnector/core/report/ProbeCommand.java
 +++ b/dev/modding/legacyconnector/core/report/ProbeCommand.java
-@@ -193,7 +193,7 @@ public final class ProbeCommand {
+@@ -157,7 +157,7 @@ public final class ProbeCommand {
          if (e instanceof LivingEntity le) {
              b.append("Attributes:");
              for (var inst : le.getAttributes().getSyncableAttributes()) {

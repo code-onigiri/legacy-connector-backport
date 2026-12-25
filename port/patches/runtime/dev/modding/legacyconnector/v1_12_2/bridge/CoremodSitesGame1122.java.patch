@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.java
-@@ -364,7 +364,7 @@ public final class CoremodSitesGame1122 {
+@@ -355,7 +355,7 @@ public final class CoremodSitesGame1122 {
          boolean treasure = false;
          java.util.Map<String, Holder<net.minecraft.world.item.enchantment.Enchantment>> known = new java.util.HashMap<>();
          for (var h : possible) {
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.jav
              h.unwrapKey().ifPresent(k -> known.put(k.location().toString(), h));
          }
          Object[] a = TABLE_CANDIDATES.answer(level, Stacks1122.view(stack), treasure);
-@@ -408,7 +408,7 @@ public final class CoremodSitesGame1122 {
+@@ -399,7 +399,7 @@ public final class CoremodSitesGame1122 {
      public static float creatureDamage(net.minecraft.world.item.ItemStack tool, net.minecraft.world.entity.Entity target,
              net.minecraft.world.damagesource.DamageSource source, float damage) {
          // 1.12 asked for the bonus only when a player or mob struck with the held weapon (not for projectiles)
@@ -19,7 +19,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.jav
          var kind = EntityBridge1122.wrap(target) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase living ? living.getCreatureAttribute()
                  : legacyconnector.v1_12_2.net.minecraft.entity.EnumCreatureAttribute.UNDEFINED;
          return CREATURE_DAMAGE.modify(0, damage, Stacks1122.view(tool), kind) instanceof Number n ? n.floatValue() : damage;
-@@ -424,6 +424,14 @@ public final class CoremodSitesGame1122 {
+@@ -415,6 +415,14 @@ public final class CoremodSitesGame1122 {
          return r instanceof Number n ? value + (n.intValue() - base) : value;
      }
  

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/AdvancementHook1122Mixin.java b/dev/modding/legacyconnector/mixin/AdvancementHook1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/AdvancementHook1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/AdvancementHook1122Mixin.java
-@@ -33,7 +33,7 @@ public abstract class AdvancementHook1122Mixin {
+@@ -19,7 +19,7 @@ public abstract class AdvancementHook1122Mixin {
      }
  
      @WrapOperation(method = "updateTreeVisibility", at = @At(value = "INVOKE",

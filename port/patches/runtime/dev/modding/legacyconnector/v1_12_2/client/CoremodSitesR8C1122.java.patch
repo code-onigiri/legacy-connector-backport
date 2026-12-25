@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/CoremodSitesR8C1122.java b/dev/modding/legacyconnector/v1_12_2/client/CoremodSitesR8C1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/CoremodSitesR8C1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/CoremodSitesR8C1122.java
-@@ -142,11 +142,9 @@ public final class CoremodSitesR8C1122 {
+@@ -124,11 +124,9 @@ public final class CoremodSitesR8C1122 {
              boolean narratorChanged = DISPATCH_KEYS.listed() && DISPATCH_KEYS.active() && fireWatchingNarrator(mc);
              if (handled || narratorChanged || key != 48 || !Screen.hasControlDown()) return;
              boolean typing = mc.screen != null && mc.screen.getFocused() instanceof EditBox box && box.canConsumeInput();

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/LegacySounds1122.java b/dev/modding/legacyconnector/v1_12_2/client/LegacySounds1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/LegacySounds1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/LegacySounds1122.java
-@@ -73,7 +73,7 @@ public final class LegacySounds1122 {
+@@ -62,7 +62,7 @@ public final class LegacySounds1122 {
              }
              if (entry == null || entry == legacyconnector.v1_12_2.net.minecraft.client.audio.SoundHandler.MISSING_SOUND || entry.getSoundLocation() == null
                      || entry.getType() != legacyconnector.v1_12_2.net.minecraft.client.audio.Sound.Type.FILE) return null;

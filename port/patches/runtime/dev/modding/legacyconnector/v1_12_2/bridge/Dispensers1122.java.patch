@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Dispensers1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/Dispensers1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/Dispensers1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/Dispensers1122.java
-@@ -40,11 +40,20 @@ public final class Dispensers1122 {
+@@ -24,11 +24,20 @@ public final class Dispensers1122 {
              IBehaviorDispenseItem own = registryObjects.get(item);
              if (own != null) return own;
              if (item != null && item.mcc$vanillaModern != null) {

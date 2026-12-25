@@ -1,24 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ClientContainerSlotHookMixin.java b/dev/modding/legacyconnector/mixin/ClientContainerSlotHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/ClientContainerSlotHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ClientContainerSlotHookMixin.java
-@@ -4,14 +4,14 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
- import com.llamalad7.mixinextras.sugar.Local;
- import com.mojang.blaze3d.platform.InputConstants;
-+import dev.modding.legacyconnector.mixinplugin.CoremodHook;
-+import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSitesClient;
- import net.minecraft.client.KeyMapping;
- import net.minecraft.client.gui.Font;
- import net.minecraft.client.gui.GuiGraphics;
- import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
- import net.minecraft.world.inventory.Slot;
- import net.minecraft.world.item.ItemStack;
--import dev.modding.legacyconnector.mixinplugin.CoremodHook;
--import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSitesClient;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.Shadow;
- import org.spongepowered.asm.mixin.injection.At;
-@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -9,7 +9,7 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(AbstractContainerScreen.class)
  public abstract class ClientContainerSlotHookMixin {
@@ -27,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/mixin/ClientContainerSlotHookMixin.java
  
      @Shadow
      protected Slot hoveredSlot;
-@@ -54,14 +54,6 @@ public abstract class ClientContainerSlotHookMixin {
+@@ -36,14 +36,6 @@ public abstract class ClientContainerSlotHookMixin {
          if (!stack.isEmpty()) original.call(graphics, stack, x, y, seed);
      }
  
@@ -42,7 +25,7 @@ diff --git a/dev/modding/legacyconnector/mixin/ClientContainerSlotHookMixin.java
      @WrapOperation(method = CONTENTS, at = @At(value = "INVOKE",
              target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"),
              require = 0)
-@@ -72,7 +64,7 @@ public abstract class ClientContainerSlotHookMixin {
+@@ -54,7 +46,7 @@ public abstract class ClientContainerSlotHookMixin {
      }
  
      @WrapOperation(method = "checkHotbarKeyPressed(II)Z",

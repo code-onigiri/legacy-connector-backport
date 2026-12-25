@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/advancements/critereon/RecipeUnlockedTrigger.java b/legacyconnector/v1_12_2/net/minecraft/advancements/critereon/RecipeUnlockedTrigger.java
 --- a/legacyconnector/v1_12_2/net/minecraft/advancements/critereon/RecipeUnlockedTrigger.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/advancements/critereon/RecipeUnlockedTrigger.java
-@@ -37,7 +37,7 @@ public class RecipeUnlockedTrigger implements ICriterionTrigger<RecipeUnlockedTr
+@@ -33,7 +33,7 @@ public class RecipeUnlockedTrigger implements ICriterionTrigger<RecipeUnlockedTr
          var sp = player == null ? null : player.mcc$serverPlayer();
          if (sp == null) return;
          if (recipe == null || recipe.getRegistryName() == null) return;

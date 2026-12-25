@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/emulation/LegacyEmulation.java b/dev/modding/legacyconnector/core/emulation/LegacyEmulation.java
 --- a/dev/modding/legacyconnector/core/emulation/LegacyEmulation.java
 +++ b/dev/modding/legacyconnector/core/emulation/LegacyEmulation.java
-@@ -279,21 +279,11 @@ public final class LegacyEmulation {
+@@ -232,21 +232,11 @@ public final class LegacyEmulation {
      /** Creative tabs: no vanilla copper; no raw materials (and the game's raw ore blocks) without raw ores. */
      public static void onBuildTab(BuildCreativeModeTabContentsEvent event) {
          if (!NO_COPPER && !NO_RAW_ORES) return;
@@ -27,7 +27,7 @@ diff --git a/dev/modding/legacyconnector/core/emulation/LegacyEmulation.java b/d
              } catch (RuntimeException e) {
                  LOG.debug("creative tab {}: {} not removed", event.getTabKey().location(), s);
              }
-@@ -428,9 +418,9 @@ public final class LegacyEmulation {
+@@ -381,9 +371,9 @@ public final class LegacyEmulation {
              List<dev.modding.legacyconnector.host.RecipeHolder<?>> added = new ArrayList<>();
              for (TagKey<Item> rawTag : BuiltInRegistries.ITEM.getTagNames().toList()) {
                  ResourceLocation tid = rawTag.location();

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityHorse.java b/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityHorse.java
 --- a/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityHorse.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityHorse.java
-@@ -444,7 +444,7 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
+@@ -434,7 +434,7 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
      public void setHorseSaddled(boolean saddled) {
          var h = mcc$horse();
          if (h != null) {
@@ -10,7 +10,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityHorse.ja
              else h.getSlot(400).set(net.minecraft.world.item.ItemStack.EMPTY); // slot 400: the saddle
          } else {
              setHorseWatchableBoolean(4, saddled);
-@@ -472,7 +472,7 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
+@@ -462,7 +462,7 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
      public int func_110241_cb() {
          var h = mcc$horse();
          if (h != null) {
@@ -19,7 +19,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/passive/EntityHorse.ja
              if (armor == net.minecraft.world.item.Items.IRON_HORSE_ARMOR) return 1;
              if (armor == net.minecraft.world.item.Items.GOLDEN_HORSE_ARMOR) return 2;
              if (armor == net.minecraft.world.item.Items.DIAMOND_HORSE_ARMOR) return 3;
-@@ -491,11 +491,13 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
+@@ -481,11 +481,13 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
          var h = mcc$horse();
          if (h != null) {
              if (!mcc$world().isRemote && h instanceof AbstractChestedHorse c && c.hasChest()) {

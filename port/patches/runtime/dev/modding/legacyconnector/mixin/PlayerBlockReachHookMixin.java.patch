@@ -1,20 +1,9 @@
+# + import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 diff --git a/dev/modding/legacyconnector/mixin/PlayerBlockReachHookMixin.java b/dev/modding/legacyconnector/mixin/PlayerBlockReachHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/PlayerBlockReachHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/PlayerBlockReachHookMixin.java
-@@ -1,6 +1,6 @@
- package dev.modding.legacyconnector.mixin;
- 
--import net.minecraft.world.entity.player.Player;
-+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
- import dev.modding.legacyconnector.v1_7_10.bridge.CoremodSites;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
-@@ -10,18 +10,16 @@ import dev.modding.legacyconnector.mixinplugin.CoremodHook;
- 
- /**
-  * Coremod hook site (generic, {@code CoremodSites.Client.BLOCK_REACH}): 1.7.10 coremods changed the distance at which the client reaches blocks
-- * ({@code PlayerControllerMP.getBlockReachDistance}). Client players only. A no-op without such a hook.
-+ * ({@code PlayerControllerMP.getBlockReachDistance}), which corresponds to {@code MultiPlayerGameMode.getPickRange()} in 1.20.1.
+@@ -5,15 +5,13 @@ package dev.modding.legacyconnector.mixin;
+  * ({@code PlayerControllerMP.getBlockReachDistance}). Client players only. A no-op without such a hook.
   */
  @CoremodHook
 -@Mixin(Player.class)

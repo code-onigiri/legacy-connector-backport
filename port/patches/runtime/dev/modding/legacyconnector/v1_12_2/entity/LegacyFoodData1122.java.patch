@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/entity/LegacyFoodData1122.java b/dev/modding/legacyconnector/v1_12_2/entity/LegacyFoodData1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/entity/LegacyFoodData1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/entity/LegacyFoodData1122.java
-@@ -51,17 +51,6 @@ public final class LegacyFoodData1122 extends FoodData {
+@@ -46,17 +46,6 @@ public final class LegacyFoodData1122 extends FoodData {
          }
      }
  

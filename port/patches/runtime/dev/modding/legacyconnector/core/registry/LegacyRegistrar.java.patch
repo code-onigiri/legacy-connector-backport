@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/registry/LegacyRegistrar.java b/dev/modding/legacyconnector/core/registry/LegacyRegistrar.java
 --- a/dev/modding/legacyconnector/core/registry/LegacyRegistrar.java
 +++ b/dev/modding/legacyconnector/core/registry/LegacyRegistrar.java
-@@ -33,6 +33,12 @@ public final class LegacyRegistrar {
+@@ -28,6 +28,12 @@ public final class LegacyRegistrar {
          return Registry.register(registry, id, value);
      }
  

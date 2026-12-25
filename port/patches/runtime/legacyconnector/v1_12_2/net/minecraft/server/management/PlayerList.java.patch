@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/server/management/PlayerList.java b/legacyconnector/v1_12_2/net/minecraft/server/management/PlayerList.java
 --- a/legacyconnector/v1_12_2/net/minecraft/server/management/PlayerList.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/server/management/PlayerList.java
-@@ -36,7 +36,7 @@ public class PlayerList {
+@@ -25,7 +25,7 @@ public class PlayerList {
  
      private static java.lang.reflect.Field mcc$allowCommandsField() {
          try {
@@ -10,7 +10,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/server/management/PlayerList.
          } catch (RuntimeException e) {
              return null;
          }
-@@ -65,7 +65,7 @@ public class PlayerList {
+@@ -54,7 +54,7 @@ public class PlayerList {
      /** Lets every player use commands (the "cheats" switch of a LAN world). */
      public void setCommandsAllowedForAll(boolean allowed) {
          var m = modern();
@@ -19,7 +19,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/server/management/PlayerList.
      }
  
      private static net.minecraft.server.players.PlayerList modern() {
-@@ -194,7 +194,7 @@ public class PlayerList {
+@@ -183,7 +183,7 @@ public class PlayerList {
      public EntityPlayerMP createPlayerForUser(GameProfile profile) {
          var s = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
          if (s == null || profile == null) return null;
@@ -28,7 +28,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/server/management/PlayerList.
          return view(sp);
      }
  
-@@ -321,8 +321,7 @@ public class PlayerList {
+@@ -310,8 +310,7 @@ public class PlayerList {
          var m = entityIn.mcc$modern();
          if (m == null) return;
          if (m.level() != target) {
@@ -38,7 +38,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/server/management/PlayerList.
          }
          if (teleporter != null) {
              legacyconnector.v1_12_2.net.minecraft.world.Teleporter.mcc$loadDestination(target, m.getX(), m.getZ());
-@@ -382,8 +381,7 @@ public class PlayerList {
+@@ -371,8 +370,7 @@ public class PlayerList {
          var m = modern();
          var sp = playerIn == null ? null : playerIn.mcc$serverPlayer();
          if (m == null || sp == null) return playerIn;

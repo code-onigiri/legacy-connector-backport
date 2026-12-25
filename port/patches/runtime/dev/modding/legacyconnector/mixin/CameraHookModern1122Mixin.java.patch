@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/CameraHookModern1122Mixin.java b/dev/modding/legacyconnector/mixin/CameraHookModern1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/CameraHookModern1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/CameraHookModern1122Mixin.java
-@@ -24,14 +24,14 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
+@@ -9,14 +9,14 @@ package dev.modding.legacyconnector.mixin;
  @Mixin(Camera.class)
  public abstract class CameraHookModern1122Mixin {
      @Shadow private Entity entity;

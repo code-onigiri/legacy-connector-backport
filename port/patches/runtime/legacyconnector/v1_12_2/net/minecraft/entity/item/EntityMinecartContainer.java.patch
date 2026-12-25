@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityMinecartContainer.java b/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityMinecartContainer.java
 --- a/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityMinecartContainer.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityMinecartContainer.java
-@@ -47,7 +47,7 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements
+@@ -45,7 +45,7 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements
          var c = mcc$container();
          if (c != null) {
              var key = c.getLootTable();
@@ -10,7 +10,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/item/EntityMinecartCon
          }
          return mcc$table;
      }
-@@ -72,8 +72,7 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements
+@@ -70,8 +70,7 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements
          mcc$table = table;
          mcc$seed = seed;
          var c = mcc$container();

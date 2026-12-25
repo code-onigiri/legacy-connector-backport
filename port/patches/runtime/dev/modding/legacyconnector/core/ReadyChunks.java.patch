@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/ReadyChunks.java b/dev/modding/legacyconnector/core/ReadyChunks.java
 --- a/dev/modding/legacyconnector/core/ReadyChunks.java
 +++ b/dev/modding/legacyconnector/core/ReadyChunks.java
-@@ -27,7 +27,10 @@ public final class ReadyChunks {
+@@ -21,7 +21,10 @@ public final class ReadyChunks {
  
      public static LevelChunk now(ServerLevel level, int cx, int cz) {
          var holder = holder(level, cx, cz);

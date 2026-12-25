@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/jei/LegacyConnectorJeiPlugin.java b/dev/modding/legacyconnector/compat/jei/LegacyConnectorJeiPlugin.java
 --- a/dev/modding/legacyconnector/compat/jei/LegacyConnectorJeiPlugin.java
 +++ b/dev/modding/legacyconnector/compat/jei/LegacyConnectorJeiPlugin.java
-@@ -477,7 +477,8 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
+@@ -454,7 +454,8 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
              return;
          }
          int first = index - index % perPage;

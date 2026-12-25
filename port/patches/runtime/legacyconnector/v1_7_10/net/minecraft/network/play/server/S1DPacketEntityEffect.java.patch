@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/network/play/server/S1DPacketEntityEffect.java b/legacyconnector/v1_7_10/net/minecraft/network/play/server/S1DPacketEntityEffect.java
 --- a/legacyconnector/v1_7_10/net/minecraft/network/play/server/S1DPacketEntityEffect.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/network/play/server/S1DPacketEntityEffect.java
-@@ -16,6 +16,6 @@ public class S1DPacketEntityEffect extends Packet {
+@@ -13,6 +13,6 @@ public class S1DPacketEntityEffect extends Packet {
      @Override
      public void mcc$send(net.minecraft.server.level.ServerPlayer player) {
          var inst = effect.mcc$modern();

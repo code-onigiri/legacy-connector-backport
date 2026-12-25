@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/SharedMonsterAttributes.java b/legacyconnector/v1_7_10/net/minecraft/entity/SharedMonsterAttributes.java
 --- a/legacyconnector/v1_7_10/net/minecraft/entity/SharedMonsterAttributes.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/entity/SharedMonsterAttributes.java
-@@ -128,7 +128,7 @@ public class SharedMonsterAttributes {
+@@ -111,7 +111,7 @@ public class SharedMonsterAttributes {
          @Override
          public Collection<AttributeModifier> func_111130_a(int operation) {
              List<AttributeModifier> out = new ArrayList<>();

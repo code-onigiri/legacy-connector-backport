@@ -1,16 +1,9 @@
+# + import net.minecraft.server.level.ServerPlayer;
+# + import net.minecraft.world.entity.player.Player;
 diff --git a/dev/modding/legacyconnector/mixin/PlayerSwapPlayerMixin.java b/dev/modding/legacyconnector/mixin/PlayerSwapPlayerMixin.java
 --- a/dev/modding/legacyconnector/mixin/PlayerSwapPlayerMixin.java
 +++ b/dev/modding/legacyconnector/mixin/PlayerSwapPlayerMixin.java
-@@ -4,6 +4,8 @@ import dev.modding.legacyconnector.core.swap.ClassSwaps;
- import dev.modding.legacyconnector.core.swap.PlayerSwapRuntime;
- import dev.modding.legacyconnector.core.swap.SwapSlot;
- import dev.modding.legacyconnector.mixinplugin.CoremodHook;
-+import net.minecraft.server.level.ServerPlayer;
-+import net.minecraft.world.entity.player.Player;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.Inject;
-@@ -30,6 +32,13 @@ public abstract class PlayerSwapPlayerMixin {
+@@ -20,6 +20,13 @@ public abstract class PlayerSwapPlayerMixin {
                  && PlayerSwapRuntime.call(this, SwapSlot.LIVING_UPDATE, null, null, null) != PlayerSwapRuntime.NOT_HANDLED) ci.cancel();
      }
  

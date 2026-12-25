@@ -1,22 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ServerGamePacketListenerHookModern1122Mixin.java b/dev/modding/legacyconnector/mixin/ServerGamePacketListenerHookModern1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/ServerGamePacketListenerHookModern1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/ServerGamePacketListenerHookModern1122Mixin.java
-@@ -2,12 +2,11 @@ package dev.modding.legacyconnector.mixin;
- 
- import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-+import dev.modding.legacyconnector.mixinplugin.CoremodHook;
-+import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesModern1122;
- import net.minecraft.server.level.ServerPlayer;
- import net.minecraft.server.network.ServerGamePacketListenerImpl;
- import net.minecraft.world.entity.Entity;
--import net.minecraft.world.item.ItemStack;
--import dev.modding.legacyconnector.mixinplugin.CoremodHook;
--import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesModern1122;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.Shadow;
- import org.spongepowered.asm.mixin.Unique;
-@@ -54,9 +53,8 @@ public abstract class ServerGamePacketListenerHookModern1122Mixin {
+@@ -39,9 +39,8 @@ public abstract class ServerGamePacketListenerHookModern1122Mixin {
          return legacyconnector$vehicleFloatCheck ? CoremodSitesModern1122.vehicleConstant(CoremodSitesModern1122.VEHICLE_THRESHOLD, player, value) : value;
      }
  

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ClientGuiSectionGameRendererHookMixin.java b/dev/modding/legacyconnector/mixin/ClientGuiSectionGameRendererHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/ClientGuiSectionGameRendererHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ClientGuiSectionGameRendererHookMixin.java
-@@ -20,7 +20,7 @@ import net.minecraft.client.renderer.GameRenderer;
+@@ -9,7 +9,7 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(GameRenderer.class)
  public abstract class ClientGuiSectionGameRendererHookMixin {

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/loader/transform/SubscriberClientMethods.java b/dev/modding/legacyconnector/loader/transform/SubscriberClientMethods.java
 --- a/dev/modding/legacyconnector/loader/transform/SubscriberClientMethods.java
 +++ b/dev/modding/legacyconnector/loader/transform/SubscriberClientMethods.java
-@@ -15,7 +15,7 @@ import org.objectweb.asm.tree.MethodNode;
+@@ -8,7 +8,7 @@ package dev.modding.legacyconnector.loader.transform;
   * class not restricted to the client) are marked {@code @OnlyIn(CLIENT)}, so the server strips them, as it strips the event method that calls them.
   */
  final class SubscriberClientMethods {
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/loader/transform/SubscriberClientMethod
      static final String ONLY_IN = "Lnet/minecraftforge/api/distmarker/OnlyIn;";
      static final String DIST = "Lnet/minecraftforge/api/distmarker/Dist;";
  
-@@ -97,7 +97,7 @@ final class SubscriberClientMethods {
+@@ -90,7 +90,7 @@ final class SubscriberClientMethods {
          return null;
      }
  

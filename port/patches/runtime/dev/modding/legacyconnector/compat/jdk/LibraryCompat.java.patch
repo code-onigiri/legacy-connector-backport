@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/jdk/LibraryCompat.java b/dev/modding/legacyconnector/compat/jdk/LibraryCompat.java
 --- a/dev/modding/legacyconnector/compat/jdk/LibraryCompat.java
 +++ b/dev/modding/legacyconnector/compat/jdk/LibraryCompat.java
-@@ -32,13 +32,12 @@ public final class LibraryCompat {
+@@ -26,13 +26,12 @@ public final class LibraryCompat {
       * {@code AuthenticationException} of both versions is the same type, so it propagates as it did.
       */
      public static void joinServer(MinecraftSessionService service, GameProfile profile, String authenticationToken, String serverId) throws Exception {
@@ -17,7 +17,7 @@ diff --git a/dev/modding/legacyconnector/compat/jdk/LibraryCompat.java b/dev/mod
      }
  
      // ASM 5 never validated descriptors (anything unknown parsed as a method type); ASM 9 throws. Legacy mods that
-@@ -104,7 +103,8 @@ public final class LibraryCompat {
+@@ -98,7 +97,8 @@ public final class LibraryCompat {
      /** authlib 1.5's {@code findProfilesByNames(names, Agent.MINECRAFT, callback)}: no agent argument any more (it is always null here). */
      public static void findProfilesByNames(com.mojang.authlib.GameProfileRepository repo, String[] names, Object agent,
              com.mojang.authlib.ProfileLookupCallback callback) {
@@ -27,7 +27,7 @@ diff --git a/dev/modding/legacyconnector/compat/jdk/LibraryCompat.java b/dev/mod
      }
  
      /**
-@@ -118,20 +118,8 @@ public final class LibraryCompat {
+@@ -112,20 +112,8 @@ public final class LibraryCompat {
          }
  
          @Override
@@ -50,7 +50,7 @@ diff --git a/dev/modding/legacyconnector/compat/jdk/LibraryCompat.java b/dev/mod
          }
      }
  
-@@ -202,12 +190,8 @@ public final class LibraryCompat {
+@@ -196,12 +184,8 @@ public final class LibraryCompat {
          java.util.Map<com.mojang.authlib.minecraft.MinecraftProfileTexture.Type, com.mojang.authlib.minecraft.MinecraftProfileTexture> out = new java.util.EnumMap<>(
                  com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.class);
          try {

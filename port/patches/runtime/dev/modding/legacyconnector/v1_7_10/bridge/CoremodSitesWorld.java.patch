@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java
-@@ -232,6 +232,15 @@ public final class CoremodSitesWorld {
+@@ -216,6 +216,15 @@ public final class CoremodSitesWorld {
          return r instanceof Number n ? total + (n.intValue() - points) : total;
      }
  
@@ -17,7 +17,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java b
      /**
       * NetHandlerPlayServer's packet handlers, first thing: the player did something (activity trackers such as an AFK tracker). Values: the
       * player's connection handler, the packet (a legacy packet of the kind the handler takes; movement packets carry their position).
-@@ -500,7 +509,7 @@ public final class CoremodSitesWorld {
+@@ -484,7 +493,7 @@ public final class CoremodSitesWorld {
      }
  
      /** {@link #FIRE_ASPECT} after a melee hit landed: more fire sets the target burning longer, less cuts the burning the hit gave. */
@@ -26,7 +26,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodSitesWorld.java b
          var source = e.getSource();
          if (!(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker || !(attacker.level() instanceof ServerLevel sl)) return;
          var holder = sl.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-@@ -683,11 +692,11 @@ public final class CoremodSitesWorld {
+@@ -667,11 +676,11 @@ public final class CoremodSitesWorld {
          boolean dark = net.minecraft.world.entity.monster.Monster.isDarkEnoughToSpawn(sl, pos, mob.random);
          if (!(SPAWN_LIGHT.modify(0, dark, legacy) instanceof Boolean hooked) || hooked == dark) return;
          if (!hooked) {

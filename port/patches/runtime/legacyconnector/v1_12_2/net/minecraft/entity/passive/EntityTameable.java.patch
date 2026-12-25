@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityTameable.java b/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityTameable.java
 --- a/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityTameable.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/entity/passive/EntityTameable.java
-@@ -92,7 +92,7 @@ public abstract class EntityTameable extends EntityAnimal implements IEntityOwna
+@@ -80,7 +80,7 @@ public abstract class EntityTameable extends EntityAnimal implements IEntityOwna
      public void setTamed(boolean tamed) {
          TamableAnimal t = mcc$tamable();
          if (t != null) {

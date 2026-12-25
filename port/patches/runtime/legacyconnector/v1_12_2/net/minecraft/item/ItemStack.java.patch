@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java b/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java
 --- a/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java
-@@ -666,8 +666,19 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+@@ -664,8 +664,19 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
      }
  
      /** A modern stack's capability providers, so every legacy object made for the same modern stack answers with the same instances (Forge: one ItemStack object). */
@@ -23,7 +23,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java b/legacyc
  
      /** The modern stack this legacy one stands for (weak: a throw-away legacy stack must not keep it alive); capabilities are keyed on it. */
      private java.lang.ref.WeakReference<net.minecraft.world.item.ItemStack> mcc$capKey;
-@@ -677,16 +688,17 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+@@ -675,16 +686,17 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
      /** Makes the capabilities this stack already made the ones every legacy view of {@code modern} answers with (Forge: one ItemStack object). */
      public void mcc$shareCaps(net.minecraft.world.item.ItemStack modern) {
          if (mcc$capabilitiesMade && mcc$capabilities != null && modern != null && !modern.isEmpty()) {
@@ -45,7 +45,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java b/legacyc
      }
  
      public void mcc$capKey(net.minecraft.world.item.ItemStack modern) {
-@@ -698,11 +710,12 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+@@ -696,11 +708,12 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
          if (!mcc$capabilitiesMade && !isEmpty()) {
              mcc$capabilitiesMade = true;
              net.minecraft.world.item.ItemStack key = mcc$backing != null && !mcc$backing.isEmpty() ? mcc$backing : mcc$capKey == null ? null : mcc$capKey.get();
@@ -63,7 +63,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java b/legacyc
                  }
              }
              try {
-@@ -732,7 +745,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+@@ -730,7 +743,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                  mcc$capabilities = provider;
                  if (provider != null) {
                      dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.mcc$pin(this);
@@ -72,7 +72,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java b/legacyc
                  }
              } catch (RuntimeException | LinkageError e) {
                  mcc$capabilities = null;
-@@ -743,7 +756,10 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+@@ -741,7 +754,10 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
  
      /** The capability data of this stack as Forge saved it ({@code ForgeCaps}), null when none is serializable. */
      private NBTTagCompound mcc$capsToNbt() {

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/achievement/GuiAchievements.java b/legacyconnector/v1_7_10/net/minecraft/client/gui/achievement/GuiAchievements.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/gui/achievement/GuiAchievements.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/gui/achievement/GuiAchievements.java
-@@ -279,7 +279,7 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
+@@ -260,7 +260,7 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
                  String frame = "advancements/" + (a.getSpecial() ? "challenge" : "task") + "_frame_" + (done ? "obtained" : "unobtained");
                  gui.setColor(shade, shade, shade, 1.0F);
                  com.mojang.blaze3d.systems.RenderSystem.enableBlend();

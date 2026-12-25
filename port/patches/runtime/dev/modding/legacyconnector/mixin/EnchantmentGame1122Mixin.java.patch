@@ -1,22 +1,8 @@
+# + import net.minecraft.core.registries.BuiltInRegistries;
 diff --git a/dev/modding/legacyconnector/mixin/EnchantmentGame1122Mixin.java b/dev/modding/legacyconnector/mixin/EnchantmentGame1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/EnchantmentGame1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/EnchantmentGame1122Mixin.java
-@@ -1,6 +1,6 @@
- package dev.modding.legacyconnector.mixin;
- 
--import net.minecraft.core.Holder;
-+import net.minecraft.core.registries.BuiltInRegistries;
- import net.minecraft.network.chat.Component;
- import net.minecraft.world.item.enchantment.Enchantment;
- import dev.modding.legacyconnector.mixinplugin.CoremodHook;
-@@ -12,15 +12,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
- 
- /**
-  * Coremod hook site (generic, {@code CoremodSitesGame1122.ENCHANTMENT_NAME}): 1.12.2 coremods answered an enchantment's name with its level
-- * ({@code Enchantment.getTranslatedName}). The 1.21 name of an enchantment at a level is {@code Enchantment.getFullname}. A no-op without such hooks.
-+ * ({@code Enchantment.getTranslatedName}). The 1.20.1 name of an enchantment at a level is {@code Enchantment.getFullname}. A no-op without such hooks.
-  */
- @CoremodHook
+@@ -8,9 +8,9 @@ package dev.modding.legacyconnector.mixin;
  @Mixin(Enchantment.class)
  public abstract class EnchantmentGame1122Mixin {
      @Inject(method = "getFullname", at = @At("HEAD"), cancellable = true, require = 0)

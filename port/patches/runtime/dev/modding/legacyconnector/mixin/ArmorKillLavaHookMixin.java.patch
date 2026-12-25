@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ArmorKillLavaHookMixin.java b/dev/modding/legacyconnector/mixin/ArmorKillLavaHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/ArmorKillLavaHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ArmorKillLavaHookMixin.java
-@@ -24,12 +24,12 @@ public abstract class ArmorKillLavaHookMixin {
+@@ -13,12 +13,12 @@ public abstract class ArmorKillLavaHookMixin {
      }
  
      @Inject(method = "dropAllDeathLoot", at = @At("HEAD"), require = 0)

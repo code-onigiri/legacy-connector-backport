@@ -1,17 +1,8 @@
+# + import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java
-@@ -27,8 +27,7 @@ import net.minecraft.client.gui.GuiGraphics;
- import net.minecraft.client.renderer.LightTexture;
- import net.minecraft.client.renderer.texture.OverlayTexture;
- import net.minecraft.resources.ResourceLocation;
--
--
-+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
- import dev.modding.legacyconnector.v1_12_2.bridge.EntityBridge1122;
- import dev.modding.legacyconnector.v1_12_2.bridge.StatesBridge1122;
- import dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122;
-@@ -46,22 +45,22 @@ public final class ClientEvents1122 {
+@@ -11,22 +11,22 @@ public final class ClientEvents1122 {
      private static final Map<String, Integer> FAILURES = new java.util.concurrent.ConcurrentHashMap<>();
      private static final float LEGACY_OVERLAY_Z = 400.0F;
      private static final Map<ResourceLocation, ElementType> LAYERS = Map.ofEntries(
@@ -50,7 +41,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
  
      private ClientEvents1122() {}
  
-@@ -212,9 +211,8 @@ public final class ClientEvents1122 {
+@@ -177,9 +177,8 @@ public final class ClientEvents1122 {
          pose.pushPose();
          pose.translate(0, 0, LEGACY_OVERLAY_Z);
          try {
@@ -62,7 +53,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
                  ArrayList<String> left = new ArrayList<>();
                  ArrayList<String> right = new ArrayList<>();
                  RenderContext.beginGui(graphics);
-@@ -297,10 +295,11 @@ public final class ClientEvents1122 {
+@@ -262,10 +261,11 @@ public final class ClientEvents1122 {
          };
      }
  
@@ -77,7 +68,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
              e.setCanceled(true);
              return;
          }
-@@ -317,8 +316,8 @@ public final class ClientEvents1122 {
+@@ -282,8 +282,8 @@ public final class ClientEvents1122 {
          }
      }
  
@@ -88,7 +79,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
          if (type == null || !wantsHud() || !drawnForMode(type)) return;
          RenderContext.beginGui(e.getGuiGraphics());
          try {
-@@ -403,7 +402,7 @@ public final class ClientEvents1122 {
+@@ -368,7 +368,7 @@ public final class ClientEvents1122 {
          }
          var buffers = mc.renderBuffers().bufferSource();
          // turned to the camera (only the event's model-view holds the camera rotation at this stage), from the legacy origin
@@ -97,7 +88,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/ClientEvents1122.java b/
          pose.translate(origin.x - cam.x, origin.y - cam.y, origin.z - cam.z);
          RenderContext.beginWorld(pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
          try {
-@@ -425,11 +424,9 @@ public final class ClientEvents1122 {
+@@ -390,11 +390,9 @@ public final class ClientEvents1122 {
          if (!wants(DrawBlockHighlightEvent.class) || mc.player == null) return;
          if (!(EntityBridge1122.wrap(mc.player) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return;
          var legacy = new DrawBlockHighlightEvent(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$renderGlobal(legacyMc()), player,

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraftforge/fluids/capability/wrappers/FluidBucketWrapper.java b/legacyconnector/v1_12_2/net/minecraftforge/fluids/capability/wrappers/FluidBucketWrapper.java
 --- a/legacyconnector/v1_12_2/net/minecraftforge/fluids/capability/wrappers/FluidBucketWrapper.java
 +++ b/legacyconnector/v1_12_2/net/minecraftforge/fluids/capability/wrappers/FluidBucketWrapper.java
-@@ -38,8 +38,8 @@ public class FluidBucketWrapper implements IFluidHandlerItem, ICapabilityProvide
+@@ -24,8 +24,8 @@ public class FluidBucketWrapper implements IFluidHandlerItem, ICapabilityProvide
          if (container.getItem() instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.UniversalBucket universal) return universal.getFluid(container);
          var modern = dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(container);
          if (modern.getItem() instanceof net.minecraft.world.item.BucketItem bucket) {

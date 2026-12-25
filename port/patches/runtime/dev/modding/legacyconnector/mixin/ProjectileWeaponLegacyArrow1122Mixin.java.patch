@@ -1,33 +1,16 @@
+# + import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+# + import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+# + import com.llamalad7.mixinextras.sugar.Local;
+# + import net.minecraft.world.entity.player.Player;
+# + import net.minecraft.world.entity.projectile.AbstractArrow;
+# + import net.minecraft.world.item.ArrowItem;
+# + import net.minecraft.world.item.BowItem;
 diff --git a/dev/modding/legacyconnector/mixin/ProjectileWeaponLegacyArrow1122Mixin.java b/dev/modding/legacyconnector/mixin/ProjectileWeaponLegacyArrow1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/ProjectileWeaponLegacyArrow1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/ProjectileWeaponLegacyArrow1122Mixin.java
-@@ -1,32 +1,41 @@
- package dev.modding.legacyconnector.mixin;
- 
--import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-+import com.llamalad7.mixinextras.sugar.Local;
- import net.minecraft.world.entity.LivingEntity;
-+import net.minecraft.world.entity.player.Player;
-+import net.minecraft.world.entity.projectile.AbstractArrow;
- import net.minecraft.world.entity.projectile.Projectile;
-+import net.minecraft.world.item.ArrowItem;
-+import net.minecraft.world.item.BowItem;
- import net.minecraft.world.item.ItemStack;
--import net.minecraft.world.item.ProjectileWeaponItem;
- import net.minecraft.world.level.Level;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
--import org.spongepowered.asm.mixin.injection.Inject;
--import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
- 
- /**
-- * A mod's 1.12 arrow fired from a vanilla bow or crossbow: the arrow is the one the mod's {@code ItemArrow.createArrow} makes (the
-- * modern weapon asks only an {@code ArrowItem}, and a hosted 1.12 arrow is not one), and the mod's {@code isInfinite} decides whether it
-- * is used up. No change for any other ammo.
-+ * A mod's 1.12 arrow fired from a vanilla bow in 1.20.1: {@code BowItem.releaseUsing} delegates arrow creation to {@code ArrowItem.createArrow}
-+ * and infinity checks to {@code ArrowItem.isInfinite}. Hosted 1.12 arrows create their own projectile and answer {@code isInfinite} here.
+@@ -5,17 +5,24 @@ package dev.modding.legacyconnector.mixin;
+  * modern weapon asks only an {@code ArrowItem}, and a hosted 1.12 arrow is not one), and the mod's {@code isInfinite} decides whether it
+  * is used up. No change for any other ammo.
   */
 -@Mixin(ProjectileWeaponItem.class)
 +@Mixin(BowItem.class)

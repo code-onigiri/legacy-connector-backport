@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/gui/advancements/AdvancementTabType.java b/legacyconnector/v1_12_2/net/minecraft/client/gui/advancements/AdvancementTabType.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/gui/advancements/AdvancementTabType.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/gui/advancements/AdvancementTabType.java
-@@ -52,9 +52,8 @@ public enum AdvancementTabType {
+@@ -47,9 +47,8 @@ public enum AdvancementTabType {
      public void draw(Gui guiIn, int x, int y, boolean selected, int index) {
          var gui = RenderContext.gui();
          if (gui == null) return;

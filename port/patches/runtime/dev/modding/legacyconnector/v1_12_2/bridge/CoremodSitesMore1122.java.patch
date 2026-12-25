@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesMore1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesMore1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesMore1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesMore1122.java
-@@ -454,6 +454,18 @@ public final class CoremodSitesMore1122 {
+@@ -447,6 +447,18 @@ public final class CoremodSitesMore1122 {
      public static final Site TARGET_DAMAGED = CoremodSites.site("effects of an attacker that hit", new Class<?>[] {LIVING, ENTITY},
              MC + "enchantment/EnchantmentHelper.func_151385_b(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/entity/Entity;)V#tail").returns(void.class);
  

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/Am2PlayerModelMixin.java b/dev/modding/legacyconnector/mixin/Am2PlayerModelMixin.java
 --- a/dev/modding/legacyconnector/mixin/Am2PlayerModelMixin.java
 +++ b/dev/modding/legacyconnector/mixin/Am2PlayerModelMixin.java
-@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -2,12 +2,12 @@ package dev.modding.legacyconnector.mixin;
  
  @Mixin(PlayerRenderer.class)
  public abstract class Am2PlayerModelMixin {

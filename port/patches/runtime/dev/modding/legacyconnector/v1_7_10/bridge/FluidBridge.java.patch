@@ -1,38 +1,13 @@
+# + import net.minecraftforge.common.capabilities.Capability;
+# + import net.minecraftforge.common.capabilities.ForgeCapabilities;
+# + import net.minecraftforge.common.capabilities.ICapabilityProvider;
+# + import net.minecraftforge.common.util.LazyOptional;
+# + import net.minecraftforge.event.AttachCapabilitiesEvent;
+# - import net.minecraftforge.capabilities.Capabilities;
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/FluidBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/FluidBridge.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/FluidBridge.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/FluidBridge.java
-@@ -23,14 +23,16 @@ import net.minecraft.world.level.material.FluidState;
- import net.minecraft.world.phys.Vec3;
- import net.minecraft.world.phys.shapes.Shapes;
- import net.minecraft.world.phys.shapes.VoxelShape;
--import net.minecraftforge.capabilities.Capabilities;
--import net.minecraftforge.capabilities.RegisterCapabilitiesEvent;
-+import net.minecraftforge.common.capabilities.Capability;
-+import net.minecraftforge.common.capabilities.ForgeCapabilities;
-+import net.minecraftforge.common.capabilities.ICapabilityProvider;
-+import net.minecraftforge.common.util.LazyOptional;
-+import net.minecraftforge.event.AttachCapabilitiesEvent;
- import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
- 
- import net.minecraftforge.fluids.FluidStack;
- import net.minecraftforge.fluids.FluidType;
- import net.minecraftforge.fluids.capability.IFluidHandlerItem;
--import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
- import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
- import dev.modding.legacyconnector.core.Ids;
- import dev.modding.legacyconnector.core.registry.LegacyRegistrar;
-@@ -84,8 +86,8 @@ public final class FluidBridge {
-             try {
-                 var legacy = e.getValue();
-                 String namespace = ownerNamespace(legacy);
--                ResourceLocation id = new net.minecraft.resources.ResourceLocation(namespace, Ids.normalizePath(name).replace('/', '_'));
--                if (BuiltInRegistries.FLUID.containsKey(id)) id = new net.minecraft.resources.ResourceLocation("legacyconnector", id.getNamespace() + "_" + id.getPath());
-+                ResourceLocation id = new ResourceLocation(namespace, Ids.normalizePath(name).replace('/', '_'));
-+                if (BuiltInRegistries.FLUID.containsKey(id)) id = new ResourceLocation("legacyconnector", id.getNamespace() + "_" + id.getPath());
-                 LegacyFluidType type = new LegacyFluidType(name, legacy);
-                 LegacyRegistrar.register(net.minecraftforge.registries.ForgeRegistries.FLUID_TYPES, id, type);
-                 Fluid modern = new LegacyModernFluid(type);
-@@ -277,7 +279,7 @@ public final class FluidBridge {
+@@ -240,7 +240,7 @@ public final class FluidBridge {
          if (container == null || container.getItem() == null || container.getItem() instanceof IFluidContainerItem) return null;
          var modern = container.mcc$modern();
          if (modern == null || modern.isEmpty()) return null;
@@ -41,7 +16,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/FluidBridge.java b/dev/m
      }
  
      /** The fluid a modern filled container holds (one tank), as a legacy stack, or null. */
-@@ -323,16 +325,19 @@ public final class FluidBridge {
+@@ -286,16 +286,19 @@ public final class FluidBridge {
  
      // ------------------------------------------------------------------ capabilities
  
@@ -71,36 +46,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/FluidBridge.java b/dev/m
      }
  
      /** The NeoForge fluid handler of a legacy Forge {@code IFluidHandler} tile entity seen from {@code side} (public API adapter), or null. */
-@@ -533,8 +538,8 @@ public final class FluidBridge {
-             // reactorcraft:blocks/blocks/fluid/sodium)
-             String path = modern.substring(modern.indexOf(':') + 1);
-             ResourceLocation loc = path.startsWith("blocks/") || path.startsWith("block/") || path.startsWith("items/") && !modern.startsWith("minecraft:")
--                    || path.startsWith("item/") ? new net.minecraft.resources.ResourceLocation(modern)
--                    : new net.minecraft.resources.ResourceLocation(dev.modding.legacyconnector.v1_7_10.Assets1710.texture(modern, true));
-+                    || path.startsWith("item/") ? new ResourceLocation(modern)
-+                    : new ResourceLocation(dev.modding.legacyconnector.v1_7_10.Assets1710.texture(modern, true));
-             if (first == null) first = loc;
-             if (inBlockAtlas(loc)) return loc;
-         }
-@@ -542,7 +547,7 @@ public final class FluidBridge {
-             LOG.warn("Legacy fluid {} has no usable {} sprite (icon {}); it shows the missing texture", legacy.getName(), still ? "still" : "flowing",
-                     first == null ? "not set" : first);
-         }
--        return first != null ? first : new net.minecraft.resources.ResourceLocation("minecraft:missingno");
-+        return first != null ? first : new ResourceLocation("minecraft:missingno");
-     }
- 
-     /** Whether the client's block atlas holds the sprite (true when the atlas cannot be asked yet). */
-@@ -604,7 +609,7 @@ public final class FluidBridge {
-             consumer.accept(new IClientFluidTypeExtensions() {
-                 private ResourceLocation texture(boolean still) {
-                     var legacy = FluidRegistry.getFluid(name);
--                    return legacy == null ? new net.minecraft.resources.ResourceLocation("minecraft:missingno") : resolveTexture(legacy, still);
-+                    return legacy == null ? new ResourceLocation("minecraft:missingno") : resolveTexture(legacy, still);
-                 }
- 
-                 @Override
-@@ -654,7 +659,7 @@ public final class FluidBridge {
+@@ -617,7 +620,7 @@ public final class FluidBridge {
          }
  
          @Override

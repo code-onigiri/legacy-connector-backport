@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketExplosion.java b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketExplosion.java
 --- a/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketExplosion.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/network/play/server/SPacketExplosion.java
-@@ -87,11 +87,7 @@ public class SPacketExplosion implements Packet<INetHandlerPlayClient> {
+@@ -78,11 +78,7 @@ public class SPacketExplosion implements Packet<INetHandlerPlayClient> {
      public net.minecraft.network.protocol.Packet<?> mcc$modern() {
          List<net.minecraft.core.BlockPos> blocks = new ArrayList<>();
          if (affectedBlockPositions != null) for (BlockPos p : affectedBlockPositions) blocks.add(new net.minecraft.core.BlockPos(p.getX(), p.getY(), p.getZ()));

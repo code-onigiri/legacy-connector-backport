@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Loot1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/Loot1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/Loot1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/Loot1122.java
-@@ -33,7 +33,7 @@ public final class Loot1122 {
+@@ -18,7 +18,7 @@ public final class Loot1122 {
      public static final class LegacyEntry extends LootPoolSingletonContainer {
          final LootEntry legacy;
  
@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Loot1122.java b/dev/modd
              super(weight, quality, conditions, functions);
              this.legacy = legacy;
          }
-@@ -146,11 +146,10 @@ public final class Loot1122 {
+@@ -131,11 +131,10 @@ public final class Loot1122 {
          return b.build();
      }
  
@@ -23,7 +23,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Loot1122.java b/dev/modd
      }
  
      /**
-@@ -220,10 +219,19 @@ public final class Loot1122 {
+@@ -205,10 +204,19 @@ public final class Loot1122 {
      }
  
      private static String nativeName(LootPoolEntryContainer entry) {
@@ -47,7 +47,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Loot1122.java b/dev/modd
          return null;
      }
  
-@@ -245,15 +253,7 @@ public final class Loot1122 {
+@@ -230,15 +238,7 @@ public final class Loot1122 {
      private static void setEntries(net.minecraft.world.level.storage.loot.LootPool pool, List<LootPoolEntryContainer> entries) throws ReflectiveOperationException {
          var f = dev.modding.legacyconnector.core.util.SrgReflect.getDeclaredField(net.minecraft.world.level.storage.loot.LootPool.class, "entries");
          f.setAccessible(true);

@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/client/gui/GuiButtonLanguage.java b/legacyconnector/v1_12_2/net/minecraft/client/gui/GuiButtonLanguage.java
 --- a/legacyconnector/v1_12_2/net/minecraft/client/gui/GuiButtonLanguage.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/client/gui/GuiButtonLanguage.java
-@@ -17,6 +17,6 @@ public class GuiButtonLanguage extends GuiButton {
+@@ -14,6 +14,6 @@ public class GuiButtonLanguage extends GuiButton {
          hovered = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
          mcc$drawBackground(getHoverState(hovered), x, y, width, height);
          var gui = RenderContext.gui();

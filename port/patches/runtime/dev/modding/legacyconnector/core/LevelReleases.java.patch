@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/LevelReleases.java b/dev/modding/legacyconnector/core/LevelReleases.java
 --- a/dev/modding/legacyconnector/core/LevelReleases.java
 +++ b/dev/modding/legacyconnector/core/LevelReleases.java
-@@ -44,14 +44,14 @@ public final class LevelReleases {
+@@ -31,14 +31,14 @@ public final class LevelReleases {
      public static void register(IEventBus bus) {
          if (!LegacyConfig.perfReleaseUnloadedLevels()) return;
          enabled = true;

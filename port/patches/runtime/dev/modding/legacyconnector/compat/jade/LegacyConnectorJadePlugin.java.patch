@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.java b/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.java
 --- a/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.java
 +++ b/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.java
-@@ -51,13 +51,11 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
+@@ -18,13 +18,11 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
              if (!(accessor instanceof EntityAccessor entity)) return;
              String owner = dev.modding.legacyconnector.v1_7_10.entity.LegacyHosts.fallbackOwnerName(entity.getEntity());
              if (owner == null) return;
@@ -20,7 +20,7 @@ diff --git a/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.j
          });
          // Waila of 1.7.10/1.12 named what the crosshair hit (objectMouseOver), and that skipped entities whose canBeCollidedWith is false:
          // arrows stuck in the ground, visual effects (iChunUtil's trails). Jade picks entities without asking isPickable, so a stuck arrow
-@@ -98,7 +96,7 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
+@@ -65,7 +63,7 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
          var mc = net.minecraft.client.Minecraft.getInstance();
          if (mc.level == null || mc.player == null) return null;
          Vec3 eye = mc.player.getEyePosition(1.0F);
@@ -29,7 +29,7 @@ diff --git a/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.j
          Vec3 end = eye.add(mc.player.getViewVector(1.0F).scale(reach));
          BlockHitResult block = mc.level.clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.OUTLINE,
                  net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
-@@ -116,7 +114,7 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
+@@ -83,7 +81,7 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
          var mc = net.minecraft.client.Minecraft.getInstance();
          if (mc.level == null || mc.player == null) return null;
          Vec3 eye = mc.player.getEyePosition(1.0F);
@@ -38,7 +38,7 @@ diff --git a/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.j
          double limit = reach * reach;
          if (current != null && current.getHitResult() != null) limit = Math.min(limit, current.getHitResult().getLocation().distanceToSqr(eye));
          Vec3 end = eye.add(mc.player.getViewVector(1.0F).scale(reach));
-@@ -170,7 +168,6 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
+@@ -137,7 +135,6 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
              }
          }
  
@@ -46,7 +46,7 @@ diff --git a/dev/modding/legacyconnector/compat/jade/LegacyConnectorJadePlugin.j
          public boolean shouldRequestData(BlockAccessor accessor) {
              if (WailaBridge.INSTANCE.nbt.isEmpty() || !(accessor.getBlockEntity() instanceof LegacyBlockEntity be)) return false;
              TileEntity te = be.legacy();
-@@ -192,8 +189,9 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
+@@ -159,8 +156,9 @@ public final class LegacyConnectorJadePlugin implements IWailaPlugin {
       */
      static List<String> withoutShownTanks(List<String> lines, BlockAccessor accessor, IPluginConfig config) {
          try {

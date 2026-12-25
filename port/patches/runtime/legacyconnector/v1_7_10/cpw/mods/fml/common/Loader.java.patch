@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java b/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java
 --- a/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java
 +++ b/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java
-@@ -248,11 +248,7 @@ public class Loader {
+@@ -235,11 +235,7 @@ public class Loader {
              ModContainer c = super.get(key);
              if (c != null || !(key instanceof String s)) return c;
              for (var e : entrySet()) if (e.getKey().equalsIgnoreCase(s)) return e.getValue();

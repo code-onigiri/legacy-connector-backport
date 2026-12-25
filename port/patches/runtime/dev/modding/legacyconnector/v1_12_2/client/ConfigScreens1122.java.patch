@@ -1,16 +1,8 @@
+# - import net.minecraftforge.client.gui.IConfigScreenFactory;
 diff --git a/dev/modding/legacyconnector/v1_12_2/client/ConfigScreens1122.java b/dev/modding/legacyconnector/v1_12_2/client/ConfigScreens1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/client/ConfigScreens1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/client/ConfigScreens1122.java
-@@ -7,7 +7,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen;
- import legacyconnector.v1_12_2.net.minecraftforge.fml.client.IModGuiFactory;
- import legacyconnector.v1_12_2.net.minecraftforge.fml.common.Mod;
- import net.minecraft.client.gui.screens.Screen;
--import net.minecraftforge.client.gui.IConfigScreenFactory;
-+import net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory;
- import dev.modding.legacyconnector.core.LegacyModRecord;
- import org.slf4j.LoggerFactory;
- 
-@@ -29,7 +29,8 @@ public final class ConfigScreens1122 {
+@@ -18,7 +18,8 @@ public final class ConfigScreens1122 {
          boolean hasConfig = legacyconnector.v1_12_2.net.minecraftforge.common.config.ConfigManager.getModConfigClasses(mod.legacyId).length > 0;
          if (!hasFactory && !hasConfig) return;
          try {

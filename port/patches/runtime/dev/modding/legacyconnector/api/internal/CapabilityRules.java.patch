@@ -1,44 +1,20 @@
+# + import net.minecraft.resources.ResourceLocation;
+# + import net.minecraftforge.common.capabilities.Capability;
+# + import net.minecraftforge.common.capabilities.ForgeCapabilities;
+# + import net.minecraftforge.common.capabilities.ICapabilityProvider;
+# + import net.minecraftforge.common.util.LazyOptional;
+# + import net.minecraftforge.event.AttachCapabilitiesEvent;
+# + import net.minecraftforge.eventbus.api.IEventBus;
+# + import org.jetbrains.annotations.NotNull;
+# + import org.jetbrains.annotations.Nullable;
+# - import dev.modding.legacyconnector.api.LegacyCapabilities.TileAdapter;
+# - import net.minecraftforge.capabilities.ICapabilityProvider;
+# - import net.minecraftforge.capabilities.RegisterCapabilitiesEvent;
 diff --git a/dev/modding/legacyconnector/api/internal/CapabilityRules.java b/dev/modding/legacyconnector/api/internal/CapabilityRules.java
 --- a/dev/modding/legacyconnector/api/internal/CapabilityRules.java
 +++ b/dev/modding/legacyconnector/api/internal/CapabilityRules.java
-@@ -1,27 +1,33 @@
- package dev.modding.legacyconnector.api.internal;
- 
-+import dev.modding.legacyconnector.api.LegacyApi;
-+import dev.modding.legacyconnector.api.LegacyCapabilities;
-+import dev.modding.legacyconnector.v1_12_2.bridge.TileEntityBridge1122;
-+import dev.modding.legacyconnector.v1_7_10.bridge.TileEntityBridge;
- import java.util.ArrayList;
- import java.util.LinkedHashMap;
- import java.util.List;
- import java.util.Map;
- import net.minecraft.core.Direction;
-+import net.minecraft.resources.ResourceLocation;
- import net.minecraft.world.level.block.entity.BlockEntity;
- import net.minecraft.world.level.block.entity.BlockEntityType;
--import net.minecraftforge.capabilities.BlockCapability;
--import net.minecraftforge.capabilities.Capabilities;
--import net.minecraftforge.capabilities.ICapabilityProvider;
--import net.minecraftforge.capabilities.RegisterCapabilitiesEvent;
--import dev.modding.legacyconnector.api.LegacyApi;
--import dev.modding.legacyconnector.api.LegacyCapabilities;
--import dev.modding.legacyconnector.api.LegacyCapabilities.TileAdapter;
--import dev.modding.legacyconnector.v1_12_2.bridge.TileEntityBridge1122;
--import dev.modding.legacyconnector.v1_7_10.bridge.TileEntityBridge;
-+import net.minecraftforge.common.capabilities.Capability;
-+import net.minecraftforge.common.capabilities.ForgeCapabilities;
-+import net.minecraftforge.common.capabilities.ICapabilityProvider;
-+import net.minecraftforge.common.util.LazyOptional;
-+import net.minecraftforge.event.AttachCapabilitiesEvent;
-+import net.minecraftforge.eventbus.api.IEventBus;
-+import org.jetbrains.annotations.NotNull;
-+import org.jetbrains.annotations.Nullable;
- 
- /**
-- * The addons' capability rules, registered on the host block entity types of every hosted legacy version (1.7.10 family, 1.12.2, Beta 1.7.3) while NeoForge fires
-- * {@code RegisterCapabilitiesEvent}.
-+ * Exposes addon capability rules and built-in 1.7.10 / 1.12.2 adapters on Forge 1.20.1
-+ * via {@link AttachCapabilitiesEvent} for legacy host {@link BlockEntity} instances.
+@@ -5,6 +5,8 @@ package dev.modding.legacyconnector.api.internal;
+  * {@code RegisterCapabilitiesEvent}.
   */
  public final class CapabilityRules implements LegacyCapabilities {
 +    private static final ResourceLocation CAP_ID = new ResourceLocation("legacyconnector", "legacy_tile_capabilities");
@@ -46,7 +22,7 @@ diff --git a/dev/modding/legacyconnector/api/internal/CapabilityRules.java b/dev
      private static final class Rule<T> {
          final String modId;
          final String className;
-@@ -45,73 +51,79 @@ public final class CapabilityRules implements LegacyCapabilities {
+@@ -28,73 +30,79 @@ public final class CapabilityRules implements LegacyCapabilities {
          }
      }
  
