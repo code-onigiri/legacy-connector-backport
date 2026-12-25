@@ -21,3 +21,11 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/RenderContext.java b/dev
          RenderSystem.setShaderTexture(0, rl);
      }
  
+@@ -1998,6 +2004,7 @@ public final class RenderContext {
+             }
+             else dev.modding.legacyconnector.host.render.Vertex.normal(vc, last, nx, ny, nz);
+         }
++        vc.endVertex();
+     }
+ 
+     public static void resetState() {
