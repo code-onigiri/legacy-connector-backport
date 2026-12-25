@@ -39,7 +39,8 @@ import java.util.stream.Stream;
  *                                           { member = declaration } adds one to the class (or "none") and makes this an ordinary method;
  *                                           $1 in a value is the name of the parameter; "delete" takes the declaration out;
  *                                           what "return" wraps, it also wraps in a lambda that is of the type
- * body   u.v.C#name(T1,T2) => { code }       the body of a method (or constructor, {@code <init>}) of the source itself: $1 is the name of a parameter
+ * body   u.v.C#name(T1,T2) => { code }       the body of a method (or constructor, {@code <init>}) of the source itself: $1 is the name of a parameter;
+ *                                           "delete" takes the method out
  * member u.v.C => declaration               one more member for a class of the source itself; there may be several of them
  * assign a.b.C#NAME => expression           an assignment to the field: $1 is the value
  * public a.b.C => *                         declarations that override protected methods of the type become public

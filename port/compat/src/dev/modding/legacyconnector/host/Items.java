@@ -44,11 +44,11 @@ public final class Items {
         return stack.getItem() instanceof net.minecraft.world.item.RecordItem ? net.minecraft.world.item.Item.getId(stack.getItem()) : -1;
     }
 
-    /** Changes the item of a stack in place. Forge reads the delegate, not the field of the game. */
+    /** Changes the item of a stack in place. Forge reads the delegate, not the field of the game, which has to stay private for a coremod of Forge. */
     public static void setItem(Object stack, net.minecraft.world.item.Item item) {
-        ItemStack s = (ItemStack) stack;
-        s.item = item;
-        s.delegate = net.minecraftforge.registries.ForgeRegistries.ITEMS.getDelegateOrThrow(item);
+        var access = (dev.modding.legacyconnector.mixin.ItemStackItemAccess) stack;
+        access.legacyconnector$setItem(item);
+        access.legacyconnector$setDelegate(net.minecraftforge.registries.ForgeRegistries.ITEMS.getDelegateOrThrow(item));
     }
 
     /** After {@link #setItem}: the data that differs from the new item's own. */

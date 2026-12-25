@@ -30,9 +30,12 @@ public final class Rendering {
         return new ModelResourceLocation(id, STANDALONE);
     }
 
-    /** The key 1.20.1 has for the model. */
-    public static ResourceLocation key(ResourceLocation model) {
-        return model instanceof ModelResourceLocation m && m.getVariant().equals(STANDALONE) ? modelId(m) : model;
+    /**
+     * The key 1.20.1 has for the model. Takes any object, so that a class that calls it links on a dedicated server: for a
+     * {@link ResourceLocation} the verifier would load the model location, which only the client has.
+     */
+    public static ResourceLocation key(Object model) {
+        return model instanceof ModelResourceLocation m && m.getVariant().equals(STANDALONE) ? modelId(m) : (ResourceLocation) model;
     }
 
     /** The baked models by the keys of 1.21.1; changes go through to {@code models}. */
