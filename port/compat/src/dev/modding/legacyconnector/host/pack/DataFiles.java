@@ -160,14 +160,21 @@ public final class DataFiles {
         return true;
     }
 
-    /** Number providers with a range keep it under {@code value} in 1.20.1 (height providers, whose bounds are objects, do not). */
+    private static final java.util.Set<String> RANGES = java.util.Set.of("uniform", "biased_to_bottom", "clamped", "clamped_normal", "trapezoid");
+
+    /**
+     * Int and float providers with a range keep it under {@code value} in 1.20.1. Height providers of the same names, whose bounds are objects,
+     * do not, and neither does anything else with such bounds ({@code range_choice} of the density functions).
+     */
     static boolean providers(JsonElement e) {
         boolean changed = false;
         if (e instanceof JsonArray a) {
             for (JsonElement x : a) changed |= providers(x);
         } else if (e instanceof JsonObject o) {
             for (var entry : o.entrySet()) changed |= providers(entry.getValue());
-            if (o.has("type") && !o.has("value") && o.get("min_inclusive") != null && o.get("min_inclusive").isJsonPrimitive()) {
+            JsonElement type = o.get("type"), least = o.has("min_inclusive") ? o.get("min_inclusive") : o.get("min");
+            if (!o.has("value") && type != null && type.isJsonPrimitive() && least != null && least.isJsonPrimitive()
+                    && RANGES.contains(type.getAsString().replaceFirst("^minecraft:", ""))) {
                 JsonObject value = new JsonObject();
                 for (String key : new java.util.ArrayList<>(o.keySet())) if (!key.equals("type")) value.add(key, o.remove(key));
                 o.add("value", value);

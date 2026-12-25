@@ -1,14 +1,26 @@
 package dev.modding.legacyconnector.host.component;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import java.util.function.Consumer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.world.item.ItemStack;
 
 public final class CustomData {
     public static final CustomData EMPTY = new CustomData(new CompoundTag());
-    public static final Codec<CustomData> CODEC = CompoundTag.CODEC.xmap(CustomData::new, d -> d.tag);
+    /** Reads the text of a tag too, as recipes name data ({@code TagParser.AS_CODEC} of 1.21.1). */
+    private static final Codec<CompoundTag> TEXT = Codec.STRING.comapFlatMap(text -> {
+        try {
+            return DataResult.success(TagParser.parseTag(text));
+        } catch (CommandSyntaxException e) {
+            return DataResult.error(e::getMessage);
+        }
+    }, CompoundTag::toString);
+    public static final Codec<CustomData> CODEC = Codec.either(CompoundTag.CODEC, TEXT).xmap(e -> new CustomData(e.map(t -> t, t -> t)), d -> Either.left(d.tag));
 
     private final CompoundTag tag;
 

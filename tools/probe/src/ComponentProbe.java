@@ -389,6 +389,11 @@ public final class ComponentProbe {
             say("applied " + name(e.getKey()), show(other));
             say("moved " + name(e.getKey()), show(s.transmuteCopy(Items.CHEST, 2)));
         }
+        for (String text : new String[] {"{a:{b:[],c:0b},d:'x'}", "{}", "not a tag"}) {
+            JsonObject json = new JsonObject();
+            json.addProperty("minecraft:custom_data", text);
+            say("text " + text, DataComponentPatch.CODEC.parse(ops, json).result().map(ComponentProbe::show).orElse("unreadable"));
+        }
         DataComponentPatch built = DataComponentPatch.builder().set(DataComponents.REPAIR_COST, 2).set(DataComponents.DYED_COLOR, new DyedItemColor(5, true)).build();
         say("built", show(built) + built.size() + built.get(DataComponents.REPAIR_COST) + built.get(DataComponents.LORE) + show(built.forget(t -> t == DataComponents.DYED_COLOR)));
         PatchedDataComponentMap map = PatchedDataComponentMap.fromPatch(Items.DIAMOND_SWORD.components(), built);
