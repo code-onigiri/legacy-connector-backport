@@ -2,6 +2,7 @@
 # Converts the upstream sources and compiles them outside Gradle, for a quick look at the remaining errors.
 # Needs one earlier `./gradlew writeCompileClasspath`. Usage: tools/try-compile.sh [runtime|loader]...
 # UPSTREAM=<dir> measures another checkout of upstream; with TRY_OUT=<dir> it keeps its files there and can run beside another.
+# AT_CLASSES=<dir> is an earlier output of tools/Widen.java to compile with, in place of build/at-classes.
 set -u
 cd "$(dirname "$0")/.."
 # JDK 21 の javac は不明なクラスを含む switch 式で異常終了し、エラー数が途中で止まる
@@ -26,7 +27,7 @@ compile() { # name upstream-src converted-dir patched-dir classpath extra-source
         case $? in 0|3) ;; *) return 1 ;; esac
     fi
     find "$4" $6 -name '*.java' | sed 's/.*/"&"/' > "$T/$1.sources"
-    { echo '-cp'; echo "\"$(pwd -W)/build/at-classes;$(sed 's|\\|/|g' "$5")\""; } > "$T/$1.cp"
+    { echo '-cp'; echo "\"$(pwd -W)/${AT_CLASSES:-build/at-classes};$(sed 's|\\|/|g' "$5")\""; } > "$T/$1.cp"
     rm -rf "$T/$1-classes"; mkdir -p "$T/$1-classes"
     "$JDK/bin/javac" -J-Xmx4g -J-Duser.language=en -J-Dstderr.encoding=UTF-8 -encoding UTF-8 --release 21 -proc:none -nowarn \
         -Xmaxerrs 100000 -Xmaxwarns 1 -XDshould-stop.ifError=FLOW -d "$T/$1-classes" "@$T/$1.cp" "@$T/$1.sources" 2> "$T/$1.log"

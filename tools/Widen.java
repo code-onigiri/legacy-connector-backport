@@ -7,13 +7,19 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.zip.ZipFile;
 
-/** Widen.java JAR LIST OUT: writes copies of the listed classes with the listed members public. For compiling only, in front of the jar. */
+/**
+ * Widen.java JAR LIST OUT: writes copies of the listed classes with the listed members public. For compiling only, in front of the jar.
+ * A line that starts with ? may name a class or members the jar does not have.
+ */
 public final class Widen {
     public static void main(String[] a) throws IOException {
         Map<String, Set<String>> wanted = new LinkedHashMap<>();
+        Set<String> optional = new HashSet<>();
         for (String l : Files.readAllLines(Path.of(a[1]))) {
             if (l.isBlank() || l.startsWith("#")) continue;
-            String[] w = l.trim().split("\\s+");
+            boolean maybe = l.startsWith("?");
+            String[] w = l.substring(maybe ? 1 : 0).trim().split("\\s+");
+            if (maybe) optional.add(w[0].replace('.', '/'));
             wanted.computeIfAbsent(w[0].replace('.', '/'), k -> new LinkedHashSet<>()).addAll(Arrays.stream(w).skip(1).map(m -> m.replaceAll("\\(.*", "")).toList());
         }
         Path out = Path.of(a[2]);
@@ -23,6 +29,7 @@ public final class Widen {
         try (ZipFile jar = new ZipFile(a[0])) {
             for (String c : all) {
                 var e = jar.getEntry(c + ".class");
+                if (e == null && optional.contains(c)) continue;
                 if (e == null) throw new IOException("no class " + c);
                 Set<String> members = wanted.getOrDefault(c, Set.of());
                 boolean open = members.contains("+f");
@@ -45,7 +52,7 @@ public final class Widen {
                         cb.with(x);
                     }
                 });
-                if (!left.isEmpty()) throw new IOException("no member " + left + " in " + c);
+                if (!left.isEmpty() && !optional.contains(c)) throw new IOException("no member " + left + " in " + c);
                 Path to = out.resolve(c + ".class");
                 Files.createDirectories(to.getParent());
                 Files.write(to, b);

@@ -6,11 +6,12 @@
   python tools/update.py --save                          writes build/update/**/patched/java back as port/patches
 
 A patch that no longer applies is merged with the two versions of the converted file. What still conflicts is written with markers to
-build/update/conflicts, and build/update/**/patched/java has upstream's side of it. Needs what tools/try-compile.sh needs.
+build/update/conflicts, and build/update/**/patched/java lacks those hunks (.rej). Needs what tools/try-compile.sh needs.
 """
 import concurrent.futures as cf
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -21,6 +22,7 @@ OUT = pathlib.Path('build/update')
 PARTS = {'runtime': ('', 'build/try/runtime-report'), 'loader': ('loader/', 'build/try/loader-report')}
 BASH = os.environ.get('LCFF_BASH') or ('C:/Program Files/Git/bin/bash.exe' if os.name == 'nt' else 'bash')
 JAVA = os.environ.get('JDK21', 'C:/Program Files/Java/jdk-21') + '/bin/java'
+JAVA27 = os.environ.get('TRY_JDK', 'C:/Program Files/Java/jdk-27') + '/bin/java'
 
 
 def trees(base, part):
@@ -29,11 +31,36 @@ def trees(base, part):
 
 def compile_(upstream=None, skip=False):
     env = dict(os.environ)
-    if upstream: env.update(UPSTREAM=upstream, TRY_OUT=OUT.as_posix())
+    if upstream: env.update(UPSTREAM=upstream, TRY_OUT=OUT.as_posix(), AT_CLASSES=(OUT / 'at-classes').as_posix())
     if skip: env['TRY_SKIP_CONVERT'] = '1'
     r = subprocess.run([BASH, 'tools/try-compile.sh'], env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode: sys.exit(r.stdout + r.stderr)
     return [l for l in r.stdout.split('\n') if l.startswith(('==', 'patches', 'converted'))]
+
+
+def access(upstream):
+    """The members the other version's access transformer opens too, for compiling. ./gradlew accessTransformer does it for the jar."""
+    def lines(root): return {re.sub('#.*', '', l).strip() for l in (pathlib.Path(root) / 'src/main/resources/META-INF/accesstransformer.cfg').read_text(encoding='utf-8').split('\n')}
+    classes = dict(re.findall(r'^class (\S+) => ([\w.]+)', '\n'.join(p.read_text(encoding='utf-8') for p in sorted(pathlib.Path('port/rules').glob('*.rules'))), re.M))
+    more = []
+    for l in sorted(lines(upstream) - lines('upstream') - {''}):
+        how, owner, *member = l.split()
+        dotted = owner.replace('$', '.')
+        old = next((k for k in (dotted, dotted.rpartition('.')[0]) if k in classes), None)
+        if old: owner = re.sub(r'(?<=[A-Z])(\w*)\.(?=[A-Z])', r'\1$', classes[old]) + dotted[len(old):].replace('.', '$')
+        more.append(f"?{owner} {member[0].split('(')[0] if member else '*'}{' +f' if how.endswith('-f') else ''}")
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / 'at.txt').write_text(pathlib.Path('port/at/extra.txt').read_text(encoding='utf-8') + '\n'.join(more) + '\n', encoding='utf-8')
+    shutil.rmtree(OUT / 'at-classes', ignore_errors=True)
+    forge = next(p for p in pathlib.Path('build/classpath.txt').read_text().strip().split(';') if re.search(r'[\\/]forge-1\.20\.1.*_mapped_official_1\.20\.1\.jar$', p))
+    subprocess.run([JAVA27, 'tools/Widen.java', forge, OUT / 'at.txt', OUT / 'at-classes'], check=True, stdout=subprocess.DEVNULL)
+    return len(more)
+
+
+def absent(base):
+    """The references to layers that are left out, with the neutral value each got."""
+    f = base / 'build/try/runtime-report/absent.txt'
+    return {re.sub(r'org\.\w+\.legacyconnector\.|:\d+(?=\t)', '', l): re.sub(r'org\.\w+\.legacyconnector\.', '', l) for l in f.read_text(encoding='utf-8').split('\n') if l}
 
 
 def stale():
@@ -53,13 +80,14 @@ def merge(part, name):
     best = None
     for how in ([], ['--diff-algorithm=histogram']):
         r = subprocess.run(['git', 'merge-file', '-p', '--diff3', '-L', 'upstream', '-L', 'before', '-L', 'port', *how, new / name, old / name, port / name], capture_output=True)
-        if 0 <= r.returncode < 128 and (best is None or r.returncode < best[0]): best = (r.returncode, r.stdout, how)
+        if 0 <= r.returncode < 128 and (best is None or r.returncode < best[0]): best = (r.returncode, r.stdout)
     if best is None: return name, -1
     if best[0]:
+        # what git apply made of the patch stays, with the rejected hunks beside it
         c = OUT / 'conflicts' / name
         c.parent.mkdir(parents=True, exist_ok=True)
         c.write_bytes(best[1])
-        best = (best[0], subprocess.run(['git', 'merge-file', '-p', '--ours', *best[2], new / name, old / name, port / name], capture_output=True).stdout)
+        return name, best[0]
     (out / name).write_bytes(best[1])
     for left in ('.rej', '.orig'): (out / (name + left)).unlink(missing_ok=True)
     return name, best[0]
@@ -85,6 +113,7 @@ def main(argv):
         print('pinned version (rules or patches changed since the last time):')
         print('\n'.join('  ' + l for l in compile_()))
     print(f'{upstream}:')
+    print(f'  access transformer: {access(upstream)} new lines')
     first = compile_(upstream)
     print('\n'.join('  ' + l for l in first))
     shutil.rmtree(OUT / 'conflicts', ignore_errors=True)
@@ -94,7 +123,7 @@ def main(argv):
         left = [(f, n) for f, n in done if n]
         print(f'merged {len(done) - len(left)} of {len(done)} files with rejected hunks; conflicts in build/update/conflicts:')
         for f, n in left: print(f'  {n:3} {f}')
-        print('\n'.join('  ' + l for l in compile_(upstream, skip=True) if l.startswith('==')))
+        if len(left) < len(done): print('\n'.join('  ' + l for l in compile_(upstream, skip=True) if l.startswith('==')))
     gone = sorted(unused(OUT) - unused(pathlib.Path('.')))
     print(f'{len(gone)} rules had a place before and have none now (upstream changed or dropped it; text rules fail without an error):')
     for g in gone: print('  ' + g)
@@ -102,6 +131,10 @@ def main(argv):
         f = OUT / report / 'patches-missing-target.txt'
         for l in f.read_text(encoding='utf-8').split('\n') if f.exists() else ():
             if l: print(f'patched file is gone: {name} {l}')
+    was, now = absent(pathlib.Path('.')), absent(OUT)
+    new = [now[k] for k in now if k not in was]
+    print(f'{len(new)} new references to layers that are left out, and what stands in for them (they compile; check that the value does no harm):')
+    for l in new: print('  ' + '  =>  '.join(' '.join(x.split())[:150] for x in l.split('\t')))
     print('errors by cause: build/update/build/try/{runtime,loader}.report')
 
 

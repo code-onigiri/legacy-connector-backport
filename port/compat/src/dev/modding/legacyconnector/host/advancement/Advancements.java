@@ -54,6 +54,11 @@ public final class Advancements {
 
     public static final TriggerNames TRIGGER_TYPES = new TriggerNames();
 
+    public static java.time.Instant first(net.minecraft.advancements.AdvancementProgress progress) {
+        java.util.Date date = progress.getFirstProgressDate();
+        return date == null ? null : date.toInstant();
+    }
+
     public static java.time.Instant obtained(net.minecraft.advancements.CriterionProgress progress) {
         return progress.getObtained() == null ? null : progress.getObtained().toInstant();
     }

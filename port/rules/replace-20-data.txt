@@ -83,8 +83,6 @@ LegacySprites\.vanillaTexture\(path\) => dev.modding.legacyconnector.host.render
 ^(.*bridge\.SubtypeBlocks1122\.finish\(\);)$ => $1 dev.modding.legacyconnector.host.LegacyEnchantments.register1122();
 @path /v1_7_10/Platform1710\.java
 ^(.*bridge\.FluidBridge\.register\(\);)$ => $1 dev.modding.legacyconnector.host.LegacyEnchantments.register1710();
-@path /v1_7_10/bridge/ItemBridge\.java
-private static final (Map<String, Integer> ENCHANT_IDS) => public static final $1
 @path
 
 # Forge 1.20.1 の Mixin (0.8.5) はインターフェースへの注入を受け付けない。mixinplugin.interfaces.InterfaceInjectors が代わりに行う

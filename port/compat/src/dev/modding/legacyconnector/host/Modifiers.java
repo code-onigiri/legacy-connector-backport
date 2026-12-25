@@ -22,6 +22,10 @@ public final class Modifiers {
     private static final UUID ATTACK_DAMAGE_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF"), ATTACK_SPEED_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
     private static final String OF_UUID = "modifier/";
     private static final String[] OPERATIONS = {"add_value", "add_multiplied_base", "add_multiplied_total"};
+    /** An operation by its number; the first for one that does not exist. */
+    public static final java.util.function.IntFunction<AttributeModifier.Operation> BY_ID =
+            id -> id < 0 || id > 2 ? AttributeModifier.Operation.ADDITION : AttributeModifier.Operation.fromValue(id);
+
     public static final Codec<AttributeModifier.Operation> OPERATION_CODEC = Codec.STRING.comapFlatMap(name -> {
         for (int i = 0; i < OPERATIONS.length; i++) if (OPERATIONS[i].equals(name)) return DataResult.success(AttributeModifier.Operation.fromValue(i));
         return DataResult.error(() -> "Unknown operation: " + name);

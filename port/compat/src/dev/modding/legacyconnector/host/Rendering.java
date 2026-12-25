@@ -23,6 +23,12 @@ public final class Rendering {
         return sprite;
     }
 
+    /** Turns a normal by the pose; its length is 1 afterwards. */
+    public static org.joml.Vector3f normal(com.mojang.blaze3d.vertex.PoseStack.Pose pose, float x, float y, float z, org.joml.Vector3f to) {
+        pose.normal().transform(x, y, z, to);
+        return to.lengthSquared() > 0 ? to.normalize() : to;
+    }
+
     /** The variant of 1.21.1 for a model registered by its name alone. 1.20.1 has the plain name for key. */
     private static final String STANDALONE = "standalone";
 

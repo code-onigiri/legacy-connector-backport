@@ -35,6 +35,14 @@ public final class TickRate {
         return !sprinting;
     }
 
+    public boolean isSprinting() {
+        return server.getTickCount() < sprintUntil;
+    }
+
+    public long nanosecondsPerTick() {
+        return millis * 1_000_000L;
+    }
+
     public boolean stopSprinting() {
         boolean sprinting = server.getTickCount() < sprintUntil;
         sprintUntil = 0;

@@ -6,7 +6,6 @@ import dev.modding.legacyconnector.v1_12_2.bridge.Enchantments1122;
 import dev.modding.legacyconnector.v1_12_2.bridge.Registries1122;
 import dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122;
 import dev.modding.legacyconnector.v1_7_10.bridge.Enchantments1710;
-import dev.modding.legacyconnector.v1_7_10.bridge.ItemBridge;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -208,9 +207,18 @@ public final class LegacyEnchantments {
             return legacy == null ? super.checkCompatibility(other) : ask(() -> old.canApplyTogether(legacy), super.checkCompatibility(other));
         }
 
+        /** The numbers of 1.7.10 by the names of today. */
+        private static final java.util.Map<String, Integer> NUMBERS = java.util.Map.ofEntries(
+            java.util.Map.entry("protection", 0), java.util.Map.entry("fire_protection", 1), java.util.Map.entry("feather_falling", 2), java.util.Map.entry("blast_protection", 3),
+            java.util.Map.entry("projectile_protection", 4), java.util.Map.entry("respiration", 5), java.util.Map.entry("aqua_affinity", 6), java.util.Map.entry("thorns", 7),
+            java.util.Map.entry("sharpness", 16), java.util.Map.entry("smite", 17), java.util.Map.entry("bane_of_arthropods", 18), java.util.Map.entry("knockback", 19),
+            java.util.Map.entry("fire_aspect", 20), java.util.Map.entry("looting", 21), java.util.Map.entry("efficiency", 32), java.util.Map.entry("silk_touch", 33),
+            java.util.Map.entry("unbreaking", 34), java.util.Map.entry("fortune", 35), java.util.Map.entry("power", 48), java.util.Map.entry("punch", 49), java.util.Map.entry("flame", 50),
+            java.util.Map.entry("infinity", 51), java.util.Map.entry("luck_of_the_sea", 61), java.util.Map.entry("lure", 62));
+
         private static legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment legacy(ResourceLocation id) {
             if (id == null) return null;
-            Integer number = "minecraft".equals(id.getNamespace()) ? ItemBridge.ENCHANT_IDS.get(id.getPath()) : (Integer) Enchantments1710.legacyId(id);
+            Integer number = "minecraft".equals(id.getNamespace()) ? NUMBERS.get(id.getPath()) : (Integer) Enchantments1710.legacyId(id);
             var all = legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment.enchantmentsList;
             return number == null || number < 0 || number >= all.length ? null : all[number];
         }

@@ -1,0 +1,60 @@
+# v0.6.2 には使う場所が無く、本家の master (2026-12 の 82fc3ef) が使い始めた API。本家を更新するまで unused-rules.txt に出る
+
+# 位置と乗り物。1.21.1 の「乗る側の取り付け位置」は、1.20.1 の getMyRidingOffset の符号を逆にしたもの
+method net.minecraft.core.BlockPos#getBottomCenter() => net.minecraft.world.phys.Vec3.atBottomCenterOf($this)
+method net.minecraft.world.entity.Entity#getPassengerRidingPosition(Entity) => new net.minecraft.world.phys.Vec3($this.getX(), $this.getY() + $this.getPassengersRidingOffset(), $this.getZ())
+method net.minecraft.world.entity.Entity#getVehicleAttachmentPoint(Entity) => new net.minecraft.world.phys.Vec3(0, -$this.getMyRidingOffset(), 0)
+override net.minecraft.world.entity.Entity#getVehicleAttachmentPoint(Entity) => double getMyRidingOffset() { $1 = getVehicle(); return = -$r.y }
+method net.minecraft.world.entity.LivingEntity#getJumpPower(float) => $this.getJumpPower()
+override net.minecraft.world.entity.LivingEntity#getJumpPower(float) => getJumpPower() { $1 = 1.0F }
+method net.minecraft.world.entity.player.Player#hasInfiniteMaterials() => $this.getAbilities().instabuild
+method net.minecraft.world.entity.player.Player#canInteractWithBlock(BlockPos,double) => $this.canReach($1, $2)
+method net.minecraft.world.entity.decoration.PaintingVariant#width() => ($this.getWidth() / 16)
+method net.minecraft.world.entity.decoration.PaintingVariant#height() => ($this.getHeight() / 16)
+
+# 効果と属性
+method net.minecraft.world.effect.MobEffectInstance#save() => $this.save(new net.minecraft.nbt.CompoundTag())
+field net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation#BY_ID => dev.modding.legacyconnector.host.Modifiers.BY_ID
+method net.minecraft.world.inventory.BeaconMenu#getPrimaryEffect() => dev.modding.legacyconnector.host.Holders.effect($this.getPrimaryEffect())
+method net.minecraft.world.inventory.BeaconMenu#getSecondaryEffect() => dev.modding.legacyconnector.host.Holders.effect($this.getSecondaryEffect())
+class net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result => net.minecraftforge.eventbus.api.Event.Result
+field net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result#APPLY => net.minecraftforge.eventbus.api.Event.Result.ALLOW
+field net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result#DO_NOT_APPLY => net.minecraftforge.eventbus.api.Event.Result.DENY
+method net.neoforged.neoforge.event.entity.living.MobEffectEvent.Remove#getEffect() => dev.modding.legacyconnector.host.Holders.effect($this.getEffect())
+method net.neoforged.neoforge.common.CommonHooks#canMobEffectBeApplied(LivingEntity,MobEffectInstance,Entity) => $1.canBeAffected($2)
+
+# イベント
+class net.neoforged.neoforge.event.entity.living.SpawnClusterSizeEvent => net.minecraftforge.event.entity.living.LivingPackSizeEvent
+method net.neoforged.neoforge.event.entity.living.SpawnClusterSizeEvent#getSize() => dev.modding.legacyconnector.host.event.PackSizes.get($this)
+method net.neoforged.neoforge.event.entity.living.SpawnClusterSizeEvent#setSize(int) => dev.modding.legacyconnector.host.event.PackSizes.set($this, $1)
+method net.neoforged.neoforge.event.EventHooks#fireItemPickupPost(ItemEntity,Player,ItemStack) => net.minecraftforge.event.ForgeEventFactory.firePlayerItemPickupEvent($2, $1, $3)
+method net.neoforged.neoforge.client.event.RenderNameTagEvent#setCanRender(TriState) => $this.setResult($1.result())
+
+# ワールドとブロック
+method net.minecraft.core.cauldron.CauldronInteraction.InteractionMap#map() => $this
+method net.minecraft.world.level.block.entity.BlockEntity#saveCustomOnly(Provider) => $this.saveWithoutMetadata()
+method net.minecraft.world.level.block.entity.BlockEntity#loadCustomOnly(CompoundTag,Provider) => $this.load($1)
+method net.minecraft.world.level.block.entity.StructureBlockEntity#placeStructureIfSameSize(ServerLevel) => $this.loadStructure($1)
+method net.minecraft.world.level.block.entity.StructureBlockEntity#placeStructure(ServerLevel) => $this.loadStructure($1, false)
+method net.minecraft.world.level.Level#createFireworks(double,double,double,double,double,double,List) => $this.createFireworks($1, $2, $3, $4, $5, $6, dev.modding.legacyconnector.host.component.Fireworks.tag($7))
+
+# コマンド、進捗、スコアボード
+class net.minecraft.commands.functions.CommandFunction => net.minecraft.commands.CommandFunction<>
+method net.minecraft.commands.arguments.item.ItemInput#serialize(Provider) => $this.serialize()
+method net.minecraft.advancements.AdvancementProgress#getFirstProgressDate() => dev.modding.legacyconnector.host.advancement.Advancements.first($this)
+new net.minecraft.world.scores.Objective(Scoreboard,String,ObjectiveCriteria,Component,RenderType,boolean,NumberFormat) => new net.minecraft.world.scores.Objective($1, $2, $3, $4, $5)$body
+new net.neoforged.neoforge.network.bundle.PacketAndPayloadAcceptor(Consumer) => $1
+
+# 表示
+method net.minecraft.world.item.CreativeModeTab.Builder#backgroundTexture(ResourceLocation) => $this.withBackgroundLocation($1)
+method net.minecraft.client.Camera#getRoll() => 0.0F
+method net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl#serverBrand() => net.minecraft.client.Minecraft.getInstance().player.getServerBrand()
+method com.mojang.blaze3d.vertex.PoseStack.Pose#transformNormal(float,float,float,Vector3f) => dev.modding.legacyconnector.host.Rendering.normal($this, $1, $2, $3, $4)
+method net.minecraft.client.model.Model#renderToBuffer(PoseStack,VertexConsumer,int,int) => $this.renderToBuffer($1, $2, $3, $4, 1.0F, 1.0F, 1.0F, 1.0F)
+init net.minecraft.client.renderer.PostPass(ResourceProvider,String,RenderTarget,RenderTarget,boolean) => $1, $2, $3, $4
+override net.minecraft.client.renderer.PostChain#addPass(String,RenderTarget,RenderTarget,boolean) => addPass($1, $2, $3) { $4 = false }
+method net.minecraft.client.renderer.GameRenderer#renderLevel(DeltaTracker) => $this.renderLevel($1.getGameTimeDeltaPartialTick(true), net.minecraft.Util.getNanos(), new com.mojang.blaze3d.vertex.PoseStack())
+override net.neoforged.neoforge.client.extensions.common.IClientItemExtensions#renderHelmetOverlay(ItemStack,Player,GuiGraphics,DeltaTracker) => renderHelmetOverlay($1, $2, int lcWidth, int lcHeight, float lcPartial) { $3 = new net.minecraft.client.gui.GuiGraphics(net.minecraft.client.Minecraft.getInstance(), net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource()); $4 = dev.modding.legacyconnector.host.DeltaTracker.of(lcPartial) }
+
+# 1.13 以降の層にある補助メソッド。レジストリがデータで決まる 1.21.1 のために両側のレジストリを試すもので、1.20.1 では要らない
+method dev.modding.legacyconnector.v1_20_1.migrate.MigrateContext#encode(Codec,Object) => $1.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, $2)
