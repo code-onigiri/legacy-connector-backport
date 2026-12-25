@@ -1,18 +1,22 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodMixinCheck1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodMixinCheck1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodMixinCheck1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodMixinCheck1122.java
-@@ -21,8 +21,8 @@ public final class CoremodMixinCheck1122 {
+@@ -19,10 +19,11 @@ public final class CoremodMixinCheck1122 {
+         "net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer=legacyconnector$coremodTreeGround",
+         "net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase=legacyconnector$coremodCollision,legacyconnector$coremodHardness",
          "net.minecraft.world.level.block.entity.BeaconBlockEntity=legacyconnector$coremodBeaconEffects",
-         "net.minecraft.world.item.ItemStack=legacyconnector$coremodStackComponent,legacyconnector$coremodModernBookTooltip",
+-        "net.minecraft.world.item.ItemStack=legacyconnector$coremodStackComponent,legacyconnector$coremodModernBookTooltip",
++        "net.minecraft.world.item.ItemStack=legacyconnector$coremodStackComponent",
++        "net.minecraft.world.item.EnchantedBookItem=legacyconnector$coremodModernBookTooltip",
          "net.minecraft.world.item.BannerItem=legacyconnector$coremodBannerTooltipLayers",
 -        "net.minecraftforge.common.extensions.IItemExtension=legacyconnector$coremodEnchantmentFits",
 -        "net.minecraft.world.entity.Entity=legacyconnector$coremodGravityConstant1122,legacyconnector$coremodRunningParticles,legacyconnector$coremodInsideBlock,legacyconnector$coremodEntitySize,legacyconnector$coremodR8cMoveEvent",
-+        "net.minecraft.world.item.Item=legacyconnector$coremodEnchantmentFits",
++        "net.minecraft.world.item.enchantment.Enchantment=legacyconnector$coremodEnchantmentFits",
 +        "net.minecraft.world.entity.Entity=legacyconnector$coremodRunningParticles,legacyconnector$coremodInsideBlock,legacyconnector$coremodEntitySize,legacyconnector$coremodR8cMoveEvent",
          "net.minecraft.world.entity.item.ItemEntity=legacyconnector$coremodItemGravityApplied,legacyconnector$coremodItemEntityHurt,legacyconnector$coremodModernItemTouched,legacyconnector$coremodG2bItemEntityDamage,legacyconnector$coremodR8cItemGravity,legacyconnector$coremodR8cItemWaterMotion,legacyconnector$coremodR8cItemLavaMotion,legacyconnector$coremodR8cItemFluidMotion,legacyconnector$coremodR8cItemDrag,legacyconnector$coremodR8cItemBounce,legacyconnector$coremodR8cItemPost,legacyconnector$coremodR8cItemBurn",
          "net.minecraft.world.level.block.FireBlock=legacyconnector$coremodFireTick",
          "net.minecraft.world.entity.ai.goal.SwellGoal=legacyconnector$coremodCreeperSwells,legacyconnector$coremodCreeperTarget",
-@@ -36,12 +36,12 @@ public final class CoremodMixinCheck1122 {
+@@ -36,12 +37,12 @@ public final class CoremodMixinCheck1122 {
          "net.minecraft.world.item.ShovelItem=legacyconnector$coremodPathAllowed",
          "net.minecraft.server.level.ServerLevel=legacyconnector$coremodRandomTick",
          "net.minecraft.world.entity.player.Player=legacyconnector$coremodArmorDamage,legacyconnector$coremodElytraStart,legacyconnector$coremodPlayerNoClip,legacyconnector$coremodContainerKept,legacyconnector$coremodFoodEaten,legacyconnector$coremodModelPartShown,legacyconnector$coremodSweeps,legacyconnector$coremodModernPeacefulHeal,legacyconnector$coremodModernPeacefulHunger",
@@ -27,7 +31,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodMixinCheck1122.ja
          "net.minecraft.server.players.PlayerList=legacyconnector$coremodWorldInfoSent,legacyconnector$coremodOpAdded,legacyconnector$coremodOpRemoved",
          "net.minecraft.server.level.ServerPlayer=legacyconnector$coremodPlayerUpdateStart,legacyconnector$coremodPlayerUpdateEnd",
          "net.minecraft.world.item.BlockItem=legacyconnector$coremodMayPlace,legacyconnector$coremodG2bSlabUse",
-@@ -49,7 +49,6 @@ public final class CoremodMixinCheck1122 {
+@@ -49,7 +50,6 @@ public final class CoremodMixinCheck1122 {
          "net.minecraft.server.network.ServerGamePacketListenerImpl=legacyconnector$coremodModernVehicleSpeed,legacyconnector$coremodModernVehicleThreshold,legacyconnector$coremodModernVehicleFloating,legacyconnector$coremodModernVehicleFloatBox,legacyconnector$coremodModernCreativeLimit",
          "net.minecraft.util.profiling.ActiveProfiler=legacyconnector$coremodProfilerPush,legacyconnector$coremodProfilerPop,legacyconnector$coremodProfilerPopPush,legacyconnector$coremodProfilerPopPushSupplied",
          "net.minecraft.world.level.block.BedBlock=legacyconnector$coremodBedExplosion",
@@ -35,7 +39,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodMixinCheck1122.ja
          "net.minecraft.world.item.enchantment.Enchantment=legacyconnector$coremodEnchantmentName",
          "net.minecraft.util.profiling.InactiveProfiler=legacyconnector$coremodProfilerPush,legacyconnector$coremodProfilerPushSupplied,legacyconnector$coremodProfilerPop,legacyconnector$coremodProfilerPopPush,legacyconnector$coremodProfilerPopPushSupplied",
          "net.minecraft.world.level.block.piston.PistonBaseBlock=legacyconnector$coremodPushPlanner,legacyconnector$coremodPushPlanned",
-@@ -97,7 +96,7 @@ public final class CoremodMixinCheck1122 {
+@@ -97,7 +97,7 @@ public final class CoremodMixinCheck1122 {
          "net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher=legacyconnector$coremodRender1122TileDraw",
          "net.minecraft.client.renderer.entity.layers.ElytraLayer=legacyconnector$coremodRender1122ElytraHidden,legacyconnector$coremodRender1122ElytraStack",
          "net.minecraft.client.gui.GuiGraphics=legacyconnector$coremodRender1122GuiItem,legacyconnector$coremodRender1122SlotOverlay,legacyconnector$coremodRender1122CountText",
@@ -44,7 +48,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodMixinCheck1122.ja
          "net.minecraft.client.renderer.entity.ItemRenderer=legacyconnector$coremodRender1122StaticStart,legacyconnector$coremodRender1122StaticEnd,legacyconnector$coremodRender1122ItemDraw,legacyconnector$coremodRender1122ItemModelDraw,legacyconnector$coremodGlintTint",
          "net.minecraft.client.renderer.entity.LivingEntityRenderer=legacyconnector$coremodRender1122Pose,legacyconnector$coremodRender1122ModelDrawn,legacyconnector$coremodRender1122Scale,legacyconnector$coremodRender1122RotationsStart,legacyconnector$coremodRender1122RotationsEnd",
          "net.minecraft.client.renderer.entity.player.PlayerRenderer=legacyconnector$coremodRender1122RollAcos,legacyconnector$coremodRender1122ArmPosed,legacyconnector$coremodRender1122RightArmDrawn,legacyconnector$coremodRender1122LeftArmDrawn",
-@@ -120,10 +119,8 @@ public final class CoremodMixinCheck1122 {
+@@ -120,10 +120,8 @@ public final class CoremodMixinCheck1122 {
          "net.minecraft.client.renderer.blockentity.PistonHeadRenderer=legacyconnector$coremodModernPistonDrawn",
          "net.minecraft.client.KeyboardHandler=legacyconnector$coremodR8cKeyPress,legacyconnector$coremodR8cNarratorKey",
          "net.minecraft.client.gui.screens.worldselection.SelectWorldScreen=legacyconnector$coremodR8cWorldListDrawn",

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ClientGuiSectionOverlayHookMixin.java b/dev/modding/legacyconnector/mixin/ClientGuiSectionOverlayHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/ClientGuiSectionOverlayHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ClientGuiSectionOverlayHookMixin.java
-@@ -3,15 +3,13 @@ package dev.modding.legacyconnector.mixin;
+@@ -3,25 +3,23 @@ package dev.modding.legacyconnector.mixin;
  import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
  import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
  import com.llamalad7.mixinextras.sugar.Local;
@@ -20,8 +20,9 @@ diff --git a/dev/modding/legacyconnector/mixin/ClientGuiSectionOverlayHookMixin.
  
  /**
   * Coremod hook site of 1.7.10's {@code Profiler.startSection} (generic, {@link CoremodSitesClientGui#PROFILE}): a profiler section the game opens
-@@ -19,9 +17,9 @@ import net.minecraft.client.gui.components.DebugScreenOverlay;
-  * Here: the F3 screen ("debug"), the chat ("chat") and the boss bars ("bossHealth"), each the first thing of its {@code render}.
+  * while it draws the GUI runs its hooks in that GUI draw (1.7.10's watchers of such sections draw on the HUD). No-op without such hooks.
+- * Here: the F3 screen ("debug"), the chat ("chat") and the boss bars ("bossHealth"), each the first thing of its {@code render}.
++ * Here: the F3 screen ("debug"), the first thing of its {@code render}; the chat and the boss bars are in {@link ClientGuiSectionHudHookMixin}.
   */
  @CoremodHook
 -@Mixin({DebugScreenOverlay.class, ChatComponent.class, BossHealthOverlay.class})

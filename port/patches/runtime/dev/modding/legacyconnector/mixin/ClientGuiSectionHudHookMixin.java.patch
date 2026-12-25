@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ClientGuiSectionHudHookMixin.java b/dev/modding/legacyconnector/mixin/ClientGuiSectionHudHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/ClientGuiSectionHudHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ClientGuiSectionHudHookMixin.java
-@@ -3,13 +3,13 @@ package dev.modding.legacyconnector.mixin;
+@@ -3,34 +3,26 @@ package dev.modding.legacyconnector.mixin;
  import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
  import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
  import com.llamalad7.mixinextras.sugar.Local;
@@ -18,9 +18,13 @@ diff --git a/dev/modding/legacyconnector/mixin/ClientGuiSectionHudHookMixin.java
  
  /**
   * Coremod hook site of 1.7.10's {@code Profiler.startSection} (generic, {@link CoremodSitesClientGui#PROFILE}): a profiler section the game opens
-@@ -19,18 +19,8 @@ import net.minecraft.client.gui.Gui;
+  * while it draws the GUI runs its hooks in that GUI draw (1.7.10's watchers of such sections draw on the HUD). No-op without such hooks.
++ * Forge 1.20.1 draws most of them in its {@code ForgeGui}, the chat and the boss bars included.
+  * Here: the HUD parts of {@code Gui} (sleep, action bar, title, jump bar, experience, item name, demo, health, armour, food, air, mount health).
+  */
  @CoremodHook
- @Mixin(Gui.class)
+-@Mixin(Gui.class)
++@Mixin({Gui.class, net.minecraftforge.client.gui.overlay.ForgeGui.class})
  public abstract class ClientGuiSectionHudHookMixin {
 -    @WrapOperation(method = {"renderSleepOverlay(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V",
 -            "renderOverlayMessage(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V",
@@ -34,27 +38,18 @@ diff --git a/dev/modding/legacyconnector/mixin/ClientGuiSectionHudHookMixin.java
 -            "renderArmorLevel(Lnet/minecraft/client/gui/GuiGraphics;)V",
 -            "renderFoodLevel(Lnet/minecraft/client/gui/GuiGraphics;)V",
 -            "renderAirLevel(Lnet/minecraft/client/gui/GuiGraphics;)V"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V"), require = 0)
-+    @WrapOperation(method = {"renderJumpMeter", "renderExperienceBar", "renderSelectedItemName(Lnet/minecraft/client/gui/GuiGraphics;I)V", "renderDemoOverlay"},
++    @WrapOperation(method = {"renderJumpMeter", "renderExperienceBar", "renderSelectedItemName(Lnet/minecraft/client/gui/GuiGraphics;I)V", "renderDemoOverlay",
++            "renderSleepFade", "renderRecordOverlay", "renderTitle", "renderHealth", "renderArmor", "renderFood", "renderAir", "renderChat", "renderBossHealth"},
 +            at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V"), require = 0)
      private void legacyconnector$coremodHudSection(ProfilerFiller profiler, String name, Operation<Void> original, @Local(argsOnly = true) GuiGraphics graphics) {
          if (!CoremodSitesClientGui.PROFILE.listed()) {
              original.call(profiler, name);
-@@ -43,18 +33,4 @@ public abstract class ClientGuiSectionHudHookMixin {
-             CoremodSitesClientGui.guiSection(previous);
+@@ -44,7 +36,7 @@ public abstract class ClientGuiSectionHudHookMixin {
          }
      }
--
+ 
 -    @WrapOperation(method = "renderVehicleHealth(Lnet/minecraft/client/gui/GuiGraphics;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V"), require = 0)
--    private void legacyconnector$coremodHudSectionSwap(ProfilerFiller profiler, String name, Operation<Void> original, @Local(argsOnly = true) GuiGraphics graphics) {
--        if (!CoremodSitesClientGui.PROFILE.listed()) {
--            original.call(profiler, name);
--            return;
--        }
--        GuiGraphics previous = CoremodSitesClientGui.guiSection(graphics);
--        try {
--            original.call(profiler, name);
--        } finally {
--            CoremodSitesClientGui.guiSection(previous);
--        }
--    }
- }
++    @WrapOperation(method = "renderHealthMount", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V"), require = 0)
+     private void legacyconnector$coremodHudSectionSwap(ProfilerFiller profiler, String name, Operation<Void> original, @Local(argsOnly = true) GuiGraphics graphics) {
+         if (!CoremodSitesClientGui.PROFILE.listed()) {
+             original.call(profiler, name);

@@ -1,0 +1,45 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodMixinCheck1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodMixinCheck1710.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/CoremodMixinCheck1710.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/CoremodMixinCheck1710.java
+@@ -41,15 +41,14 @@ public final class CoremodMixinCheck1710 {
+         "net.minecraft.world.level.block.SpreadingSnowyDirtBlock=legacyconnector$coremodSpreadTick",
+         "net.minecraft.world.entity.Entity=legacyconnector$coremodPushOut",
+         "net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal=legacyconnector$coremodClosestVulnerable",
+-        "net.minecraft.world.entity.player.Player=legacyconnector$coremodAttack,legacyconnector$coremodHurtSound,legacyconnector$coremodUseReach",
+-        "net.minecraft.server.level.ServerPlayer=legacyconnector$coremodCrouching,legacyconnector$coremodDiving,legacyconnector$coremodInWater,legacyconnector$coremodSprinting,legacyconnector$coremodSwimming,legacyconnector$coremodWalking",
++        "net.minecraft.world.entity.player.Player=legacyconnector$coremodAttack,legacyconnector$coremodHurtSound",
++        "net.minecraft.world.entity.player.Player=legacyconnector$coremodCrouching,legacyconnector$coremodDiving,legacyconnector$coremodInWater,legacyconnector$coremodSprinting,legacyconnector$coremodSwimming,legacyconnector$coremodWalking",
+         "net.minecraft.world.level.block.BasePressurePlateBlock=legacyconnector$coremodPlateTick,legacyconnector$coremodPressureEntities",
+         "net.minecraft.server.level.ServerLevel=legacyconnector$coremodNeighborNotified,legacyconnector$coremodNeighborsStart,legacyconnector$coremodNeighborsStop,legacyconnector$coremodWeather",
+-        "net.minecraft.server.network.ServerGamePacketListenerImpl=legacyconnector$coremodSprint",
++        "net.minecraft.server.network.ServerGamePacketListenerImpl=legacyconnector$coremodSprint,legacyconnector$coremodUseReach",
+         "net.minecraft.world.level.SignalGetter=legacyconnector$coremodNeighborPowered,legacyconnector$coremodPowerLevel,legacyconnector$coremodRedstonePower,legacyconnector$coremodStrongPower",
+         "net.minecraft.world.entity.ai.targeting.TargetingConditions=legacyconnector$coremodTargetCandidates",
+         "net.minecraft.server.level.ChunkMap$TrackedEntity=legacyconnector$coremodTrackingMax,legacyconnector$coremodTrackingRange",
+-        "net.minecraft.world.entity.player.Player=legacyconnector$coremodBlockReach",
+         "net.minecraft.world.entity.Entity=legacyconnector$coremodStepDown"
+     };
+     private static final String[] CLIENT = {
+@@ -69,18 +68,17 @@ public final class CoremodMixinCheck1710 {
+         "net.minecraft.client.sounds.MusicManager=legacyconnector$coremodMusicStarted",
+         "net.minecraft.util.profiling.ActiveProfiler=legacyconnector$coremodProfileSection",
+         "net.minecraft.client.renderer.GameRenderer=legacyconnector$coremodGuiSection",
+-        "net.minecraft.client.gui.Gui=legacyconnector$coremodHudSection,legacyconnector$coremodHudSectionSwap",
++        "net.minecraft.client.gui.Gui=legacyconnector$coremodHudSection",
++        "net.minecraftforge.client.gui.overlay.ForgeGui=legacyconnector$coremodHudSection,legacyconnector$coremodHudSectionSwap",
+         "net.minecraft.client.gui.components.DebugScreenOverlay=legacyconnector$coremodOverlaySection",
+-        "net.minecraft.client.gui.components.ChatComponent=legacyconnector$coremodOverlaySection",
+-        "net.minecraft.client.gui.components.BossHealthOverlay=legacyconnector$coremodOverlaySection",
+         "net.minecraft.util.profiling.ProfilerFiller$1=legacyconnector$coremodProfileRootTee,legacyconnector$coremodProfileSectionTee,legacyconnector$coremodProfileSectionTeeSwap",
+         "net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher=legacyconnector$coremodTileRender",
+         "net.minecraft.client.renderer.entity.EntityRenderDispatcher=legacyconnector$coremodEntityRender",
+         "net.minecraft.client.renderer.LevelRenderer=legacyconnector$coremodBlockDirty,legacyconnector$coremodBlocksDirty",
+         "net.minecraft.client.renderer.LevelRenderer=legacyconnector$coremodLightUpdates",
+-        "net.minecraft.client.multiplayer.MultiPlayerGameMode=legacyconnector$coremodSameBreakingTool",
++        "net.minecraft.client.multiplayer.MultiPlayerGameMode=legacyconnector$coremodBlockReach,legacyconnector$coremodSameBreakingTool",
+         "net.minecraft.client.multiplayer.ClientLevel=legacyconnector$coremodBlockChangeReceived",
+-        "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen=legacyconnector$coremodHotbarKey,legacyconnector$coremodSlotDrawEnd,legacyconnector$coremodSlotDrawStart,legacyconnector$coremodSlotStackFakeItem,legacyconnector$coremodSlotStackItem,legacyconnector$coremodSlotStackOverlay",
++        "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen=legacyconnector$coremodHotbarKey,legacyconnector$coremodSlotDrawEnd,legacyconnector$coremodSlotDrawStart,legacyconnector$coremodSlotStackItem,legacyconnector$coremodSlotStackOverlay",
+         "net.minecraft.client.player.AbstractClientPlayer=legacyconnector$coremodFovWalkSpeed",
+         "net.minecraft.client.gui.screens.inventory.AnvilScreen=legacyconnector$coremodMaxCost",
+         "net.minecraft.client.renderer.GameRenderer=legacyconnector$coremodMouseOver",

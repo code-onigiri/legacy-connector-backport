@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/client/RawGlTextures.java b/dev/modding/legacyconnector/v1_7_10/client/RawGlTextures.java
+--- a/dev/modding/legacyconnector/v1_7_10/client/RawGlTextures.java
++++ b/dev/modding/legacyconnector/v1_7_10/client/RawGlTextures.java
+@@ -24,6 +24,8 @@ public final class RawGlTextures {
+     /** The location drawing with the given GL texture (render thread). */
+     public static ResourceLocation location(int glId) {
+         ResourceLocation known = BY_ID.get(glId);
++        // 1.20.1 initialises the mods before the game has made its texture manager (OpenComputers' font): the first bind after that registers it
++        if (Minecraft.getInstance().getTextureManager() == null) return known != null ? known : new ResourceLocation("legacyconnector", "gl/" + glId);
+         // GL reuses freed ids: the font sheet's id, freed by a resource reload, came back as DragonAPI's ChromatiCraft Lexicon
+         // background and the remembered location drew the font atlas over the book. A location counts only while its texture
+         // still has this id.
