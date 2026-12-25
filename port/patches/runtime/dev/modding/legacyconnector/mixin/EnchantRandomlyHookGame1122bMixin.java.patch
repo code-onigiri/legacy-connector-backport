@@ -12,7 +12,7 @@ diff --git a/dev/modding/legacyconnector/mixin/EnchantRandomlyHookGame1122bMixin
      private void legacyconnector$coremodG2bEnchantRandomly(ItemStack stack, LootContext context, CallbackInfoReturnable<ItemStack> cir) {
          if (!CoremodSitesGame1122b.ENCHANT_RANDOMLY.listed()) return;
 -        ItemStack result = CoremodSitesGame1122b.enchantRandomly(stack, context, options);
-+        ItemStack result = CoremodSitesGame1122b.enchantRandomly(stack, context, enchantments);
++        ItemStack result = dev.modding.legacyconnector.v1_12_2.bridge.HostSites1122.enchantRandomly(stack, context, enchantments);
          if (result != null) cir.setReturnValue(result);
      }
  }

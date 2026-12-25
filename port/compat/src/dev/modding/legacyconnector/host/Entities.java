@@ -17,6 +17,13 @@ public final class Entities {
         return true;
     }
 
+    /** What the enchantments of both sides do after a melee hit; 1.20.1 has a method for each side. */
+    public static void postAttack(Entity target, net.minecraft.world.damagesource.DamageSource source) {
+        if (!(source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker)) return;
+        if (target instanceof net.minecraft.world.entity.LivingEntity living) net.minecraft.world.item.enchantment.EnchantmentHelper.doPostHurtEffects(living, attacker);
+        net.minecraft.world.item.enchantment.EnchantmentHelper.doPostDamageEffects(attacker, target);
+    }
+
     private record CurveKey(net.minecraft.world.effect.MobEffect effect, java.util.UUID modifier) {}
 
     private static final java.util.Map<CurveKey, it.unimi.dsi.fastutil.ints.Int2DoubleFunction> CURVES = new java.util.concurrent.ConcurrentHashMap<>();
@@ -41,5 +48,35 @@ public final class Entities {
             java.util.function.BiConsumer<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier> to) {
         effect.getAttributeModifiers().forEach((attribute, m) -> to.accept(Holders.attribute(attribute),
                 new net.minecraft.world.entity.ai.attributes.AttributeModifier(m.getId(), m.getName(), effect.getAttributeModifierValue(amplifier, m), m.getOperation())));
+    }
+
+    /** The armour of an animal: 1.20.1 knows it of horses only. */
+    public static net.minecraft.world.item.ItemStack bodyArmor(net.minecraft.world.entity.Mob mob) {
+        return mob instanceof net.minecraft.world.entity.animal.horse.Horse horse ? horse.getArmor() : mob.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+    }
+
+    public static void bodyArmor(net.minecraft.world.entity.Mob mob, net.minecraft.world.item.ItemStack armor) {
+        if (mob instanceof net.minecraft.world.entity.animal.horse.Horse horse) horse.getSlot(401).set(armor);
+        else mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, armor);
+    }
+
+    /** The players that are sent the entity. */
+    public static java.util.List<net.minecraft.server.level.ServerPlayer> watching(net.minecraft.server.level.ChunkMap chunks, Entity entity) {
+        var tracked = chunks.entityMap.get(entity.getId());
+        return tracked == null ? java.util.List.of() : tracked.seenBy.stream().map(net.minecraft.server.network.ServerPlayerConnection::getPlayer).toList();
+    }
+
+    /** 1.21.1 hands the data itself, 1.20.1 the tag of the item that holds it. */
+    public static void customData(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, Entity entity,
+            dev.modding.legacyconnector.host.component.CustomData data) {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.put("EntityTag", data.copyTag());
+        net.minecraft.world.entity.EntityType.updateCustomEntityTag(level, player, entity, tag);
+    }
+
+    public static void accelerate(net.minecraft.world.entity.projectile.AbstractHurtingProjectile projectile, double x, double y, double z) {
+        projectile.xPower = x;
+        projectile.yPower = y;
+        projectile.zPower = z;
     }
 }

@@ -10,22 +10,16 @@ diff --git a/dev/modding/legacyconnector/mixin/ClientContainerSlotHookMixin.java
  
      @Shadow
      protected Slot hoveredSlot;
-@@ -36,14 +36,6 @@ public abstract class ClientContainerSlotHookMixin {
+@@ -36,8 +36,6 @@ public abstract class ClientContainerSlotHookMixin {
          if (!stack.isEmpty()) original.call(graphics, stack, x, y, seed);
      }
  
--    @WrapOperation(method = CONTENTS, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderFakeItem(Lnet/minecraft/world/item/ItemStack;III)V"),
--            require = 0)
--    private void legacyconnector$coremodSlotStackFakeItem(GuiGraphics graphics, ItemStack stack, int x, int y, int seed, Operation<Void> original,
--            @Local(argsOnly = true) Slot slot) {
--        if (CoremodSitesClient.SLOT_STACK_ITEM.listed()) stack = CoremodSitesClient.slotStack(CoremodSitesClient.SLOT_STACK_ITEM, legacyconnector$screen(), stack, slot);
--        if (!stack.isEmpty()) original.call(graphics, stack, x, y, seed);
--    }
+-    
 -
      @WrapOperation(method = CONTENTS, at = @At(value = "INVOKE",
              target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"),
              require = 0)
-@@ -54,7 +46,7 @@ public abstract class ClientContainerSlotHookMixin {
+@@ -48,7 +46,7 @@ public abstract class ClientContainerSlotHookMixin {
      }
  
      @WrapOperation(method = "checkHotbarKeyPressed(II)Z",

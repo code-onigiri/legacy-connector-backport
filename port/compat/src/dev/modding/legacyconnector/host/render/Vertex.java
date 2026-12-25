@@ -146,4 +146,8 @@ public final class Vertex implements VertexConsumer {
     public void unsetDefaultColor() {
         out.unsetDefaultColor();
     }
+
+    public static PoseStack.Pose copy(PoseStack.Pose pose) {
+        return new PoseStack.Pose(new Matrix4f(pose.pose()), new org.joml.Matrix3f(pose.normal()));
+    }
 }

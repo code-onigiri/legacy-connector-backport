@@ -1,0 +1,226 @@
+# ワールドに保存するデータ
+class net.minecraft.world.level.saveddata.SavedData.Factory => dev.modding.legacyconnector.host.world.SavedDataFactory
+method net.minecraft.world.level.storage.DimensionDataStorage#computeIfAbsent(Factory,String) => dev.modding.legacyconnector.host.world.SavedDataFactory.computeIfAbsent($this, $1, $2)
+method net.minecraft.world.level.storage.DimensionDataStorage#get(Factory,String) => dev.modding.legacyconnector.host.world.SavedDataFactory.get($this, $1, $2)
+method net.minecraft.world.level.ForcedChunksSavedData#factory() => dev.modding.legacyconnector.host.world.SavedDataFactory.forcedChunks()
+# 読み込んだままにするチャンク
+class net.neoforged.neoforge.common.world.chunk.TicketController => dev.modding.legacyconnector.host.world.TicketController
+class net.neoforged.neoforge.common.world.chunk.TicketHelper => net.minecraftforge.common.world.ForgeChunkManager.TicketHelper
+class net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent => dev.modding.legacyconnector.host.event.RegisterTicketControllersEvent
+# 次元の移動
+class net.minecraft.world.level.portal.DimensionTransition => dev.modding.legacyconnector.host.world.DimensionTransition
+method net.minecraft.world.entity.Entity#changeDimension(DimensionTransition) => dev.modding.legacyconnector.host.world.DimensionTransition.travel($this, $1)
+class net.minecraft.world.entity.PortalProcessor => dev.modding.legacyconnector.host.world.PortalProcessor
+field net.minecraft.world.entity.Entity#portalProcess => dev.modding.legacyconnector.host.world.PortalProcessor.of($this)
+method net.minecraft.world.entity.Entity#setAsInsidePortal(Portal,BlockPos) => $this.handleInsidePortal($2)
+# スポーンの条件
+class net.minecraft.world.entity.SpawnPlacementTypes => net.minecraft.world.entity.SpawnPlacements.Type
+class net.minecraft.world.entity.SpawnPlacementType => net.minecraft.world.entity.SpawnPlacements.Type
+method net.minecraft.world.entity.SpawnPlacementType#isSpawnPositionOk(LevelReader,BlockPos,EntityType) => $this.canSpawnAt($1, $2, $3)
+method net.minecraft.world.level.storage.LevelData#getSpawnPos() => dev.modding.legacyconnector.host.world.Loot.spawn($this)
+# 戦利品
+field net.minecraft.world.level.storage.loot.parameters.LootContextParams#ATTACKING_ENTITY => net.minecraft.world.level.storage.loot.parameters.LootContextParams.KILLER_ENTITY
+field net.minecraft.world.level.storage.loot.parameters.LootContextParams#DIRECT_ATTACKING_ENTITY => net.minecraft.world.level.storage.loot.parameters.LootContextParams.DIRECT_KILLER_ENTITY
+method net.minecraft.world.level.storage.loot.LootContext.Builder#create(Optional) => $this.create(dev.modding.legacyconnector.host.world.Loot.sequence($1))
+method net.minecraft.server.MinecraftServer#reloadableRegistries() => $this.getLootData()
+method net.minecraft.server.ReloadableServerRegistries.Holder#getLootTable(ResourceKey) => $this.getLootTable($1.location())
+method net.minecraft.world.level.storage.loot.providers.number.ConstantValue#value() => $this.getFloat(null)
+# スコアボード
+class net.minecraft.world.scores.DisplaySlot => dev.modding.legacyconnector.host.score.DisplaySlot
+class net.minecraft.world.scores.ScoreHolder => String
+class net.minecraft.world.scores.ScoreAccess => net.minecraft.world.scores.Score
+class net.minecraft.world.scores.ReadOnlyScoreInfo => net.minecraft.world.scores.Score
+class net.minecraft.world.scores.PlayerScoreEntry => net.minecraft.world.scores.Score
+method net.minecraft.world.scores.ScoreHolder#forNameOnly(String) => $1
+method net.minecraft.world.scores.ScoreAccess#get() => $this.getScore()
+method net.minecraft.world.scores.ScoreAccess#set(int) => $this.setScore($1)
+method net.minecraft.world.scores.ScoreAccess#locked() => $this.isLocked()
+method net.minecraft.world.scores.ScoreAccess#lock() => $this.setLocked(true)
+method net.minecraft.world.scores.ScoreAccess#unlock() => $this.setLocked(false)
+method net.minecraft.world.scores.ReadOnlyScoreInfo#value() => $this.getScore()
+method net.minecraft.world.scores.PlayerScoreEntry#owner() => $this.getOwner()
+method net.minecraft.world.scores.PlayerScoreEntry#value() => $this.getScore()
+method net.minecraft.world.scores.Scoreboard#addObjective(String,ObjectiveCriteria,Component,RenderType,boolean,NumberFormat) => $this.addObjective($1, $2, $3, $4)
+method net.minecraft.world.scores.Scoreboard#getOrCreatePlayerScore(ScoreHolder,Objective,boolean) => $this.getOrCreatePlayerScore($1, $2)
+method net.minecraft.world.scores.Scoreboard#getPlayerScoreInfo(ScoreHolder,Objective) => dev.modding.legacyconnector.host.score.Scores.info($this, $1, $2)
+method net.minecraft.world.scores.Scoreboard#listPlayerScores(Objective) => $this.getPlayerScores($1)
+method net.minecraft.world.scores.Scoreboard#listPlayerScores(ScoreHolder) => dev.modding.legacyconnector.host.score.Scores.of($this, $1)
+method net.minecraft.world.scores.Scoreboard#resetAllPlayerScores(ScoreHolder) => $this.resetPlayerScore($1, null)
+method net.minecraft.world.scores.Scoreboard#resetSinglePlayerScore(ScoreHolder,Objective) => $this.resetPlayerScore($1, $2)
+method net.minecraft.world.scores.Scoreboard#setDisplayObjective(DisplaySlot,Objective) => $this.setDisplayObjective($1.id(), $2)
+method net.minecraft.world.scores.Scoreboard#getDisplayObjective(DisplaySlot) => $this.getDisplayObjective($1.id())
+# プロフィールとスキン
+class com.mojang.authlib.minecraft.MinecraftProfileTextures => dev.modding.legacyconnector.host.auth.MinecraftProfileTextures
+class com.mojang.authlib.yggdrasil.ProfileResult => dev.modding.legacyconnector.host.auth.ProfileResult
+method com.mojang.authlib.minecraft.MinecraftSessionService#getTextures(GameProfile) => dev.modding.legacyconnector.host.auth.Sessions.textures($this, $1)
+method com.mojang.authlib.minecraft.MinecraftSessionService#fetchProfile(UUID,boolean) => dev.modding.legacyconnector.host.auth.Sessions.profile($this, $1, $2)
+method com.mojang.authlib.minecraft.MinecraftSessionService#hasJoinedServer(String,String,InetAddress) => dev.modding.legacyconnector.host.auth.Sessions.joined($this, $1, $2, $3)
+method net.minecraft.world.level.block.entity.SkullBlockEntity#fetchGameProfile(String) => dev.modding.legacyconnector.host.auth.Sessions.byName($1)
+# パック
+class net.minecraft.server.packs.PackLocationInfo => dev.modding.legacyconnector.host.pack.PackLocationInfo
+class net.minecraft.server.packs.PackSelectionConfig => dev.modding.legacyconnector.host.pack.PackSelectionConfig
+class net.minecraft.server.packs.repository.Pack.ResourcesSupplier => dev.modding.legacyconnector.host.pack.ResourcesSupplier
+class net.minecraft.server.packs.repository.Pack.Metadata => net.minecraft.server.packs.repository.Pack.Info
+method net.minecraft.server.packs.repository.Pack#readMetaAndCreate(PackLocationInfo,ResourcesSupplier,PackType,PackSelectionConfig) => dev.modding.legacyconnector.host.pack.ResourcesSupplier.create($1, $2, $3, $4)
+init net.minecraft.server.packs.AbstractPackResources(PackLocationInfo) => $1.id(), true
+override net.minecraft.server.packs.PackResources#location() => String packId() { return = $r.id() }
+# サーバーの一覧
+class net.minecraft.client.multiplayer.ServerData.State => dev.modding.legacyconnector.host.ClientHost.ServerState
+method net.minecraft.client.multiplayer.ServerData#state() => dev.modding.legacyconnector.host.ClientHost.state($this)
+method net.minecraft.client.multiplayer.ServerData#setState(State) => dev.modding.legacyconnector.host.ClientHost.setState($this, $1)
+method net.minecraft.client.multiplayer.ServerStatusPinger#pingServer(ServerData,Runnable,Runnable) => dev.modding.legacyconnector.host.ClientHost.ping($this, $1, $2, $3)
+# ブロックとアイテム
+class net.neoforged.neoforge.fluids.BaseFlowingFluid => net.minecraftforge.fluids.ForgeFlowingFluid
+public net.minecraft.world.level.material.Fluid => *
+field net.minecraft.world.item.BucketItem#content => $this.getFluid()
+method net.minecraft.core.dispenser.BlockSource#pos() => $this.getPos()
+method net.minecraft.core.dispenser.BlockSource#level() => $this.getLevel()
+method net.minecraft.core.dispenser.BlockSource#state() => $this.getBlockState()
+method net.minecraft.core.dispenser.BlockSource#blockEntity() => $this.<net.minecraft.world.level.block.entity.DispenserBlockEntity>getEntity()
+method net.minecraft.world.level.block.entity.JukeboxBlockEntity#setTheItem(ItemStack) => $this.setFirstItem($1)
+method net.minecraft.world.level.block.FlowerPotBlock#getPotted() => $this.getContent()
+field net.minecraft.world.phys.AABB#INFINITE => net.minecraftforge.common.extensions.IForgeBlockEntity.INFINITE_EXTENT_AABB
+method net.minecraft.world.RandomizableContainer#setLootTable(ResourceKey,long) => $this.setLootTable(dev.modding.legacyconnector.host.world.Loot.id($1), $2)
+# エンティティ
+class net.minecraft.network.syncher.SynchedEntityData.Builder => net.minecraft.network.syncher.SynchedEntityData
+override net.minecraft.world.entity.Entity#defineSynchedData(Builder) => defineSynchedData() { $1 = this.entityData }
+method net.minecraft.world.entity.Entity#defineSynchedData(Builder) => $this.defineSynchedData()
+method net.minecraft.world.entity.Mob#canBeLeashed() => $this.canBeLeashed(null)
+override net.minecraft.world.entity.Mob#canBeLeashed() => canBeLeashed(net.minecraft.world.entity.player.Player lcPlayer)
+method net.minecraft.world.entity.animal.horse.AbstractHorse#equipSaddle(ItemStack,SoundSource) => $this.equipSaddle($2)
+method net.minecraft.world.entity.TamableAnimal#setTame(boolean,boolean) => $this.setTame($1)
+method net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation#id() => $this.toValue()
+# プレイヤーと接続
+new net.minecraft.server.level.ServerPlayer(MinecraftServer,ServerLevel,GameProfile,ClientInformation) => new net.minecraft.server.level.ServerPlayer($1, $2, $3)$body
+init net.minecraft.server.level.ServerPlayer(MinecraftServer,ServerLevel,GameProfile,ClientInformation) => $1, $2, $3
+method net.minecraft.world.entity.player.Player#awardRecipesByKey(List) => $this.awardRecipesByKey($1.toArray(new net.minecraft.resources.ResourceLocation[0]))
+method net.minecraft.server.network.ServerCommonPacketListenerImpl#getConnection() => $this.connection
+method net.minecraft.server.network.ServerCommonPacketListenerImpl#latency() => $this.player.latency
+method net.minecraft.server.players.PlayerList#respawn(ServerPlayer,boolean,RemovalReason) => $this.respawn($1, $2)
+method net.neoforged.neoforge.event.EventHooks#doPlayerHarvestCheck(Player,BlockState,BlockGetter,BlockPos) => dev.modding.legacyconnector.host.block.Blocks.canHarvest($1, $2)
+# 1.20.1 の登録は Codec。ラムダで作るものにも戻り値の規則が働く
+override net.minecraft.world.level.levelgen.structure.StructureType#codec() => codec() { return = dev.modding.legacyconnector.host.Codecs.codec($r) }
+override net.minecraft.world.level.levelgen.placement.PlacementModifierType#codec() => codec() { return = dev.modding.legacyconnector.host.Codecs.codec($r) }
+# 生き物の寸法・経験値・戦利品
+override net.minecraft.world.entity.LivingEntity#getDefaultDimensions(Pose) => public getDimensions($1)
+method net.minecraft.world.entity.LivingEntity#getDefaultDimensions(Pose) => $this.getDimensions($1)
+override net.minecraft.world.entity.LivingEntity#getBaseExperienceReward() => public getExperienceReward()
+method net.minecraft.world.entity.LivingEntity#getBaseExperienceReward() => $this.getExperienceReward()
+override net.minecraft.world.entity.Entity#fudgePositionAfterSizeChange(EntityDimensions) => delete
+override net.minecraft.world.entity.LivingEntity#dropCustomDeathLoot(ServerLevel,DamageSource,boolean) => dropCustomDeathLoot($2, int lcLooting, $3) { $1 = level() instanceof net.minecraft.server.level.ServerLevel lcServer ? lcServer : null }
+method net.minecraft.world.entity.LivingEntity#dropCustomDeathLoot(ServerLevel,DamageSource,boolean) => $this.dropCustomDeathLoot($2, dev.modding.legacyconnector.host.world.Loot.looting(this, $2), $3)
+override net.minecraft.world.entity.Mob#getDefaultLootTable() => net.minecraft.resources.ResourceLocation getDefaultLootTable() { return = dev.modding.legacyconnector.host.world.Loot.id($r) }
+method net.minecraft.world.entity.Mob#getDefaultLootTable() => dev.modding.legacyconnector.host.world.Loot.key($this.getDefaultLootTable())
+field net.minecraft.world.level.storage.loot.BuiltInLootTables#* => dev.modding.legacyconnector.host.world.Loot.key(net.minecraft.world.level.storage.loot.BuiltInLootTables.$name)
+method net.minecraft.world.level.storage.loot.providers.number.UniformGenerator#min() => $this.min
+method net.minecraft.world.level.storage.loot.providers.number.UniformGenerator#max() => $this.max
+method net.minecraft.world.entity.projectile.AbstractArrow#getPickupItemStackOrigin() => $this.getPickupItem()
+method net.minecraft.world.item.enchantment.EnchantmentHelper#doPostAttackEffects(ServerLevel,Entity,DamageSource) => dev.modding.legacyconnector.host.Entities.postAttack($2, $3)
+method net.minecraft.world.effect.MobEffectUtil#formatDuration(MobEffectInstance,float,float) => net.minecraft.world.effect.MobEffectUtil.formatDuration($1, $2)
+# 名前や引数だけの違い
+method net.minecraft.world.scores.ScoreHolder#getScoreboardName() => $this
+method net.minecraft.world.entity.Entity#getScoreboardName() => $this.getScoreboardName()
+method net.minecraft.server.level.ServerPlayer#clientInformation() => $this
+class net.minecraft.server.level.ClientInformation => net.minecraft.server.level.ServerPlayer
+method net.minecraft.server.level.ClientInformation#language() => $this.getLanguage()
+method net.minecraft.server.level.ClientInformation#chatVisibility() => $this.getChatVisibility()
+method net.minecraft.server.level.ClientInformation#chatColors() => $this.canChatInColor()
+method net.minecraft.server.players.PlayerList#setAllowCommandsForAllPlayers(boolean) => $this.setAllowCheatsForAllPlayers($1)
+method net.minecraft.world.level.storage.ServerLevelData#isAllowCommands() => $this.getAllowCommands()
+method net.minecraft.world.level.block.entity.SkullBlockEntity#getOwnerProfile() => dev.modding.legacyconnector.host.component.ResolvableProfile.of($this.getOwnerProfile())
+method net.minecraft.world.level.block.entity.SkullBlockEntity#setOwner(ResolvableProfile) => $this.setOwner(dev.modding.legacyconnector.host.component.ResolvableProfile.profile($1))
+method net.minecraft.world.level.Level#playSound(Player,double,double,double,Holder,SoundSource,float,float) => $this.playSound($1, $2, $3, $4, $5.value(), $6, $7, $8)
+new net.minecraft.network.protocol.game.ClientboundExplodePacket(double,double,double,float,List,Vec3,BlockInteraction,ParticleOptions,ParticleOptions,Holder) => new net.minecraft.network.protocol.game.ClientboundExplodePacket($1, $2, $3, $4, $5, $6)
+method com.mojang.authlib.minecraft.MinecraftSessionService#joinServer(UUID,String,String) => $this.joinServer(new com.mojang.authlib.GameProfile($1, null), $2, $3)
+method com.mojang.authlib.GameProfileRepository#findProfilesByNames(String[],ProfileLookupCallback) => $this.findProfilesByNames($1, com.mojang.authlib.Agent.MINECRAFT, $2)
+method com.mojang.authlib.ProfileLookupCallback#onProfileLookupFailed(String,Exception) => $this.onProfileLookupFailed(new com.mojang.authlib.GameProfile(null, $1), $2)
+override com.mojang.authlib.ProfileLookupCallback#onProfileLookupFailed(String,Exception) => onProfileLookupFailed(com.mojang.authlib.GameProfile lcProfile, $2) { $1 = lcProfile.getName() }
+# 1.20.1 に無いもの。instanceof は成り立たず、比較は常に違うと答える
+class net.minecraft.world.item.MaceItem => dev.modding.legacyconnector.host.Items.Mace
+field net.minecraft.world.item.ArmorItem.Type#BODY => null
+class net.minecraft.advancements.critereon.ItemSubPredicate.Type => java.lang.Object<>
+
+# チャンクと構造物
+class net.minecraft.world.level.chunk.status.ChunkStep => dev.modding.legacyconnector.host.world.ChunkStep
+field net.minecraft.server.level.WorldGenRegion#generatingStep => dev.modding.legacyconnector.host.world.ChunkStep.of($this)
+method net.minecraft.server.level.GenerationChunkHolder#getChunkIfPresent(ChunkStatus) => dev.modding.legacyconnector.host.world.Chunks.ifPresent($this, $1)
+method net.minecraft.server.level.GenerationChunkHolder#getChunkIfPresentUnchecked(ChunkStatus) => dev.modding.legacyconnector.host.world.Chunks.ifPresentUnchecked($this, $1)
+method net.minecraft.world.level.levelgen.structure.BoundingBox#inflatedBy(int,int,int) => dev.modding.legacyconnector.host.world.Chunks.inflated($this, $1, $2, $3)
+method net.minecraft.world.level.ChunkPos#getChessboardDistance(int,int) => dev.modding.legacyconnector.host.world.Chunks.distance($this, $1, $2)
+body dev.modding.legacyconnector.core.worldgen.RegionChunks#readable(LevelReader,int,int) => { return $1 != null && ($1 instanceof WorldGenRegion lcRegion ? lcRegion.hasChunk($2, $3) && lcRegion.getChunk($2, $3, net.minecraft.world.level.chunk.ChunkStatus.EMPTY, false) != null : $1.hasChunk($2, $3)); }
+class net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings => dev.modding.legacyconnector.host.world.LiquidSettings
+new net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece(StructureTemplateManager,StructurePoolElement,BlockPos,int,Rotation,BoundingBox,LiquidSettings) => new net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece($1, $2, $3, $4, $5, $6)
+override net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement#place(StructureTemplateManager,WorldGenLevel,StructureManager,ChunkGenerator,BlockPos,BlockPos,Rotation,BoundingBox,RandomSource,LiquidSettings,boolean) => place($1, $2, $3, $4, $5, $6, $7, $8, $9, $11) { $10 = dev.modding.legacyconnector.host.world.LiquidSettings.IGNORE_WATERLOGGING }
+override net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType#codec() => com.mojang.serialization.Codec codec() { return = dev.modding.legacyconnector.host.Codecs.codec($r) }
+# 液体を汲む・入れる時に、1.20.1 はプレイヤーを渡さない
+override net.minecraft.world.level.block.BucketPickup#pickupBlock(Player,LevelAccessor,BlockPos,BlockState) => pickupBlock($2, $3, $4) { $1 = null }
+method net.minecraft.world.level.block.BucketPickup#pickupBlock(Player,LevelAccessor,BlockPos,BlockState) => $this.pickupBlock($2, $3, $4)
+override net.minecraft.world.level.block.LiquidBlockContainer#canPlaceLiquid(Player,BlockGetter,BlockPos,BlockState,Fluid) => canPlaceLiquid($2, $3, $4, $5) { $1 = null }
+method net.minecraft.world.level.block.LiquidBlockContainer#canPlaceLiquid(Player,BlockGetter,BlockPos,BlockState,Fluid) => $this.canPlaceLiquid($2, $3, $4, $5)
+method net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#handleNeighborChanged(Level,BlockPos,Block,BlockPos,boolean) => $this.neighborChanged($1, $2, $3, $4, $5)
+class net.minecraft.world.level.block.ColoredFallingBlock => net.minecraft.world.level.block.SandBlock
+method net.neoforged.neoforge.registries.GameData#getRegistrationOrder() => dev.modding.legacyconnector.host.Registries.registrationOrder()
+class net.neoforged.neoforge.resource.ContextAwareReloadListener => dev.modding.legacyconnector.host.event.ContextAwareReloadListener
+class net.neoforged.neoforge.common.conditions.* => net.minecraftforge.common.crafting.conditions.*
+# 宝のエンチャントのタグは、1.20.1 ではエンチャント自身の答え
+method net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isPathfindable(PathComputationType) => $this.isPathfindable(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO, $1)
+method net.minecraft.world.level.block.WitherSkullBlock#checkSpawn(Level,BlockPos) => dev.modding.legacyconnector.host.block.Blocks.checkSpawn($1, $2)
+method net.minecraft.world.level.block.entity.JukeboxBlockEntity#popOutTheItem() => $this.popOutRecord()
+method net.minecraft.world.level.block.entity.JukeboxBlockEntity#getTheItem() => $this.getFirstItem()
+method net.minecraft.world.level.block.entity.JukeboxBlockEntity#getComparatorOutput() => dev.modding.legacyconnector.host.block.Blocks.comparator($this)
+method net.minecraft.world.level.block.entity.BeaconBlockEntity.BeaconBeamSection#getColor() => dev.modding.legacyconnector.host.block.Blocks.beaconColor($this.getColor())
+method net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity#getPortalPosition(ServerLevel,BlockPos) => dev.modding.legacyconnector.host.world.Gateways.exit($this, $1, $2)
+method net.minecraft.world.level.block.entity.BlockEntity#applyComponentsFromItemStack(ItemStack) => dev.modding.legacyconnector.host.component.Components.apply($this, $1)
+class net.minecraft.world.level.block.grower.TreeGrower => net.minecraft.world.level.block.grower.AbstractTreeGrower
+field net.minecraft.world.level.block.grower.TreeGrower#OAK => new net.minecraft.world.level.block.grower.OakTreeGrower()
+field net.minecraft.world.level.block.grower.TreeGrower#SPRUCE => new net.minecraft.world.level.block.grower.SpruceTreeGrower()
+field net.minecraft.world.level.block.grower.TreeGrower#BIRCH => new net.minecraft.world.level.block.grower.BirchTreeGrower()
+field net.minecraft.world.level.block.grower.TreeGrower#JUNGLE => new net.minecraft.world.level.block.grower.JungleTreeGrower()
+field net.minecraft.world.level.block.grower.TreeGrower#ACACIA => new net.minecraft.world.level.block.grower.AcaciaTreeGrower()
+field net.minecraft.world.level.block.grower.TreeGrower#DARK_OAK => new net.minecraft.world.level.block.grower.DarkOakTreeGrower()
+method net.minecraft.world.level.chunk.ChunkAccess#getBlockEntityNbtForSaving(BlockPos,Provider) => $this.getBlockEntityNbtForSaving($1)
+method net.minecraft.server.level.ChunkHolder#getLatestChunk() => $this.getLastAvailable()
+method net.minecraft.world.RandomizableContainer#getLootTable() => dev.modding.legacyconnector.host.world.Loot.key($this.lootTable)
+method net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity#getLootTable() => dev.modding.legacyconnector.host.world.Loot.key($this.lootTable)
+method net.minecraft.world.ContainerHelper#loadAllItems(CompoundTag,NonNullList,Provider) => net.minecraft.world.ContainerHelper.loadAllItems($1, $2)
+method net.minecraft.world.ContainerHelper#saveAllItems(CompoundTag,NonNullList,Provider) => net.minecraft.world.ContainerHelper.saveAllItems($1, $2)
+method net.minecraft.world.ContainerHelper#saveAllItems(CompoundTag,NonNullList,boolean,Provider) => net.minecraft.world.ContainerHelper.saveAllItems($1, $2, $3)
+init net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer(int,int,List,List) => $1, $2, dev.modding.legacyconnector.host.world.Loot.conditions($3), dev.modding.legacyconnector.host.world.Loot.functions($4)
+class net.minecraft.world.level.storage.loot.functions.SetComponentsFunction => dev.modding.legacyconnector.host.world.SetComponentsFunction
+method net.neoforged.neoforge.common.util.BlockSnapshot#getState() => $this.getReplacedBlock()
+method net.neoforged.neoforge.common.util.BlockSnapshot#getCurrentState() => $this.getCurrentBlock()
+method net.neoforged.neoforge.common.util.BlockSnapshot#getFlags() => $this.getFlag()
+method net.neoforged.neoforge.common.util.BlockSnapshot#restoreToLocation(LevelAccessor,BlockPos,int) => $this.restoreToLocation($1, $2, true, ($3 & 1) != 0)
+new net.minecraft.world.level.ClipContext(Vec3,Vec3,Block,Fluid,CollisionContext) => dev.modding.legacyconnector.host.world.Clips.of($1, $2, $3, $4, $5)
+class net.minecraft.world.level.chunk.storage.RegionStorageInfo => dev.modding.legacyconnector.host.world.RegionStorageInfo
+new net.minecraft.world.level.chunk.storage.RegionFile(RegionStorageInfo,Path,Path,boolean) => new net.minecraft.world.level.chunk.storage.RegionFile($2, $3, $4)
+class net.minecraft.world.level.pathfinder.PathfindingContext => dev.modding.legacyconnector.host.world.PathfindingContext
+field net.minecraft.world.level.pathfinder.PathType#DANGER_TRAPDOOR => null
+method net.minecraft.world.level.storage.PlayerDataStorage#load(Player) => java.util.Optional.ofNullable($this.load($1))
+method net.minecraft.world.level.storage.PlayerDataStorage#getPlayerDir() => $this.getPlayerDataFolder()
+# サーバー
+method net.minecraft.server.MinecraftServer#getTickTimesNanos() => $this.tickTimes
+class net.minecraft.commands.CommandResultCallback => dev.modding.legacyconnector.host.CommandResultCallback
+method net.minecraft.commands.CommandSourceStack#withCallback(CommandResultCallback) => dev.modding.legacyconnector.host.CommandResultCallback.on($this, $1)
+method net.minecraft.server.packs.repository.Pack#selectionConfig() => dev.modding.legacyconnector.host.pack.PackSelectionConfig.of($this)
+class net.neoforged.fml.loading.modscan.ModAnnotation => net.minecraftforge.fml.loading.moddiscovery.ModAnnotation
+method net.neoforged.fml.loading.modscan.ModAnnotation.EnumHolder#desc() => $this.getDesc()
+method net.neoforged.fml.loading.modscan.ModAnnotation.EnumHolder#value() => $this.getValue()
+method net.minecraft.server.level.GenerationChunkHolder#getLatestChunk() => $this.getLastAvailable()
+method net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer#simpleBuilder(EntryConstructor) => simpleBuilder(dev.modding.legacyconnector.host.world.Loot.entry($1))
+field net.minecraft.world.level.storage.loot.entries.LootItem#item => $this.item.builtInRegistryHolder()
+class net.minecraft.world.level.storage.loot.entries.NestedLootTable => net.minecraft.world.level.storage.loot.entries.LootTableReference
+field net.minecraft.world.level.storage.loot.entries.NestedLootTable#contents => com.mojang.datafixers.util.Either.left(dev.modding.legacyconnector.host.world.Loot.key($this.name))
+method net.minecraft.core.Holder#getRegisteredName() => dev.modding.legacyconnector.host.Holders.name($this)
+# 登録の途中でまとめて集める層が無いので、範囲の外の書き込みにブロックエンティティは付かない
+body dev.modding.legacyconnector.v1_7_10.bridge.DeferredGenWrites#snapshotInterceptedTiles(ServerLevel) => { }
+body dev.modding.legacyconnector.api.internal.BuiltinAdapters#inventoryB173(Object,Direction,BlockEntity) => { return null; }
+body dev.modding.legacyconnector.compat.jdk.ReflectionCompat#betaField(Class,String) => { return null; }
+class net.minecraft.world.level.block.Portal => dev.modding.legacyconnector.host.world.Portal
+body dev.modding.legacyconnector.v1_12_2.bridge.LootMetadata1122#read(Class,String,Object) => { return dev.modding.legacyconnector.host.world.Loot.read($1, $2, $3); }
+body dev.modding.legacyconnector.v1_12_2.bridge.Loot1122#entries(LootPool) => { return dev.modding.legacyconnector.host.world.Loot.read(net.minecraft.world.level.storage.loot.LootPool.class, "entries", $1); }
+body dev.modding.legacyconnector.v1_12_2.bridge.Loot1122#setEntries(LootPool,List) => { dev.modding.legacyconnector.host.world.Loot.entries($1, $2); }
+# 鉱石辞書のタグが数千個あると、タグごとに全アイテムを調べると 1 分以上かかる
+member dev.modding.legacyconnector.v1_7_10.bridge.BlockTagMirror => private static dev.modding.legacyconnector.host.block.BlockItems blockItems;
+body dev.modding.legacyconnector.v1_7_10.bridge.BlockTagMirror#blocksOf(Set) => { var known = blockItems; if (known == null || known.items != BuiltInRegistries.ITEM.size()) blockItems = known = new dev.modding.legacyconnector.host.block.BlockItems(itemsByBlock()); return known.blocksOf($1); }
+body dev.modding.legacyconnector.mixinplugin.LegacyMixinPlugin#onLoad(String) => { this.mixinPackage = $1; dev.modding.legacyconnector.host.MixinExtrasStart.run(); install(); }

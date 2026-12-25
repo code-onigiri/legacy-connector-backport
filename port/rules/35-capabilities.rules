@@ -1,0 +1,15 @@
+# 能力 (Capabilities): 1.21.1 は種類ごとに登録して中身を直接返し、1.20.1 の Forge は物ごとに付けて LazyOptional で返す (host.capability.Capabilities)
+class net.neoforged.neoforge.capabilities.BlockCapability => net.minecraftforge.common.capabilities.Capability<1>
+class net.neoforged.neoforge.capabilities.ItemCapability => net.minecraftforge.common.capabilities.Capability<1>
+class net.neoforged.neoforge.capabilities.EntityCapability => net.minecraftforge.common.capabilities.Capability<1>
+class net.neoforged.neoforge.capabilities.ICapabilityProvider => dev.modding.legacyconnector.host.capability.ICapabilityProvider
+class net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent => dev.modding.legacyconnector.host.capability.RegisterCapabilitiesEvent
+field net.neoforged.neoforge.capabilities.Capabilities.ItemHandler#BLOCK => net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER
+field net.neoforged.neoforge.capabilities.Capabilities.ItemHandler#ITEM => net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER
+field net.neoforged.neoforge.capabilities.Capabilities.FluidHandler#BLOCK => net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER
+field net.neoforged.neoforge.capabilities.Capabilities.FluidHandler#ITEM => net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER_ITEM
+field net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage#BLOCK => net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY
+field net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage#ITEM => net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY
+method net.neoforged.neoforge.common.extensions.ILevelExtension#getCapability(..) => dev.modding.legacyconnector.host.capability.Capabilities.get($this, $*)
+method net.neoforged.neoforge.common.extensions.IItemStackExtension#getCapability(..) => dev.modding.legacyconnector.host.capability.Capabilities.get($this, $*)
+method net.neoforged.neoforge.common.extensions.IEntityExtension#getCapability(..) => dev.modding.legacyconnector.host.capability.Capabilities.get($this, $*)

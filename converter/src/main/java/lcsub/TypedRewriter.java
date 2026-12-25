@@ -174,11 +174,17 @@ final class TypedRewriter {
         /** Drops the imports whose last use a rule has taken away: 1.20.1 may not have the type. */
         private String withoutLeftOverImports(String out) {
             Matcher m = Pattern.compile("(?m)^import [\\w.]+\\.(\\w+);\\R").matcher(out);
-            return m.replaceAll(r -> uses(out, r.group(1)) == 1 && uses(source, r.group(1)) > 1 ? "" : Matcher.quoteReplacement(r.group()));
+            String before = withoutComments(source), after = withoutComments(out);
+            return m.replaceAll(r -> uses(before, r.group(1)) && !uses(after, r.group(1)) ? "" : Matcher.quoteReplacement(r.group()));
         }
 
-        private static long uses(String text, String name) {
-            return Pattern.compile("\\b" + name + "\\b").matcher(text).results().count();
+        private static String withoutComments(String text) {
+            return Pattern.compile("(?s:/\\*.*?\\*/)|(?m:^\\s*//.*$)").matcher(text).replaceAll("");
+        }
+
+        /** Whether the name stands there on its own: neither the import nor a type written with its package needs one. */
+        private static boolean uses(String text, String name) {
+            return Pattern.compile("(?<![\\w.])" + name + "\\b").matcher(text).find();
         }
 
         private int start(Tree t) {
@@ -216,8 +222,8 @@ final class TypedRewriter {
             StringBuilder b = new StringBuilder();
             for (int i = 0; i < template.length(); i++) {
                 char c = template.charAt(i);
-                if (c != '$') {
-                    b.append(c);
+                if (c != '$' || i > 0 && Character.isJavaIdentifierPart(template.charAt(i - 1))) {
+                    b.append(c); // also the one within a name
                 } else if (template.startsWith("$this", i)) {
                     b.append(self.get());
                     i += 4;
@@ -290,16 +296,25 @@ final class TypedRewriter {
                     return;
                 }
                 String inherited = rules.superclasses.get(name(t));
-                if (inherited != null && isInherited(getCurrentPath())) {
+                boolean qualifiesSuper = getCurrentPath().getParentPath().getLeaf() instanceof MemberSelectTree s && s.getExpression() == node && s.getIdentifier().contentEquals("super");
+                if (inherited != null && (qualifiesSuper || isInherited(getCurrentPath()))) {
                     rules.used("super " + name(t));
                     edit(start(node), end(node), "super " + name(t), () -> inherited);
                     return;
                 }
                 String to = className(t);
                 if (to == null) return;
-                // the type arguments go with the type that has none
-                Tree whole = rules.raw.contains(name(t)) && getCurrentPath().getParentPath().getLeaf() instanceof ParameterizedTypeTree q && q.getType() == node ? q : node;
-                edit(start(whole), end(whole), "class " + t.getQualifiedName(), () -> to);
+                Integer keep = rules.arguments.get(name(t));
+                if (keep != null && getCurrentPath().getParentPath().getLeaf() instanceof ParameterizedTypeTree q && q.getType() == node && keep < q.getTypeArguments().size()) {
+                    // arguments the new type has no parameter for go
+                    if (keep == 0) {
+                        edit(start(q), end(q), "class " + t.getQualifiedName(), () -> to);
+                        return;
+                    }
+                    int from = end(q.getTypeArguments().get(keep - 1)), until = end(q.getTypeArguments().get(q.getTypeArguments().size() - 1));
+                    edit(from, until, "class " + t.getQualifiedName(), () -> "");
+                }
+                edit(start(node), end(node), "class " + t.getQualifiedName(), () -> to);
             }
 
             /** Whether the code around is in a class that is a subtype of {@code type}. */
@@ -348,6 +363,35 @@ final class TypedRewriter {
                 return user.getLeaf() instanceof NewClassTree n && n.getIdentifier() == type && n.getClassBody() != null;
             }
 
+            @java.lang.Override
+            public Void visitLiteral(LiteralTree node, Void p) {
+                if (node.getKind() == Tree.Kind.STRING_LITERAL) {
+                    String was = source.substring(start(node), end(node)), to = rules.namesIn(was);
+                    if (!to.equals(was)) edit(start(node), end(node), "names in strings", () -> to);
+                }
+                return super.visitLiteral(node, p);
+            }
+
+            @java.lang.Override
+            public Void visitAssignment(AssignmentTree node, Void p) {
+                if (trees.getElement(child(getCurrentPath(), node.getVariable())) instanceof VariableElement v && v.getEnclosingElement() instanceof TypeElement) {
+                    String key = owner(v) + "#" + v.getSimpleName(), to = rules.member("assign", key, null, file);
+                    if (to != null) edit(start(node), end(node), "assign " + key,
+                            () -> fill(to, () -> self(v, node.getVariable() instanceof MemberSelectTree s ? s.getExpression() : null), List.of(node.getExpression()), null));
+                }
+                return super.visitAssignment(node, p);
+            }
+
+            @java.lang.Override
+            public Void visitClass(ClassTree node, Void p) {
+                if (trees.getElement(getCurrentPath()) instanceof TypeElement t && rules.additions.get(name(t)) instanceof List<String> more) {
+                    rules.used("member " + name(t));
+                    int at = end(node) - 1;
+                    edit(at, at, "member " + name(t), () -> more.stream().map(m -> "\n    " + m + "\n").collect(Collectors.joining()));
+                }
+                return super.visitClass(node, p);
+            }
+
             private void field(Tree node, VariableElement v, ExpressionTree qualifier) {
                 if (!(v.getEnclosingElement() instanceof TypeElement)) return;
                 String key = owner(v) + "#" + v.getSimpleName(), rule = rules.member("field", key, owner(v) + "#*", file);
@@ -355,6 +399,13 @@ final class TypedRewriter {
                 String to = rule.replace("$name", v.getSimpleName());
                 // a case label of an enum switch has to stay a simple name
                 if (getCurrentPath().getParentPath().getLeaf().getKind() == Tree.Kind.CONSTANT_CASE_LABEL && v.getKind() == ElementKind.ENUM_CONSTANT) {
+                    if (to.equals("null") && getCurrentPath().getParentPath().getParentPath().getLeaf() instanceof CaseTree c && c.getLabels().size() > 1) {
+                        // a constant the target version does not have goes, with the comma before or after it
+                        var labels = c.getLabels();
+                        int i = labels.indexOf(getCurrentPath().getParentPath().getLeaf());
+                        edit(i == 0 ? start(node) : end(labels.get(i - 1)), i == 0 ? start(labels.get(1)) : end(node), "field " + key, () -> "");
+                        return;
+                    }
                     edit(start(node), end(node), "field " + key, () -> to.substring(to.lastIndexOf('.') + 1));
                     return;
                 }
@@ -390,6 +441,9 @@ final class TypedRewriter {
                                 () -> fill(to, () -> implicit != null ? implicit : self(x, qualifier), node.getArguments(), null));
                         break;
                     }
+                } else if (e instanceof ExecutableElement c && select instanceof IdentifierTree i && i.getName().contentEquals("super")) {
+                    String base = owner(c), key = base + parameters(c), to = rules.member("init", key, base + "(..)");
+                    if (to != null) edit(start(node), end(node), "init " + key, () -> "super(" + fill(to, () -> "", node.getArguments(), null) + ")");
                 }
                 return super.visitMethodInvocation(node, p);
             }
@@ -573,12 +627,19 @@ final class TypedRewriter {
                 }
                 return switch (((TypeElement) ((DeclaredType) t).asElement()).getQualifiedName().toString()) {
                     case "java.util.Optional" -> "java.util.Optional.empty()";
-                    case "java.util.List", "java.util.Collection", "java.lang.Iterable" -> "java.util.List.of()";
-                    case "java.util.Set" -> "java.util.Set.of()";
-                    case "java.util.Map" -> "java.util.Map.of()";
+                    case "java.util.List", "java.util.Collection", "java.lang.Iterable" -> "java.util.List." + witness(t) + "of()";
+                    case "java.util.Set" -> "java.util.Set." + witness(t) + "of()";
+                    case "java.util.Map" -> "java.util.Map." + witness(t) + "of()";
                     case "java.util.stream.Stream" -> "java.util.stream.Stream.empty()";
                     default -> "(" + typeText(t) + ") null";
                 };
+            }
+
+            /** The type arguments, where none of them needs a new name: a loop over an empty collection has nothing else to go by. */
+            private String witness(TypeMirror t) {
+                var arguments = ((DeclaredType) t).getTypeArguments();
+                if (arguments.isEmpty() || !arguments.stream().allMatch(a -> a.toString().matches("java\\.[\\w.]+"))) return "";
+                return arguments.stream().map(Object::toString).collect(java.util.stream.Collectors.joining(", ", "<", ">"));
             }
 
             private String typeText(TypeMirror t) {
@@ -632,7 +693,53 @@ final class TypedRewriter {
                     String end = chainEnd(child(getCurrentPath(), node.getBody()));
                     if (end != null) edit(end(node.getBody()), end(node.getBody()), "chain", () -> end);
                 }
+                lambdaResult(node);
+                lambdaParameters(node);
                 return super.visitLambdaExpression(node, p);
+            }
+
+            /** What the rule of a method does with its result, for a lambda that stands for the method. */
+            private void lambdaResult(LambdaExpressionTree node) {
+                ExecutableElement m = node.getBodyKind() == LambdaExpressionTree.BodyKind.EXPRESSION ? function(trees.getTypeMirror(getCurrentPath())) : null;
+                if (m == null) return;
+                for (ExecutableElement x : withOverridden(m)) {
+                    String key = owner(x) + "#" + x.getSimpleName() + parameters(x);
+                    TypedRules.Override o = rules.overrides.get(key);
+                    if (o == null) continue;
+                    rules.used("override " + key);
+                    if (o.result() == null || o.result().matches(".*\\$\\d.*")) return;
+                    String before = o.result().substring(0, o.result().indexOf("$r")), after = o.result().substring(before.length() + 2);
+                    int from = start(node.getBody()), to = end(node.getBody());
+                    edit(from, from, "override " + key, () -> before + "(");
+                    edit(to, to, "override " + key, () -> ")" + after);
+                    return;
+                }
+            }
+
+            /** A lambda for a method whose parameters a rule changes: those that go are declared in the body. */
+            private void lambdaParameters(LambdaExpressionTree node) {
+                List<? extends VariableTree> ps = node.getParameters();
+                ExecutableElement m = ps.isEmpty() ? null : function(trees.getTypeMirror(getCurrentPath()));
+                if (m == null) return;
+                for (ExecutableElement x : withOverridden(m)) {
+                    String key = owner(x) + "#" + x.getSimpleName() + parameters(x);
+                    TypedRules.Override o = rules.overrides.get(key);
+                    if (o == null) continue;
+                    if (o.delete() || o.parameters().size() == ps.size() && o.parameters().stream().allMatch(q -> q.matches("\\$\\d+"))) return;
+                    rules.used("override " + key);
+                    int from = source.indexOf('(', start(node)), to = source.lastIndexOf(')', source.indexOf("->", end(ps.get(ps.size() - 1))));
+                    edit(from + 1, to, "override " + key, () -> o.parameters().stream()
+                            .map(q -> q.matches("\\$\\d+") ? ps.get(Integer.parseInt(q.substring(1)) - 1).getName().toString() : q.substring(q.lastIndexOf(' ') + 1)).collect(Collectors.joining(", ")));
+                    if (node.getBodyKind() == LambdaExpressionTree.BodyKind.STATEMENT && !o.locals().isEmpty()) {
+                        int at = start(node.getBody()) + 1;
+                        edit(at, at, "override " + key, () -> {
+                            StringBuilder b = new StringBuilder();
+                            o.locals().forEach((i, v) -> b.append(" var ").append(ps.get(i - 1).getName()).append(" = ").append(names(v, ps)).append(';'));
+                            return b.toString();
+                        });
+                    }
+                    return;
+                }
             }
 
             private boolean isVoid(LambdaExpressionTree node) {
@@ -720,6 +827,21 @@ final class TypedRewriter {
             @java.lang.Override
             public Void visitMethod(MethodTree node, Void p) {
                 boolean widened = false;
+                if (node.getBody() != null && trees.getElement(getCurrentPath()) instanceof ExecutableElement m && m.getEnclosingElement() instanceof TypeElement) {
+                    String base = owner(m) + "#" + m.getSimpleName(), key = base + parameters(m), body = rules.member("body", key, base + "(..)");
+                    if ("delete".equals(body)) {
+                        edit(start(node), end(node), "body " + key, () -> "");
+                        return null;
+                    }
+                    if (body != null) {
+                        edit(start(node.getBody()), end(node.getBody()), "body " + key, () -> names(body, node.getParameters()));
+                        scan(node.getModifiers(), p);
+                        scan(node.getReturnType(), p);
+                        scan(node.getParameters(), p);
+                        scan(node.getThrows(), p);
+                        return null;
+                    }
+                }
                 if (trees.getElement(getCurrentPath()) instanceof ExecutableElement m && m.getKind() == ElementKind.METHOD) {
                     for (ExecutableElement x : withOverridden(m)) {
                         if (x == m) continue;

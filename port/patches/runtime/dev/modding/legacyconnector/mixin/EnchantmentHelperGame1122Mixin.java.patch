@@ -22,21 +22,17 @@ diff --git a/dev/modding/legacyconnector/mixin/EnchantmentHelperGame1122Mixin.ja
      }
  
      @Inject(method = "filterCompatibleEnchantments", at = @At("HEAD"), cancellable = true, require = 0)
-@@ -25,15 +28,9 @@ public abstract class EnchantmentHelperGame1122Mixin {
+@@ -25,11 +28,9 @@ public abstract class EnchantmentHelperGame1122Mixin {
          if (CoremodSitesGame1122.REMOVE_INCOMPATIBLE.listed() && CoremodSitesGame1122.removeIncompatible(list, chosen)) ci.cancel();
      }
  
--    @ModifyReturnValue(method = "modifyDamage", at = @At("RETURN"), require = 0)
--    private static float legacyconnector$coremodCreatureDamage(float total, ServerLevel level, ItemStack tool, Entity target, DamageSource source, float damage) {
--        if (!CoremodSitesGame1122.CREATURE_DAMAGE.listed()) return total;
--        return CoremodSitesGame1122.creatureDamage(tool, target, source, total);
--    }
+-    
 -
      @ModifyReturnValue(method = "getDamageProtection", at = @At("RETURN"), require = 0)
 -    private static float legacyconnector$coremodProtection(float total, ServerLevel level, LivingEntity entity, DamageSource source) {
 +    private static int legacyconnector$coremodProtection(int total, Iterable<ItemStack> stacks, DamageSource source) {
          if (!CoremodSitesGame1122.PROTECTION.listed()) return total;
 -        return CoremodSitesGame1122.protection(entity, source, total);
-+        return CoremodSitesGame1122.protection(stacks, source, total);
++        return dev.modding.legacyconnector.v1_12_2.bridge.HostSites1122.protection(stacks, source, total);
      }
  }

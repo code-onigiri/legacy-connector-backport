@@ -1,2 +1,0 @@
-# + import dev.modding.legacyconnector.host.event.DamageContainer;
-# - import net.minecraftforge.common.damagesource.DamageContainer;

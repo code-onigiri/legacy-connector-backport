@@ -110,8 +110,8 @@ public final class MeshBuilder extends BufferBuilder {
 
     @Override
     public void endVertex() {
-        if (open) finish();
-        else super.endVertex();
+        // of a vertex that 1.21.1's code started: more elements may follow in the next statement, it ends with the next vertex or the mesh
+        if (!open) super.endVertex();
     }
 
     @Override

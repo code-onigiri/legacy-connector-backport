@@ -17,7 +17,7 @@ diff --git a/dev/modding/legacyconnector/mixin/InventoryScreenEntityHookMixin.ja
 -                float lift = CoremodSites.Client.inventoryLift(entity, x, feetY);
 -                if (lift != 0.0F) translation = new Vector3f(translation.x, translation.y + lift, translation.z);
 -            }
--            if (CoremodSites.Client.INVENTORY_ENTITY_SCALE.listed()) scale = CoremodSites.Client.inventoryScale(entity, legacyScale) / entity.getScale();
+-            if (CoremodSites.Client.INVENTORY_ENTITY_SCALE.listed()) scale = CoremodSites.Client.inventoryScale(entity, legacyScale) / 1.0F;
 -            if (CoremodSites.Client.INVENTORY_ENTITY_X.listed()) x = CoremodSites.Client.inventoryX(entity, x, feetY);
 -        }
 -        original.call(graphics, x, y, scale, translation, pose, camera, entity);

@@ -12,6 +12,11 @@ public final class Holders {
     private Holders() {
     }
 
+    /** An attribute 1.20.1 does not have: no entity has it either. */
+    public static Holder<Attribute> absent(String name) {
+        return Holder.direct(new net.minecraft.world.entity.ai.attributes.RangedAttribute("attribute.name." + name, 0, -1024, 1024));
+    }
+
     public static Holder<MobEffect> effect(MobEffect effect) {
         return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect);
     }
@@ -26,5 +31,10 @@ public final class Holders {
 
     public static Holder<Enchantment> enchantment(Enchantment enchantment) {
         return BuiltInRegistries.ENCHANTMENT.wrapAsHolder(enchantment);
+    }
+
+    /** The id as text, as Holder#getRegisteredName of 1.21.1 gives it. */
+    public static String name(Holder<?> holder) {
+        return holder.unwrapKey().map(k -> k.location().toString()).orElse("[unregistered]");
     }
 }

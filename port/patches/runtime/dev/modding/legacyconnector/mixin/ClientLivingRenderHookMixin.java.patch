@@ -1,12 +1,9 @@
 diff --git a/dev/modding/legacyconnector/mixin/ClientLivingRenderHookMixin.java b/dev/modding/legacyconnector/mixin/ClientLivingRenderHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/ClientLivingRenderHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/ClientLivingRenderHookMixin.java
-@@ -11,11 +11,14 @@ public abstract class ClientLivingRenderHookMixin {
-     private static final int SEEN_INVISIBLE = 0x26FFFFFF;
- 
+@@ -13,9 +13,12 @@ public abstract class ClientLivingRenderHookMixin {
      @WrapOperation(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
--            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"),
-+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V"),
+             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V"),
              require = 0)
 -    private void legacyconnector$coremodInvisibleOpacity(EntityModel<?> model, PoseStack pose, VertexConsumer buffer, int light, int overlay, int color,
 +    private void legacyconnector$coremodInvisibleOpacity(EntityModel<?> model, PoseStack pose, VertexConsumer buffer, int light, int overlay, float r, float g, float b, float a,

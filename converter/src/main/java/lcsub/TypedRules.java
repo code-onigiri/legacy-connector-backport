@@ -21,23 +21,31 @@ import java.util.stream.Stream;
  * class  a.b.C => x.y.D                     every use of the type, nested types follow their outer type
  * class  a.b.* => x.y.*                     the same for all other types of a package
  * class  a.b.C => x.y.D<>                   the new type has no type parameters: the arguments go
+ * class  a.b.C => x.y.D<1>                  the new type has only the first type parameter
  * super  a.b.C => x.y.D                     the type behind extends or implements, or of an anonymous class; other uses keep it
  * field  a.b.C#NAME => expression           $this is the qualifier (the type name for a static member);
  *                                           C#* is the rule of all other fields of C, with $name for the name
+ *                                           a constant whose expression is null also goes from the labels of a case with several
  * method a.b.C#name(T1,T2) => expression    $this, $1, $2 ... and $* for all arguments; (..) matches any parameters;
  *                                           with @own after the parameters it is for calls from classes that are a C themselves
  * chain  a.b.C#name => .call()              text to add to a statement that is a chain of calls with this one in it
  * new    a.b.C(T1,T2) => expression         constructor call; $body keeps an anonymous class body
+ * init   a.b.C(T1,T2) => arguments          the arguments of super(...) in a class that extends the type
  * override a.b.C#name(T1,T2) => name($1) { $2 = expression }
  *                                           a declaration that overrides the method: parameters to keep (or literal new ones),
  *                                           dropped parameters become local variables with the given value;
  *                                           "public name(...)" also widens the access, "Type name(...)" changes the return type,
  *                                           { return = $r.x() } wraps what the method returns, "void name(...)" drops it;
  *                                           { member = declaration } adds one to the class (or "none") and makes this an ordinary method;
- *                                           $1 in a value is the name of the parameter; "delete" takes the declaration out
+ *                                           $1 in a value is the name of the parameter; "delete" takes the declaration out;
+ *                                           what "return" wraps, it also wraps in a lambda that is of the type
+ * body   u.v.C#name(T1,T2) => { code }       the body of a method (or constructor, {@code <init>}) of the source itself: $1 is the name of a parameter
+ * member u.v.C => declaration               one more member for a class of the source itself; there may be several of them
+ * assign a.b.C#NAME => expression           an assignment to the field: $1 is the value
  * public a.b.C => *                         declarations that override protected methods of the type become public
  * compare a.b.C => expression               == and != where a side is of the type (a.b.* for a package) and none is null: $1, $2
  * </pre>
+ * A class rule whose new type is one of Minecraft or Forge also applies to the names of the class in strings (Mixin targets, reflection).
  * A line {@code @path regex} limits the member rules below it to source files whose path matches, {@code @path} alone ends that.
  * Parameter types are the simple names of the erased types. Calls of an overriding method follow the rule of the overridden one.
  */
@@ -51,17 +59,18 @@ final class TypedRules {
     final Map<String, String> members = new HashMap<>();
     final Map<String, Override> overrides = new HashMap<>();
     final Map<String, String> chains = new HashMap<>();
+    final Map<String, List<String>> additions = new HashMap<>();
     /** Types whose protected methods are public in the target version. */
     final Set<String> publics = new LinkedHashSet<>();
-    /** Types whose new type takes no arguments. */
-    final Set<String> raw = new LinkedHashSet<>();
+    /** Types whose new type takes fewer arguments, and how many. */
+    final Map<String, Integer> arguments = new HashMap<>();
     /** Names of methods with a rule, to skip the search through supertypes for all others. */
     final Set<String> methodNames = new LinkedHashSet<>();
     final Set<String> unused = new LinkedHashSet<>();
     /** Member rules for some source files only. */
     private final Map<String, Pattern> paths = new HashMap<>();
 
-    private static final Pattern LINE = Pattern.compile("(class|super|field|method|new|override|compare|chain|public)\\s+(.+?)\\s+=>\\s+(.+)");
+    private static final Pattern LINE = Pattern.compile("(class|super|field|method|new|init|override|compare|chain|public|body|member|assign)\\s+(.+?)\\s+=>\\s+(.+)");
     private static final Pattern OVERRIDE = Pattern.compile("(?:(.+?)\\s+)?(\\w+)\\((.*?)\\)\\s*(?:\\{(.*)})?");
 
     static TypedRules read(Path dir) throws IOException {
@@ -85,9 +94,10 @@ final class TypedRules {
                 String key = m.group(2).replace(" ", ""), value = m.group(3).strip();
                 Object old = switch (m.group(1)) {
                     case "class" -> {
-                        if (value.endsWith("<>")) {
-                            r.raw.add(key);
-                            value = value.substring(0, value.length() - 2);
+                        Matcher a = Pattern.compile("(.+)<(\\d*)>").matcher(value);
+                        if (a.matches()) {
+                            r.arguments.put(key, a.group(2).isEmpty() ? 0 : Integer.parseInt(a.group(2)));
+                            value = a.group(1);
                         }
                         yield r.classes.put(key, value);
                     }
@@ -105,7 +115,11 @@ final class TypedRules {
                         yield r.members.put(key, value);
                     }
                     case "public" -> publics(r, key);
-                    case "new", "compare" -> r.members.put(m.group(1) + " " + key, value);
+                    case "member" -> {
+                        r.additions.computeIfAbsent(key, k -> new ArrayList<>()).add(value);
+                        yield null;
+                    }
+                    case "new", "init", "compare", "body", "assign" -> r.members.put(m.group(1) + " " + key, value);
                     default -> r.members.put(key, value);
                 };
                 if (old != null) throw new IOException(f + ":" + n + ": second rule for " + key);
@@ -170,6 +184,26 @@ final class TypedRules {
         return null;
     }
 
+    private static final Pattern IN_STRING = Pattern.compile("(?:net([./])(?:minecraft|neoforged)|com([./])mojang)(?:[./]\\w+)+(?:\\$\\w+)*");
+
+    /** A string literal with the new names of the classes it mentions, a member behind a dotted name included. */
+    String namesIn(String literal) {
+        return IN_STRING.matcher(literal).replaceAll(m -> {
+            String name = m.group(), separator = m.group(1) != null ? m.group(1) : m.group(2);
+            if (name.contains(separator.equals("/") ? "." : "/")) return Matcher.quoteReplacement(name);
+            String to = className(name.replace('/', '.').replace('$', '.'));
+            if (to == null || !to.matches("(net\\.minecraft|com\\.mojang).*")) return Matcher.quoteReplacement(name);
+            StringBuilder b = new StringBuilder();
+            boolean nested = false;
+            for (String part : to.split("\\.")) {
+                if (!b.isEmpty()) b.append(nested && Character.isUpperCase(part.charAt(0)) ? "$" : separator);
+                nested = Character.isUpperCase(part.charAt(0));
+                b.append(part);
+            }
+            return Matcher.quoteReplacement(b.toString());
+        });
+    }
+
     /** The rule for == between values of a type, or null. */
     String compare(String type) {
         return member("compare", type, type.substring(0, type.lastIndexOf('.') + 1) + "*");
@@ -183,7 +217,7 @@ final class TypedRules {
     }
 
     String member(String kind, String key, String anyParameters) {
-        String prefix = kind.equals("new") || kind.equals("compare") ? kind + " " : "";
+        String prefix = kind.equals("method") || kind.equals("field") ? "" : kind + " ";
         String v = members.get(prefix + key);
         if (v != null) {
             used(kind + " " + key);

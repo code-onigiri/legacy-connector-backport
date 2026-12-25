@@ -6,3 +6,7 @@
 = net.neoforged.neoforge => net.minecraftforge
 = net.neoforged.bus => net.minecraftforge.eventbus
 = net.neoforged => net.minecraftforge
+# Forge 1.20.1 は引数の無いコンストラクターを呼び出す
+@path /LegacyConnector\.java
+(\n +)public LegacyConnector\(IEventBus modBus, ModContainer container\) \{ => $1public LegacyConnector() {$1    this(dev.modding.legacyconnector.host.event.HostEvents.modBus(), dev.modding.legacyconnector.host.event.HostEvents.container());$1    dev.modding.legacyconnector.host.event.HostEvents.start();$1}\n$1private LegacyConnector(IEventBus modBus, ModContainer container) {
+@path

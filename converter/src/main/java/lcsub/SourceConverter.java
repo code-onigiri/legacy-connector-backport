@@ -26,8 +26,11 @@ import java.util.stream.Stream;
  * limits the lines below it to matching files, {@code @path} alone lifts the limit.
  */
 public final class SourceConverter {
-    record Rule(Pattern path, String literal, Pattern regex, String replacement) {
+    record Rule(Pattern path, String literal, Pattern regex, String replacement, String line) {
     }
+
+    /** Replacements that changed something. */
+    private static final java.util.Set<String> USED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private record Exclude(Pattern path, Pattern content) {
     }
@@ -99,6 +102,7 @@ public final class SourceConverter {
         Files.write(report.resolve("excluded.txt"), excluded);
         Files.write(report.resolve("targets.txt"), targets.keySet().stream().map(p -> source.relativize(p).toString().replace('\\', '/')).sorted().toList());
         Files.write(report.resolve("applied-rules.txt"), rewriter.applied.entrySet().stream().map(e -> e.getValue() + "\t" + e.getKey()).toList());
+        for (Rule r : rules) if (!USED.contains(r.line)) typed.unused.add("replace " + r.line);
         Files.write(report.resolve("unused-rules.txt"), typed.unused);
         Files.write(report.resolve("absent.txt"), rewriter.absentUses);
         Files.write(report.resolve("chains.txt"), rewriter.openChains);
@@ -130,6 +134,7 @@ public final class SourceConverter {
     static String apply(List<Rule> rules, String rel, String text, boolean isPath) {
         for (Rule r : rules) {
             if (r.path != null && (isPath || !r.path.matcher(rel).find())) continue;
+            String before = text;
             if (isPath) {
                 if (r.literal != null) text = text.replace(r.literal.replace('.', '/'), r.replacement.replace('.', '/'));
             } else if (r.literal != null) {
@@ -137,6 +142,7 @@ public final class SourceConverter {
             } else {
                 text = r.regex.matcher(text).replaceAll(r.replacement);
             }
+            if (!text.equals(before)) USED.add(r.line);
         }
         return text;
     }
@@ -157,15 +163,15 @@ public final class SourceConverter {
                 }
                 int i = line.indexOf(" => ");
                 if (i < 0) throw new IOException(f + ": no ' => ' in: " + line);
-                String from = line.substring(0, i), to = line.substring(i + 4);
+                String from = line.substring(0, i), to = line.substring(i + 4).replace("\\n", "\n");
                 if (to.equals("(nothing)")) to = "";
                 // "= a.b.C => x.y.C" is literal and also rewrites the slash form of the name
                 if (from.startsWith("= ")) {
                     from = from.substring(2);
-                    rules.add(new Rule(path, from, null, to));
-                    if (from.indexOf('.') >= 0) rules.add(new Rule(path, from.replace('.', '/'), null, to.replace('.', '/')));
+                    rules.add(new Rule(path, from, null, to, line));
+                    if (from.indexOf('.') >= 0) rules.add(new Rule(path, from.replace('.', '/'), null, to.replace('.', '/'), line));
                 } else {
-                    rules.add(new Rule(path, null, Pattern.compile(from, Pattern.MULTILINE), to));
+                    rules.add(new Rule(path, null, Pattern.compile(from, Pattern.MULTILINE), to, line));
                 }
             }
         }

@@ -1,0 +1,85 @@
+# エンティティと食べ物、属性
+field net.minecraft.world.entity.ai.attributes.Attributes#MAX_ABSORPTION => dev.modding.legacyconnector.host.Holders.absent("generic.max_absorption")
+field net.minecraft.world.entity.ai.attributes.Attributes#STEP_HEIGHT => dev.modding.legacyconnector.host.Holders.absent("generic.step_height")
+field net.minecraft.world.entity.ai.attributes.Attributes#SAFE_FALL_DISTANCE => dev.modding.legacyconnector.host.Holders.absent("generic.safe_fall_distance")
+field net.minecraft.world.entity.ai.attributes.Attributes#FALL_DAMAGE_MULTIPLIER => dev.modding.legacyconnector.host.Holders.absent("generic.fall_damage_multiplier")
+field net.minecraft.world.entity.ai.attributes.Attributes#SCALE => dev.modding.legacyconnector.host.Holders.absent("generic.scale")
+field net.minecraft.world.entity.ai.attributes.Attributes#BLOCK_BREAK_SPEED => dev.modding.legacyconnector.host.Holders.absent("player.block_break_speed")
+field net.neoforged.neoforge.common.NeoForgeMod#SWIM_SPEED => dev.modding.legacyconnector.host.Holders.attribute(net.minecraftforge.common.ForgeMod.SWIM_SPEED.get())
+field net.neoforged.neoforge.common.NeoForgeMod#NAMETAG_DISTANCE => dev.modding.legacyconnector.host.Holders.attribute(net.minecraftforge.common.ForgeMod.NAMETAG_DISTANCE.get())
+# 登れる高さは属性ではなくエンティティの値
+body legacyconnector.v1_12_2.net.minecraft.entity.Entity#mcc$set$stepHeight(Entity,float) => { $1.mcc$local_stepHeight = $2; if ($1.mcc$entity != null) $1.mcc$entity.setMaxUpStep($2); }
+body legacyconnector.v1_7_10.net.minecraft.entity.Entity#mcc$set$stepHeight(Entity,float) => { var m = $1.mcc$entity; $1.mcc$oddStepHeight = m instanceof net.minecraft.world.entity.LivingEntity && ($2 < 0.0F || $2 > 10.0F) ? $2 : Float.NaN; if (!(m instanceof net.minecraft.world.entity.LivingEntity)) $1.mcc$local_stepHeight = $2; if (m != null) m.setMaxUpStep(Math.max(0.0F, Math.min(10.0F, $2))); }
+override net.minecraft.world.entity.Entity#adjustSpawnLocation(ServerLevel,BlockPos) => delete
+method net.minecraft.world.damagesource.DamageSource#isDirect() => (!$this.isIndirect())
+method net.minecraft.world.damagesource.DamageSource#getWeaponItem() => dev.modding.legacyconnector.host.Items.weapon($this)
+method net.minecraft.world.entity.LivingEntity#getSlotForHand(InteractionHand) => dev.modding.legacyconnector.host.Items.slot($1)
+class net.neoforged.neoforge.common.DeferredSpawnEggItem => net.minecraftforge.common.ForgeSpawnEggItem
+class net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent => dev.modding.legacyconnector.host.event.CanContinueSleepingEvent
+method net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent#getSleepingPos() => $this.getEntity().getSleepingPos()
+method net.neoforged.neoforge.event.entity.item.ItemExpireEvent#addExtraLife(int) => dev.modding.legacyconnector.host.event.Events.extraLife($this, $1)
+# 効果は、付いている相手も受け取る
+method net.minecraft.world.effect.MobEffect#addAttributeModifiers(AttributeMap,int)@own => $this.addAttributeModifiers(lcEntity, $1, $2)
+method net.minecraft.world.effect.MobEffect#removeAttributeModifiers(AttributeMap)@own => $this.removeAttributeModifiers(lcEntity, $1, lcAmplifier)
+# 食べ物
+override net.minecraft.world.food.FoodData#eat(FoodProperties) => delete
+method net.minecraft.world.food.FoodProperties.Builder#saturationModifier(float) => $this.saturationMod($1)
+method net.minecraft.world.food.FoodProperties.Builder#alwaysEdible() => $this.alwaysEat()
+method net.minecraft.world.food.FoodProperties.Builder#usingConvertsTo(ItemLike) => dev.modding.legacyconnector.host.Items.same($this)
+# 進捗のトリガー
+super net.minecraft.advancements.CriterionTrigger => dev.modding.legacyconnector.host.advancement.CriterionTrigger
+super net.minecraft.advancements.CriterionTriggerInstance => dev.modding.legacyconnector.host.advancement.CriterionTriggerInstance
+override net.minecraft.advancements.CriterionTriggerInstance#validate(CriterionValidator) => delete
+method net.minecraft.world.entity.LivingEntity#getScale() => 1.0F
+method net.minecraft.world.entity.Mob#getBodyArmorItem() => dev.modding.legacyconnector.host.Entities.bodyArmor($this)
+method net.minecraft.world.entity.Mob#setBodyArmorItem(ItemStack) => dev.modding.legacyconnector.host.Entities.bodyArmor($this, $1)
+method net.minecraft.world.entity.animal.horse.AbstractHorse#getInventory() => $this.inventory
+method net.minecraft.server.level.ChunkMap#getPlayersWatching(Entity) => dev.modding.legacyconnector.host.Entities.watching($this, $1)
+method net.minecraft.world.entity.ai.navigation.PathNavigation#moveTo(double,double,double,int,double) => $this.moveTo($this.createPath($1, $2, $3, $4), $5)
+new net.minecraft.world.entity.ai.goal.TemptGoal(PathfinderMob,double,Predicate,boolean) => new net.minecraft.world.entity.ai.goal.TemptGoal($1, $2, dev.modding.legacyconnector.host.recipe.Ingredients.matching($3), $4)$body
+class net.minecraft.world.entity.decoration.BlockAttachedEntity => net.minecraft.world.entity.decoration.HangingEntity
+method net.minecraft.world.entity.item.ItemEntity#setThrower(Entity) => $this.setThrower($1.getUUID())
+method net.minecraft.world.entity.item.ItemEntity#getTarget() => $this.target
+method net.minecraft.world.item.trading.MerchantOffers#copy() => new net.minecraft.world.item.trading.MerchantOffers($this.createTag())
+method net.minecraft.world.entity.monster.ZombieVillager#setTradeOffers(MerchantOffers) => $this.setTradeOffers($1.createTag())
+method net.minecraft.world.entity.vehicle.AbstractMinecart#createMinecart(ServerLevel,double,double,double,Type,ItemStack,Player) => net.minecraft.world.entity.vehicle.AbstractMinecart.createMinecart($1, $2, $3, $4, $5)
+method net.minecraft.world.entity.vehicle.VehicleEntity#destroy(Item) => $this.destroy($this.damageSources().generic())
+method net.minecraft.world.entity.vehicle.ContainerEntity#getLootTable() => dev.modding.legacyconnector.host.world.Loot.key($this.getLootTable())
+method net.minecraft.world.entity.vehicle.ContainerEntity#setLootTable(ResourceKey) => $this.setLootTable(dev.modding.legacyconnector.host.world.Loot.id($1))
+method net.minecraft.world.entity.vehicle.AbstractMinecartContainer#setLootTable(ResourceKey,long) => $this.setLootTable(dev.modding.legacyconnector.host.world.Loot.id($1), $2)
+method net.minecraft.world.item.DyeColor#getTextureDiffuseColor() => dev.modding.legacyconnector.host.block.Blocks.beaconColor($this.getTextureDiffuseColors())
+# 効果を消すもの。1.20.1 はアイテムの一覧で持つ
+class net.neoforged.neoforge.common.EffectCure => dev.modding.legacyconnector.host.EffectCure
+class net.neoforged.neoforge.common.EffectCures => dev.modding.legacyconnector.host.EffectCure
+method net.neoforged.neoforge.common.extensions.ILivingEntityExtension#removeEffectsCuredBy(EffectCure) => $this.curePotionEffects($1.stack())
+method net.minecraft.world.entity.LivingEntity#removeEffectsCuredBy(EffectCure) => $this.curePotionEffects($1.stack())
+method net.neoforged.neoforge.common.extensions.IMobEffectInstanceExtension#getCures() => dev.modding.legacyconnector.host.EffectCure.of($this)
+method net.minecraft.world.effect.MobEffectInstance#getCures() => dev.modding.legacyconnector.host.EffectCure.of($this)
+# 種族は 1.20.1 ではタグではなく、エンティティが答える
+body legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase#getCreatureAttribute() => { var kind = mcc$entity instanceof LivingEntity l && !mcc$hosted() ? l.getMobType() : null; return kind == net.minecraft.world.entity.MobType.UNDEAD ? EnumCreatureAttribute.UNDEAD : kind == net.minecraft.world.entity.MobType.ARTHROPOD ? EnumCreatureAttribute.ARTHROPOD : EnumCreatureAttribute.UNDEFINED; }
+body legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase#getCreatureAttribute() => { LivingEntity l = mcc$living(); var kind = l != null && !mcc$hosted() ? l.getMobType() : null; return kind == net.minecraft.world.entity.MobType.UNDEAD ? EnumCreatureAttribute.UNDEAD : kind == net.minecraft.world.entity.MobType.ARTHROPOD ? EnumCreatureAttribute.ARTHROPOD : kind == net.minecraft.world.entity.MobType.ILLAGER ? EnumCreatureAttribute.ILLAGER : EnumCreatureAttribute.UNDEFINED; }
+# 進捗の記録
+class net.minecraft.commands.CacheableFunction => net.minecraft.commands.CommandFunction.CacheableFunction
+new net.minecraft.advancements.AdvancementRewards(int,List,List,Optional) => dev.modding.legacyconnector.host.advancement.Advancements.rewards($1, $2, $3, $4)
+method net.minecraft.advancements.Criterion#trigger() => $this.getTrigger().getCriterion()
+field net.minecraft.core.registries.BuiltInRegistries#TRIGGER_TYPES => dev.modding.legacyconnector.host.advancement.Advancements.TRIGGER_TYPES
+method net.minecraft.advancements.CriterionProgress#getObtained() => dev.modding.legacyconnector.host.advancement.Advancements.obtained($this)
+method net.minecraft.advancements.critereon.BrewedPotionTrigger#trigger(ServerPlayer,Holder) => $this.trigger($1, $2.value())
+method net.minecraft.advancements.critereon.RecipeUnlockedTrigger#trigger(ServerPlayer,RecipeHolder) => $this.trigger($1, $2.value())
+# 起きる場所を尋ねるイベントは Forge 1.20.1 に無い
+class net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent => dev.modding.legacyconnector.host.event.PlayerRespawnPositionEvent
+class net.minecraft.server.level.ServerPlayer.RespawnPosAngle => dev.modding.legacyconnector.host.block.Blocks.RespawnPosAngle
+method net.neoforged.neoforge.common.extensions.IBlockStateExtension#getRespawnPosition(EntityType,LevelReader,BlockPos,float) => dev.modding.legacyconnector.host.block.Blocks.respawn($this, $1, $2, $3, $4)
+method net.minecraft.world.entity.player.Player#disableShield() => $this.disableShield(true)
+method net.minecraft.world.entity.Saddleable#equipSaddle(ItemStack,SoundSource) => $this.equipSaddle($2)
+method net.minecraft.world.entity.EntityType#updateCustomEntityTag(Level,Player,Entity,CustomData) => dev.modding.legacyconnector.host.Entities.customData($1, $2, $3, $4)
+method net.minecraft.advancements.AdvancementProgress#getProgressText() => dev.modding.legacyconnector.host.advancement.Advancements.text($this)
+method net.minecraft.world.food.FoodProperties#eatSeconds() => ($this.isFastFood() ? 0.8F : 1.6F)
+method net.minecraft.world.food.FoodProperties#usingConvertsTo() => java.util.Optional.empty()
+method net.minecraft.world.food.FoodProperties#effects() => $this.getEffects()
+new net.minecraft.world.food.FoodProperties(int,float,boolean,float,Optional,List) => dev.modding.legacyconnector.host.Foods.of($1, $2, $3, $4, $5, $6)
+method net.minecraft.world.food.FoodConstants#saturationByModifier(int,float) => ($1 * ($2) * 2.0F)
+body legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityWolf#isBreedingItem(ItemStack) => { if (!mcc$hosted()) return super.isBreedingItem($1); var food = dev.modding.legacyconnector.v1_12_2.bridge.Stacks1122.toModern($1).getItem().getFoodProperties(); return food != null && food.isMeat(); }
+# 飛ぶものの加速は、1.20.1 では向きのある値で持つ
+body legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityFireball#mcc$modernAccel(EntityFireball) => { var m = $1.mcc$modernFireball(); return m == null ? null : new net.minecraft.world.phys.Vec3(m.xPower, m.yPower, m.zPower); }
+assign net.minecraft.world.entity.projectile.AbstractHurtingProjectile#accelerationPower => dev.modding.legacyconnector.host.Entities.accelerate($this, mcc$ax, mcc$ay, mcc$az)

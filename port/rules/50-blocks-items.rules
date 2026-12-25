@@ -26,7 +26,7 @@ method net.minecraft.world.entity.Mob#finalizeSpawn(ServerLevelAccessor,Difficul
 override net.minecraft.world.entity.Mob#finalizeSpawn(ServerLevelAccessor,DifficultyInstance,MobSpawnType,SpawnGroupData) => finalizeSpawn($1, $2, $3, $4, net.minecraft.nbt.CompoundTag lcTag)
 method net.minecraft.world.level.block.Block#getCloneItemStack(LevelReader,BlockPos,BlockState) => $this.getCloneItemStack($1, $2, $3)
 override net.minecraft.world.level.block.Block#getCloneItemStack(LevelReader,BlockPos,BlockState) => getCloneItemStack(net.minecraft.world.level.BlockGetter lcLevel, $2, $3) { $1 = (net.minecraft.world.level.LevelReader) lcLevel }
-method net.minecraft.client.multiplayer.ClientLevel#addEntity(Entity) => $this.addEntity($1.getId(), $1)
+method net.minecraft.client.multiplayer.ClientLevel#addEntity(Entity) => $this.putNonPlayerEntity($1.getId(), $1)
 new net.minecraft.client.multiplayer.ServerData(String,String,Type) => dev.modding.legacyconnector.host.ClientHost.serverData($1, $2, $3)
 class net.minecraft.client.multiplayer.ServerData.Type => dev.modding.legacyconnector.host.ClientHost.ServerType
 method net.minecraft.client.gui.screens.ConnectScreen#startConnecting(Screen,Minecraft,ServerAddress,ServerData,boolean,TransferState) => net.minecraft.client.gui.screens.ConnectScreen.startConnecting($1, $2, $3, $4, $5)

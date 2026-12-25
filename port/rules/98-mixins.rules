@@ -1,0 +1,19 @@
+# Mixin のうち、1.20.1 に注入先が無いもの。代わりが要るものは port/compat の mixin に別の注入先で書いてある
+# (注入先の名前や引数だけが違うものは replace-30-mixins.txt)
+body dev.modding.legacyconnector.mixin.ClientContainerSlotHookMixin#legacyconnector$coremodSlotStackFakeItem(..) => delete
+body dev.modding.legacyconnector.mixin.EnchantLevelHookMixin#legacyconnector$coremodDurability(..) => delete
+body dev.modding.legacyconnector.mixin.EnchantmentHelperGame1122Mixin#legacyconnector$coremodCreatureDamage(..) => delete
+body dev.modding.legacyconnector.mixin.EnchantmentHelperLegacyHookMixin#legacyconnector$coremodMeleeDamage(..) => delete
+body dev.modding.legacyconnector.mixin.EnchantmentHelperLegacyHookMixin#legacyconnector$coremodKnockback(..) => delete
+body dev.modding.legacyconnector.mixin.EntityHook1122Mixin#legacyconnector$coremodGravityConstant1122(..) => delete
+body dev.modding.legacyconnector.mixin.FoodDataEatHook1710Mixin#legacyconnector$coremodFoodPropertiesAdded(..) => delete
+body dev.modding.legacyconnector.mixin.FoodDataGame1122Mixin#legacyconnector$coremodFoodPropertiesAddition(..) => delete
+body dev.modding.legacyconnector.mixin.ItemEntityRendererRender1122Mixin#legacyconnector$coremodRender1122SpreadStart(..) => delete
+body dev.modding.legacyconnector.mixin.ItemEntityRendererRender1122Mixin#legacyconnector$coremodRender1122Spread(..) => delete
+body dev.modding.legacyconnector.mixin.ItemEntityRendererRender1122Mixin#legacyconnector$coremodRender1122Count(..) => delete
+body dev.modding.legacyconnector.mixin.LootPoolProvenanceMixin#legacyconnector$captureLootSource(..) => delete
+body dev.modding.legacyconnector.mixin.PlayerSwapServerMixin#legacyconnector$swapMovementStat(..) => delete
+body dev.modding.legacyconnector.mixin.PlayerSwapServerMixin#legacyconnector$swapRideTick(..) => delete
+body dev.modding.legacyconnector.mixin.ServerMainFailedStartMixin#legacyconnector$worldDataFailed(..) => delete
+
+method net.minecraft.world.InteractionResult#indicateItemUse() => $this.shouldAwardStats()

@@ -178,4 +178,17 @@ public final class Components {
     public static DataComponentPatch changes(FluidStack stack) {
         return stack.isEmpty() ? DataComponentPatch.EMPTY : DataComponentPatch.of(Items.AIR, stack.getTag());
     }
+
+    // ------------------------------------------------------------------ block entities
+
+    /** Hands the stack's data to a block entity, as when the block is placed. */
+    public static void apply(net.minecraft.world.level.block.entity.BlockEntity be, ItemStack stack) {
+        if (be instanceof net.minecraft.world.level.block.entity.BannerBlockEntity banner) {
+            banner.fromItem(stack, ((net.minecraft.world.level.block.AbstractBannerBlock) be.getBlockState().getBlock()).getColor());
+            return;
+        }
+        CompoundTag data = net.minecraft.world.item.BlockItem.getBlockEntityData(stack);
+        if (data != null) be.load(be.saveWithoutMetadata().merge(data));
+        if (stack.hasCustomHoverName() && be instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity c) c.setCustomName(stack.getHoverName());
+    }
 }

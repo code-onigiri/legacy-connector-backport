@@ -21,3 +21,100 @@ method net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickB
 method net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock#getUseItem() => dev.modding.legacyconnector.host.TriState.of($this.getUseItem())
 method net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent#getItemAbility() => $this.getToolAction()
 method net.neoforged.bus.api.IEventBus#addListener(Class,Consumer) => $this.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, $1, $2)
+method net.neoforged.bus.api.IEventBus#addListener(EventPriority,Class,Consumer) => $this.addListener($1, false, $2, $3)
+
+# 別の名前のイベント。結果は Forge の Event.Result で返す
+class net.neoforged.neoforge.event.entity.living.MobDespawnEvent => net.minecraftforge.event.entity.living.MobSpawnEvent.AllowDespawn
+class net.neoforged.neoforge.event.entity.living.MobDespawnEvent.Result => net.minecraftforge.eventbus.api.Event.Result
+class net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result => net.minecraftforge.eventbus.api.Event.Result
+field net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result#SUCCEED => net.minecraftforge.eventbus.api.Event.Result.ALLOW
+field net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result#FAIL => net.minecraftforge.eventbus.api.Event.Result.DENY
+class net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent => net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn
+class net.neoforged.neoforge.event.level.block.CropGrowEvent => net.minecraftforge.event.level.BlockEvent.CropGrowEvent
+class net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent => net.minecraftforge.event.entity.player.PlayerSleepInBedEvent
+method net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent#setProblem(BedSleepingProblem) => $this.setResult($1)
+class net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent => net.minecraftforge.event.entity.SpawnPlacementRegisterEvent
+class net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post => net.minecraftforge.event.entity.living.LivingDamageEvent
+method net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post#getOriginalDamage() => $this.getAmount()
+method net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post#getNewDamage() => $this.getAmount()
+class net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent => dev.modding.legacyconnector.host.event.LivingIncomingDamageEvent
+method net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent#getNewAboutToBeSetTarget() => $this.getNewTarget()
+method net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent#setNewAboutToBeSetTarget(LivingEntity) => $this.setNewTarget($1)
+method net.neoforged.neoforge.event.entity.player.BonemealEvent#getState() => $this.getBlock()
+method net.neoforged.neoforge.event.entity.player.BonemealEvent#getPlayer() => $this.getEntity()
+method net.neoforged.neoforge.event.entity.player.BonemealEvent#setSuccessful(boolean) => $this.setResult(dev.modding.legacyconnector.host.TriState.of($1).result())
+method net.neoforged.neoforge.event.entity.player.CriticalHitEvent#getDamageMultiplier() => $this.getDamageModifier()
+method net.neoforged.neoforge.event.entity.player.CriticalHitEvent#setDamageMultiplier(float) => $this.setDamageModifier($1)
+method net.neoforged.neoforge.event.entity.player.CriticalHitEvent#setCriticalHit(boolean) => $this.setResult(dev.modding.legacyconnector.host.TriState.of($1).result())
+method net.neoforged.neoforge.event.entity.EntityMobGriefingEvent#setCanGrief(boolean) => $this.setResult(dev.modding.legacyconnector.host.TriState.of($1).result())
+# 結果を返す発行
+method net.neoforged.bus.api.IEventBus#post(Event) => dev.modding.legacyconnector.host.event.Events.post($this, $1)
+class net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre => net.minecraftforge.event.entity.player.EntityItemPickupEvent
+class net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post => net.minecraftforge.event.entity.player.PlayerEvent.ItemPickupEvent
+method net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent#getPlayer() => $this.getEntity()
+method net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent#getItemEntity() => dev.modding.legacyconnector.host.event.Pickups.item($this)
+method net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post#getOriginalStack() => $this.getStack()
+method net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post#getCurrentStack() => net.minecraft.world.item.ItemStack.EMPTY
+# 画面と描画
+class net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent => net.minecraftforge.client.event.TextureStitchEvent.Post
+class net.neoforged.neoforge.client.event.RegisterMenuScreensEvent => dev.modding.legacyconnector.host.event.RegisterMenuScreensEvent
+class net.neoforged.neoforge.client.event.RenderGuiLayerEvent => net.minecraftforge.client.event.RenderGuiOverlayEvent
+method net.neoforged.neoforge.client.event.RenderGuiLayerEvent#getName() => $this.getOverlay().id()
+method net.neoforged.neoforge.client.event.RenderLevelStageEvent#getModelViewMatrix() => $this.getPoseStack().last().pose()
+method net.neoforged.neoforge.client.event.RenderHighlightEvent#getDeltaTracker() => dev.modding.legacyconnector.host.DeltaTracker.of($this.getPartialTick())
+method net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent#getScrollDeltaY() => $this.getScrollDelta()
+method net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders#register(ResourceLocation,IGeometryLoader) => $this.register($1.getPath(), $2)
+method net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult#getModels() => dev.modding.legacyconnector.host.Rendering.models($this.getModels())
+method net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult#getTextureGetter() => dev.modding.legacyconnector.host.Rendering.sprites()
+# クリエイティブタブの中身
+method net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent#getParentEntries() => dev.modding.legacyconnector.host.TabEntries.parent($this)
+method net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent#getSearchEntries() => dev.modding.legacyconnector.host.TabEntries.search($this)
+method net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent#remove(ItemStack,TabVisibility) => dev.modding.legacyconnector.host.TabEntries.remove($this, $1, $2)
+# ブロックを壊した時の落とし物。Forge 1.20.1 には無く、BlockDropsMixin が発行する
+class net.neoforged.neoforge.event.level.BlockDropsEvent => dev.modding.legacyconnector.host.event.BlockDropsEvent
+# ダメージ。防具の段階までは host の DamageContainer が NeoForge の入れ物の代わりをする
+class net.neoforged.neoforge.common.damagesource.DamageContainer => dev.modding.legacyconnector.host.event.DamageContainer
+class net.neoforged.neoforge.common.damagesource.IReductionFunction => dev.modding.legacyconnector.host.event.DamageContainer.IReductionFunction
+class net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre => net.minecraftforge.event.entity.living.LivingDamageEvent
+method net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre#getOriginalDamage() => $this.getAmount()
+method net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre#getNewDamage() => $this.getAmount()
+method net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre#setNewDamage(float) => $this.setAmount($1)
+class net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent => net.minecraftforge.event.entity.living.ShieldBlockEvent
+method net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent#setBlocked(boolean) => $this.setCanceled(!($1))
+method net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent#getBlocked() => (!$this.isCanceled())
+field net.minecraft.world.entity.LivingEntity#damageContainers => dev.modding.legacyconnector.host.event.DamageContainer.STACK
+field net.neoforged.neoforge.event.level.block.CropGrowEvent.Pre.Result#GROW => net.minecraftforge.eventbus.api.Event.Result.ALLOW
+field net.neoforged.neoforge.event.level.block.CropGrowEvent.Pre.Result#DO_NOT_GROW => net.minecraftforge.eventbus.api.Event.Result.DENY
+field net.neoforged.neoforge.event.level.block.CropGrowEvent.Pre.Result#DEFAULT => net.minecraftforge.eventbus.api.Event.Result.DEFAULT
+method net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre#setCanPickup(TriState) => dev.modding.legacyconnector.host.event.Pickups.allow($this, $1)
+class net.neoforged.neoforge.event.level.BlockGrowFeatureEvent => net.minecraftforge.event.level.SaplingGrowTreeEvent
+method net.neoforged.neoforge.event.level.BlockGrowFeatureEvent#getRandom() => $this.getRandomSource()
+method net.neoforged.neoforge.event.level.BlockGrowFeatureEvent#setCanceled(boolean) => $this.setResult(dev.modding.legacyconnector.host.TriState.of(!($1)).result())
+method net.neoforged.fml.ModContainer#getEventBus() => dev.modding.legacyconnector.host.event.Events.busOf($this)
+# 発行のための入口で、名前だけが違うもの
+method net.neoforged.neoforge.common.CommonHooks#canCropGrow(Level,BlockPos,BlockState,boolean) => net.minecraftforge.common.ForgeHooks.onCropsGrowPre($1, $2, $3, $4)
+method net.neoforged.neoforge.common.CommonHooks#fireCropGrowPost(Level,BlockPos,BlockState) => net.minecraftforge.common.ForgeHooks.onCropsGrowPost($1, $2, $3)
+method net.neoforged.neoforge.event.EventHooks#canEntityGrief(Level,Entity) => net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent($1, $2)
+method net.neoforged.neoforge.event.EventHooks#getMaxSpawnClusterSize(Mob) => net.minecraftforge.event.ForgeEventFactory.getMaxSpawnPackSize($1)
+method net.neoforged.neoforge.event.EventHooks#onItemExpire(ItemEntity) => net.minecraftforge.event.ForgeEventFactory.onItemExpire($1, $1.getItem())
+# 発行の補助。1.20.1 は整数や null で答える
+method net.neoforged.neoforge.common.CommonHooks#fireBlockBreak(Level,GameType,ServerPlayer,BlockPos,BlockState) => dev.modding.legacyconnector.host.event.Events.blockBreak($1, $2, $3, $4, $5)
+method net.neoforged.neoforge.common.CommonHooks#fireCriticalHit(Player,Entity,boolean,float) => dev.modding.legacyconnector.host.event.Events.criticalHit($1, $2, $3, $4)
+method net.neoforged.neoforge.event.EventHooks#fireBonemealEvent(Player,Level,BlockPos,BlockState,ItemStack) => dev.modding.legacyconnector.host.event.Events.bonemeal($1, $2, $3, $4, $5)
+method net.neoforged.neoforge.event.entity.player.BonemealEvent#isSuccessful() => ($this.getResult() == net.minecraftforge.eventbus.api.Event.Result.ALLOW)
+method net.neoforged.neoforge.event.EventHooks#fireItemPickupPre(ItemEntity,Player) => dev.modding.legacyconnector.host.event.Pickups.pre($1, $2)
+method net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre#canPickup() => dev.modding.legacyconnector.host.event.Pickups.answer($this)
+# 付加データ (チャンクだけ)。1.20.1 には登録先が無い
+class net.neoforged.neoforge.attachment.AttachmentType => dev.modding.legacyconnector.host.attachment.AttachmentType
+class net.neoforged.neoforge.attachment.IAttachmentHolder => dev.modding.legacyconnector.host.attachment.IAttachmentHolder
+class net.neoforged.neoforge.attachment.IAttachmentSerializer => dev.modding.legacyconnector.host.attachment.IAttachmentSerializer
+field net.neoforged.neoforge.registries.NeoForgeRegistries#ATTACHMENT_TYPES => dev.modding.legacyconnector.host.Registries.ATTACHMENT_TYPES
+method net.neoforged.neoforge.attachment.AttachmentHolder#getData(AttachmentType) => dev.modding.legacyconnector.host.attachment.AttachmentType.get($this, () -> $1)
+method net.neoforged.neoforge.attachment.AttachmentHolder#setData(AttachmentType,Object) => dev.modding.legacyconnector.host.attachment.AttachmentType.set($this, () -> $1, $2)
+method net.neoforged.neoforge.attachment.AttachmentHolder#hasData(AttachmentType) => dev.modding.legacyconnector.host.attachment.AttachmentType.has($this, () -> $1)
+method net.neoforged.neoforge.attachment.IAttachmentHolder#getData(Supplier) => dev.modding.legacyconnector.host.attachment.AttachmentType.get($this, $1)
+method net.neoforged.neoforge.attachment.IAttachmentHolder#setData(Supplier,Object) => dev.modding.legacyconnector.host.attachment.AttachmentType.set($this, $1, $2)
+method net.neoforged.neoforge.attachment.IAttachmentHolder#hasData(Supplier) => dev.modding.legacyconnector.host.attachment.AttachmentType.has($this, $1)
+method net.neoforged.neoforge.event.entity.player.CriticalHitEvent#isCriticalHit() => dev.modding.legacyconnector.host.event.Events.critical($this)
+new net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck(Player,BlockState,BlockGetter,BlockPos,boolean) => new net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck($1, $2, $5)
+new net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent(Mob,ServerLevelAccessor,double,double,double,DifficultyInstance,MobSpawnType,SpawnGroupData,Either) => new net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn($1, $2, $3, $4, $5, $6, $7, $8, null, null)

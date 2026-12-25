@@ -14,7 +14,7 @@ public final class ByteBufferBuilder implements AutoCloseable {
         initialCapacity = Math.max(64, capacity);
     }
 
-    MeshBuilder builder() {
+    public MeshBuilder builder() {
         if (builder == null) builder = new MeshBuilder(initialCapacity);
         return builder;
     }

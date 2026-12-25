@@ -8,7 +8,7 @@ diff --git a/dev/modding/legacyconnector/mixin/FurnaceResultHookMixin.java b/dev
  @Mixin(AbstractFurnaceBlockEntity.class)
  public abstract class FurnaceResultHookMixin {
      @WrapOperation(method = "burn", at = @At(value = "INVOKE",
--            target = "Lnet/minecraft/world/item/crafting/AbstractCookingRecipe;assemble(Lnet/minecraft/world/item/crafting/SingleRecipeInput;Lnet/minecraft/core/HolderLookup$Provider;)"
+-            target = "Lnet/minecraft/world/item/crafting/AbstractCookingRecipe;assemble(Lnet/minecraft/world/SimpleContainer;Lnet/minecraft/core/HolderLookup$Provider;)"
 +            target = "Lnet/minecraft/world/item/crafting/Recipe;assemble(Lnet/minecraft/world/Container;Lnet/minecraft/core/RegistryAccess;)"
                      + "Lnet/minecraft/world/item/ItemStack;"), require = 0)
 -    private static ItemStack legacyconnector$coremodSmeltResult(AbstractCookingRecipe recipe, net.minecraft.world.SimpleContainer input, HolderLookup.Provider registries,

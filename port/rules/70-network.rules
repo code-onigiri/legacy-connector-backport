@@ -23,7 +23,7 @@ class net.minecraft.network.protocol.common.ServerCommonPacketListener => net.mi
 class net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket => net.minecraft.network.protocol.game.ClientboundResourcePackPacket
 class net.minecraft.network.protocol.ping.ServerboundPingRequestPacket => net.minecraft.network.protocol.status.ServerboundPingRequestPacket
 class net.minecraft.network.protocol.ping.ClientboundPongResponsePacket => net.minecraft.network.protocol.status.ClientboundPongResponsePacket
-new net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket(UUID,String,String,boolean,Optional) => new net.minecraft.network.protocol.game.ClientboundResourcePackPacket($2, $3, $4, $5.orElse(null))
+new net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket(UUID,String,String,boolean,Optional) => new net.minecraft.network.protocol.game.ClientboundResourcePackPacket($2, $3, $4, (net.minecraft.network.chat.Component) $5.orElse(null))
 
 # Minecraft のクラスが持つ StreamCodec
 field net.minecraft.world.item.ItemStack#STREAM_CODEC => dev.modding.legacyconnector.host.network.MinecraftCodecs.ITEM
@@ -35,3 +35,25 @@ field net.minecraft.core.BlockPos#STREAM_CODEC => dev.modding.legacyconnector.ho
 # メニュー
 method net.neoforged.neoforge.common.extensions.IMenuTypeExtension#create(IContainerFactory) => dev.modding.legacyconnector.host.network.Menus.create($1)
 method net.neoforged.neoforge.common.extensions.IPlayerExtension#openMenu(..) => dev.modding.legacyconnector.host.network.Menus.open($this, $*)
+field net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket#STREAM_CODEC => dev.modding.legacyconnector.host.network.StreamCodec.<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket>of((lcOut, lcPacket) -> lcPacket.write(lcOut), net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket::new)
+field net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket#STREAM_CODEC => dev.modding.legacyconnector.host.network.StreamCodec.<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket>of((lcOut, lcPacket) -> lcPacket.write(lcOut), net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket::new)
+field net.minecraft.network.protocol.game.ClientboundPlayerCombatEnterPacket#INSTANCE => new net.minecraft.network.protocol.game.ClientboundPlayerCombatEnterPacket()
+new net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket(ChunkPos) => dev.modding.legacyconnector.host.network.Payloads.forget($1)
+new net.minecraft.network.protocol.game.ServerboundSetBeaconPacket(Optional,Optional) => new net.minecraft.network.protocol.game.ServerboundSetBeaconPacket($1.map(net.minecraft.core.Holder::value), $2.map(net.minecraft.core.Holder::value))
+class net.minecraft.network.protocol.game.CommonPlayerSpawnInfo => dev.modding.legacyconnector.host.network.CommonPlayerSpawnInfo
+method net.minecraft.server.level.ServerPlayer#createCommonSpawnInfo(ServerLevel) => dev.modding.legacyconnector.host.network.CommonPlayerSpawnInfo.of($this, $1)
+new net.minecraft.network.protocol.game.ClientboundRespawnPacket(CommonPlayerSpawnInfo,byte) => $1.respawn($2)
+# パケットの種類は、1.20.1 ではクラスそのもの
+method net.minecraft.network.protocol.Packet#type() => $this.getClass()
+method net.minecraft.network.protocol.PacketType#id() => $this.getName()
+class net.minecraft.network.DisconnectionDetails => dev.modding.legacyconnector.host.network.DisconnectionDetails
+override net.minecraft.network.PacketListener#onDisconnect(DisconnectionDetails) => onDisconnect(net.minecraft.network.chat.Component lcReason) { $1 = new dev.modding.legacyconnector.host.network.DisconnectionDetails(lcReason) }
+method net.minecraft.network.Connection#connectToServer(InetSocketAddress,boolean,LocalSampleLogger) => net.minecraft.network.Connection.connectToServer($1, $2)
+method net.minecraft.network.Connection#initiateServerboundStatusConnection(String,int,ClientStatusPacketListener) => dev.modding.legacyconnector.host.network.Connections.status($this, $1, $2, $3)
+method net.minecraft.nbt.NbtIo#readAnyTag(DataInput,NbtAccounter) => net.minecraft.nbt.NbtIo.read($1, $2)
+method net.minecraft.nbt.NbtIo#writeAnyTag(Tag,DataOutput) => net.minecraft.nbt.NbtIo.write($1, $2)
+method net.minecraft.util.StringUtil#filterText(String) => net.minecraft.SharedConstants.filterText($1)
+method net.minecraft.world.inventory.BeaconMenu#updateEffects(Optional,Optional) => $this.updateEffects($1.map(net.minecraft.core.Holder::value), $2.map(net.minecraft.core.Holder::value))
+new net.minecraft.network.protocol.game.ClientboundBundlePacket(Iterable) => new net.minecraft.network.protocol.game.ClientboundBundlePacket((Iterable) ($1))
+class net.minecraft.network.chat.ComponentContents.Type => dev.modding.legacyconnector.host.Texts.Type
+override net.minecraft.network.chat.ComponentContents#type() => delete

@@ -31,6 +31,21 @@ public final class InterfaceInjectors {
 
     private InterfaceInjectors() {}
 
+    /** Forge 1.20.1 has no MixinExtras of its own: the loader adds the library ({@code BundledLibraries}), and nobody else starts it. */
+    public static void startMixinExtras() {
+        try {
+            com.llamalad7.mixinextras.MixinExtrasBootstrap.init();
+        } catch (LinkageError | RuntimeException e) {
+            System.err.println("[LegacyConnector] MixinExtras did not start, the mixins that use it will not work: " + e);
+        }
+    }
+
+    /** What is left to do when Mixin has applied a mixin to a class. */
+    public static void finish(ClassNode target, ClassNode mixin) {
+        apply(target, mixin);
+        repairSuperCalls(target, mixin);
+    }
+
     public static void apply(ClassNode target, ClassNode mixin) {
         if ((target.access & Opcodes.ACC_INTERFACE) == 0) return;
         for (MethodNode handler : mixin.methods) {

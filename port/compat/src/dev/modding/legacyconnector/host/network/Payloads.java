@@ -78,4 +78,8 @@ public final class Payloads {
             return listener instanceof net.minecraft.client.multiplayer.ClientPacketListener client ? client.getConnection() : null;
         }
     }
+
+    public static net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket forget(net.minecraft.world.level.ChunkPos chunk) {
+        return new net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket(chunk.x, chunk.z);
+    }
 }

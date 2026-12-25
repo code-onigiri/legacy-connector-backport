@@ -19,3 +19,27 @@ net.minecraft.client.renderer.LevelRenderer renderChunkLayer
 net.minecraft.client.renderer.ViewArea getRenderChunkAt
 net.minecraft.client.gui.components.ChatComponent refreshTrimmedMessage
 net.minecraft.world.damagesource.DamageSources source
+net.minecraft.world.entity.Entity isInsidePortal portalTime portalEntrancePos
+net.minecraft.world.level.block.FireBlock setFlammable
+net.minecraft.world.level.storage.loot.providers.number.UniformGenerator min max
+net.minecraft.world.entity.projectile.AbstractArrow getPickupItem
+net.minecraft.world.entity.LivingEntity jumpFromGround
+net.minecraft.world.item.ItemStack item delegate +f
+net.minecraft.server.level.WorldGenRegion writeRadiusCutoff
+net.minecraft.world.item.alchemy.PotionBrewing addContainer addContainerRecipe addMix
+net.minecraft.client.renderer.texture.atlas.SpriteSources TYPES
+net.minecraft.world.entity.projectile.Arrow getPickupItem
+net.minecraft.world.entity.item.ItemEntity target
+net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity exitPortal exactTeleport findExitPosition findOrCreateValidTeleportPos spawnGatewayPortal
+net.minecraft.world.entity.vehicle.AbstractMinecart destroy
+net.minecraft.server.level.ChunkMap entityMap
+net.minecraft.server.level.ChunkMap$TrackedEntity * seenBy
+net.minecraft.world.level.ClipContext collisionContext +f
+com.mojang.blaze3d.vertex.PoseStack$Pose <init>(Lorg/joml/Matrix4f;Lorg/joml/Matrix3f;)V
+net.minecraft.world.entity.animal.horse.AbstractHorse inventory
+net.minecraftforge.common.crafting.conditions.ModLoadedCondition modid
+net.minecraft.world.entity.npc.VillagerTrades$EnchantBookForEmeralds *
+net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer$EntryConstructor *
+net.minecraft.world.level.storage.loot.entries.LootTableReference name
+net.minecraft.client.renderer.texture.SpriteContents$AnimatedTexture * interpolateFrames
+net.minecraft.client.renderer.texture.SpriteContents$FrameInfo * time

@@ -19,6 +19,13 @@ public final class CraftingGrid {
         return new TransientCraftingContainer(new NoMenu(), width, height, items);
     }
 
+    /** The part of a grid that has items, and where it is. A recipe of 1.20.1 looks for its place in the whole grid. */
+    public record Positioned(CraftingContainer input, int left, int top) {}
+
+    public static Positioned positioned(int width, int height, List<ItemStack> stacks) {
+        return new Positioned(of(width, height, stacks), 0, 0);
+    }
+
     public static ItemStack item(CraftingContainer grid, int column, int row) {
         return grid.getItem(row * grid.getWidth() + column);
     }

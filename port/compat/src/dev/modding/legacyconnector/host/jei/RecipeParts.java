@@ -15,8 +15,15 @@ public final class RecipeParts {
         this.layout = layout;
     }
 
-    public static <T> RecipeParts of(IJeiRuntime runtime, IRecipeCategory<T> category, T recipe) {
-        return new RecipeParts(runtime.getRecipeManager()
+    /** {@code IRecipeRegistration.addRecipes}; the recipes of the game have no holder around them here. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void add(mezz.jei.api.registration.IRecipeRegistration registration, mezz.jei.api.recipe.RecipeType type, List<?> recipes) {
+        registration.addRecipes(type, recipes.stream().map(r -> r instanceof dev.modding.legacyconnector.host.RecipeHolder<?> h ? h.value() : r).toList());
+    }
+
+    public static <T> RecipeParts of(mezz.jei.api.recipe.IRecipeManager manager, IRecipeCategory<T> category, T recipe) {
+        IJeiRuntime runtime = JeiRuntimePlugin.runtime;
+        return new RecipeParts(manager
                 .createRecipeLayoutDrawable(category, recipe, runtime.getJeiHelpers().getFocusFactory().getEmptyFocusGroup()).orElse(null));
     }
 

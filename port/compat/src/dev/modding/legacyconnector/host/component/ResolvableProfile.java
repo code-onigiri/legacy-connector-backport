@@ -26,6 +26,14 @@ public record ResolvableProfile(Optional<String> name, Optional<UUID> id, Proper
         this(Optional.ofNullable(profile.getName()).filter(n -> !n.isEmpty()), Optional.ofNullable(profile.getId()), profile.getProperties());
     }
 
+    public static ResolvableProfile of(GameProfile profile) {
+        return profile == null ? null : new ResolvableProfile(profile);
+    }
+
+    public static GameProfile profile(ResolvableProfile profile) {
+        return profile == null ? null : profile.gameProfile();
+    }
+
     private static Codec<String> playerName() {
         return ExtraCodecs.validate(ExtraCodecs.sizeLimitedString(0, 16), name -> name.chars().allMatch(c -> c > 32 && c < 127) ? DataResult.success(name)
                 : DataResult.error(() -> "Player name contained disallowed characters: '" + name + "'"));

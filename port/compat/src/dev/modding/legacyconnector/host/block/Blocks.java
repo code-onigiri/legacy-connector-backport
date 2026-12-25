@@ -83,7 +83,29 @@ public final class Blocks {
         return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(be, b -> tag.apply(b, dev.modding.legacyconnector.host.Registries.current()));
     }
 
+    /** NeoForge's harvest check asks the block itself whether the tool is right; Forge's is told. */
+    public static boolean canHarvest(net.minecraft.world.entity.player.Player player, BlockState state) {
+        return net.minecraftforge.event.ForgeEventFactory.doPlayerHarvestCheck(player, state, !state.requiresCorrectToolForDrops() || player.hasCorrectToolForDrops(state));
+    }
+
     public static LivingEntity living(net.minecraft.world.entity.Entity e) {
         return e instanceof LivingEntity l ? l : null;
+    }
+
+    public static void checkSpawn(net.minecraft.world.level.Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.SkullBlockEntity skull) net.minecraft.world.level.block.WitherSkullBlock.checkSpawn(level, pos, skull);
+    }
+
+    /** The comparator's answer to the disc in a jukebox. */
+    public static int comparator(net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) {
+        return jukebox.getFirstItem().getItem() instanceof net.minecraft.world.item.RecordItem disc ? disc.getAnalogOutput() : 0;
+    }
+
+    /** Where a player gets up; 1.21.1 also gives the direction to look. */
+    public record RespawnPosAngle(net.minecraft.world.phys.Vec3 position, float yaw) {
+    }
+
+    public static java.util.Optional<RespawnPosAngle> respawn(BlockState state, net.minecraft.world.entity.EntityType<?> type, LevelReader level, BlockPos pos, float angle) {
+        return state.getRespawnPosition(type, level, pos, angle, null).map(at -> new RespawnPosAngle(at, angle));
     }
 }

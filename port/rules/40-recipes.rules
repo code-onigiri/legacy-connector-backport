@@ -52,3 +52,17 @@ field net.neoforged.neoforge.registries.NeoForgeRegistries.Keys#INGREDIENT_TYPES
 field net.neoforged.neoforge.registries.NeoForgeRegistries#INGREDIENT_TYPES => dev.modding.legacyconnector.host.recipe.IngredientType.REGISTRY
 method net.minecraft.world.item.crafting.Ingredient#getCustomIngredient() => dev.modding.legacyconnector.host.recipe.Ingredients.custom($this)
 method net.minecraft.world.item.crafting.Ingredient#isCustom() => (dev.modding.legacyconnector.host.recipe.Ingredients.custom($this) != null)
+method net.minecraft.stats.RecipeBook#add(RecipeHolder) => $this.add($1.value())
+method net.minecraft.stats.RecipeBook#remove(RecipeHolder) => $this.remove($1.value())
+method net.minecraft.stats.RecipeBook#contains(RecipeHolder) => $this.contains($1.value())
+method net.minecraft.stats.RecipeBook#willHighlight(RecipeHolder) => $this.willHighlight($1.value())
+method net.minecraft.stats.RecipeBook#removeHighlight(RecipeHolder) => $this.removeHighlight($1.value())
+method net.minecraft.stats.RecipeBook#addHighlight(RecipeHolder) => $this.addHighlight($1.value())
+method net.minecraft.stats.ServerRecipeBook#addRecipes(Collection,ServerPlayer) => $this.addRecipes(dev.modding.legacyconnector.host.RecipeHolder.recipes($1), $2)
+method net.minecraft.stats.ServerRecipeBook#removeRecipes(Collection,ServerPlayer) => $this.removeRecipes(dev.modding.legacyconnector.host.RecipeHolder.recipes($1), $2)
+method net.minecraft.world.entity.player.Player#awardRecipes(Collection) => $this.awardRecipes(dev.modding.legacyconnector.host.RecipeHolder.recipes($1))
+method net.minecraft.world.entity.player.Player#resetRecipes(Collection) => $this.resetRecipes(dev.modding.legacyconnector.host.RecipeHolder.recipes($1))
+# レシピ全体の Codec は 1.20.1 に無く、生成したレシピが置き換えられたかを比べられない
+body dev.modding.legacyconnector.v1_7_10.bridge.RecipeBridge#compare(MinecraftServer,ResourceLocation) => { return dev.modding.legacyconnector.host.RecipeHolder.byKey($1.getRecipeManager(), $2).isEmpty() ? new Replacement(null) : UNCHANGED; }
+body dev.modding.legacyconnector.api.internal.RecipeRewrites#swapResult(JsonObject,Map) => { return dev.modding.legacyconnector.host.pack.DataFiles.swapResult($1, $2); }
+field dev.modding.legacyconnector.core.scripts.ScriptRecipeJson#SAME_COMPONENTS => dev.modding.legacyconnector.host.pack.DataFiles::sameData

@@ -34,6 +34,11 @@ public record PlayerSkin(ResourceLocation texture, String textureUrl, ResourceLo
                 Model.byName(player.getModelName()), false);
     }
 
+    /** Of the cape only, for a hook that asks about it while the game does. */
+    public static PlayerSkin ofCape(ResourceLocation cape) {
+        return new PlayerSkin(null, null, cape, null, Model.WIDE, false);
+    }
+
     public static PlayerSkin of(PlayerInfo info) {
         return new PlayerSkin(info.getSkinLocation(), info.isSkinLoaded() ? "" : null, info.getCapeLocation(), info.getElytraLocation(),
                 Model.byName(info.getModelName()), false);

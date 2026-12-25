@@ -264,4 +264,18 @@ public final class DataFiles {
             pack.close();
         }
     }
+
+    /** Replaces the item of a recipe's result, in either form, by its swap; the data of the result is dropped. */
+    public static boolean swapResult(JsonObject recipe, java.util.Map<String, String> results) {
+        if (!recipe.has("result") || !recipe.get("result").isJsonObject()) return false;
+        JsonObject result = recipe.getAsJsonObject("result");
+        String key = result.has("item") ? "item" : "id";
+        if (!result.has(key) || !result.get(key).isJsonPrimitive()) return false;
+        String to = results.get(result.get(key).getAsString());
+        if (to == null) return false;
+        result.addProperty(key, to);
+        result.remove("components");
+        result.remove("nbt");
+        return true;
+    }
 }

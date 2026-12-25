@@ -45,6 +45,20 @@ public record ItemAttributeModifiers(List<Entry> modifiers, boolean showInToolti
         return new Builder();
     }
 
+    /** What an item that answers for each slot says. */
+    public static ItemAttributeModifiers of(java.util.function.Function<EquipmentSlot, com.google.common.collect.Multimap<Attribute, AttributeModifier>> slots) {
+        List<Entry> out = new ArrayList<>();
+        for (EquipmentSlot slot : EquipmentSlot.values())
+            slots.apply(slot).forEach((attribute, modifier) -> out.add(new Entry(Holders.attribute(attribute), modifier, EquipmentSlotGroup.bySlot(slot))));
+        return new ItemAttributeModifiers(out, true);
+    }
+
+    public com.google.common.collect.Multimap<Attribute, AttributeModifier> forSlot(EquipmentSlot slot) {
+        var out = com.google.common.collect.LinkedHashMultimap.<Attribute, AttributeModifier>create();
+        for (Entry e : modifiers) if (e.slot.test(slot)) out.put(e.attribute.value(), e.modifier);
+        return out;
+    }
+
     static List<Entry> of(Item item) {
         List<Entry> out = new ArrayList<>();
         for (EquipmentSlot slot : EquipmentSlot.values()) {

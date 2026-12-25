@@ -1,0 +1,61 @@
+# クライアントの、版による細かい違い
+# ---- 描画
+method net.neoforged.neoforge.client.extensions.IBlockEntityRendererExtension#getRenderBoundingBox(BlockEntity) => new net.minecraft.world.phys.AABB($1.getBlockPos())
+override net.neoforged.neoforge.client.extensions.IBlockEntityRendererExtension#getRenderBoundingBox(BlockEntity) => getRenderBoundingBox($1) { member = none }
+override net.neoforged.neoforge.client.extensions.IDimensionSpecialEffectsExtension#renderSky(ClientLevel,int,float,Matrix4f,Camera,Matrix4f,boolean,Runnable) => renderSky($1, $2, $3, com.mojang.blaze3d.vertex.PoseStack lcPose, $5, $6, $7, $8) { $4 = lcPose.last().pose() }
+override net.neoforged.neoforge.client.extensions.IDimensionSpecialEffectsExtension#renderClouds(ClientLevel,int,float,PoseStack,double,double,double,Matrix4f,Matrix4f) => renderClouds($1, $2, $3, $4, $5, $6, $7, $9) { $8 = $4.last().pose() }
+method com.mojang.blaze3d.vertex.PoseStack.Pose#copy() => dev.modding.legacyconnector.host.render.Vertex.copy($this)
+method com.mojang.blaze3d.vertex.VertexConsumer#putBulkData(Pose,BakedQuad,float,float,float,float,int,int) => $this.putBulkData($1, $2, $3, $4, $5, $6, $7, $8, false)
+method net.minecraft.client.renderer.LevelRenderer#countRenderedSections() => $this.countRenderedChunks()
+method net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection#getCompiled() => $this.getCompiledChunk()
+method net.minecraft.client.renderer.blockentity.BeaconRenderer#renderBeaconBeam(PoseStack,MultiBufferSource,ResourceLocation,float,float,long,int,int,int,float,float) => net.minecraft.client.renderer.blockentity.BeaconRenderer.renderBeaconBeam($1, $2, $3, $4, $5, $6, $7, $8, dev.modding.legacyconnector.host.block.Blocks.beaconColor($9), $10, $11)
+new net.minecraft.client.renderer.PostPass(ResourceProvider,String,RenderTarget,RenderTarget,boolean) => new net.minecraft.client.renderer.PostPass($1, $2, $3, $4)$body
+method net.minecraft.client.renderer.PostChain#addPass(String,RenderTarget,RenderTarget,boolean) => $this.addPass($1, $2, $3)
+method net.minecraft.client.renderer.texture.TextureAtlasSprite#getU(float) => $this.getU($1 * 16.0D)
+method net.minecraft.client.renderer.texture.TextureAtlasSprite#getV(float) => $this.getV($1 * 16.0D)
+new net.minecraft.client.renderer.texture.SpriteContents(ResourceLocation,FrameSize,NativeImage,ResourceMetadata) => new net.minecraft.client.renderer.texture.SpriteContents($1, $2, $3, dev.modding.legacyconnector.host.Rendering.animation($4))
+new net.minecraft.client.renderer.texture.atlas.SpriteSourceType(MapCodec) => new net.minecraft.client.renderer.texture.atlas.SpriteSourceType(dev.modding.legacyconnector.host.Codecs.codec($1))
+new net.minecraft.client.particle.FireworkParticles.Starter(ClientLevel,double,double,double,double,double,double,ParticleEngine,List) => new net.minecraft.client.particle.FireworkParticles.Starter($1, $2, $3, $4, $5, $6, $7, $8, dev.modding.legacyconnector.host.component.Fireworks.tag($9))
+# 粒の色は、1.20.1 では速度として渡される
+method net.minecraft.core.particles.ColorParticleOption#create(ParticleType,float,float,float) => $1
+method net.minecraft.core.particles.ColorParticleOption#create(ParticleType,int) => $1
+# ---- モデル。1.20.1 は、エラーの表示に使う名前も受け取る
+method net.minecraft.client.renderer.block.model.BlockModel#bake(ModelBaker,Function,ModelState) => $this.bake($1, $2, $3, dev.modding.legacyconnector.host.Rendering.BAKED)
+method net.minecraft.client.renderer.block.model.BlockModel#bake(ModelBaker,BlockModel,Function,ModelState,boolean) => $this.bake($1, $2, $3, $4, dev.modding.legacyconnector.host.Rendering.BAKED, $5)
+method net.minecraft.client.renderer.block.model.FaceBakery#bakeQuad(Vector3f,Vector3f,BlockElementFace,TextureAtlasSprite,Direction,ModelState,BlockElementRotation,boolean) => $this.bakeQuad($1, $2, $3, $4, $5, $6, $7, $8, dev.modding.legacyconnector.host.Rendering.BAKED)
+override net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry#bake(IGeometryBakingContext,ModelBaker,Function,ModelState,ItemOverrides) => bake($1, $2, $3, $4, $5, net.minecraft.resources.ResourceLocation lcModel)
+method net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers#getEntityTypes() => net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+# ---- 画面
+method net.minecraft.client.Minecraft#getGameProfile() => $this.getUser().getGameProfile()
+method net.minecraft.client.Minecraft#isGameLoadFinished() => dev.modding.legacyconnector.host.ClientHost.loaded($this)
+method net.minecraft.client.gui.screens.worldselection.EditWorldScreen#create(Minecraft,LevelStorageAccess,BooleanConsumer) => new net.minecraft.client.gui.screens.worldselection.EditWorldScreen($3, $2)
+method net.minecraft.world.level.storage.LevelStorageSource.LevelStorageAccess#safeClose() => dev.modding.legacyconnector.host.ClientHost.close($this)
+method net.minecraft.client.gui.screens.inventory.InventoryScreen#renderEntityInInventory(GuiGraphics,float,float,float,Vector3f,Quaternionf,Quaternionf,LivingEntity) => net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory($1, (int) ($2), (int) ($3), (int) ($4), $6, $7, $8)
+new net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess(List) => dev.modding.legacyconnector.host.ClientHost.book($1)
+class net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId => net.minecraft.client.gui.components.toasts.SystemToast.SystemToastIds
+init net.minecraft.client.gui.components.ContainerObjectSelectionList(Minecraft,int,int,int,int) => $1, $2, $3, $4, $4 + $3, $5
+method net.minecraft.client.Options#narratorHotkey() => java.util.Optional.of(true)
+method net.minecraft.client.gui.screens.Screen#updateNarratorStatus(boolean) => $this.narrationEnabled()
+method net.minecraft.world.level.storage.LevelSummary#hasCommands() => $this.hasCheats()
+method net.minecraft.client.gui.screens.worldselection.WorldOpenFlows#createFreshLevel(String,LevelSettings,WorldOptions,Function,Screen) => $this.createFreshLevel($1, $2, $3, $4)
+method net.minecraft.client.resources.server.DownloadedPackSource#popAll() => $this.clearServerPack()
+method com.mojang.util.UndashedUuid#toString(UUID) => com.mojang.util.UUIDTypeAdapter.fromUUID($1)
+method com.mojang.util.UndashedUuid#fromStringLenient(String) => com.mojang.util.UUIDTypeAdapter.fromString($1)
+override net.minecraft.client.sounds.SoundEventListener#onPlaySound(SoundInstance,WeighedSoundEvents,float) => onPlaySound($1, $2) { $3 = 16.0F }
+# ---- Jade
+method snownee.jade.api.ui.IBoxElement#getTooltip() => $this
+method snownee.jade.api.ITooltip#replace(ResourceLocation,UnaryOperator) => dev.modding.legacyconnector.host.jade.Tooltips.replace($this, $1, $2)
+method snownee.jade.api.config.IWailaConfig.IConfigFormatting#getItemModNameStyle() => dev.modding.legacyconnector.host.jade.Tooltips.style($this.getModName())
+method net.minecraft.client.gui.components.AbstractSelectionList#getY() => $this.getTop()
+override net.minecraft.client.renderer.texture.TextureAtlasSprite#getU(float) => getU(double lcU) { $1 = (float) (lcU / 16.0D) }
+override net.minecraft.client.renderer.texture.TextureAtlasSprite#getV(float) => getV(double lcV) { $1 = (float) (lcV / 16.0D) }
+method net.minecraft.client.renderer.blockentity.SkullBlockRenderer#getRenderType(Type,ResolvableProfile) => net.minecraft.client.renderer.blockentity.SkullBlockRenderer.getRenderType($1, dev.modding.legacyconnector.host.component.ResolvableProfile.profile($2))
+method net.minecraft.client.renderer.MultiBufferSource#immediate(ByteBufferBuilder) => net.minecraft.client.renderer.MultiBufferSource.immediate($1.builder())
+class net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent => dev.modding.legacyconnector.host.event.RegisterSpriteSourceTypesEvent
+body dev.modding.legacyconnector.v1_12_2.client.ScreenEvents1122#recipeBookButton(AbstractButton) => { return $1 instanceof net.minecraft.client.gui.components.ImageButton && new net.minecraft.resources.ResourceLocation("textures/gui/recipe_button.png").equals(Fields1122.get(net.minecraft.client.gui.components.ImageButton.class, $1, "resourceLocation")); }
+# 1.21.1 の頂点は、次の頂点が始まるか描画が終わると完成する。1.20.1 では endVertex() で完成させる
+member dev.modding.legacyconnector.v1_12_2.client.TintedGlint1122.Tint => @Override public void endVertex() { delegate.endVertex(); }
+member dev.modding.legacyconnector.v1_7_10.client.TextureMatrixConsumer => @Override public void endVertex() { delegate.endVertex(); }
+member dev.modding.legacyconnector.v1_7_10.client.UnlitNormalConsumer => @Override public void endVertex() { delegate.endVertex(); }
+member legacyconnector.v1_12_2.net.minecraft.client.renderer.BlockFluidRenderer.Consumer => @Override public void endVertex() { flush(); }
+method com.mojang.blaze3d.systems.RenderSystem#setShaderTexture(int,ResourceLocation) => dev.modding.legacyconnector.host.Rendering.bind($1, $2)

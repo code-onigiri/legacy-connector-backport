@@ -51,4 +51,8 @@ public record RecipeHolder<T extends Recipe<?>>(ResourceLocation id, T value) {
     public String toString() {
         return id.toString();
     }
+
+    public static List<Recipe<?>> recipes(Collection<? extends RecipeHolder<?>> holders) {
+        return holders.stream().<Recipe<?>>map(RecipeHolder::value).toList();
+    }
 }

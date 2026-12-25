@@ -1,0 +1,62 @@
+# loader のうち、文字列や、型の規則で書けないもの。書式は replace-10-names.txt と同じ
+
+# インターフェースだったものが、port/compat-loader では抽象クラス
+@path /loader/\w+\.java
+implements (dev\.modding\.legacyconnector\.loader\.host\.)?(CandidateLocator|DependencyLocator|CoreMod)\b => extends dev.modding.legacyconnector.loader.host.$2
+dev\.modding\.legacyconnector\.host\.event\.ModLoadingIssue\b => dev.modding.legacyconnector.loader.host.ModLoadingIssue
+# 利用者に見せる版の番号
+@path /loader/(LegacyDependencies|MissingLegacyApi|transform/CustomMainMenuVersionFix)\.java
+NeoForge 1\.21\.1 build => Forge 1.20.1 build
+((?:provided|Provided) on|the installed|RUNNING = ")( ?)1\.21\.1 => $1$21.20.1
+
+@path /loader/SideBySide\.java
+net/minecraftforge\|net/minecraftforge\| => net/neoforged|net/minecraftforge|
+@path /loader/transform/Hierarchy\.java
+"net/minecraftforge/", "org/joml/" => "net/minecraftforge/", "net/neoforged/", "xyz/wagyourtail/jvmdg/", "org/joml/"
+@path /loader/transform/HostLibraries\.java
+path\.startsWith\("net/minecraftforge/"\) => path.startsWith("net/minecraftforge/") || path.startsWith("net/neoforged/")
+@path /loader/transform/SubscriberClientMethods\.java
+fml/common/EventBusSubscriber; => fml/common/Mod\$EventBusSubscriber;
+# 1.20.1 の Commons Compress では、Pack200 は使う側のクラスローダーから実装を探すので、直接作る
+@path /loader/transform/ForgeBinPatches\.java
+"org\.apache\.commons\.compress\.java\.util\.jar\.Pack200" => "org.apache.commons.compress.harmony.unpack200.Pack200UnpackerAdapter"
+pack200\.getMethod\("newUnpacker"\)\.invoke\(null\) => pack200.getConstructor().newInstance()
+Class\.forName\(pack200\.getName\(\) \+ "\$Unpacker", true, pack200\.getClassLoader\(\)\) => pack200
+# 2 つの jar を重ねて読ませる方式は、1.20.1 では既定で使わない
+@path /loader/OverlayJars\.java
+!"false"\.equalsIgnoreCase\( => "true".equalsIgnoreCase(
+"perf\.classOnlyCache", "true"\) => "perf.classOnlyCache", "false")
+(catch \(RuntimeException e\) \{\s*)return true;$ => $1return false;
+@path /loader/SingleArchiveResources\.java
+^ *var reader = .*\.reader\(\);\n(?: *//.*\n)? *if \(reader == null .*\n => (nothing)
+
+# 変換した jar に付ける情報
+@path /loader/meta/ModMetadataGenerator\.java
+(loaderVersion=\\"\[)1, => $147,
+append\("type="\)\.append\(q\(required \? "required" : "optional"\)\) => append("mandatory=").append(required)
+"\(Lnet/minecraftforge/eventbus/api/IEventBus;Lnet/minecraftforge/fml/ModContainer;\)V", null, null\) => "()V", null, null)
+^( *)mv\.visitVarInsn\(Opcodes\.ALOAD, 1\);\n *mv\.visitVarInsn\(Opcodes\.ALOAD, 2\); => $1dev.modding.legacyconnector.loader.host.Hosted.busAndContainer(mv);
+@path /loader/transform/LegacyJarTransformer\.java
+^( *)(outResources\.put\("META-INF/mods\.toml", .*\);)$ => $1$2\n$1outResources.put("pack.mcmeta", dev.modding.legacyconnector.loader.host.Hosted.packMeta(jar));
+^( *)(attrs\.putValue\("LegacyConnector-Source", .*\);)$ => $1$2\n$1if (!jar.mixinConfigResources.isEmpty()) attrs.putValue("MixinConfigs", String.join(",", jar.mixinConfigResources));
+static boolean isPlatformLibrary\( => public static boolean isPlatformLibrary(
+
+@path /loader/LegacyJarInspector\.java
+^( *)public static LegacyJar inspect\(Path path\) throws IOException \{ => $1public static LegacyJar inspect(Path path) throws IOException {\n$1    return dev.modding.legacyconnector.loader.host.Hosted.known(inspectAny(path));\n$1}\n\n$1private static LegacyJar inspectAny(Path path) throws IOException {
+@path /loader/LegacyModLocator\.java
+List<Path> nativeModArchives = new ArrayList<>\(\) => List<Path> nativeModArchives = new ArrayList<>(context.modArchives())
+private (static (?:boolean isModArchive\(Path|boolean autoSortMods\(|Path moveIntoVersionFolder\()) => $1
+BundledLibraries\.provide\(pipeline, cacheDir, => BundledLibraries.provide(pipeline, HostLibraryGroups.begin(cacheDir, legacy),
+splitInputs = translated; => splitInputs = HostLibraryGroups.withExtended(translated);
+
+# 1.20.1 だけで要るライブラリ (HostLibraryGroups)
+@path /loader/BundledLibraries\.java
+(GROUPS = )List\.of\( => $1HostLibraryGroups.with(
+^( *)(usage\.values\(\)\.forEach\(needed::addAll\);)$ => $1$2\n$1if (needed.contains("jaxb")) needed.add("activation"); // JAXB's own classes use javax.activation
+^( *)(if \(!Files\.exists\(target\)\) writeLibrary\(read\(f\), target, carried\.keySet\(\)\);)$ => $1$2\n$1HostLibraryGroups.addTo(read(f), f, libDir, g.description, carried, carrierPaths, keep);
+excluded\.contains\(p\.toAbsolutePath\(\)\.normalize\(\)\) => excluded.contains(p.toAbsolutePath().normalize()) || HostLibraryGroups.isLegacy(p)
+# JAXB は記述子を外して自動モジュールにする。記述子は javax.activation のモジュール名を決めていて、別の名前の jar がそれを持つ構成で起動しない
+^( *)(if \(n\.startsWith\("META-INF/"\) && \(n\.endsWith\("\.SF"\).*)$ => $1if (HostLibraryGroups.leavesOut(target, n)) continue;\n$1$2
+# 変換で外す写し (UniMixins の MixinExtras) は、持っていることにならない
+for \(Group g : own\) \{ => if (!dev.modding.legacyconnector.loader.transform.LegacyJarTransformer.isPlatformLibrary(n)) for (Group g : own) {
+@path

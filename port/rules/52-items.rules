@@ -1,0 +1,53 @@
+# アイテムと醸造、レコード
+method net.minecraft.world.item.Item.Properties#jukeboxPlayable(ResourceKey) => dev.modding.legacyconnector.host.Items.same($this)
+method net.minecraft.world.item.Item.Properties#stacksTo(int) => $this.stacksTo(Math.min(64, $1))
+method net.minecraft.world.item.Rarity#color() => $this.color
+# 1.20.1 では、エンチャントテーブルで付くかどうかだけを尋ねる
+override net.neoforged.neoforge.common.extensions.IItemExtension#isPrimaryItemFor(ItemStack,Holder) => canApplyAtEnchantingTable($1, net.minecraft.world.item.enchantment.Enchantment lcEnchantment) { $2 = dev.modding.legacyconnector.host.Holders.enchantment(lcEnchantment) }
+override net.neoforged.neoforge.common.extensions.IItemExtension#supportsEnchantment(ItemStack,Holder) => canApplyAtEnchantingTable($1, net.minecraft.world.item.enchantment.Enchantment lcEnchantment) { $2 = dev.modding.legacyconnector.host.Holders.enchantment(lcEnchantment) }
+method net.neoforged.neoforge.common.extensions.IItemExtension#isPrimaryItemFor(ItemStack,Holder) => $this.canApplyAtEnchantingTable($1, $2.value())
+method net.neoforged.neoforge.common.extensions.IItemExtension#supportsEnchantment(ItemStack,Holder) => $this.canApplyAtEnchantingTable($1, $2.value())
+override net.neoforged.neoforge.common.extensions.IItemExtension#getDefaultAttributeModifiers(ItemStack) => com.google.common.collect.Multimap<net.minecraft.world.entity.ai.attributes.Attribute,net.minecraft.world.entity.ai.attributes.AttributeModifier> getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot lcSlot, $1) { return = $r.forSlot(lcSlot) }
+method net.neoforged.neoforge.common.extensions.IItemExtension#getDefaultAttributeModifiers(ItemStack) => dev.modding.legacyconnector.host.component.ItemAttributeModifiers.of(lcEach -> $this.getAttributeModifiers(lcEach, $1))
+# 醸造
+class net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent => dev.modding.legacyconnector.host.event.RegisterBrewingRecipesEvent
+class net.minecraft.world.item.alchemy.PotionBrewing.Builder => dev.modding.legacyconnector.host.event.RegisterBrewingRecipesEvent.Builder
+# レコード。1.20.1 の再生のイベントはアイテムの番号を渡し、ゲームのレコードしか受け付けない
+class net.minecraft.world.item.JukeboxSong => dev.modding.legacyconnector.host.world.JukeboxSong
+field net.minecraft.core.registries.Registries#JUKEBOX_SONG => dev.modding.legacyconnector.host.Registries.JUKEBOX_SONG
+body dev.modding.legacyconnector.v1_12_2.bridge.Records1122#songId(LevelAccessor,int) => { return dev.modding.legacyconnector.host.Items.disc(Stacks1122.toModern(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getItemById($2)))); }
+body dev.modding.legacyconnector.v1_12_2.bridge.Records1122#contribute(Map) => { }
+body dev.modding.legacyconnector.v1_7_10.bridge.Records1710#songId(LevelAccessor,int) => { return ItemBridge.byId($2) instanceof ItemRecord record && record.mcc$vanilla != null ? dev.modding.legacyconnector.host.Items.disc(ItemBridge.toModern(record, 1, 0)) : -1; }
+body dev.modding.legacyconnector.v1_7_10.bridge.Records1710#contribute(Map) => { }
+# 作業台
+class net.minecraft.world.item.crafting.CraftingInput.Positioned => dev.modding.legacyconnector.host.CraftingGrid.Positioned
+method net.minecraft.world.item.crafting.CraftingInput#ofPositioned(int,int,List) => dev.modding.legacyconnector.host.CraftingGrid.positioned($1, $2, $3)
+# スタックのアイテムを入れ替える。残りのデータはタグなので、そのまま残る
+method dev.modding.legacyconnector.mixin.ItemStackItemAccess#legacyconnector$setItem(Item) => dev.modding.legacyconnector.host.Items.setItem($this, $1)
+method dev.modding.legacyconnector.mixin.ItemStackItemAccess#legacyconnector$setComponents(PatchedDataComponentMap) => dev.modding.legacyconnector.host.Items.setComponents($this, $1)
+method net.minecraft.world.item.ArrowItem#createArrow(Level,ItemStack,LivingEntity,ItemStack) => $this.createArrow($1, $2, $3)
+override net.minecraft.world.item.ArrowItem#createArrow(Level,ItemStack,LivingEntity,ItemStack) => createArrow($1, $2, $3) { $4 = null }
+method net.minecraft.world.item.Item#postHurtEnemy(ItemStack,LivingEntity,LivingEntity) => dev.modding.legacyconnector.host.Codecs.nothing()
+method net.minecraft.world.item.Item#onCraftedPostProcess(ItemStack,Level) => $this.onCraftedBy($1, $2, null)
+assign net.minecraft.world.item.Item#components => dev.modding.legacyconnector.host.component.ItemDefaults.set($this, $1)
+new net.minecraft.world.item.crafting.FireworkRocketRecipe(CraftingBookCategory) => new net.minecraft.world.item.crafting.FireworkRocketRecipe(new net.minecraft.resources.ResourceLocation("firework_rocket"), $1)
+new net.minecraft.world.item.crafting.FireworkStarRecipe(CraftingBookCategory) => new net.minecraft.world.item.crafting.FireworkStarRecipe(new net.minecraft.resources.ResourceLocation("firework_star"), $1)
+new net.minecraft.world.item.crafting.FireworkStarFadeRecipe(CraftingBookCategory) => new net.minecraft.world.item.crafting.FireworkStarFadeRecipe(new net.minecraft.resources.ResourceLocation("firework_star_fade"), $1)
+class net.minecraft.world.inventory.RecipeBookMenu => net.minecraft.world.inventory.RecipeBookMenu<1>
+method net.minecraft.world.inventory.Slot#setByPlayer(ItemStack,ItemStack) => $this.setByPlayer($1)
+override net.minecraft.world.inventory.Slot#setByPlayer(ItemStack,ItemStack) => setByPlayer($1) { $2 = getItem() }
+method net.minecraft.world.entity.player.Inventory#contains(Predicate) => $this.hasAnyMatching($1)
+method net.neoforged.neoforge.event.AnvilUpdateEvent#setCost(long) => $this.setCost((int) ($1))
+class net.neoforged.neoforge.common.util.DeferredSoundType => net.minecraftforge.common.util.ForgeSoundType
+# 1.20.1 の醸造の表は 1 つだけで、メソッドは静的
+method net.minecraft.server.MinecraftServer#potionBrewing() => new net.minecraft.world.item.alchemy.PotionBrewing()
+method net.minecraft.world.level.Level#potionBrewing() => new net.minecraft.world.item.alchemy.PotionBrewing()
+method net.minecraft.world.item.alchemy.PotionBrewing#isInput(ItemStack) => net.minecraftforge.common.brewing.BrewingRecipeRegistry.isValidInput($1)
+# どのエンチャントが付くかは、1.20.1 ではタグではなくエンチャントが答える
+class net.minecraft.tags.EnchantmentTags => dev.modding.legacyconnector.host.EnchantmentTags
+method net.minecraft.world.item.enchantment.EnchantmentHelper#enchantItem(RandomSource,ItemStack,int,RegistryAccess,Optional) => dev.modding.legacyconnector.host.EnchantmentTags.enchant($1, $2, $3, $5)
+@path /v1_12_2/bridge/CoremodSitesGame1122\.java
+method net.minecraft.core.Holder#is(TagKey) => dev.modding.legacyconnector.host.EnchantmentTags.is($this, $1)
+@path /(EnchantWithLevels|enchantment/EnchantmentHelper)\.java
+method net.minecraft.core.Registry#getTag(TagKey) => java.util.Optional.of($1)
+@path

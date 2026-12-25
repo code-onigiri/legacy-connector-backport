@@ -1,0 +1,127 @@
+# Mixin の注入先のうち、1.20.1 では名前や引数が違うもの。文字列の中の名前と、注入するメソッドの引数を直す。
+# 中身まで違うものは port/patches にある。書式は replace-10-names.txt と同じ
+
+# ---- 名前だけが違うメソッド
+@path /mixin/.*\.java
+method = "compileSections" => method = "compileChunks"
+method = "collectColliders" => method = "collideBoundingBox"
+method = "isSameItemSameComponents" => method = "isSameItemSameTags"
+method = "getBaseExperienceReward" => method = "getExperienceReward"
+method = "handleNeighborChanged" => method = "neighborChanged"
+method = "lambda\$of\$0" => method = {"lambda\$of\$0", "m_10827_"}
+method = "lambda\$bakeModels\$6" => method = {"lambda\$bakeModels\$9", "m_244744_"}
+method = "useWithoutItem" => method = "use"
+"renderTransparentBackground\( => "renderBackground(
+ForgeHooks;canCropGrow\( => ForgeHooks;onCropsGrowPre(
+@Mixin\(targets = "net\.minecraft\.world\.effect\.(HungerMobEffect|HealOrHarmMobEffect)"\) => @Mixin(net.minecraft.world.effect.MobEffect.class)
+^@Mixin\((net\.minecraftforge\.[\w.]+\.class)\) => @Mixin(value = $1, remap = false)
+@path /mixin/ItemEntityHook1122r8CMixin\.java
+ordinal = 0, shift = At\.Shift\.AFTER => ordinal = 1, shift = At.Shift.AFTER
+@path /mixin/OversizedCraftingMenuMixin\.java
+recipe\.value\(\) instanceof => recipe instanceof
+@path /mixin/FireCatchHook1122Mixin\.java
+method = "checkBurnOut" => method = "tryCatchFire"
+
+# ---- 引数が違うメソッド
+@path /mixin/.*\.java
+# Mob#finalizeSpawn はタグも受け取る
+(?<=[ (])CallbackInfoReturnable<SpawnGroupData> cir\) => net.minecraft.nbt.CompoundTag spawnTag, CallbackInfoReturnable<SpawnGroupData> cir)
+# CreativeModeTabs の本を並べるメソッドは、エンチャントの種類も受け取る
+(?<=^ {12})CreativeModeTab\.TabVisibility visibility, CallbackInfo ci\) => java.util.Set<net.minecraft.world.item.enchantment.EnchantmentCategory> categories, CreativeModeTab.TabVisibility visibility, CallbackInfo ci)
+# ItemStack#getUseDuration は使う者を受け取らない
+ItemStack;getUseDuration\(Lnet/minecraft/world/entity/LivingEntity;\)I => ItemStack;getUseDuration()I
+@path /mixin/Living(EntityUseDuration|UseLength)HookMixin\.java
+\(ItemStack stack, LivingEntity \w+, Operation<Integer> original\) => (ItemStack stack, Operation<Integer> original)
+original\.call\(stack, \w+\) => original.call(stack)
+@path /mixin/.*\.java
+# LivingEntityRenderer#setupRotations は大きさを受け取らない
+(setupRotations\(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)F\)V => $1)V
+(float partialTick), float scale,(?=\s*CallbackInfo ci\)) => $1,
+(?<=player\.getBbHeight\(\)) / scale(?=\)) => (nothing)
+# モデルの色は 4 つの数で渡す
+(renderToBuffer\(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;II)I\)V => $1FFFF)V
+# 引数の数だけが違うもの
+@path /mixin/EntityFlameHookMixin\.java
+Entity entity, Quaternionf rotation, => Entity entity,
+@path /mixin/ArmorLayerHiddenHookMixin\.java
+(HumanoidModel;)FFFFFF\)V => $1)V
+float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch, => (nothing)
+@path /mixin/ClientLevelHookRender1122bMixin\.java
+\(Entity entity, CallbackInfo ci\) => (int entityId, Entity entity, CallbackInfo ci)
+@path /mixin/MinecraftReloadFailureMixin\.java
+, @Coerce Object cookie => (nothing)
+@path /mixin/MouseTurnHookMixin\.java
+\(double movementTime,\s* => (
+@path /mixin/SinglePoolElementGame1122Mixin\.java
+ dev\.modding\.legacyconnector\.host\.world\.LiquidSettings liquid, => (nothing)
+@path /mixin/ArmorKillLavaHookMixin\.java
+\(ServerLevel level, DamageSource source, => (DamageSource source,
+@path /mixin/(DoorBlockHook1122r9D|BedBlockGame1122)Mixin\.java
+"useWithoutItem(\(.*?Lnet/minecraft/world/entity/player/Player;)(Lnet/minecraft/world/phys/BlockHitResult;\)) => "use$1Lnet/minecraft/world/InteractionHand;$2
+Player player, BlockHitResult hit, => Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit,
+"playerWillDestroy\((.*?)\)Lnet/minecraft/world/level/block/state/BlockState; => "playerWillDestroy($1)V
+(coremodR9dLowerHalfBroken\(.*)CallbackInfoReturnable<BlockState> cir => $1org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci
+preventDropFromBottomPart => preventCreativeDropFromBottomPart
+@path /mixin/ServerPlaceRecipeLimitHookModern1122bMixin\.java
+intValue = Integer\.MAX_VALUE => intValue = 64
+@path /mixin/FoodDataHookMixin1122\.java
+method = "add" => method = "eat(IF)V"
+
+# ---- 描画の時刻は DeltaTracker ではなく float で渡る
+@path /mixin/(ClientShaderWorldHook|GameRendererHookModern1122|LevelRendererHookModern1122|ClientGuiSectionGameRendererHook|GameRendererLegacyFrame)Mixin(1710)?\.java
+"render\(Lnet/minecraft/client/DeltaTracker;Z\)V" => "render(FJZ)V"
+GameRenderer;renderLevel\(Lnet/minecraft/client/DeltaTracker;\)V => GameRenderer;renderLevel(FJLcom/mojang/blaze3d/vertex/PoseStack;)V
+Gui;render\(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;\)V => Gui;render(Lnet/minecraft/client/gui/GuiGraphics;F)V
+dev\.modding\.legacyconnector\.host\.DeltaTracker (\w+), boolean renderLevel => float $1, long nanoTime, boolean renderLevel
+original\.call\(deltaTracker, renderLevel\) => original.call(deltaTracker, nanoTime, renderLevel)
+GameRenderer renderer, dev\.modding\.legacyconnector\.host\.DeltaTracker delta, => GameRenderer renderer, float delta, long nanoTime, com.mojang.blaze3d.vertex.PoseStack pose,
+original\.call\(renderer, delta\) => original.call(renderer, delta, nanoTime, pose)
+dev\.modding\.legacyconnector\.host\.DeltaTracker (\w+)(?=, (boolean renderBlockOutline|Operation)) => float $1
+(float deltaTracker,)( boolean renderBlockOutline) => $1 long nanoTime,$2
+# SRG 名の無い、Forge が足したほうの render
+ParticleEngine;render"\) => ParticleEngine;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource\$BufferSource;Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/culling/Frustum;)V", remap = false)
+(coremodModern(?:LitParticles|EntitiesDrawn)\()(float) => $1com.mojang.blaze3d.vertex.PoseStack poseStack, $2
+Matrix4f frustumMatrix, => (nothing)
+(?<=camera, )frustumMatrix => poseStack.last().pose()
+(\w+)\.getGameTimeDeltaPartialTick\((true|false)\) => $1
+
+# ---- チャンクの層の描画。行列は PoseStack に入っている
+@path /mixin/(ClientWorldListsHook|LevelRendererSectionHook1122r8B)Mixin\.java
+"renderSectionLayer\(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;\)V" => "renderChunkLayer(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack;DDDLorg/joml/Matrix4f;)V"
+"renderSectionLayer" => "renderChunkLayer"
+RenderType type, double x, double y, double z, Matrix4f frustum, Matrix4f projection => RenderType type, com.mojang.blaze3d.vertex.PoseStack pose, double x, double y, double z, Matrix4f projection
+(= )frustum; => $1pose.last().pose();
+@Local\(argsOnly = true, ordinal = 0\) Matrix4f modelView => @Local(argsOnly = true) com.mojang.blaze3d.vertex.PoseStack modelView
+(?<=[ (])modelView\) => modelView.last().pose())
+(PoseStack modelView)\.last\(\)\.pose\(\)\) => $1)
+
+# ---- プレイヤーの姿は 1 つずつ聞かれる。ここで使うのはマントだけ
+@path /mixin/(AbstractClientPlayerRender1122|PlayerSwapAbstractClient)Mixin\.java
+method = "getSkin" => method = "getCloakTextureLocation"
+CallbackInfoReturnable<dev\.modding\.legacyconnector\.host\.PlayerSkin> => CallbackInfoReturnable<net.minecraft.resources.ResourceLocation>
+(skin = )cir\.getReturnValue\(\); => $1dev.modding.legacyconnector.host.PlayerSkin.ofCape(cir.getReturnValue());
+cir\.setReturnValue\((new .*|changed)\); => cir.setReturnValue(($1).capeTexture());
+
+# ---- 食べたときの値は、FoodData がアイテムから読む
+@path /mixin/Player(FoodHook1710|Game1122)Mixin\.java
+(eat\(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/food/FoodProperties; => $1
+FoodData;eat\(Lnet/minecraft/world/food/FoodProperties;\)V => FoodData;eat(Lnet/minecraft/world/item/Item;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)V
+\(FoodData data, FoodProperties food, Operation<Void> original, @Local\(argsOnly = true\) ItemStack stack\) \{ => (FoodData data, net.minecraft.world.item.Item item, ItemStack stack, net.minecraft.world.entity.LivingEntity entity, Operation<Void> original) {\n        FoodProperties food = dev.modding.legacyconnector.host.Foods.eaten(stack, entity);
+original\.call\(data, food\) => original.call(data, item, stack, entity)
+
+# ---- 重力は tick の中で速さに足される。フックが自分で動かしたときは、その速さを残す
+@path /mixin/ItemEntityHook1122(r8C)?Mixin\.java
+ItemEntity;applyGravity\(\)V"\), require = 0\)\n( *)private void (\S+)\(ItemEntity self, Operation<Void> original\) \{\n *if \((.*)\) return;\n *original\.call\(self\); => ItemEntity;applyGravity()V"), require = 0)\n$1private net.minecraft.world.phys.Vec3 $2(net.minecraft.world.phys.Vec3 motion, double x, double y, double z, Operation<net.minecraft.world.phys.Vec3> original) {\n$1    ItemEntity self = (ItemEntity) (Object) this;\n$1    if ($3) return self.getDeltaMovement();\n$1    return original.call(motion, x, y, z);
+target = "Lnet/minecraft/world/entity/item/ItemEntity;applyGravity\(\)V"\) => target = "Lnet/minecraft/world/phys/Vec3;add(DDD)Lnet/minecraft/world/phys/Vec3;", ordinal = 0)
+
+# ---- ModifyArgs は Forge 1.20.1 では動かない (host.Args)
+@path /mixin/(Am2Mouse|LegacyMouseHelper)Mixin\.java
+@ModifyArgs\( => @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(
+( *)private void (\S+)\(Args args\) \{ => $1private void $2(net.minecraft.client.player.LocalPlayer player, double yaw, double pitch, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {\n$1    var args = new dev.modding.legacyconnector.host.Args(yaw, pitch);\n$1    $2\$args(args);\n$1    original.call(player, args.<Double>get(0), args.<Double>get(1));\n$1}\n\n$1@org.spongepowered.asm.mixin.Unique\n$1private void $2\$args(dev.modding.legacyconnector.host.Args args) {
+
+# ---- ポータルの種類は渡らない
+@path /mixin/PlayerSwapEntityMixin\.java
+"setAsInsidePortal" => "handleInsidePortal"
+\(dev\.modding\.legacyconnector\.host\.world\.Portal portal,\s* => (
+SwapSlot\.PORTAL, portal, => SwapSlot.PORTAL, dev.modding.legacyconnector.host.world.Portal.ANY,
+@path

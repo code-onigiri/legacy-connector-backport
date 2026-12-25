@@ -27,4 +27,14 @@ public final class Ingredients {
     public static ICustomIngredient custom(Ingredient ingredient) {
         return ingredient instanceof CustomIngredient c ? c.custom() : null;
     }
+
+    /** An ingredient of all stacks that the test accepts; it cannot show any. */
+    public static Ingredient matching(java.util.function.Predicate<net.minecraft.world.item.ItemStack> test) {
+        return new Ingredient(java.util.stream.Stream.empty()) {
+            @Override
+            public boolean test(net.minecraft.world.item.ItemStack stack) {
+                return stack != null && test.test(stack);
+            }
+        };
+    }
 }

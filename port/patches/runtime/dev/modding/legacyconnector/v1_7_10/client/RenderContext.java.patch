@@ -1,27 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/RenderContext.java b/dev/modding/legacyconnector/v1_7_10/client/RenderContext.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/RenderContext.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/RenderContext.java
-@@ -81,6 +81,10 @@ public final class RenderContext {
-         public VertexConsumer setNormal(float x, float y, float z) {
-             return this;
-         }
-+
-+        @Override
-+        public void endVertex() {
-+        }
-     };
- 
-     private static final ResourceLocation UNKNOWN_TEXTURE = new net.minecraft.resources.ResourceLocation("textures/misc/unknown_pack.png");
-@@ -899,6 +903,8 @@ public final class RenderContext {
-         st.texture = rl;
-         st.sheet = null;
-         if(st.capture!=null)return;
-+        // 1.20.1 initialises the mods before the game has made its texture manager, and mods bind textures while they load (Mantle's font)
-+        if (Minecraft.getInstance().getTextureManager() == null) return;
-         RenderSystem.setShaderTexture(0, rl);
-     }
- 
-@@ -1982,6 +1988,7 @@ public final class RenderContext {
+@@ -1986,6 +1986,7 @@ public final class RenderContext {
              }
              else dev.modding.legacyconnector.host.render.Vertex.normal(vc, last, nx, ny, nz);
          }

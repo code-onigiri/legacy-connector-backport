@@ -1,0 +1,58 @@
+# GUI。スプライトは 1.20.1 では 1 枚の絵の一部 (host.render.GuiSprites が対応表)
+method net.minecraft.client.gui.GuiGraphics#blitSprite(ResourceLocation,int,int,int,int) => dev.modding.legacyconnector.host.render.GuiSprites.draw($this, $*)
+method net.minecraft.client.gui.GuiGraphics#blitSprite(ResourceLocation,int,int,int,int,int,int,int,int) => dev.modding.legacyconnector.host.render.GuiSprites.draw($this, $*)
+class net.minecraft.client.gui.components.WidgetSprites => dev.modding.legacyconnector.host.render.WidgetSprites
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#* => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.$name.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#CAMERA_OVERLAYS => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.HELMET.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#VEHICLE_HEALTH => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.MOUNT_HEALTH.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#JUMP_METER => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.JUMP_BAR.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#BOSS_OVERLAY => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.BOSS_EVENT_PROGRESS.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#EFFECTS => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.POTION_ICONS.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#DEBUG_OVERLAY => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.DEBUG_TEXT.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#CHAT => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.CHAT_PANEL.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#TAB_LIST => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.PLAYER_LIST.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#SCOREBOARD_SIDEBAR => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.SCOREBOARD.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#TITLE => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.TITLE_TEXT.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#SELECTED_ITEM_NAME => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.ITEM_NAME.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#SLEEP_OVERLAY => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.SLEEP_FADE.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#OVERLAY_MESSAGE => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.RECORD_OVERLAY.id()
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#SUBTITLE_OVERLAY => net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.SUBTITLES.id()
+# 1.20.1 では経験値の数字もバーの中で描かれる。この名前の層は発行されない
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#EXPERIENCE_LEVEL => new net.minecraft.resources.ResourceLocation("experience_level")
+method com.mojang.blaze3d.vertex.PoseStack#mulPose(Matrix4f) => $this.mulPoseMatrix($1)
+method net.minecraft.client.gui.screens.Screen#renderBackground(GuiGraphics,int,int,float) => $this.renderBackground($1)
+override net.minecraft.client.gui.screens.Screen#renderBackground(GuiGraphics,int,int,float) => renderBackground($1) { $2 = 0; $3 = 0; $4 = net.minecraft.client.Minecraft.getInstance().getFrameTime() }
+new net.minecraft.client.gui.screens.ReceivingLevelScreen(BooleanSupplier,Reason) => new net.minecraft.client.gui.screens.ReceivingLevelScreen()
+method net.minecraft.client.gui.components.events.GuiEventListener#mouseScrolled(double,double,double,double) => $this.mouseScrolled($1, $2, $4)
+override net.minecraft.client.gui.components.events.GuiEventListener#mouseScrolled(double,double,double,double) => mouseScrolled($1, $2, $4) { $3 = 0.0D }
+new net.minecraft.client.gui.screens.options.VideoSettingsScreen(Screen,Minecraft,Options) => new net.minecraft.client.gui.screens.VideoSettingsScreen($1, $3)
+method net.minecraft.client.gui.components.ChatComponent#render(GuiGraphics,int,int,int,boolean) => $this.render($1, $2, $3, $4)
+# デバッグ画面の状態は 1.20.1 では設定が持つ
+method net.minecraft.client.Minecraft#getDebugOverlay() => $this.options
+method net.minecraft.client.gui.components.DebugScreenOverlay#showDebugScreen() => $this.renderDebug
+method net.minecraft.client.gui.components.DebugScreenOverlay#showProfilerChart() => $this.renderDebugCharts
+method net.minecraft.client.gui.components.DebugScreenOverlay#showFpsCharts() => $this.renderFpsChart
+method net.minecraft.client.gui.components.DebugScreenOverlay#toggleOverlay() => dev.modding.legacyconnector.host.ClientHost.toggleDebug($this)
+# モデル
+field net.minecraft.client.resources.model.ModelBakery#MISSING_MODEL_VARIANT => net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_LOCATION
+# 名前だけで登録したモデルは、1.21.1 では変種 standalone、1.20.1 では素の ResourceLocation を鍵に持つ
+method net.minecraft.client.resources.model.ModelResourceLocation#standalone(ResourceLocation) => dev.modding.legacyconnector.host.Rendering.standalone($1)
+method net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional#register(ModelResourceLocation) => $this.register(dev.modding.legacyconnector.host.Rendering.key($1))
+method net.neoforged.neoforge.client.event.ModelEvent.BakingCompleted#getModels() => dev.modding.legacyconnector.host.Rendering.models($this.getModels())
+method net.minecraft.client.resources.model.ModelManager#getModel(ModelResourceLocation) => $this.getModel(dev.modding.legacyconnector.host.Rendering.key($1))
+override net.neoforged.neoforge.client.extensions.IBakedModelExtension#useAmbientOcclusion(BlockState,ModelData,RenderType) => boolean useAmbientOcclusion($1, $3) { $2 = net.minecraftforge.client.model.data.ModelData.EMPTY; return = $r.isTrue() }
+method net.neoforged.neoforge.client.extensions.IBakedModelExtension#useAmbientOcclusion(BlockState,ModelData,RenderType) => dev.modding.legacyconnector.host.TriState.of($this.useAmbientOcclusion($1, $3))
+method net.minecraft.client.renderer.item.ItemProperties#getProperty(ItemStack,ResourceLocation) => net.minecraft.client.renderer.item.ItemProperties.getProperty($1.getItem(), $2)
+method net.minecraft.client.renderer.LevelRenderer#getSectionStatistics() => $this.getChunkStatistics()
+# 音
+class net.minecraft.client.sounds.JOrbisAudioStream => com.mojang.blaze3d.audio.OggAudioStream
+new net.minecraft.client.resources.sounds.Sound(ResourceLocation,SampledFloat,SampledFloat,int,Type,boolean,boolean,int) => new net.minecraft.client.resources.sounds.Sound($1.toString(), $2, $3, $4, $5, $6, $7, $8)
+# Jade
+class snownee.jade.api.JadeIds => snownee.jade.api.Identifiers
+method snownee.jade.api.config.IWailaConfig.IConfigGeneral#getExtendedReach() => $this.getReachDistance()
+override snownee.jade.api.IServerDataProvider#shouldRequestData(Accessor) => shouldRequestData($1) { member = none }
+# Curios
+method top.theillusivec4.curios.api.CuriosApi#getCuriosInventory(LivingEntity) => top.theillusivec4.curios.api.CuriosApi.getCuriosInventory($1).resolve()
+method snownee.jade.api.ui.BoxStyle#getNestedBox() => snownee.jade.api.ui.BoxStyle.DEFAULT
+# JEI。1.20.1 のレシピは名前を持つ入れ物に包まれていない
+method mezz.jei.api.registration.IRecipeRegistration#addRecipes(RecipeType,List) => dev.modding.legacyconnector.host.jei.RecipeParts.add($this, $1, $2)

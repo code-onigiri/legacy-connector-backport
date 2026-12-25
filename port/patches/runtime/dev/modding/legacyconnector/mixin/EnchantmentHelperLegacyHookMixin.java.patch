@@ -1,27 +1,20 @@
+# + import net.minecraft.world.item.ItemStack;
 diff --git a/dev/modding/legacyconnector/mixin/EnchantmentHelperLegacyHookMixin.java b/dev/modding/legacyconnector/mixin/EnchantmentHelperLegacyHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/EnchantmentHelperLegacyHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/EnchantmentHelperLegacyHookMixin.java
-@@ -9,21 +9,9 @@ package dev.modding.legacyconnector.mixin;
+@@ -9,13 +9,9 @@ package dev.modding.legacyconnector.mixin;
  @CoremodHook
  @Mixin(EnchantmentHelper.class)
  public abstract class EnchantmentHelperLegacyHookMixin {
--    @ModifyReturnValue(method = "modifyDamage", at = @At("RETURN"), require = 0)
--    private static float legacyconnector$coremodMeleeDamage(float total, ServerLevel level, ItemStack tool, Entity target, DamageSource source, float damage) {
--        if (!CoremodSitesWorld.MELEE_BONUS.listed() && !CoremodSitesWorld.MELEE_BONUS_LIVING.listed()) return total;
--        return CoremodSitesWorld.meleeDamage(target, source, damage, total);
--    }
+-    
 -
--    @ModifyReturnValue(method = "modifyKnockback", at = @At("RETURN"), require = 0)
--    private static float legacyconnector$coremodKnockback(float total, ServerLevel level, ItemStack tool, Entity target, DamageSource source, float knockback) {
--        if (!CoremodSitesWorld.MELEE_KNOCKBACK.listed()) return total;
--        return CoremodSitesWorld.meleeKnockback(target, source, knockback, total);
--    }
+-    
 -
      @ModifyReturnValue(method = "getDamageProtection", at = @At("RETURN"), require = 0)
 -    private static float legacyconnector$coremodProtection(float total, ServerLevel level, LivingEntity entity, DamageSource source) {
 +    private static int legacyconnector$coremodProtection(int total, Iterable<ItemStack> stacks, DamageSource source) {
          if (!CoremodSitesWorld.ARMOR_PROTECTION.listed()) return total;
 -        return CoremodSitesWorld.armorProtection(entity, source, total);
-+        return CoremodSitesWorld.armorProtection(stacks, source, total);
++        return dev.modding.legacyconnector.v1_7_10.bridge.HostSites1710.armorProtection(stacks, source, total);
      }
  }

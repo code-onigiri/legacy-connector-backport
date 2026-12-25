@@ -295,6 +295,12 @@ public final class DataComponents {
                 StackTag.put(tag, "LodestoneDimension", net.minecraft.world.level.Level.RESOURCE_KEY_CODEC.encodeStart(NbtOps.INSTANCE, target.dimension()).result().orElse(null));
             }));
 
+    /** The book of Patchouli's guide item. */
+    public static final DataComponentType<ResourceLocation> PATCHOULI_BOOK = register(new ResourceLocation("patchouli", "book"),
+            in(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("patchouli"), ResourceLocation.CODEC, null,
+                    (item, tag) -> tag.contains("patchouli:book", Tag.TAG_STRING) ? ResourceLocation.tryParse(tag.getString("patchouli:book")) : null,
+                    (item, tag, v) -> StackTag.put(tag, "patchouli:book", v == null ? null : StringTag.valueOf(v.toString()))));
+
     private DataComponents() {
     }
 

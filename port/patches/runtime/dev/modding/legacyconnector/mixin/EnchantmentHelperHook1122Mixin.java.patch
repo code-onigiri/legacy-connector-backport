@@ -10,11 +10,11 @@ diff --git a/dev/modding/legacyconnector/mixin/EnchantmentHelperHook1122Mixin.ja
 -        if (CoremodSitesMore1122.USER_HURT.listed() || CoremodSitesMore1122.TARGET_DAMAGED.listed()) CoremodSitesMore1122.postAttack(target, source);
 +    @Inject(method = "doPostHurtEffects", at = @At("TAIL"), require = 0)
 +    private static void legacyconnector$coremodUserHurt(net.minecraft.world.entity.LivingEntity user, Entity attacker, CallbackInfo ci) {
-+        if (CoremodSitesMore1122.USER_HURT.listed()) CoremodSitesMore1122.userHurt(user, attacker);
++        if (CoremodSitesMore1122.USER_HURT.listed()) dev.modding.legacyconnector.v1_12_2.bridge.HostSites1122.userHurt(user, attacker);
 +    }
 +
 +    @Inject(method = "doPostDamageEffects", at = @At("TAIL"), require = 0)
 +    private static void legacyconnector$coremodTargetDamaged(net.minecraft.world.entity.LivingEntity attacker, Entity target, CallbackInfo ci) {
-+        if (CoremodSitesMore1122.TARGET_DAMAGED.listed()) CoremodSitesMore1122.targetDamaged(attacker, target);
++        if (CoremodSitesMore1122.TARGET_DAMAGED.listed()) dev.modding.legacyconnector.v1_12_2.bridge.HostSites1122.targetDamaged(attacker, target);
      }
  }

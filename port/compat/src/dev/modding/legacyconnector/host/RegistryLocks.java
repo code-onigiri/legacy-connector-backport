@@ -17,6 +17,20 @@ public final class RegistryLocks {
     private RegistryLocks() {
     }
 
+    /** Around what the converted code does during the last event. */
+    public static void register(net.minecraftforge.eventbus.api.IEventBus modBus) {
+        List<ForgeRegistry<?>> opened = new ArrayList<>();
+        var last = Registries.registrationOrder().get(0);
+        modBus.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, (net.minecraftforge.registries.RegisterEvent e) -> {
+            if (e.getRegistryKey().location().equals(last)) opened.addAll(open());
+        });
+        modBus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, (net.minecraftforge.registries.RegisterEvent e) -> {
+            if (!e.getRegistryKey().location().equals(last)) return;
+            close(opened);
+            opened.clear();
+        });
+    }
+
     /** @return the registries that were closed, for {@link #close} */
     public static List<ForgeRegistry<?>> open() {
         List<ForgeRegistry<?>> opened = new ArrayList<>();

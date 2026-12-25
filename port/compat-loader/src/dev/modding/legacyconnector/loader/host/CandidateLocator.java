@@ -21,12 +21,12 @@ import org.slf4j.LoggerFactory;
  * dependency locator is told what the others found, so it runs after them and leaves alone what they took. A file the mods folder's locator could not
  * read is not among those: Forge has put it on its list of broken files by then, which is why the legacy jars are moved out of the folder first.
  */
-public abstract class CandidateLocator extends AbstractJarFileDependencyLocator {
+public abstract class CandidateLocator extends AbstractJarFileDependencyLocator implements IOrderedProvider {
     /** Issues for the runtime to show, one per line: severity, tab, text. The two halves share no classes, only system properties. */
     public static final String ISSUES = "legacyconnector.host.issues";
     private static final Logger LOG = LoggerFactory.getLogger("Legacy Connector");
 
-    protected abstract void findCandidates(ILaunchContext context, IDiscoveryPipeline pipeline);
+    public abstract void findCandidates(ILaunchContext context, IDiscoveryPipeline pipeline);
 
     @Override
     public String name() {

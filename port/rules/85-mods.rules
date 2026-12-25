@@ -1,0 +1,33 @@
+# ほかの Mod とローダーの API の、版による違い
+class cpw.mods.jarhandling.VirtualJar => dev.modding.legacyconnector.host.Absent
+class org.spongepowered.asm.mixin.extensibility.IMixinConfigSource => java.lang.Object
+field org.spongepowered.asm.mixin.FabricUtil#KEY_MOD_ID => "fabric-modId"
+class net.neoforged.neoforge.common.ModConfigSpec => net.minecraftforge.common.ForgeConfigSpec
+class net.neoforged.fml.ModLoadingIssue => dev.modding.legacyconnector.host.event.ModLoadingIssue
+method net.neoforged.fml.ModLoader#getLoadingIssues() => dev.modding.legacyconnector.host.event.ModLoadingIssue.all()
+class net.neoforged.neoforge.client.gui.IConfigScreenFactory => dev.modding.legacyconnector.host.gui.IConfigScreenFactory
+method net.neoforged.fml.ModContainer#registerExtensionPoint(Class,IExtensionPoint) => dev.modding.legacyconnector.host.gui.IConfigScreenFactory.register($this, $2)
+method net.neoforged.fml.CrashReportCallables#registerHeader(ICrashReportHeader) => net.minecraftforge.fml.CrashReportCallables.registerCrashCallable("Legacy Connector", $1)
+class dev.emi.emi.api.neoforge.NeoForgeEmiStack => dev.emi.emi.api.forge.ForgeEmiStack
+method com.blamejared.crafttweaker.api.ingredient.IIngredientWithAmount#ingredient() => $this.getIngredient()
+method com.blamejared.crafttweaker.api.ingredient.IIngredientWithAmount#amount() => $this.getAmount()
+# JEI
+super mezz.jei.api.gui.handlers.IGuiProperties => dev.modding.legacyconnector.host.jei.IGuiProperties
+method mezz.jei.api.recipe.IRecipeManager#getRecipeIngredients(IRecipeCategory,Object) => dev.modding.legacyconnector.host.jei.RecipeParts.of($this, $1, $2)
+method mezz.jei.api.registration.IModIngredientRegistration#register(IIngredientType,Collection,IIngredientHelper,IIngredientRenderer,Codec) => $this.register($1, $2, $3, $4)
+# Patchouli
+method vazkii.patchouli.api.IVariableProvider#get(String,Provider) => $this.get($1)
+method vazkii.patchouli.api.IVariable#wrap(Object,Provider) => vazkii.patchouli.api.IVariable.wrap($1)
+# この層が 1.20.1 用に足す物
+member dev.modding.legacyconnector.core.registry.LegacyRegistrar => public static <T> T register(java.util.function.Supplier<net.minecraftforge.registries.IForgeRegistry<T>> registry, net.minecraft.resources.ResourceLocation id, T value) { var known = registry.get(); if (known != null && !known.containsKey(id)) known.register(id, value); return value; }
+member dev.modding.legacyconnector.mixinplugin.LegacyMixinPlugin => static { dev.modding.legacyconnector.mixinplugin.interfaces.InterfaceInjectors.startMixinExtras(); }
+body dev.modding.legacyconnector.mixinplugin.LegacyMixinPlugin#postApply(String,ClassNode,String,IMixinInfo) => { dev.modding.legacyconnector.mixinplugin.interfaces.InterfaceInjectors.finish($2, $4.getClassNode(0)); }
+method dev.modding.legacyconnector.v1_20_1.migrate.MigrateContext#registries() => dev.modding.legacyconnector.host.Registries.current()
+override vazkii.patchouli.api.IVariablesAvailableCallback#onVariablesAvailable(UnaryOperator,Provider) => onVariablesAvailable($1) { $2 = dev.modding.legacyconnector.host.Registries.current() }
+method vazkii.patchouli.api.IVariablesAvailableCallback#onVariablesAvailable(UnaryOperator,Provider) => $this.onVariablesAvailable($1)
+method net.neoforged.neoforge.common.conditions.ModLoadedCondition#modid() => $this.modid
+method vazkii.patchouli.api.IVariable#wrap(JsonElement,Provider) => vazkii.patchouli.api.IVariable.wrap($1)
+method vazkii.patchouli.api.IVariable#wrap(Number,Provider) => vazkii.patchouli.api.IVariable.wrap($1)
+method vazkii.patchouli.api.IVariable#wrap(Boolean,Provider) => vazkii.patchouli.api.IVariable.wrap($1)
+method vazkii.patchouli.api.IVariable#wrap(String,Provider) => vazkii.patchouli.api.IVariable.wrap($1)
+method vazkii.patchouli.api.IVariable#wrapList(Iterable,Provider) => vazkii.patchouli.api.IVariable.wrapList($1)

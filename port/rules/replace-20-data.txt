@@ -102,3 +102,76 @@ private static final (Map<String, Integer> ENCHANT_IDS) => public static final $
 @path /core/perf/ClassPreloader\.java
 internalName\.startsWith\("com/mojang/blaze3d/"\) => internalName.startsWith("com/mojang/blaze3d/") || internalName.startsWith("org/lwjgl/")
 @path
+
+# Forge 1.20.1 は、壊れた Mod の段階を別の名前のメソッドで返す
+@path /api/event/LegacyModFailedEvent\.java
+\bgetPhase\b => getLifecyclePhase
+# 1.20.1 は時刻をミリ秒で数える
+@path /compat/jdk/ModuleReaders\.java
+== dev\.modding\.legacyconnector\.host\.Absent\.class => == (Class<?>) dev.modding.legacyconnector.host.Absent.class
+@path /v1_12_2/net/minecraft/util/text/translation/LanguageMap\.java
+catch \(RuntimeException e\) \{(?=\s*// an unreadable) => catch (java.io.IOException | RuntimeException e) {
+@path /v1_12_2/client/LegacyPlayerLayer1122\.java
+skin == dev\.modding\.legacyconnector\.host\.PlayerSkin\.Model\.SLIM => "slim".equals(skin)
+# 1.20.1 のスプライトは、読み込んだときの付加情報を持たない
+@path /v1_7_10/bridge/CoremodSitesSprite\.java
+= contents.metadata().getSection(net.minecraft.client.resources.metadata.animation.AnimationMetadataSection.SERIALIZER) => dev.modding.legacyconnector.host.Rendering.animation(contents)
+# Forge 1.20.1 の Holder は、登録先の型の Supplier でもある
+@path /v1_12_2/bridge/ChunkCapabilities1122\.java
+DeferredHolder\.register\(TYPES,  => DeferredHolder.supplier(TYPES, 
+@path /v1_7_10/client/RenderContext\.java
+(DISCARD = new [\w.]+\(\) \{) => $1\n        @Override\n        public void endVertex() {\n        }\n
+# 1.20.1 の一覧は、ほかの部品と違う名前で上端を返す
+@path /v1_12_2/client/ModernScreens1122\.java
+\blist\.getY\(\) => list.getTop()
+@path /core/SelfTestWatchdogGuard\.java
+nextTickTimeNanos => nextTickTime
+Util\.getNanos\(\) => Util.getMillis()
+# 1.20.1 の Mod を変換する層と、1.20.1 に無い属性を確かめる行は使わない
+@path /core/SilentFailureChecks\.java
+^.*Holders\.absent\(.*$ => (nothing)
+^ *check\("1\.20\.1 .*$ => (nothing)
+@path /core/emulation/LegacyEmulation\.java
+getNamespace\(\)\.equals\("c"\) => getNamespace().equals("forge")
+ResourceLocation\("c",  => ResourceLocation("forge", 
+@path /core/glsl/FixedFunctionSource\.java
+fog_distance\(\(LegacyEyeToWorld => fog_distance(mat4(1.0), (LegacyEyeToWorld
+# 描画の設定は、ゲームのシェーダーと同じ合成の設定を書く。属性の配列があれば、書式の順番どおりに結び付けられる
+= s.append("{\"vertex\":\"") => s.append("{\"blend\":{\"func\":\"add\",\"srcrgb\":\"srcalpha\",\"dstrgb\":\"1-srcalpha\"},\"attributes\":[],\"vertex\":\"")
+@path /v1_12_2/adapter/Legacy1122BlockEntity\.java
+= "id", "components",  => "id", "ForgeData", 
+@path /v1_12_2/net/minecraft/entity/ai/attributes/IAttribute\.java
+"player\.block_interaction_range" => "forge:block_reach"
+"generic\.jump_strength" => "horse.jump_strength"
+@path /v1_12_2/net/minecraft/advancements/AdvancementProgress\.java
+requirements\.requirements\(\) => dev.modding.legacyconnector.host.advancement.AdvancementRequirements.of(requirements).requirements()
+@path /mixin/Advancement(Progress|Fields)Access\.java
+dev\.modding\.legacyconnector\.host\.advancement\.AdvancementRequirements(?= (legacyconnector\$)?requirements\b) => String[][]
+# 骨粉のイベントは、1.20.1 では結果を ALLOW にするとゲームが 1 つ減らす。取り消すと腕を振らない
+@path /v1_7_10/bridge/EventBridge1710\.java
+if \(!e\.getLevel\(\)\.isClientSide\) e\.getStack\(\)\.shrink\(1\);\s*(e\.setResult\([^\n]*\);)\s*e\.setCanceled\(true\); => $1
+if \(!remote\) e\.getStack\(\)\.shrink\(1\);\s*(e\.setResult\([^\n]*\);\s*\})\s*e\.setCanceled\(true\); => $1 else e.setCanceled(true);
+# 湧く場所の種類は、1.20.1 では後から足せる列挙
+@path /v1_7_10/entity/LegacyHosts\.java
+(?s)(LEGACY_PLACEMENT = )(\(level, pos, type\) -> \{.*?\n    \}); => $1net.minecraft.world.entity.SpawnPlacements.Type.create("LEGACY_PLACEMENT", $2);
+# 移植しない Mixin
+@path /mixinplugin/LegacyMixinPlugin\.java
+^ *\{"(ServerConfigDefaultsDrop|CreativeTabDuplicate|ClientExtensionsDuplicate)Mixin".*\n => (nothing)
+# どの Mixin が効いているはずかの一覧。注入先のクラスが違うものだけを直す
+@path /v1_12_2/bridge/CoremodMixinCheck1122\.java
+,legacyconnector\$coremod(ModernBookTooltip|Render1122Count|Render1122Spread|Render1122SpreadStart|FoodPropertiesAddition|CreatureDamage)\b => (nothing)
+legacyconnector\$coremodGravityConstant1122, => (nothing)
+legacyconnector\$coremodPostAttack, => legacyconnector\$coremodUserHurt,legacyconnector\$coremodTargetDamaged,
+^ *"net\.minecraft\.world\.level\.block\.entity\.ChestBlockEntity=legacyconnector\$coremodStackLimit",\n => (nothing)
+net\.minecraftforge\.common\.extensions\.IItemExtension(?==legacyconnector\$coremodEnchantmentFits) => net.minecraft.world.item.enchantment.Enchantment
+^( *)(?="net\.minecraft\.world\.item\.BannerItem=) => $1"net.minecraft.world.item.EnchantedBookItem=legacyconnector\$coremodModernBookTooltip",\n$1
+@path /v1_7_10/bridge/CoremodMixinCheck1710\.java
+^( *)("net\.minecraft\.client\.gui\.Gui=legacyconnector\$coremodHudSection),legacyconnector\$coremodHudSectionSwap", => $1$2",\n$1"net.minecraftforge.client.gui.overlay.ForgeGui=legacyconnector\$coremodHudSection,legacyconnector\$coremodHudSectionSwap",
+^ *"net\.minecraft\.client\.gui\.components\.(ChatComponent|BossHealthOverlay)=legacyconnector\$coremodOverlaySection",\n => (nothing)
+,legacyconnector\$coremodSlotStackFakeItem => (nothing)
+net\.minecraft\.server\.level\.ServerPlayer(?==legacyconnector\$coremodCrouching) => net.minecraft.world.entity.player.Player
+,legacyconnector\$coremodUseReach => (nothing)
+(ServerGamePacketListenerImpl=legacyconnector\$coremodSprint)" => $1,legacyconnector\$coremodUseReach"
+^ *"net\.minecraft\.world\.entity\.player\.Player=legacyconnector\$coremodBlockReach",\n => (nothing)
+(MultiPlayerGameMode=)(?=legacyconnector\$coremodSameBreakingTool) => $1legacyconnector\$coremodBlockReach,
+@path

@@ -6,3 +6,24 @@ class net.neoforged.neoforgespi.locating.IncompatibleFileReporting => dev.moddin
 class net.neoforged.neoforgespi.locating.ModFileDiscoveryAttributes => dev.modding.legacyconnector.loader.host.ModFileDiscoveryAttributes
 class net.neoforged.neoforgespi.locating.ModFileInfoParser => net.minecraftforge.forgespi.locating.ModFileFactory.ModFileInfoParser
 class net.neoforged.neoforgespi.locating.InvalidModFileException => net.minecraftforge.fml.loading.moddiscovery.InvalidModFileException
+class net.neoforged.neoforgespi.locating.IOrderedProvider => dev.modding.legacyconnector.loader.host.IOrderedProvider
+class net.neoforged.neoforgespi.language.IModInfo.DependencyType => dev.modding.legacyconnector.loader.host.DependencyType
+class net.neoforged.neoforgespi.coremod.ICoreMod => dev.modding.legacyconnector.loader.host.CoreMod
+class cpw.mods.modlauncher.api.ITransformer => dev.modding.legacyconnector.loader.host.ITransformer
+class cpw.mods.modlauncher.api.TargetType => dev.modding.legacyconnector.loader.host.TargetType
+class cpw.mods.jarhandling.JarContents => cpw.mods.jarhandling.SecureJar
+class cpw.mods.jarhandling.JarContentsBuilder => dev.modding.legacyconnector.loader.host.JarContentsBuilder
+class cpw.mods.niofs.union.UnionPathFilter => dev.modding.legacyconnector.loader.host.UnionPathFilter
+super net.neoforged.neoforgespi.locating.IDependencyLocator => dev.modding.legacyconnector.loader.host.DependencyLocator
+method cpw.mods.niofs.union.UnionFileSystem#getFilesystemFilter() => dev.modding.legacyconnector.loader.host.UnionPathFilter.of($this)
+method cpw.mods.niofs.union.UnionFileSystemProvider#newFileSystem(UnionPathFilter,Path[]) => $this.newFileSystem(dev.modding.legacyconnector.loader.host.UnionPathFilter.of($1, $2), $2)
+method net.neoforged.neoforgespi.locating.IModFile#getDiscoveryAttributes() => dev.modding.legacyconnector.loader.host.ModFileDiscoveryAttributes.of($this)
+method net.neoforged.neoforgespi.locating.IModFile#getModInfos() => dev.modding.legacyconnector.loader.host.ModInfos.of($this)
+method net.neoforged.neoforgespi.language.IModInfo.ModVersion#getType() => dev.modding.legacyconnector.loader.host.DependencyType.of($this)
+override net.neoforged.neoforgespi.language.IModInfo.ModVersion#getType() => boolean isMandatory() { return = $r == dev.modding.legacyconnector.loader.host.DependencyType.REQUIRED }
+override net.neoforged.neoforgespi.language.IModInfo.ModVersion#getReason() => delete
+# Forge が先に Mod を取っているので、共有するパッケージを直した写しに差し替えることはできない
+body dev.modding.legacyconnector.loader.SplitPackageResolver#findConflicts(Path,List) => { return new PackageConflicts(java.util.List.of(), java.util.Set.of()); }
+# 1.20.1 の Mod は Forge がそのまま読む
+body dev.modding.legacyconnector.loader.LibraryBridges#forge1201On(Path) => { return false; }
+body dev.modding.legacyconnector.loader.transform.HostLibraries#neoForgeJar() => { return dev.modding.legacyconnector.loader.host.Hosted.forgeJar(); }

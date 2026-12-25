@@ -43,6 +43,11 @@ public final class SrgReflect {
         }
     }
 
+    /** Fields that have another name in 1.20.1, by the one of 1.21.1. */
+    private static final Map<String, String> RENAMED = Map.of(
+            "net.minecraft.world.entity.EntityType#trackDeltasSupplier", "velocityUpdateSupplier",
+            "net.minecraft.server.players.PlayerList#allowCommandsForAllPlayers", "allowCheatsForAllPlayers");
+
     /** The SRG names a member of {@code owner} can have: the ones of the types it inherits from too, as an override has the name of what it overrides. */
     private static Set<String> names(Map<String, Map<String, Set<String>>> table, Class<?> owner, String name) {
         if (table.isEmpty()) return Set.of();
@@ -64,6 +69,10 @@ public final class SrgReflect {
     }
 
     public static Field getDeclaredField(Class<?> owner, String name) throws NoSuchFieldException {
+        if (owner == net.minecraft.world.entity.LivingEntity.class && name.equals("damageContainers")) {
+            return dev.modding.legacyconnector.host.event.DamageContainer.class.getField("STACK");
+        }
+        name = RENAMED.getOrDefault(owner.getName() + "#" + name, name);
         try {
             return owner.getDeclaredField(name);
         } catch (NoSuchFieldException e) {

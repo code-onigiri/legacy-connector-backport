@@ -43,3 +43,7 @@
 ^dev/modding/legacyconnector/mixin/(BlockEntityNullState|ClientExtensionsDuplicate|DebugScreenOverlayDrawPath|EncoderCacheErrors|ItemStackComponentsReentry|ItemStackStreamHolder|ItemStackOversizedResult|SpawnEggRequiredFeatures|SynchedEntityDataUnknownId)Mixin\.java
 ^dev/modding/legacyconnector/mixin/(InteractWithDoorLegacy|MeshDataIndex|SelectionListRender|SynchedEntityDataItems)Access\.java
 /mixin/ModelBakerImplAccessor\.java$
+# 1.21.1 のチャンク生成の仕組みを直接組み立てる、手で実行する検査
+^dev/modding/legacyconnector/v1_12_2/bridge/ShiftedChunkViewSelfTest1122\.java
+# Entity#getGravity が無い。port/compat の EntityGravityHook1122・ThrownGravityHook1122 が代わりをする
+^dev/modding/legacyconnector/mixin/EntityGravityMixin\.java
