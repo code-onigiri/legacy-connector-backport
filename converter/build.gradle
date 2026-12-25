@@ -5,3 +5,9 @@ plugins {
 // Uses the compiler's tree API of the JDK it runs on, which has to read the Java 21 syntax of the upstream sources.
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation 'org.ow2.asm:asm-tree:9.8'
+}

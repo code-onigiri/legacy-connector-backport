@@ -5,7 +5,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/client/renderer/InventoryEffe
          int step = effects.size() > 5 ? 132 / (effects.size() - 1) : 33;
          int y = guiTop;
          for (var effect : effects) {
--            gui.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace("container/inventory/effect_background_large"), x, y, 120, 32);
+-            gui.blitSprite(new net.minecraft.resources.ResourceLocation("container/inventory/effect_background_large"), x, y, 120, 32);
 -            gui.blit(x + 6, y + 7, 0, 18, 18, mc.getMobEffectTextures().get(dev.modding.legacyconnector.host.Holders.effect(effect.getEffect()).value()));
 -            var name = dev.modding.legacyconnector.host.Holders.effect(effect.getEffect()).value().getDisplayName().copy();
 +            gui.blit(new net.minecraft.resources.ResourceLocation("minecraft", "textures/gui/container/inventory.png"), x, y, 0, 166, 120, 32);

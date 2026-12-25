@@ -10,14 +10,3 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/network/NetHandlerPlayServer.
      }
  
      public NetHandlerPlayServer(legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer server, NetworkManager manager, EntityPlayerMP player) {
-@@ -94,10 +94,6 @@ public class NetHandlerPlayServer implements legacyconnector.v1_7_10.net.minecra
-         dev.modding.legacyconnector.v1_6_4.bridge.HandlerOverrides164.superCall(packet);
-     }
- 
--    /** Phantom field: read and written through {@link #mcc$get$floatingTickCount} (reflection by name too: Smart Moving resets it while climbing). */
--    @Deprecated
--    public int floatingTickCount;
--
-     private static java.lang.reflect.Field mcc$aboveGround;
- 
-     private static java.lang.reflect.Field mcc$aboveGroundField() throws ReflectiveOperationException {

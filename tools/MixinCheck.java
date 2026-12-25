@@ -12,6 +12,7 @@ import java.util.zip.*;
 /**
  * MixinCheck.java MIXIN_CLASSES CLASSPATH_FILE...: looks up what compiled mixins name in the classes they are for. A mixin that names a method or an
  * instruction the game does not have compiles like any other, and with require = 0 the game does not say a word about it either.
+ * {@code --refmap FILE --members FILE} in front: checks classes with SRG names, the way the game sees them outside the development environment.
  * Not checked: slices, ordinals, expressions, and what a mixin plugin leaves out.
  */
 public final class MixinCheck {
@@ -20,9 +21,23 @@ public final class MixinCheck {
     private static final Set<String> INJECTORS = Set.of("Inject", "WrapOperation", "Redirect", "ModifyArg", "ModifyArgs", "ModifyVariable", "ModifyConstant",
             "ModifyReturnValue", "ModifyExpressionValue", "WrapMethod", "WrapWithCondition");
     private static int checked, bad;
+    /** Of the mixin at hand: what its refmap makes of the names in its annotations. */
+    private static Map<String, String> refmap = Map.of();
+    private static final Map<String, Map<String, String>> REFMAPS = new HashMap<>();
+    /** "owner name" to the SRG names, for the injectors of mixinplugin.interfaces. */
+    private static final Map<String, List<String>> MEMBERS = new HashMap<>();
 
     public static void main(String[] a) throws IOException {
         System.setOut(new java.io.PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.out), true, java.nio.charset.StandardCharsets.UTF_8));
+        while (a[0].startsWith("--")) {
+            String text = Files.readString(Path.of(a[1]));
+            if (a[0].equals("--refmap")) refmaps(text);
+            else for (String l : text.split("\\R")) {
+                String[] p = l.split("\t");
+                if (p[0].equals("M")) MEMBERS.computeIfAbsent(p[1].replace('.', '/') + " " + p[2], k -> new ArrayList<>()).add(p[3]);
+            }
+            a = Arrays.copyOfRange(a, 2, a.length);
+        }
         for (int i = 1; i < a.length; i++) {
             Path f = Path.of(a[i]);
             if (Files.isDirectory(f)) { PATH.add(f); continue; }
@@ -38,6 +53,7 @@ public final class MixinCheck {
             if (mixin == null) continue;
             checked++;
             List<String> out = new ArrayList<>();
+            refmap = REFMAPS.getOrDefault(m.thisClass().asInternalName(), Map.of());
             check(m, mixin, out);
             if (out.isEmpty()) continue;
             bad++;
@@ -45,6 +61,17 @@ public final class MixinCheck {
             out.stream().distinct().forEach(l -> System.out.println("   " + l));
         }
         System.out.println(checked + " mixins, " + bad + " with problems");
+    }
+
+    /** The "mappings" of a refmap: an object of objects of strings. */
+    private static void refmaps(String json) {
+        String mappings = json.substring(json.indexOf("\"mappings\""), json.contains("\"data\"") ? json.indexOf("\"data\"") : json.length());
+        var each = Pattern.compile("\"([^\"]+)\": \\{([^}]*)}").matcher(mappings.substring(mappings.indexOf('{') + 1));
+        while (each.find()) {
+            var one = new HashMap<String, String>();
+            for (var e = Pattern.compile("\"([^\"]+)\": \"([^\"]*)\"").matcher(each.group(2)); e.find();) one.put(e.group(1), e.group(2));
+            REFMAPS.put(each.group(1), one);
+        }
     }
 
     private static void check(ClassModel m, Annotation mixin, List<String> out) {
@@ -86,7 +113,7 @@ public final class MixinCheck {
                                 out.add(kind.toLowerCase() + " method " + all.getLast() + desc + " is not in " + name(t));
                         }
                         case "Accessor" -> {
-                            String n = value(x, own.replaceFirst("^.*\\$", "").replaceFirst("^(get|set|is)(?=[A-Z])", ""));
+                            String n = target(x, own.replaceFirst("^.*\\$", "").replaceFirst("^(get|set|is)(?=[A-Z])", ""));
                             var type = h.methodTypeSymbol();
                             String want = type.parameterCount() == 0 ? type.returnType().descriptorString() : type.parameterType(0).descriptorString();
                             String d = Character.toLowerCase(n.charAt(0)) + n.substring(1);
@@ -94,7 +121,7 @@ public final class MixinCheck {
                                 out.add("accessor field " + n + " " + want + " is not in " + name(t));
                         }
                         case "Invoker" -> {
-                            String n = value(x, own.replaceFirst("^.*\\$", "").replaceFirst("^(call|invoke)(?=[A-Z])", ""));
+                            String n = target(x, own.replaceFirst("^.*\\$", "").replaceFirst("^(call|invoke)(?=[A-Z])", ""));
                             String d = Character.toLowerCase(n.charAt(0)) + n.substring(1), args = desc.substring(0, desc.indexOf(')') + 1);
                             if (t.methods().stream().noneMatch(g -> (g.methodName().equalsString(n) || g.methodName().equalsString(d)) && (n.equals("<init>")
                                     ? g.methodType().stringValue().startsWith(args) : g.methodType().equalsString(desc)))) out.add("invoker method " + n + desc + " is not in " + name(t));
@@ -110,12 +137,20 @@ public final class MixinCheck {
         boolean optional = x.elements().stream().anyMatch(e -> e.name().equalsString("require") && e.value() instanceof AnnotationValue.OfInt i && i.intValue() == 0);
         String where = (optional ? "" : "(required) ") + kind + " " + h.methodName().stringValue() + ": ";
         List<MethodModel> into = new ArrayList<>();
+        boolean onInterface = x.className().stringValue().contains("/mixinplugin/interfaces/");
+        List<String> absent = new ArrayList<>();
         for (String s : names(x, "method")) {
-            var found = t.methods().stream().filter(g -> selects(s, g)).toList();
-            if (found.isEmpty()) out.add(where + "no method " + s + " in " + name(t) + "; has " + t.methods().stream()
+            List<String> all = new ArrayList<>(List.of(s));
+            if (onInterface) for (String srg : MEMBERS.getOrDefault(t.thisClass().asInternalName() + " " + s.replaceFirst("\\(.*", ""), List.of())) all.add(srg + s.replaceFirst("^[^(]*", ""));
+            var found = t.methods().stream().filter(g -> all.stream().anyMatch(n -> selects(n, g))).toList();
+            if (found.isEmpty()) absent.add(where + "no method " + s + " in " + name(t) + "; has " + t.methods().stream()
                     .filter(g -> g.methodName().equalsString(s.replaceFirst("^L[^;]+;", "").replaceFirst("[(*].*", ""))).map(g -> g.methodName().stringValue() + g.methodType().stringValue()).toList());
             into.addAll(found);
         }
+        // the annotation processor cannot name the methods of anonymous classes and lambdas: such a handler lists both the name in the development
+        // environment and the SRG name, and one of them is there
+        boolean bothNames = names(x, "method").stream().anyMatch(s -> s.startsWith("m_"));
+        if (into.isEmpty() || !bothNames) out.addAll(absent);
         if (into.isEmpty()) return;
         // the parameters the handler gets from the injector itself: sugar ones at the end are looked up by MixinExtras
         List<ClassDesc> params = new ArrayList<>(h.methodTypeSymbol().parameterList());
@@ -296,7 +331,7 @@ public final class MixinCheck {
     }
 
     private static List<String> names(Annotation a, String key) {
-        return values(a, key).stream().map(v -> v instanceof AnnotationValue.OfClass c ? c.className().stringValue() : v instanceof AnnotationValue.OfString s ? s.stringValue() : "").toList();
+        return values(a, key).stream().map(v -> v instanceof AnnotationValue.OfClass c ? c.className().stringValue() : v instanceof AnnotationValue.OfString s ? key.equals("targets") ? s.stringValue() : refmap.getOrDefault(s.stringValue(), s.stringValue()) : "").toList();
     }
 
     private static List<Annotation> nested(Annotation a, String key) {
@@ -306,6 +341,13 @@ public final class MixinCheck {
     private static String string(Annotation a, String key) {
         var l = names(a, key);
         return l.isEmpty() ? "" : l.getFirst();
+    }
+
+    /** The name of the member an accessor or invoker is for, by the refmap, which adds the type. */
+    private static String target(Annotation a, String derived) {
+        String s = value(a, derived), lower = Character.toLowerCase(derived.charAt(0)) + derived.substring(1);
+        if (s.equals(derived)) s = refmap.getOrDefault(derived, refmap.getOrDefault(lower, derived));
+        return s.replaceFirst("^L[^;]+;(?=.*[(:])", "").replaceFirst("[(:].*", "");
     }
 
     private static String value(Annotation a, String other) {

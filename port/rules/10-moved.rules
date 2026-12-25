@@ -19,6 +19,7 @@ class net.minecraft.client.renderer.chunk.SectionRenderDispatcher => net.minecra
 class net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection => net.minecraft.client.renderer.chunk.ChunkRenderDispatcher.RenderChunk
 class net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection => net.minecraft.client.renderer.chunk.ChunkRenderDispatcher.CompiledChunk
 class net.minecraft.client.renderer.SectionBufferBuilderPack => net.minecraft.client.renderer.ChunkBufferBuilderPack
+class net.minecraft.client.gui.screens.GenericMessageScreen => net.minecraft.client.gui.screens.GenericDirtMessageScreen
 class net.minecraft.client.gui.screens.options.OptionsScreen => net.minecraft.client.gui.screens.OptionsScreen
 class net.minecraft.client.gui.screens.options.OptionsSubScreen => net.minecraft.client.gui.screens.OptionsSubScreen
 class net.minecraft.client.gui.screens.options.VideoSettingsScreen => net.minecraft.client.gui.screens.VideoSettingsScreen
@@ -89,3 +90,8 @@ method net.minecraft.client.resources.model.ModelResourceLocation#id() => dev.mo
 method net.minecraft.client.resources.model.ModelResourceLocation#variant() => $this.getVariant()
 method net.minecraft.core.Registry#getHolder(ResourceLocation) => $this.getHolder(net.minecraft.resources.ResourceKey.create($this.key(), $1))
 method net.minecraft.core.HolderLookup.Provider#createSerializationContext(DynamicOps) => net.minecraft.resources.RegistryOps.create($1, $this)
+
+# Forge は 1.20.1 の途中の版からこの 3 つを足している。コンストラクターなら 47.2.0 などでも動く
+method net.minecraft.resources.ResourceLocation#fromNamespaceAndPath(String,String) => new net.minecraft.resources.ResourceLocation($1, $2)
+method net.minecraft.resources.ResourceLocation#parse(String) => new net.minecraft.resources.ResourceLocation($1)
+method net.minecraft.resources.ResourceLocation#withDefaultNamespace(String) => new net.minecraft.resources.ResourceLocation($1)

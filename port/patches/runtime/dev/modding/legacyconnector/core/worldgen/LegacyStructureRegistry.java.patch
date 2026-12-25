@@ -6,9 +6,9 @@ diff --git a/dev/modding/legacyconnector/core/worldgen/LegacyStructureRegistry.j
          registered = true;
          try {
 -            StructureType<LegacyStructure> type = () -> LegacyStructure.CODEC;
--            LegacyRegistrar.register(BuiltInRegistries.STRUCTURE_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_structure"), type);
+-            LegacyRegistrar.register(BuiltInRegistries.STRUCTURE_TYPE, new net.minecraft.resources.ResourceLocation("legacyconnector", "legacy_structure"), type);
 +            StructureType<LegacyStructure> type = () -> dev.modding.legacyconnector.host.Codecs.codec(LegacyStructure.CODEC);
 +            LegacyRegistrar.register(BuiltInRegistries.STRUCTURE_TYPE, new ResourceLocation("legacyconnector", "legacy_structure"), type);
              LegacyStructure.TYPE = type;
              StructurePieceType.ContextlessType piece = LegacyStructurePiece::new;
-             LegacyRegistrar.register(BuiltInRegistries.STRUCTURE_PIECE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_piece"), piece);
+             LegacyRegistrar.register(BuiltInRegistries.STRUCTURE_PIECE, new net.minecraft.resources.ResourceLocation("legacyconnector", "legacy_piece"), piece);

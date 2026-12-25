@@ -1,24 +1,6 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/Minecraft.java b/legacyconnector/v1_7_10/net/minecraft/client/Minecraft.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/Minecraft.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/Minecraft.java
-@@ -476,7 +476,7 @@ public class Minecraft {
-     public void launchIntegratedServer(String folder, String worldName, legacyconnector.v1_7_10.net.minecraft.world.WorldSettings settings) {
-         var mc = mc();
-         if (getSaveLoader().canLoadWorld(folder)) {
--            mc.createWorldOpenFlows().openWorld(folder, () -> mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen()));
-+            mc.createWorldOpenFlows().loadLevel(new net.minecraft.client.gui.screens.TitleScreen(), folder);
-         } else {
-             net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, mc.screen);
-         }
-@@ -536,7 +536,7 @@ public class Minecraft {
-         var mc = mc();
-         org.apache.logging.log4j.LogManager.getLogger("LegacyConnector/Client").warn("A legacy mod left the world (loadWorld(null)), called from", new Throwable());
-         if (mc.level != null) mc.level.disconnect();
--        mc.disconnect(new net.minecraft.client.gui.screens.TitleScreen());
-+        mc.clearLevel(new net.minecraft.client.gui.screens.TitleScreen());
-     }
- 
-     public void loadWorld(WorldClient world, String loadingMessage) {
 @@ -548,7 +548,7 @@ public class Minecraft {
      /** 1.2.5 {@code debugInfoRenders()}: the chunk statistics line ("C: 12/200. F: 0, ..."). */
      public String debugInfoRenders() {

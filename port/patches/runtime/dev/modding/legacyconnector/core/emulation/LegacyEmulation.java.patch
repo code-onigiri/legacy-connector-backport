@@ -34,8 +34,8 @@ diff --git a/dev/modding/legacyconnector/core/emulation/LegacyEmulation.java b/d
 -                if (!tid.getNamespace().equals("c") || !tid.getPath().startsWith("raw_materials/")) continue;
 +                if ((!tid.getNamespace().equals("forge") && !tid.getNamespace().equals("c")) || !tid.getPath().startsWith("raw_materials/")) continue;
                  String metal = tid.getPath().substring("raw_materials/".length());
--                TagKey<Item> oreTag = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ores/" + metal));
-+                TagKey<Item> oreTag = ItemTags.create(ResourceLocation.fromNamespaceAndPath(tid.getNamespace(), "ores/" + metal));
+-                TagKey<Item> oreTag = ItemTags.create(new net.minecraft.resources.ResourceLocation("c", "ores/" + metal));
++                TagKey<Item> oreTag = ItemTags.create(new ResourceLocation(tid.getNamespace(), "ores/" + metal));
                  List<Item> raws = items(rawTag), ores = items(oreTag);
                  if (raws.isEmpty() || ores.isEmpty()) continue;
                  for (RecipeType<?> type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {

@@ -31,10 +31,9 @@ public final class DeferredHolder<R, T extends R> implements Holder<R> {
 
     @SuppressWarnings("unchecked")
     public static <R, T extends R> DeferredHolder<R, T> register(DeferredRegister<R> register, String name, Supplier<? extends T> supplier) {
-        RegistryObject<T> object = register.register(name, supplier);
-        if (!register.getRegistryKey().equals(DataComponents.REGISTRY_KEY)) return of(register, object);
-        // component types are data for the converted sources only, so they need not wait for an event
-        ResourceKey<R> key = ResourceKey.create((ResourceKey<? extends Registry<R>>) register.getRegistryKey(), object.getId());
+        if (!register.getRegistryKey().equals(DataComponents.REGISTRY_KEY)) return of(register, register.register(name, supplier));
+        // component types are data for the converted sources only: Forge has no such registry and refuses to start with an object for one
+        ResourceKey<R> key = ResourceKey.create((ResourceKey<? extends Registry<R>>) register.getRegistryKey(), new ResourceLocation("legacyconnector", name));
         DataComponents.register(key.location(), (DataComponentType<?>) supplier.get());
         return new DeferredHolder<>(key, null, (Holder<R>) DataComponents.REGISTRY.getHolderOrThrow((ResourceKey<DataComponentType<?>>) (Object) key));
     }

@@ -17,7 +17,7 @@ import java.util.stream.Stream;
  * It has the members whose name is a string somewhere in the sources, which is all a source can ask for by name.
  */
 public final class SrgTable {
-    private static final Pattern NAME = Pattern.compile("\"([A-Za-z_$][\\w$]*)\"");
+    private static final Pattern NAME = Pattern.compile("\"([A-Za-z_$][\\w$]*)[\"(]");
 
     /** mojang-to-srg.tsrg out-file source-root... */
     public static void main(String[] args) throws IOException {

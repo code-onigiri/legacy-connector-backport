@@ -29,7 +29,7 @@ diff --git a/dev/modding/legacyconnector/core/SilentFailureChecks.java b/dev/mod
  
 +    private List<String> wildcardTag() {
 +        var modern = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE);
-+        dev.modding.legacyconnector.core.data.CompatComponents.setLegacyMeta(modern, 32767);
++        dev.modding.legacyconnector.host.component.Components.set(modern, dev.modding.legacyconnector.core.data.CompatComponents.legacyMeta(), 32767);
 +        var stack = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(modern);
 +        if (stack.hasTagCompound() || stack.getTagCompound() != null) return List.of("wildcard requires a tag");
 +        stack.setTagCompound(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound());

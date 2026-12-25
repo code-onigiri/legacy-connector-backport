@@ -14,7 +14,6 @@
 ^dev/modding/legacyconnector/compat/(sable|create)/
 # 開発用の確認コード
 ^dev/modding/legacyconnector/core/JoinPayloadSizeTest\.java
-^dev/modding/legacyconnector/v1_7_10/client/(WorldScreenshotTest|RemoteControl)\.java
 ^dev/modding/legacyconnector/client/renderoracle/
 # 1.20.1 には無いコンポーネントの内部処理への Mixin
 ^dev/modding/legacyconnector/mixin/ItemStackSaveHolderMixin\.java
@@ -26,7 +25,7 @@
 ^dev/modding/legacyconnector/mixin/compat/MantleBlockDropsAttributeGuardMixin\.java
 # 1.20.1 用に書き直せば戻せる Mixin。今の移植版にも無い
 ^dev/modding/legacyconnector/mixin/(ChunkStatusTasksLegacyGuard|AtlasDefinitionRead|ModelLoaderProgress|SectionCompilerHeldFluidHook1122r9D|SectionCompilerHook1122r8B|RebuildTaskHook1122r8B|WorldGenRegionFarBiome)Mixin\.java
-^dev/modding/legacyconnector/mixin/(CustomStatReregister|CreativeTabDuplicate|WorldGenRegionFarWrite)Mixin\.java
+^dev/modding/legacyconnector/mixin/(BlockLootSupplier|CustomStatReregister|CreativeTabDuplicate|WorldGenRegionFarWrite)Mixin\.java
 # 1.16 以降の Mod だけが使うもの
 ^dev/modding/legacyconnector/(core/ExtraChunkTracking|mixin/ChunkMapExtraTrackingMixin)\.java
 ^dev/modding/legacyconnector/core/worldgen/CodeDimension(s|Generator)\.java
@@ -43,3 +42,4 @@
 # 1.20.1 では必要の無い Mixin。ブロックエンティティの状態の検査、部品の読み取りの再入、参照の検査、同期データの配列は 1.21.1 で加わった
 ^dev/modding/legacyconnector/mixin/(BlockEntityNullState|ClientExtensionsDuplicate|DebugScreenOverlayDrawPath|EncoderCacheErrors|ItemStackComponentsReentry|ItemStackStreamHolder|ItemStackOversizedResult|SpawnEggRequiredFeatures|SynchedEntityDataUnknownId)Mixin\.java
 ^dev/modding/legacyconnector/mixin/(InteractWithDoorLegacy|MeshDataIndex|SelectionListRender|SynchedEntityDataItems)Access\.java
+/mixin/ModelBakerImplAccessor\.java$

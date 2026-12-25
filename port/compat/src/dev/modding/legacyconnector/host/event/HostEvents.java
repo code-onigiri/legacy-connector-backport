@@ -22,6 +22,7 @@ public final class HostEvents {
     }
 
     public static void registerCommon() {
+        showIssues();
         IEventBus bus = MinecraftForge.EVENT_BUS;
         bus.addListener((TickEvent.ServerTickEvent e) -> bus.post(e.phase == TickEvent.Phase.START
                 ? new ServerTickEvent.Pre(e::haveTime, e.getServer()) : new ServerTickEvent.Post(e::haveTime, e.getServer())));
@@ -29,6 +30,14 @@ public final class HostEvents {
                 ? new LevelTickEvent.Pre(e::haveTime, e.level) : new LevelTickEvent.Post(e::haveTime, e.level)));
         bus.addListener((TickEvent.PlayerTickEvent e) -> bus.post(e.phase == TickEvent.Phase.START
                 ? new PlayerTickEvent.Pre(e.player) : new PlayerTickEvent.Post(e.player)));
+    }
+
+    /** The issues of the loader ({@code CandidateLocator.ISSUES}, one per line: severity, tab, text). It has no other way to the screen of 1.20.1. */
+    private static void showIssues() {
+        var mod = net.minecraftforge.fml.ModLoadingContext.get().getActiveContainer().getModInfo();
+        System.getProperty("legacyconnector.host.issues", "").lines().filter(line -> !line.isBlank()).forEach(line ->
+                net.minecraftforge.fml.ModLoader.get().addWarning(new net.minecraftforge.fml.ModLoadingWarning(mod,
+                        net.minecraftforge.fml.ModLoadingStage.CONSTRUCT, "legacyconnector.host.issue", line.substring(line.indexOf('\t') + 1))));
     }
 
     /** The mod bus's part of the client. */

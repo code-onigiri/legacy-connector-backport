@@ -37,7 +37,7 @@ public final class DataComponentPatch {
 
     /** What the tag says; it is read later, from the values it has now. A value changed in place shows through, as nothing here does that. */
     static DataComponentPatch of(Item item, CompoundTag tag) {
-        return tag == null || tag.isEmpty() ? EMPTY : new DataComponentPatch(item, StackTag.shallow(tag));
+        return tag == null ? EMPTY : new DataComponentPatch(item, StackTag.shallow(tag));
     }
 
     private static <T> Optional<T> own(DataComponentType<T> type, Item item, CompoundTag tag) {

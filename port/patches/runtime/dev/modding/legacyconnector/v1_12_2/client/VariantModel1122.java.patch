@@ -5,7 +5,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/VariantModel1122.java b/
   * root transform turns the geometry but not the texture coordinates, so uvlocked variants (most stairs) drew with turned textures.
   */
  public record VariantModel1122(ResourceLocation model, int x, int y, boolean uvlock) implements IUnbakedGeometry<VariantModel1122> {
--    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "variant1122");
+-    public static final ResourceLocation ID = new net.minecraft.resources.ResourceLocation("legacyconnector", "variant1122");
 +    public static final ResourceLocation ID = new ResourceLocation("legacyconnector", "variant1122");
  
      @Override

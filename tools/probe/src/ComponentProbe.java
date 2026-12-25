@@ -271,7 +271,7 @@ public final class ComponentProbe {
     private static boolean nothing(Item item, DataComponentType<?> type, Object value) {
         // a decorated pot stacks since 1.20.2
         if (item == Items.DECORATED_POT && type == DataComponents.MAX_STACK_SIZE) return true;
-        return item.components().get(type) == null && (value == CustomData.EMPTY || value == ItemEnchantments.EMPTY);
+        return item.components().get(type) == null && value == ItemEnchantments.EMPTY;
     }
 
     private static void single() {

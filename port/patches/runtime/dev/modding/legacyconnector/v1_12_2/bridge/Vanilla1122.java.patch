@@ -25,7 +25,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Vanilla1122.java b/dev/m
          var name = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("minecraft", oldId == null ? field.toLowerCase(java.util.Locale.ROOT).replace('_', '.') : oldId);
          var sound = new legacyconnector.v1_12_2.net.minecraft.util.SoundEvent(name);
          sound.setRegistryName(name);
--        if (id != null) sound.mcc$modern = dev.modding.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.SOUND_EVENT, ResourceLocation.withDefaultNamespace(id));
+-        if (id != null) sound.mcc$modern = dev.modding.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.SOUND_EVENT, new net.minecraft.resources.ResourceLocation(id));
 +        if (id != null) sound.mcc$modern = dev.modding.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.SOUND_EVENT, new ResourceLocation("minecraft", id));
          return sound;
      }

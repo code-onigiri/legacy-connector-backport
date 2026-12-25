@@ -10,11 +10,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/adapter/Legacy1122BlockCore.jav
                  return player.getDigSpeed(state, pos) / hardness / (harvests ? 30.0F : 100.0F);
              } catch (RuntimeException | LinkageError e) {
                  LegacyCall.failed("getDestroyProgress", legacy, e, null);
-@@ -1859,7 +1859,6 @@ public final class Legacy1122BlockCore {
- 
-     @HostOverride
-     protected int getLightBlock(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
--        if (!lightOpacity) return host.mcc$super$getLightBlock(state, level, pos);
-         try {
-             return Math.max(0, Math.min(15, legacy.getLightOpacity(state(state), WorldBridge1122.access(level), pos(pos))));
-         } catch (RuntimeException | LinkageError e) {

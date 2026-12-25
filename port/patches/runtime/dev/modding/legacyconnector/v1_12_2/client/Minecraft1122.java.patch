@@ -10,15 +10,6 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Minecraft1122.java b/dev
          return new legacyconnector.v1_12_2.net.minecraft.util.Session(user.getName(), id, user.getAccessToken(),
                  user.getType() == null ? "legacy" : user.getType().getName());
      }
-@@ -90,7 +90,7 @@ public final class Minecraft1122 {
-     public static void launchIntegratedServer(String folder, String name, legacyconnector.v1_12_2.net.minecraft.world.WorldSettings settings) {
-         var mc = mc();
-         if (mc.getLevelSource().levelExists(folder)) {
--            mc.createWorldOpenFlows().openWorld(folder, () -> mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen()));
-+            mc.createWorldOpenFlows().loadLevel(new net.minecraft.client.gui.screens.TitleScreen(), folder);
-         } else if (settings != null) {
-             createWorld(folder, name, settings);
-         } else {
 @@ -114,8 +114,7 @@ public final class Minecraft1122 {
          dev.modding.legacyconnector.v1_12_2.bridge.GeneratorOptions1122.forNextWorld(folder,
                  type == null ? "default" : type.getName(), settings.getGeneratorOptions());
@@ -29,12 +20,3 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/client/Minecraft1122.java b/dev
      }
  
      public static float tickLength() {
-@@ -150,7 +149,7 @@ public final class Minecraft1122 {
-     public static void leaveWorld() {
-         var mc = mc();
-         if (mc.level != null) mc.level.disconnect();
--        mc.disconnect(new net.minecraft.client.gui.screens.TitleScreen());
-+        mc.clearLevel(new net.minecraft.client.gui.screens.TitleScreen());
-     }
- 
-     public static boolean fullscreen() {

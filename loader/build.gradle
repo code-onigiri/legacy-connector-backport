@@ -2,7 +2,8 @@ plugins {
     id 'java-library'
 }
 
-version = '0.6.2-forge1.20.1-prototype'
+version = project_version
+base.archivesName = 'legacyconnector-loader'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
@@ -13,7 +14,19 @@ repositories {
 
 configurations {
     converter
+    // the names of the legacy versions; resolved at build time, never committed
+    forge1710
+    forge164
+    forge152
+    forge147
+    mcp1710
+    mcp1122
+    mcp1112
+    mcp1102
+    mcp194
+    mcp189
 }
+def java21 = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 
 // upstream sources -> converted (rules) -> patched (port/patches), which is what gets compiled
 def convertSources = tasks.register('convertSources', JavaExec) {
@@ -52,7 +65,20 @@ def patchSources = tasks.register('patchSources', JavaExec) {
     args 'apply', rootDir.relativePath(layout.buildDirectory.dir('converted/java').get().asFile), rootDir.relativePath(out.get().asFile), rootDir.relativePath(patches),
             rootDir.relativePath(layout.buildDirectory.dir('reports/convert').get().asFile)
 }
-sourceSets.main.java.srcDirs = [files(layout.buildDirectory.dir('patched/java')).builtBy(patchSources)]
+sourceSets.main.java.srcDirs = [files(layout.buildDirectory.dir('patched/java')).builtBy(patchSources), rootProject.file('port/compat-loader/src')]
+
+def convertResources = tasks.register('convertResources', JavaExec) {
+    group = 'build'
+    description = 'Rewrites the upstream resources of the loader by port/resources/rules and adds the ones of port/resources/loader.'
+    classpath = configurations.converter
+    mainClass = 'lcsub.ResourceConverter'
+    javaLauncher = java21
+    def out = layout.buildDirectory.dir('converted/resources')
+    inputs.dir(rootProject.file('upstream/loader/src/main/resources')).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootProject.file('port/resources')).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir out
+    args rootProject.file('upstream/loader/src/main/resources'), rootProject.file('port/resources/rules'), rootProject.file('port/resources/loader'), out.get().asFile
+}
 
 dependencies {
     converter project(':converter')
@@ -75,6 +101,110 @@ dependencies {
     api "org.ow2.asm:asm-tree:${asm_version}"
     api "org.ow2.asm:asm-analysis:${asm_version}"
     compileOnly "org.ow2.asm:asm-util:${asm_version}"
+
+    forge1710 "net.minecraftforge:forge:1.7.10-10.13.4.1614-1.7.10:userdev@jar"
+    forge164 "net.minecraftforge:forge:1.6.4-9.11.1.1345:src@zip"
+    forge152 "net.minecraftforge:forge:1.5.2-7.8.1.738:src@zip"
+    forge147 "net.minecraftforge:forge:1.4.7-6.6.2.534:src@zip"
+    mcp1710 "de.oceanlabs.mcp:mcp_stable:12-1.7.10@zip"
+    mcp1122 "de.oceanlabs.mcp:mcp_stable:39-1.12@zip"
+    mcp1112 "de.oceanlabs.mcp:mcp_stable:32-1.11@zip"
+    mcp1102 "de.oceanlabs.mcp:mcp_stable:29-1.10.2@zip"
+    mcp194 "de.oceanlabs.mcp:mcp_stable:26-1.9.4@zip"
+    mcp189 "de.oceanlabs.mcp:mcp_stable:22-1.8.9@zip"
+}
+
+// As in the upstream build: MCP names of the legacy versions
+def extractMappings = tasks.register('extractMappings', Sync) {
+    into layout.buildDirectory.dir('generated/mappings')
+    ['1.7.10': configurations.mcp1710, '1.12.2': configurations.mcp1122, '1.11.2': configurations.mcp1112, '1.10.2': configurations.mcp1102,
+     '1.9.4': configurations.mcp194, '1.8.9': configurations.mcp189].each { ver, conf ->
+        from({ zipTree(conf.singleFile) }) {
+            include 'methods.csv', 'fields.csv'
+            into "legacyconnector/mappings/${ver}"
+            // Forge 1.7.10 shipped names of its own, the MCP export has the ones it lacks
+            if (ver == '1.7.10') rename { "fallback-${it}" }
+        }
+    }
+    ['1.7.10': [configurations.forge1710, 'conf'], '1.6.4': [configurations.forge164, 'forge/fml/conf'], '1.5.2': [configurations.forge152, 'forge/fml/conf'],
+     '1.4.7': [configurations.forge147, 'forge/fml/conf']].each { ver, source ->
+        from({ zipTree(source[0].singleFile) }) {
+            include "${source[1]}/methods.csv", "${source[1]}/fields.csv"
+            eachFile { it.path = "legacyconnector/mappings/${ver}/${it.name}" }
+            includeEmptyDirs = false
+        }
+    }
+}
+
+// Names what translated a jar, so that another build of the loader translates it again
+def generateBuildId = tasks.register('generateBuildId') {
+    def parts = files(sourceSets.main.java.classesDirectory, layout.buildDirectory.dir('converted/resources'), layout.buildDirectory.dir('generated/mappings'))
+    def out = layout.buildDirectory.dir('generated/buildId')
+    dependsOn 'compileJava', convertResources, extractMappings
+    inputs.files parts
+    outputs.dir out
+    doLast {
+        def md = java.security.MessageDigest.getInstance('SHA-256')
+        parts.asFileTree.files.sort { it.absolutePath }.each { md.update(it.bytes) }
+        def file = out.get().file('legacyconnector/loader-build-id.txt').asFile
+        file.parentFile.mkdirs()
+        file.text = md.digest().encodeHex().toString()
+    }
+}
+
+// The LaunchWrapper and FML classes the coremods of the legacy versions link against, loaded only in the class loader that runs them
+sourceSets {
+    coremodApi { java.srcDirs = [rootProject.file('upstream/loader/src/coremodApi/java')] }
+    coremodApi164 { java.srcDirs = [rootProject.file('upstream/loader/src/coremodApi164/java')]; compileClasspath += sourceSets.coremodApi.output }
+    coremodApi1122 { java.srcDirs = [rootProject.file('upstream/loader/src/coremodApi1122/java')]; compileClasspath += sourceSets.coremodApi.output }
+}
+dependencies {
+    for (s in ['coremodApi', 'coremodApi164', 'coremodApi1122']) {
+        add("${s}CompileOnly", "org.ow2.asm:asm-commons:${asm_version}")
+        add("${s}CompileOnly", 'org.apache.logging.log4j:log4j-api:2.19.0')
+        add("${s}CompileOnly", 'com.google.guava:guava:31.1-jre')
+    }
+}
+// the class files go into the distributed jar as they are (bundleJar), under a folder: the downgrade step cannot read them there
+for (s in ['compileCoremodApiJava', 'compileCoremodApi164Java', 'compileCoremodApi1122Java']) tasks.named(s, JavaCompile) { options.release = 17 }
+def coremodApiJar = { String name, String ver, Closure content ->
+    tasks.register(name, Jar) {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        archiveFileName = "coremod-api-${ver}.jar"
+        destinationDirectory = layout.buildDirectory.dir('coremod-api-jars')
+        content.delegate = it
+        content()
+    }
+}
+def coremodApiJars = [
+        '1.7.10': coremodApiJar('coremodApiJar', '1.7.10') { from sourceSets.coremodApi.output },
+        '1.6.4' : coremodApiJar('coremodApi164Jar', '1.6.4') { from sourceSets.coremodApi164.output; from sourceSets.coremodApi.output },
+        '1.12.2': coremodApiJar('coremodApi1122Jar', '1.12.2') { from sourceSets.coremodApi1122.output; from(sourceSets.coremodApi.output) { exclude 'cpw/**' } }]
+apply from: rootProject.file('upstream/gradle/embed-jar.gradle')
+def embedCoremodApi = tasks.register('embedCoremodApi') {
+    def out = layout.buildDirectory.dir('generated/coremodApiEmbedded')
+    inputs.files coremodApiJars.values()
+    outputs.dir out
+    doLast {
+        def dir = out.get().asFile
+        dir.deleteDir()
+        coremodApiJars.each { ver, task -> embedJar(task.get().archiveFile.get().asFile, dir.toPath(), "META-INF/legacyconnector/coremod-api/${ver}") }
+    }
+}
+
+sourceSets.main.resources.srcDirs = [files(layout.buildDirectory.dir('converted/resources')).builtBy(convertResources), extractMappings,
+                                     files(layout.buildDirectory.dir('generated/buildId')).builtBy(generateBuildId)]
+
+tasks.named('jar', Jar) {
+    manifest { attributes('Automatic-Module-Name': 'legacyconnector.loader', 'Implementation-Version': project.version) }
+}
+
+apply from: rootProject.file('gradle/downgrade.gradle')
+tasks.register('downgradeLoader', DowngradeJar) {
+    input = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    output = layout.buildDirectory.file('java17/loader.jar')
+    prefix = 'dev/modding/legacyconnector/loader/jvmdg'
+    library.from(configurations.compileClasspath)
 }
 
 tasks.withType(JavaCompile).configureEach {

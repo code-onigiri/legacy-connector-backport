@@ -57,7 +57,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
              var legacySource = legacySource(source);
              looting = ForgeEvents1122.lootingLevel(l, legacySource, looting);
              l.mcc$dropLoot(recentlyHit, looting, legacySource);
-@@ -434,26 +420,25 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -434,25 +420,25 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
  
      @Override
      public void mcc$superDropEquipment() {
@@ -72,8 +72,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
              var table = l.mcc$lootTable();
              if (table != null) {
 -                return net.minecraft.resources.ResourceKey.create(dev.modding.legacyconnector.host.Registries.LOOT_TABLE,
--                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(dev.modding.legacyconnector.core.Ids.modernModId(table.getNamespace()),
--                                table.getPath()));
+-                        new net.minecraft.resources.ResourceLocation(dev.modding.legacyconnector.core.Ids.modernModId(table.getNamespace()), table.getPath()));
 +                return new net.minecraft.resources.ResourceLocation(dev.modding.legacyconnector.core.Ids.modernModId(table.getNamespace()),
 +                        table.getPath());
              }
@@ -90,7 +89,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/entity/MobHost1122.java b/dev/m
      }
  
      @Override
-@@ -1118,8 +1103,8 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
+@@ -1117,8 +1103,8 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, dev.mo
      }
  
      @Override

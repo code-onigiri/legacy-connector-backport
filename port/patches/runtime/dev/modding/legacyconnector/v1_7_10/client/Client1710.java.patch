@@ -25,6 +25,6 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/Client1710.java b/dev/mo
          }
 -        for (var type : event.getEntityTypes()) {
 +        for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
-             var renderer = event.getRenderer((net.minecraft.world.entity.EntityType) type);
+             var renderer = event.getContext().getEntityRenderDispatcher().renderers.get((net.minecraft.world.entity.EntityType) type);
              if (renderer instanceof net.minecraft.client.renderer.entity.HumanoidMobRenderer humanoid) {
                  humanoid.addLayer(new LegacyArmorLayer(humanoid));

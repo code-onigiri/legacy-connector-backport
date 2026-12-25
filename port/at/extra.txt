@@ -1,7 +1,7 @@
 # 互換クラスと変換後のソースが使う、1.20.1 側の非公開のメンバー。移植版の Access Transformer に足す分
-# 書式: クラス名 メンバー名 (メソッドは名前だけ。同名はすべて広げる。* はクラス自体、+f は final を外す)
+# 書式: クラス名 メンバー名 (メソッドは名前だけ。同名はすべて広げる。コンストラクターは <init> と記述子。* はクラス自体、+f は final を外す)
 com.mojang.blaze3d.vertex.BufferBuilder buffer nextElementByte renderedBufferCount renderedBufferPointer ensureCapacity
-com.mojang.blaze3d.vertex.BufferBuilder$RenderedBuffer <init>
+com.mojang.blaze3d.vertex.BufferBuilder$RenderedBuffer <init>(Lcom/mojang/blaze3d/vertex/BufferBuilder;ILcom/mojang/blaze3d/vertex/BufferBuilder$DrawState;)V
 net.minecraft.server.ServerAdvancementManager advancements
 net.minecraft.client.multiplayer.ClientAdvancements progress
 net.minecraft.advancements.CriterionTrigger$Listener advancement criterion trigger

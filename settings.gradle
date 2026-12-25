@@ -7,4 +7,4 @@ pluginManagement {
 }
 
 rootProject.name = 'lcff-sub'
-include 'converter', 'loader'
+include 'converter', 'loader', 'testmods'

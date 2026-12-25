@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "legacyconnector"
+version = "${version}"
+displayName = "Legacy Connector (Forge 1.20.1)"
+authors = "KyleBeep"
+description = '''Runs unmodified legacy Forge mods (1.6.4, 1.7.10, 1.12.2) on Forge 1.20.1 by translating them at load time.'''
+
+[[dependencies.legacyconnector]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.legacyconnector]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"
+
+# Legacy biomes are placed as a TerraBlender overworld region.
+[[dependencies.legacyconnector]]
+modId = "terrablender"
+mandatory = false
+versionRange = "[3.0,)"
+ordering = "NONE"
+side = "BOTH"

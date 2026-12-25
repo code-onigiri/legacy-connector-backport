@@ -379,15 +379,16 @@ public final class DataComponents {
         @Override
         protected CustomData read(Item item, CompoundTag tag) {
             CompoundTag from = parent == null ? tag : StackTag.sub(tag, parent), beside = StackTag.sub(tag, kept);
-            boolean some = false;
+            // empty data is not the same as none: a legacy mod gives a stack an empty tag, then fills it
+            boolean some = false, none = parent == null ? !tag.isEmpty() && !tag.contains(kept) : !tag.contains(kept);
             for (String key : from.getAllKeys()) some |= owned.test(item, key);
-            if (!some && beside.isEmpty()) return from.isEmpty() ? null : CustomData.of(from);
+            if (!some && !tag.contains(kept)) return from.isEmpty() && none ? null : CustomData.of(from);
             CompoundTag out = new CompoundTag();
             for (String key : from.getAllKeys()) if (!owned.test(item, key)) out.put(key, from.get(key).copy());
             // the id is only there to tell whose data the component's is
             if (parent != null && some && beside.isEmpty() && out.size() == 1 && out.contains("id")) out.remove("id");
             for (String key : beside.getAllKeys()) out.put(key, beside.get(key).copy());
-            return out.isEmpty() ? null : CustomData.wrap(out);
+            return out.isEmpty() && none ? null : CustomData.wrap(out);
         }
 
         @Override
@@ -396,7 +397,7 @@ public final class DataComponents {
             for (String key : Set.copyOf(out.getAllKeys())) if (!owned.test(item, key)) out.remove(key);
             if (value != null) for (String key : value.getUnsafe().getAllKeys()) (owned.test(item, key) ? beside : out).put(key, value.getUnsafe().get(key).copy());
             if (parent != null) StackTag.put(tag, parent, out.isEmpty() ? null : out);
-            StackTag.put(tag, kept, beside.isEmpty() ? null : beside);
+            StackTag.put(tag, kept, beside.isEmpty() && (value == null || !value.isEmpty()) ? null : beside);
         }
     }
 

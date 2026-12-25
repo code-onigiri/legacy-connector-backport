@@ -1,20 +1,38 @@
+buildscript {
+    repositories {
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+        mavenCentral()
+    }
+    dependencies { classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT' }
+}
+
 plugins {
     id 'java-library'
     id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
 }
+apply plugin: 'org.spongepowered.mixin'
 
 evaluationDependsOn(':loader')
 
 group = 'dev.modding.legacyconnector'
-version = '0.6.2-forge1.20.1-prototype'
+version = project_version
+base.archivesName = 'legacyconnector'
 
-// Java 21 syntax and library calls stay as they are; the bytecode is meant to be downgraded to Java 17 after the compile.
+// The main classes are the copy of javac's output with the shim made public and non-final (ShimAccessWidener), as in the upstream build
+def widenedClasses = layout.buildDirectory.dir('classes/java/widened')
+(sourceSets.main.output.classesDirs as ConfigurableFileCollection).setFrom(widenedClasses)
+(sourceSets.main.output.classesDirs as ConfigurableFileCollection).builtBy('widenShimClasses')
+
+// Java 21 syntax and library calls stay as they are; the finished jars are brought down to Java 17 (gradle/downgrade.gradle)
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+def java21 = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
     accessTransformer = file('port/accesstransformer.cfg')
 }
+
+mixin { add sourceSets.main, 'legacyconnector.refmap.json' }
 
 repositories {
     mavenCentral()
@@ -30,6 +48,9 @@ repositories {
 
 configurations {
     converter
+    // libraries of the legacy versions, stored in the distributed jar for the loader's BundledLibraries
+    legacyLibs { transitive = false }
+    loaderTools { canBeConsumed = false; canBeResolved = true }
 }
 
 // upstream sources -> converted (rules) -> patched (port/patches), which is what gets compiled
@@ -39,42 +60,75 @@ def convertSources = tasks.register('convertSources', JavaExec) {
     classpath = configurations.converter
     mainClass = 'lcsub.SourceConverter'
     maxHeapSize = '3g'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    javaLauncher = java21
     workingDir = rootDir
     def src = rootProject.file('upstream/src/main/java')
     def cp = rootProject.file('build/upstream/classpath-runtime.txt')
     def out = layout.buildDirectory.dir('converted/java')
     inputs.dir(src).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(rootProject.file('port/rules')).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootProject.file('port/overrides/runtime')).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir out
     doFirst {
         if (!cp.exists()) throw new GradleException("${cp} is missing: run tools/upstream-classpath.sh first")
     }
     args src, rootProject.file('port/rules'), out.get().asFile, rootProject.file('port/overrides/runtime'), layout.buildDirectory.dir('reports/convert').get().asFile, cp
 }
+def patchedSources = layout.buildDirectory.dir('patched/java')
 def patchSources = tasks.register('patchSources', JavaExec) {
     group = 'build'
     description = 'Applies port/patches to the converted sources; rejected hunks are listed in build/reports/convert.'
     dependsOn convertSources
     classpath = configurations.converter
     mainClass = 'lcsub.Patches'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    javaLauncher = java21
     workingDir = rootDir
     def patches = rootProject.file('port/patches/runtime')
-    def out = layout.buildDirectory.dir('patched/java')
     inputs.files(fileTree(layout.buildDirectory.dir('converted/java'))).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.files(fileTree(patches)).withPathSensitivity(PathSensitivity.RELATIVE)
-    outputs.dir out
+    outputs.dir patchedSources
     // git apply takes the target directory relative to the repository root
-    args 'apply', rootDir.relativePath(layout.buildDirectory.dir('converted/java').get().asFile), rootDir.relativePath(out.get().asFile), rootDir.relativePath(patches),
+    args 'apply', rootDir.relativePath(layout.buildDirectory.dir('converted/java').get().asFile), rootDir.relativePath(patchedSources.get().asFile), rootDir.relativePath(patches),
             rootDir.relativePath(layout.buildDirectory.dir('reports/convert').get().asFile)
 }
-sourceSets.main.java.srcDirs = [files(layout.buildDirectory.dir('patched/java')).builtBy(patchSources), 'port/compat/src']
+sourceSets.main.java.srcDirs = [files(patchedSources).builtBy(patchSources), 'port/compat/src']
+
+def convertResources = tasks.register('convertResources', JavaExec) {
+    group = 'build'
+    description = 'Rewrites the upstream resources by port/resources/rules, adds the ones of port/resources/runtime and lists the mixins that are there.'
+    dependsOn patchSources
+    classpath = configurations.converter
+    mainClass = 'lcsub.ResourceConverter'
+    javaLauncher = java21
+    def out = layout.buildDirectory.dir('converted/resources')
+    inputs.dir(rootProject.file('upstream/src/main/resources')).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootProject.file('port/resources')).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree(patchedSources) { include '**/mixin/**' }, fileTree('port/compat/src') { include '**/mixin/**' }).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir out
+    args rootProject.file('upstream/src/main/resources'), rootProject.file('port/resources/rules'), rootProject.file('port/resources/runtime'), out.get().asFile,
+            patchedSources.get().asFile, rootProject.file('port/compat/src')
+}
+
+// Mojang to SRG names of the members the runtime looks up by name (core.util.SrgReflect)
+def srgMembers = tasks.register('srgMembers', JavaExec) {
+    dependsOn 'createMcpToSrg', patchSources
+    classpath = configurations.converter
+    mainClass = 'lcsub.SrgTable'
+    javaLauncher = java21
+    def table = layout.buildDirectory.file('createMcpToSrg/output.tsrg')
+    def out = layout.buildDirectory.dir('generated/srgMembers')
+    inputs.file table
+    inputs.files(fileTree(patchedSources), fileTree('port/compat/src')).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir out
+    args table.get().asFile, out.get().file('META-INF/legacyconnector/srg-members.tsv').asFile, patchedSources.get().asFile, rootProject.file('port/compat/src')
+}
 
 dependencies {
     converter project(':converter')
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     implementation project(':loader')
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    annotationProcessor 'io.github.llamalad7:mixinextras-common:0.5.0'
     compileOnly 'io.github.llamalad7:mixinextras-common:0.5.0'
 
     compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}:api")
@@ -94,16 +148,178 @@ dependencies {
             'org.scala-lang.modules:scala-xml_2.11:1.0.2', 'com.typesafe:config:1.2.1', 'com.typesafe.akka:akka-actor_2.11:2.3.3',
             'com.sun.activation:jakarta.activation:1.2.2', 'jakarta.xml.bind:jakarta.xml.bind-api:2.3.3',
             'com.sun.xml.bind:jaxb-impl:2.3.9', 'net.sourceforge.argo:argo:3.5', 'lzma:lzma:0.0.1',
-            'commons-codec:commons-codec:1.16.0', 'io.netty:netty-codec-http:4.1.82.Final',
-            'org.openjdk.nashorn:nashorn-core:15.4'
-    ]) implementation lib
+            'commons-codec:commons-codec:1.16.0', 'io.netty:netty-codec-http:4.1.82.Final'
+    ]) {
+        implementation lib
+        legacyLibs lib
+    }
+    implementation 'org.openjdk.nashorn:nashorn-core:15.4'
+    // Scala 2.10 of Forge 1.6.4, never on the class path beside 2.11
+    legacyLibs 'org.scala-lang:scala-library:2.10.3@jar'
+    legacyLibs 'xyz.wagyourtail.jvmdowngrader:jvmdowngrader-java-api:2.0.1:downgraded-8'
+    legacyLibs 'io.github.llamalad7:mixinextras-common:0.5.0'
+
+    loaderTools project(':loader')
+    loaderTools 'com.google.code.gson:gson:2.10'
+    loaderTools 'org.slf4j:slf4j-api:2.0.7'
+    loaderTools 'com.electronwill.night-config:toml:3.6.4'
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.fork = true
     options.forkOptions.memoryMaximumSize = '4g'
-    options.compilerArgs += ['-Xmaxerrs', '100000', '-proc:none', '-XDshould-stop.ifError=FLOW']
+    options.forkOptions.jvmArgs += ['-Duser.language=en', '-Dstderr.encoding=UTF-8']
+    // methods of Forge have no SRG name, an injector for several classes can name a method only one of them has: tools/MixinCheck.java looks both up
+    options.compilerArgs += ['-AMSG_NO_OBFDATA_FOR_TARGET=warning', '-AMSG_MISSING_INJECTOR_DESC_MULTITARGET=warning', '-Xmaxerrs', '100000', '-Xmaxwarns', '2000', '-XDshould-stop.ifError=FLOW']
+}
+
+def widenShimClasses = tasks.register('widenShimClasses', JavaExec) {
+    group = 'build'
+    description = 'Copies the compiled classes and makes the shim public and non-final.'
+    def compiled = tasks.named('compileJava', JavaCompile).flatMap { it.destinationDirectory }
+    inputs.dir(compiled)
+    outputs.dir(widenedClasses)
+    classpath = configurations.loaderTools
+    mainClass = 'dev.modding.legacyconnector.loader.shim.ShimAccessWidener'
+    maxHeapSize = '2g'
+    javaLauncher = java21
+    inputs.files(configurations.converter)
+    doFirst { project.sync { from compiled; into widenedClasses } }
+    args widenedClasses.get().asFile.absolutePath
+    doLast {
+        project.javaexec {
+            executable = java21.get().executablePath.asFile.absolutePath
+            classpath = configurations.converter
+            mainClass = 'lcsub.InterfaceMixins'
+            args widenedClasses.get().asFile.absolutePath
+        }
+    }
+}
+
+def generateShimIndex = tasks.register('generateShimIndex', JavaExec) {
+    dependsOn widenShimClasses
+    classpath = configurations.loaderTools
+    mainClass = 'dev.modding.legacyconnector.loader.shim.ShimIndexGenerator'
+    maxHeapSize = '2g'
+    javaLauncher = java21
+    def out = layout.buildDirectory.dir('generated/shimIndex')
+    inputs.dir widenedClasses
+    outputs.dir out
+    args out.get().file('legacyconnector/shim-index.txt').asFile.absolutePath, widenedClasses.get().asFile.absolutePath
+}
+
+sourceSets.main.resources.srcDirs = [files(layout.buildDirectory.dir('converted/resources')).builtBy(convertResources),
+                                     files(layout.buildDirectory.dir('generated/srgMembers')).builtBy(srgMembers),
+                                     files(layout.buildDirectory.dir('generated/shimIndex')).builtBy(generateShimIndex)]
+tasks.named('processResources', ProcessResources) {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') { expand version: project.version }
+    from('port/accesstransformer.cfg') { into 'META-INF' }
+    // the tables of the loader the runtime reads by name: it sits in another class loader and carries its own copies (as the upstream build does)
+    dependsOn ':loader:convertResources', ':loader:extractMappings'
+    def tables = project(':loader').layout.buildDirectory.dir('converted/resources/legacyconnector')
+    from(tables) { include 'resource/**', 'names/**'; into 'legacyconnector' }
+    from(tables) {
+        include 'legacy/1.4.7/notch.txt', 'legacy/1.5.2/notch.txt', 'legacy/1.6.4/notch.txt', 'legacy/1.4.7/fields.txt', 'legacy/1.5.2/fields.txt',
+                'legacy/1.6.4/fields.txt', 'legacy/1.12.2/fields.txt', 'legacy/1.7.10/hierarchy.txt'
+        into 'legacyconnector'
+    }
+    from(tables.map { it.dir('forward') }) {
+        for (v in ['1.4.7', '1.5.2', '1.6.4']) include "${v}/class-renames.tsv", "${v}/member-*.tsv"
+        into 'legacyconnector/forward-names'
+    }
+    from(project(':loader').layout.buildDirectory.dir('generated/mappings/legacyconnector/mappings')) {
+        include '1.4.7/*.csv', '1.5.2/*.csv', '1.6.4/*.csv', '1.7.10/*.csv', '1.12.2/*.csv'
+        into 'legacyconnector/mappings'
+    }
+}
+
+tasks.named('jar', Jar) {
+    // without its loader the runtime is of no use in a mods folder
+    archiveClassifier = 'runtime-only'
+    exclude 'dev/modding/legacyconnector/core/DevScript*', 'dev/modding/legacyconnector/core/Server*Script*'
+    manifest {
+        attributes('Specification-Title': 'legacyconnector', 'Specification-Version': '1', 'Implementation-Title': 'Legacy Connector',
+                'Implementation-Version': project.version,
+                'MixinConfigs': 'legacyconnector.mixins.json,legacyconnector.compat.mixins.json,legacyconnector.mixinextras.mixins.json')
+    }
+    finalizedBy 'reobfJar'
+}
+
+def syncLegacyLibs = tasks.register('syncLegacyLibs', Sync) {
+    from(configurations.legacyLibs)
+    into layout.buildDirectory.dir('legacy-libs')
+    doLast {
+        def names = destinationDir.listFiles().findAll { it.name.endsWith('.jar') }*.name.sort()
+        new File(destinationDir, 'index.txt').setText(names.join('\n') + '\n', 'UTF-8')
+    }
+}
+
+apply from: 'gradle/downgrade.gradle'
+def downgradeRuntime = tasks.register('downgradeRuntime', DowngradeJar) {
+    dependsOn 'jar', 'reobfJar'
+    input = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    output = layout.buildDirectory.file('java17/runtime.jar')
+    prefix = 'dev/modding/legacyconnector/jvmdg'
+    library.from(configurations.compileClasspath)
+}
+
+apply from: 'upstream/gradle/embed-jar.gradle'
+
+tasks.register('bundleJar', Jar) {
+    group = 'build'
+    description = 'Builds the one jar for the mods folder: the loader service with the files of the runtime mod and of the legacy libraries inside.'
+    def loaderJar = project(':loader').tasks.named('downgradeLoader')
+    dependsOn loaderJar, downgradeRuntime, syncLegacyLibs
+    archiveBaseName = 'legacyconnector-forge'
+    destinationDirectory = layout.buildDirectory.dir('dist')
+    def libsDir = layout.buildDirectory.dir('legacy-libs')
+    def runtimeJar = downgradeRuntime.flatMap { it.output }
+    inputs.dir libsDir
+    inputs.file runtimeJar
+    from(libsDir) { include 'index.txt'; into 'META-INF/legacyconnector/libs' }
+    from({ zipTree(loaderJar.get().output) }) { exclude 'META-INF/MANIFEST.MF' }
+    from project(':loader').tasks.named('embedCoremodApi')
+    manifest {
+        attributes('Automatic-Module-Name': 'legacyconnector.loader', 'Implementation-Title': 'Legacy Connector', 'Implementation-Version': project.version)
+    }
+    doLast {
+        // through a zip file system: some libraries have class names that differ only in case
+        java.nio.file.FileSystems.newFileSystem(archiveFile.get().asFile.toPath(), (ClassLoader) null).withCloseable { fs ->
+            def root = fs.getPath('/')
+            embedJar(runtimeJar.get().asFile, root, 'META-INF/legacyconnector/runtime')
+            libsDir.get().asFile.listFiles().findAll { it.name.endsWith('.jar') }.sort().each {
+                embedJar(it, root, "META-INF/legacyconnector/libs/${it.name[0..-5]}")
+            }
+        }
+    }
+}
+tasks.named('assemble') { dependsOn 'bundleJar' }
+
+// Compile-only jars that look like the original game and Forge, for the test mods
+['1_7_10', '1_12_2'].each { ver ->
+    tasks.register("legacyApiStubs${ver}", JavaExec) {
+        dependsOn widenShimClasses
+        classpath = configurations.loaderTools
+        mainClass = 'dev.modding.legacyconnector.loader.shim.LegacyApiStubGenerator'
+        javaLauncher = java21
+        def out = layout.buildDirectory.file("legacy-api/legacy-api-${ver}.jar")
+        inputs.dir widenedClasses
+        outputs.file out
+        args widenedClasses.get().asFile.absolutePath, "legacyconnector/v${ver}/", out.get().asFile.absolutePath
+    }
+}
+
+tasks.register('accessTransformer', JavaExec) {
+    group = 'build'
+    description = 'Writes port/accesstransformer.cfg anew, after a change of the upstream file, the class rules or port/at/extra.txt.'
+    dependsOn 'createMcpToSrg'
+    classpath = configurations.converter
+    mainClass = 'lcsub.AccessTransformerConverter'
+    javaLauncher = java21
+    args 'upstream/src/main/resources/META-INF/accesstransformer.cfg', 'port/accesstransformer-extra.cfg', 'port/rules', 'build/createMcpToSrg/output.tsrg',
+            'port/accesstransformer.cfg', 'build/at-missing.txt', 'port/at/extra.txt'
 }
 
 tasks.register('writeCompileClasspath') {

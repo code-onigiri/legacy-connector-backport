@@ -86,3 +86,19 @@ LegacySprites\.vanillaTexture\(path\) => dev.modding.legacyconnector.host.render
 @path /v1_7_10/bridge/ItemBridge\.java
 private static final (Map<String, Integer> ENCHANT_IDS) => public static final $1
 @path
+
+# Forge 1.20.1 の Mixin (0.8.5) はインターフェースへの注入を受け付けない。mixinplugin.interfaces.InterfaceInjectors が代わりに行う
+@path /mixin/.*\.java
+^import org\.spongepowered\.asm\.mixin\.injection\.Inject;$(?=[\s\S]*^public interface ) => import dev.modding.legacyconnector.mixinplugin.interfaces.Inject;
+@path
+# SRG 名を引くには、呼び出し先のクラスの名前も要る
+@path /mixin/FenceConnectHookMixin\.java
+"connectsTo\( => "Lnet/minecraft/world/level/block/FenceBlock;connectsTo(
+@path /mixin/WallConnectHookMixin\.java
+"connectsTo\( => "Lnet/minecraft/world/level/block/WallBlock;connectsTo(
+@path
+
+# 専用サーバーに LWJGL は無い。Forge 1.20.1 のイベントバスは、親クラスの無いクラスを読むたびにエラーを出す
+@path /core/perf/ClassPreloader\.java
+internalName\.startsWith\("com/mojang/blaze3d/"\) => internalName.startsWith("com/mojang/blaze3d/") || internalName.startsWith("org/lwjgl/")
+@path

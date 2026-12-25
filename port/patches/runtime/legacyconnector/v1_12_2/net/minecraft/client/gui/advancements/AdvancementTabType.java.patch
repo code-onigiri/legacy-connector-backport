@@ -6,7 +6,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/client/gui/advancements/Advan
          var gui = RenderContext.gui();
          if (gui == null) return;
 -        String part = index == 0 ? first : index == max - 1 ? last : middle;
--        var sprite = net.minecraft.resources.ResourceLocation.withDefaultNamespace("advancements/tab_" + side + "_" + part + (selected ? "_selected" : ""));
+-        var sprite = new net.minecraft.resources.ResourceLocation("advancements/tab_" + side + "_" + part + (selected ? "_selected" : ""));
 -        gui.blitSprite(sprite, x + getX(index), y + getY(index), width, height);
 +        var tex = new net.minecraft.resources.ResourceLocation("minecraft", "textures/gui/advancements/tabs.png");
 +        gui.blit(tex, x + getX(index), y + getY(index), 0, selected ? height : 0, width, height);

@@ -1,0 +1,26 @@
+= org.kylepitcock.legacyconnector => dev.modding.legacyconnector
+= org.kylebeep.legacyconnector => dev.modding.legacyconnector
+
+# Mixin の設定
+@path \.mixins\.json$
+"compatibilityLevel"\s*:\s*"JAVA_21" => "compatibilityLevel": "JAVA_17", "refmap": "legacyconnector.refmap.json"
+
+# タグ
+@path ^data/
+"(#?)c:glass_blocks/ => "$1forge:glass/
+"(#?)c: => "$1forge:
+"minecraft:short_grass" => "minecraft:grass"
+
+# 1.20.3 で変わったブロック名のテクスチャ
+@path (texture-renames|vanilla-texture-renames|texture-fingerprints)\.(txt|tsv)$
+\bshort_grass\b => grass
+
+# シェーダー。1.20.1 は blend の無い定義で描くとブレンドを切り、attributes の無い定義では頂点の属性の番号を決めない
+# (配列の中身は見ず、頂点の書式の順に割り当てる)
+@path /shaders/core/[^/]+\.json$
+\A\s*\{(?![\s\S]*"attributes"\s*:) => {"attributes": [],
+\A\s*\{(?![\s\S]*"blend"\s*:) => {"blend": {"func": "add", "srcrgb": "srcalpha", "dstrgb": "1-srcalpha"},
+"rendertype_clouds" => "position_tex_color_normal"
+@path /shaders/core/[^/]+\.vsh$
+fog_distance\(Position, FogShape\) => fog_distance(ModelViewMat, Position, FogShape)
+@path

@@ -10,15 +10,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/world/World.java b/legacyconn
                      if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) clear++;
                      total++;
                  }
-@@ -1543,7 +1543,6 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
-     // ------------------------------------------------------------------ updates and redstone
- 
-     public void notifyBlockUpdate(BlockPos pos, IBlockState oldState, IBlockState newState, int flags) {
--        for (IWorldEventListener l : mcc$listeners()) l.notifyBlockUpdate(this, pos, oldState, newState, flags);
-         Level live = mcc$liveLevel();
-         if (live == null) return;
-         if (live instanceof ServerLevel sl && !sl.getServer().isSameThread()) return;
-@@ -3010,7 +3009,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
+@@ -3009,7 +3009,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
          var context = new net.minecraft.world.level.ClipContext(start.mcc$modern(), end.mcc$modern(),
                  ignoreBlockWithoutBoundingBox ? net.minecraft.world.level.ClipContext.Block.COLLIDER : net.minecraft.world.level.ClipContext.Block.OUTLINE,
                  stopOnLiquid ? net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY : net.minecraft.world.level.ClipContext.Fluid.NONE,

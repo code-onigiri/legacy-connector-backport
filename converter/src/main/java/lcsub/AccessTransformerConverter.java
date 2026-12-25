@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 final class AccessTransformerConverter {
     private static final Pattern CLASS_IN_DESCRIPTOR = Pattern.compile("L([^;]+);");
 
-    /** upstream.cfg extra.cfg rules-dir mojang-to-srg.tsrg out.cfg missing.txt */
+    /** upstream.cfg extra.cfg rules-dir mojang-to-srg.tsrg out.cfg missing.txt members.txt (as tools/Widen.java reads it) */
     public static void main(String[] a) throws IOException {
         Map<String, String> classes = TypedRules.read(Path.of(a[2])).classes;
         Set<String> known = new java.util.HashSet<>();
@@ -72,6 +72,34 @@ final class AccessTransformerConverter {
             String key = line.replaceAll("#.*", "").strip();
             if (!key.isEmpty() && out.stream().noneMatch(o -> o.replaceAll("#.*", "").strip().equals(key))) lines.add(line);
         }
+        Set<String> keys = new java.util.HashSet<>();
+        for (String line : lines) keys.add(line.replaceAll("#.*", "").strip().replaceFirst("^\\S+ ", ""));
+        int before = lines.size();
+        for (String line : Files.readAllLines(Path.of(a[6]))) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            String[] p = line.strip().split("\\s+");
+            String type = p[0], internal = type.replace('.', '/'), access = List.of(p).contains("+f") ? "public-f " : "public ";
+            for (String member : List.of(p).subList(1, p.length)) {
+                if (member.equals("+f")) continue;
+                List<String> found = new ArrayList<>();
+                if (member.equals("*")) {
+                    found.add(type);
+                } else if (member.startsWith("<init>")) {
+                    if (!member.contains("(")) throw new IOException("a constructor needs its descriptor: " + line);
+                    found.add(type + " " + member);
+                } else {
+                    String field = fields.get(internal + " " + member), method = internal + " " + member + "(";
+                    if (field != null) found.add(type + " " + field + " # " + member);
+                    methods.forEach((k, srg) -> {
+                        if (k.startsWith(method)) found.add(type + " " + srg + k.substring(method.length() - 1) + " # " + member);
+                    });
+                    // a member Forge added has one name only
+                    if (found.isEmpty()) found.add(type + " " + member);
+                }
+                for (String f : found) if (keys.add(f.replaceAll("#.*", "").strip())) lines.add(access + f);
+            }
+        }
+        System.out.println("access transformer: " + (lines.size() - before) + " from " + Path.of(a[6]).getFileName());
         Files.writeString(Path.of(a[4]), String.join("\n", lines) + "\n");
         Files.write(Path.of(a[5]), missing);
         System.out.println("access transformer: " + out.size() + " converted, " + (lines.size() - 1 - out.size()) + " extra, " + missing.size() + " without a counterpart");

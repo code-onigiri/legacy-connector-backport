@@ -34,9 +34,12 @@ public final class Components {
     /** The tag with the component changed: null when nothing is left. The old tag stays as it is. */
     private static <T> CompoundTag with(Item item, CompoundTag tag, DataComponentType<T> type, T value) {
         CompoundTag out = StackTag.shallow(tag);
+        if (tag != null && tag.isEmpty()) out.put(StackTag.KEPT, new CompoundTag());
         T usual = ItemDefaults.get(item, type);
         if (value == null && usual != null) type.writeRemoved(item, out);
         else type.write(item, out, value == null || value.equals(usual) ? null : value);
+        // a tag without keys says that there is custom data and it is empty; beside other components an empty compound does
+        if (out.size() == 1 && out.get(StackTag.KEPT) instanceof CompoundTag c && c.isEmpty()) return new CompoundTag();
         return out.isEmpty() ? null : out;
     }
 

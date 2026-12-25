@@ -1,0 +1,13 @@
+# 1.21.1 で消えたゲーム側の画像、シェーダー、モデルの補充。1.20.1 にはもとからある
+^assets/(minecraft|forge)/ => (nothing)
+# 変換しない層だけが使う表
+^legacyconnector/(b1\.7\.3|b173)/ => (nothing)
+^legacyconnector/forward/(1\.15\.2|1\.16\.5|1\.17\.1|1\.18\.2|1\.19\.2|1\.20\.1)/ => (nothing)
+^META-INF/services/forestry\.api\.plugin\.IForestryPlugin$ => (nothing)
+# Access Transformer は AccessTransformerConverter、loader のサービスは port/resources/loader
+^META-INF/accesstransformer\.cfg$ => (nothing)
+^META-INF/services/net\.neoforged\. => (nothing)
+# タグの置き場所。NeoForge の c: は Forge 1.20.1 の forge: (port/rules/replace-20-data.txt と同じ対応)
+^data/c/tags/ => data/forge/tags/
+^data/([^/]+)/tags/(item|block)/ => data/$1/tags/$2s/
+^data/forge/tags/(items|blocks)/glass_blocks/ => data/forge/tags/$1/glass/

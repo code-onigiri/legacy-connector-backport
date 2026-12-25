@@ -40,8 +40,8 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/
              }
          }
 -        oreGroundTags(items, blockTags, oreItems, oreNamesOf);
--        items.tags().forEach((tag, ids) -> putTag(out, "item", ResourceLocation.parse(tag), ids));
--        blockTags.tags().forEach((tag, ids) -> putTag(out, "block", ResourceLocation.parse(tag), ids));
+-        items.tags().forEach((tag, ids) -> putTag(out, "item", new net.minecraft.resources.ResourceLocation(tag), ids));
+-        blockTags.tags().forEach((tag, ids) -> putTag(out, "block", new net.minecraft.resources.ResourceLocation(tag), ids));
 +        oreGroundTags(items, blockTags, oreItems, oreNamesOf, blockIndex);
 +        items.tags().forEach((tag, ids) -> putTag(out, "item", new ResourceLocation(tag), ids));
 +        blockTags.tags().forEach((tag, ids) -> putTag(out, "block", new ResourceLocation(tag), ids));

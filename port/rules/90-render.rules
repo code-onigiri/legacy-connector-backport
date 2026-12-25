@@ -32,3 +32,13 @@ method com.mojang.blaze3d.vertex.VertexFormatElement#byId(int) => dev.modding.le
 field com.mojang.blaze3d.vertex.VertexFormatElement#MAX_COUNT => dev.modding.legacyconnector.host.render.Formats.MAX_COUNT
 class net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent => dev.modding.legacyconnector.host.event.RegisterRenderBuffersEvent
 method net.minecraft.client.renderer.RenderType#sortOnUpload() => $this.sortOnUpload
+# カメラの向き。1.21.1 は手前、1.20.1 は奥を向くので、縦の軸で半回転だけ違う
+method net.minecraft.client.Camera#rotation() => new org.joml.Quaternionf($this.rotation()).rotateY((float) Math.PI)
+method net.minecraft.client.renderer.entity.EntityRenderDispatcher#cameraOrientation() => new org.joml.Quaternionf($this.cameraOrientation()).rotateY((float) Math.PI)
+# 1.20.1 の Forge は LivingEntityRenderer に型変換してから返すので、ほかの描画クラスの種類では例外になる
+method net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers#getRenderer(EntityType) => $this.getContext().getEntityRenderDispatcher().renderers.get($1)
+method net.minecraft.client.renderer.LevelRenderer#hasRenderedAllSections() => $this.hasRenderedAllChunks()
+# 撮影テストが使う画面
+method net.minecraft.client.gui.screens.worldselection.WorldCreationUiState#setAllowCommands(boolean) => $this.setAllowCheats($1)
+method net.minecraft.client.gui.screens.worldselection.WorldOpenFlows#openWorld(String,Runnable) => $this.loadLevel(new net.minecraft.client.gui.screens.TitleScreen(), $1)
+method net.minecraft.client.Minecraft#disconnect(Screen) => $this.clearLevel($1)

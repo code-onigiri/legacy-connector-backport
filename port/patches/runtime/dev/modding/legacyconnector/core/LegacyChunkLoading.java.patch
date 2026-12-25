@@ -15,7 +15,7 @@ diff --git a/dev/modding/legacyconnector/core/LegacyChunkLoading.java b/dev/modd
   * native tickets of an earlier run are dropped when a level loads (validation callback) and put back from that data.
   */
  public final class LegacyChunkLoading {
--    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_chunk_loading");
+-    public static final ResourceLocation ID = new net.minecraft.resources.ResourceLocation("legacyconnector", "legacy_chunk_loading");
 -    public static final TicketController CONTROLLER = new TicketController(ID, (level, helper) -> {
 -        for (UUID owner : java.util.List.copyOf(helper.getEntityTickets().keySet())) helper.removeAllTickets(owner);
 -    });

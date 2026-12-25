@@ -9,7 +9,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java b/legacyco
 -            var attr = living.getAttribute(dev.modding.legacyconnector.host.Holders.attribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).value());
 +            var attr = living.getAttribute(net.minecraftforge.common.ForgeMod.STEP_HEIGHT_ADDITION.get());
              if (attr != null) {
-                 var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_step_height");
+                 var id = new net.minecraft.resources.ResourceLocation("legacyconnector", "legacy_step_height");
                  double wanted = v - attr.getBaseValue();
 @@ -1398,9 +1397,9 @@ public abstract class Entity implements ICommandSender {
      public void setInPortal() {

@@ -1,27 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.java
-@@ -317,6 +317,19 @@ public final class CoremodSitesGame1122 {
-     /** EnchantmentHelper.removeIncompatible: the hook removes the entries that cannot go with the chosen one. Values: the list, the chosen entry. */
-     public static final Site REMOVE_INCOMPATIBLE = CoremodSites.site("incompatible enchantments removed", new Class<?>[] {List.class, ENCHANTMENT_DATA},
-             HELPER + "func_185282_a(Ljava/util/List;Lnet/minecraft/enchantment/EnchantmentData;)V#replace:next()Ljava/lang/Object;").returns(void.class);
-+    private static final String READ_ENCHANTMENTS = "#after:invokevirtual net/minecraft/item/ItemStack.func_77986_q()Lnet/minecraft/nbt/NBTTagList;";
-+    public static final Site TOOLTIP_ENCHANTMENTS = CoremodSites.site("tooltip enchantments", new Class<?>[] {NBT_LIST, ITEM_STACK},
-+            MC + "item/ItemStack.func_82840_a(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/client/util/ITooltipFlag;)Ljava/util/List;"
-+                    + READ_ENCHANTMENTS).returns(NBT_LIST);
-+    public static final Site ITERATED_ENCHANTMENTS = CoremodSites.site("enchantments applied to an entity", new Class<?>[] {NBT_LIST, ITEM_STACK},
-+            HELPER + "func_77518_a(Lnet/minecraft/enchantment/EnchantmentHelper$IModifier;Lnet/minecraft/item/ItemStack;)V"
-+                    + READ_ENCHANTMENTS).returns(NBT_LIST);
-+    public static final Site ENCHANTMENT_LEVEL = CoremodSites.site("effective enchantment level on a stack",
-+            new Class<?>[] {int.class, ENCHANTMENT, ITEM_STACK},
-+            HELPER + "func_77506_a(Lnet/minecraft/enchantment/Enchantment;Lnet/minecraft/item/ItemStack;)I#tail").returns(int.class);
-+    public static final Site ENCHANTMENT_MAP = CoremodSites.site("effective enchantments on a stack",
-+            new Class<?>[] {java.util.Map.class, ITEM_STACK},
-+            HELPER + "func_82781_a(Lnet/minecraft/item/ItemStack;)Ljava/util/Map;#tail").returns(java.util.Map.class);
-     /** EnchantmentHelper.getEnchantments, the stack's enchantment list as read: the hook answers the list. Values: the list, the stack. */
-     public static final Site ENCHANTMENT_LIST = CoremodSites.site("enchantment list of a stack", new Class<?>[] {NBT_LIST, ITEM_STACK},
-             HELPER + "func_82781_a(Lnet/minecraft/item/ItemStack;)Ljava/util/Map;#after:invokevirtual net/minecraft/item/ItemStack.func_77986_q()"
-@@ -364,7 +377,7 @@ public final class CoremodSitesGame1122 {
+@@ -364,7 +364,7 @@ public final class CoremodSitesGame1122 {
          boolean treasure = false;
          java.util.Map<String, Holder<net.minecraft.world.item.enchantment.Enchantment>> known = new java.util.HashMap<>();
          for (var h : possible) {
@@ -30,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.jav
              h.unwrapKey().ifPresent(k -> known.put(k.location().toString(), h));
          }
          Object[] a = TABLE_CANDIDATES.answer(level, Stacks1122.view(stack), treasure);
-@@ -408,7 +421,7 @@ public final class CoremodSitesGame1122 {
+@@ -408,7 +408,7 @@ public final class CoremodSitesGame1122 {
      public static float creatureDamage(net.minecraft.world.item.ItemStack tool, net.minecraft.world.entity.Entity target,
              net.minecraft.world.damagesource.DamageSource source, float damage) {
          // 1.12 asked for the bonus only when a player or mob struck with the held weapon (not for projectiles)
@@ -39,7 +19,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/CoremodSitesGame1122.jav
          var kind = EntityBridge1122.wrap(target) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase living ? living.getCreatureAttribute()
                  : legacyconnector.v1_12_2.net.minecraft.entity.EnumCreatureAttribute.UNDEFINED;
          return CREATURE_DAMAGE.modify(0, damage, Stacks1122.view(tool), kind) instanceof Number n ? n.floatValue() : damage;
-@@ -424,6 +437,14 @@ public final class CoremodSitesGame1122 {
+@@ -424,6 +424,14 @@ public final class CoremodSitesGame1122 {
          return r instanceof Number n ? value + (n.intValue() - base) : value;
      }
  

@@ -1,15 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/player/EntityPlayer.java b/legacyconnector/v1_7_10/net/minecraft/entity/player/EntityPlayer.java
 --- a/legacyconnector/v1_7_10/net/minecraft/entity/player/EntityPlayer.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/entity/player/EntityPlayer.java
-@@ -400,7 +400,6 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
-     }
- 
-     public void setItemInUse(ItemStack stack, int duration) {
--        mcc$itemInUse = stack;
-         var p = mcc$player();
-         // the hand that holds this stack (1.7.10 had only one); the main hand when it is in neither
-         var modern = stack == null ? null : stack.mcc$modern();
-@@ -807,9 +806,9 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
+@@ -807,9 +807,9 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
          var pos = new BlockPos(coordinates.posX, coordinates.posY, coordinates.posZ);
          var state = level.getBlockState(pos);
          if (state.isBed(level, pos, null)) {

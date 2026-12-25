@@ -5,7 +5,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/achievement/GuiAch
                  String frame = "advancements/" + (a.getSpecial() ? "challenge" : "task") + "_frame_" + (done ? "obtained" : "unobtained");
                  gui.setColor(shade, shade, shade, 1.0F);
                  com.mojang.blaze3d.systems.RenderSystem.enableBlend();
--                gui.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace(frame), x - 2, y - 2, 26, 26);
+-                gui.blitSprite(new net.minecraft.resources.ResourceLocation(frame), x - 2, y - 2, 26, 26);
 +                gui.blit(new net.minecraft.resources.ResourceLocation("minecraft", "textures/gui/advancements/widgets.png"), x - 2, y - 2, 0, 128, 26, 26);
                  gui.setColor(1.0F, 1.0F, 1.0F, 1.0F);
                  if (a.theItemStack != null) {

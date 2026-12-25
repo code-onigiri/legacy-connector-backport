@@ -58,6 +58,11 @@ public final class SrgReflect {
         }
     }
 
+    /** The SRG names the methods called {@code name} of a class have, for code that works on class files. */
+    public static Set<String> methodNames(String owner, String name) {
+        return Table.METHODS.getOrDefault(owner, Map.of()).getOrDefault(name, Set.of());
+    }
+
     public static Field getDeclaredField(Class<?> owner, String name) throws NoSuchFieldException {
         try {
             return owner.getDeclaredField(name);

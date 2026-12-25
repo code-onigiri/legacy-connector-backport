@@ -6,7 +6,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/EntityLiving.java b/le
          }
          if (table == null) return;
 -        var key = net.minecraft.resources.ResourceKey.create(dev.modding.legacyconnector.host.Registries.LOOT_TABLE,
--                net.minecraft.resources.ResourceLocation.withDefaultNamespace("entities/" + table));
+-                new net.minecraft.resources.ResourceLocation("entities/" + table));
 -        var loot = level.getServer().reloadableRegistries().getLootTable(key);
 +        var key = new net.minecraft.resources.ResourceLocation("minecraft", "entities/" + table);
 +        var loot = level.getServer().getLootData().getLootTable(key);

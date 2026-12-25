@@ -14,7 +14,7 @@ public final class Widen {
         for (String l : Files.readAllLines(Path.of(a[1]))) {
             if (l.isBlank() || l.startsWith("#")) continue;
             String[] w = l.trim().split("\\s+");
-            wanted.computeIfAbsent(w[0].replace('.', '/'), k -> new LinkedHashSet<>()).addAll(Arrays.asList(w).subList(1, w.length));
+            wanted.computeIfAbsent(w[0].replace('.', '/'), k -> new LinkedHashSet<>()).addAll(Arrays.stream(w).skip(1).map(m -> m.replaceAll("\\(.*", "")).toList());
         }
         Path out = Path.of(a[2]);
         // a nested class is named in the attribute of every class that uses it; javac reads the one of the outer class and of the class itself

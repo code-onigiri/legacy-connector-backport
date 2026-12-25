@@ -1,17 +1,14 @@
 diff --git a/dev/modding/legacyconnector/mixin/EnchantmentHelperGame1122Mixin.java b/dev/modding/legacyconnector/mixin/EnchantmentHelperGame1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/EnchantmentHelperGame1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/EnchantmentHelperGame1122Mixin.java
-@@ -3,19 +3,19 @@ package dev.modding.legacyconnector.mixin;
+@@ -3,19 +3,16 @@ package dev.modding.legacyconnector.mixin;
  import com.llamalad7.mixinextras.injector.ModifyReturnValue;
  import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
  import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 +import dev.modding.legacyconnector.mixinplugin.CoremodHook;
 +import dev.modding.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122;
-+import dev.modding.legacyconnector.v1_12_2.bridge.StoredEnchantments1122;
  import java.util.List;
 -import java.util.stream.Stream;
-+import java.util.Map;
  import net.minecraft.core.Holder;
 -import net.minecraft.server.level.ServerLevel;
 +import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,7 +24,7 @@ diff --git a/dev/modding/legacyconnector/mixin/EnchantmentHelperGame1122Mixin.ja
  import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.Inject;
-@@ -25,20 +25,43 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -25,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
   * Coremod hook sites (generic, {@code CoremodSitesGame1122.TABLE_CANDIDATES/REMOVE_INCOMPATIBLE/CREATURE_DAMAGE/PROTECTION}): 1.12.2 coremods answered the
   * enchantments the enchanting table may roll ({@code EnchantmentHelper.getEnchantmentDatas}), removed the ones that cannot go with a chosen one
   * ({@code removeIncompatible}), and added to the damage bonus against a kind of creature ({@code getModifierForCreature}) and to armour protection
@@ -36,29 +33,9 @@ diff --git a/dev/modding/legacyconnector/mixin/EnchantmentHelperGame1122Mixin.ja
   * Priority above the default: a legacy mod that overwrites {@code getAvailableEnchantmentResults} at the default priority would otherwise make Mixin
   * refuse the wrapper and stop the game (tools/dev/check_layer_priority.py); the wrapper then wraps the mod's body.
   */
- @CoremodHook
+@@ -33,12 +30,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  @Mixin(value = EnchantmentHelper.class, priority = 1100)
  public abstract class EnchantmentHelperGame1122Mixin {
-+    @WrapOperation(method = "runIterationOnItem", at = @At(value = "INVOKE",
-+            target = "Lnet/minecraft/world/item/ItemStack;getAllEnchantments()Ljava/util/Map;", remap = false))
-+    private static Map<Enchantment, Integer> legacyconnector$appliedEnchantments(ItemStack stack, Operation<Map<Enchantment, Integer>> original) {
-+        var hook = CoremodSitesGame1122.ITERATED_ENCHANTMENTS;
-+        if (!hook.active()) return original.call(stack);
-+        // 1.12 iterated tags instead of the enchantment map. Do not apply both bonuses.
-+        var stored = stack.getEnchantmentTags();
-+        var tags = StoredEnchantments1122.modifiedTags(hook, stack, stored);
-+        if (tags == stored) return stack.getItem().getAllEnchantments(stack);
-+        var levels = EnchantmentHelper.deserializeEnchantments(tags);
-+        var base = stack.getItem().getAllEnchantments(stack);
-+        if (!base.isEmpty()) {
-+            var raw = EnchantmentHelper.deserializeEnchantments(stored);
-+            base.forEach((enchantment, level) -> {
-+                if (!raw.containsKey(enchantment)) levels.putIfAbsent(enchantment, level);
-+            });
-+        }
-+        return levels;
-+    }
-+
      @WrapMethod(method = "getAvailableEnchantmentResults", require = 0)
 -    private static List<EnchantmentInstance> legacyconnector$coremodTableCandidates(int level, ItemStack stack, Stream<Holder<Enchantment>> possible,
 +    private static List<EnchantmentInstance> legacyconnector$coremodTableCandidates(int level, ItemStack stack, boolean allowTreasure,
@@ -76,7 +53,7 @@ diff --git a/dev/modding/legacyconnector/mixin/EnchantmentHelperGame1122Mixin.ja
      }
  
      @Inject(method = "filterCompatibleEnchantments", at = @At("HEAD"), cancellable = true, require = 0)
-@@ -46,15 +69,9 @@ public abstract class EnchantmentHelperGame1122Mixin {
+@@ -46,15 +46,9 @@ public abstract class EnchantmentHelperGame1122Mixin {
          if (CoremodSitesGame1122.REMOVE_INCOMPATIBLE.listed() && CoremodSitesGame1122.removeIncompatible(list, chosen)) ci.cancel();
      }
  

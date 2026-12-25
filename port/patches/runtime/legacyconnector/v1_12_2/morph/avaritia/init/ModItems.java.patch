@@ -17,7 +17,7 @@ diff --git a/legacyconnector/v1_12_2/morph/avaritia/init/ModItems.java b/legacyc
  
      private static ItemStack redstone() {
 -        var stack = committee.nova.mods.avaritia.init.registry.ModItems.singularity.toStack();
--        dev.modding.legacyconnector.host.component.Components.set(stack, ModDataComponents.SINGULARITY_ID, ResourceLocation.fromNamespaceAndPath("avaritia", "redstone"));
+-        dev.modding.legacyconnector.host.component.Components.set(stack, ModDataComponents.SINGULARITY_ID, new net.minecraft.resources.ResourceLocation("avaritia", "redstone"));
 +        var item = BuiltInRegistries.ITEM.get(new ResourceLocation("avaritia", "singularity"));
 +        if (item == Items.AIR) return ItemStack.EMPTY;
 +        var stack = new net.minecraft.world.item.ItemStack(item);

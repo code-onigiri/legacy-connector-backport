@@ -34,7 +34,7 @@ diff --git a/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java b/dev/mod
          @Override
          public void draw(legacyconnector.v1_12_2.net.minecraft.client.Minecraft mc, int x, int y) {
              var g = RenderContext.gui();
--            if (g != null) g.blitSprite(ResourceLocation.withDefaultNamespace("container/slot"), x, y, 18, 18);
+-            if (g != null) g.blitSprite(new net.minecraft.resources.ResourceLocation("container/slot"), x, y, 18, 18);
 +            if (g != null) g.blit(new ResourceLocation("minecraft", "textures/gui/container/inventory.png"), x, y, 7, 7, 18, 18);
          }
  

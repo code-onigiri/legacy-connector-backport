@@ -18,7 +18,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/Records1122.java b/dev/m
          if (sound == null) return null;
          var event = sound.mcc$event();
 @@ -24,66 +24,19 @@ public final class Records1122 {
-         return ResourceLocation.fromNamespaceAndPath("legacyconnector", "records1122/" + loc.getNamespace() + "/" + loc.getPath());
+         return new net.minecraft.resources.ResourceLocation("legacyconnector", "records1122/" + loc.getNamespace() + "/" + loc.getPath());
      }
  
 -    public static ResourceKey<JukeboxSong> songKey(Object item) {

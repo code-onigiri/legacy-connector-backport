@@ -1,0 +1,45 @@
+// Java 21 class files to Java 17, the version Forge 1.20.1 runs on. The parts of the Java library that came later are replaced by the ones of
+// JvmDowngrader, which are copied into the jar under a prefix of its own.
+def tool = configurations.maybeCreate('jvmDowngrader')
+def api = configurations.maybeCreate('jvmDowngraderApi')
+api.transitive = false
+dependencies {
+    jvmDowngrader 'xyz.wagyourtail.jvmdowngrader:jvmdowngrader:2.0.1'
+    jvmDowngraderApi 'xyz.wagyourtail.jvmdowngrader:jvmdowngrader-java-api:2.0.1'
+}
+
+abstract class DowngradeJar extends DefaultTask {
+    @InputFile abstract RegularFileProperty getInput()
+    @OutputFile abstract RegularFileProperty getOutput()
+    @Input abstract Property<String> getPrefix()
+    @Classpath abstract ConfigurableFileCollection getLibrary()
+    @Classpath abstract ConfigurableFileCollection getTool()
+    @Classpath abstract ConfigurableFileCollection getApi()
+    @Nested abstract Property<JavaLauncher> getLauncher()
+    @javax.inject.Inject abstract ExecOperations getExec()
+
+    @TaskAction
+    void run() {
+        def step = new File(temporaryDir, 'downgraded.jar'), out = output.get().asFile, from = input.get().asFile
+        def common = ['-c', '61', '-a', api.singleFile.absolutePath]
+        [step, out].each { it.parentFile.mkdirs(); it.delete() }
+        def start = { List<String> arguments ->
+            exec.javaexec {
+                executable = launcher.get().executablePath.asFile.absolutePath
+                classpath = tool
+                mainClass = 'xyz.wagyourtail.jvmdg.cli.Main'
+                maxHeapSize = '2g'
+                args arguments
+            }
+        }
+        start(common + ['downgrade', '-t', from.absolutePath, step.absolutePath, '-cp', library.files.findAll { it.exists() }.join(File.pathSeparator)])
+        start(common + ['shade', '-p', prefix.get(), '-t', step.absolutePath, out.absolutePath])
+    }
+}
+def java21 = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+tasks.withType(DowngradeJar).configureEach {
+    it.tool.from(tool)
+    it.api.from(api)
+    launcher = java21
+}
+ext.DowngradeJar = DowngradeJar

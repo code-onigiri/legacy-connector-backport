@@ -1,6 +1,15 @@
 diff --git a/legacyconnector/v1_12_2/net/minecraft/server/management/PlayerList.java b/legacyconnector/v1_12_2/net/minecraft/server/management/PlayerList.java
 --- a/legacyconnector/v1_12_2/net/minecraft/server/management/PlayerList.java
 +++ b/legacyconnector/v1_12_2/net/minecraft/server/management/PlayerList.java
+@@ -36,7 +36,7 @@ public class PlayerList {
+ 
+     private static java.lang.reflect.Field mcc$allowCommandsField() {
+         try {
+-            return dev.modding.legacyconnector.core.util.SrgReflect.findField(net.minecraft.server.players.PlayerList.class, "allowCommandsForAll");
++            return dev.modding.legacyconnector.core.util.SrgReflect.findField(net.minecraft.server.players.PlayerList.class, "allowCheatsForAllPlayers");
+         } catch (RuntimeException e) {
+             return null;
+         }
 @@ -65,7 +65,7 @@ public class PlayerList {
      /** Lets every player use commands (the "cheats" switch of a LAN world). */
      public void setCommandsAllowedForAll(boolean allowed) {

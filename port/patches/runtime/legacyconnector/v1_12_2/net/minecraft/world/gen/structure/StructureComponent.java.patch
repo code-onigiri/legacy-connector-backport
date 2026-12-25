@@ -6,7 +6,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/world/gen/structure/Structure
          var be = access.getBlockEntity(p);
          if (be instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity container && resourceLocationIn != null) {
 -            container.setLootTable(net.minecraft.resources.ResourceKey.create(dev.modding.legacyconnector.host.Registries.LOOT_TABLE,
--                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(resourceLocationIn.getNamespace(), resourceLocationIn.getPath())), rand.nextLong());
+-                    new net.minecraft.resources.ResourceLocation(resourceLocationIn.getNamespace(), resourceLocationIn.getPath())), rand.nextLong());
 +            container.setLootTable(new net.minecraft.resources.ResourceLocation(resourceLocationIn.getNamespace(), resourceLocationIn.getPath()), rand.nextLong());
          }
          return true;
@@ -16,7 +16,7 @@ diff --git a/legacyconnector/v1_12_2/net/minecraft/world/gen/structure/Structure
          var be = access.getBlockEntity(p);
          if (be instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity container && lootTableIn != null) {
 -            container.setLootTable(net.minecraft.resources.ResourceKey.create(dev.modding.legacyconnector.host.Registries.LOOT_TABLE,
--                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(lootTableIn.getNamespace(), lootTableIn.getPath())), rand.nextLong());
+-                    new net.minecraft.resources.ResourceLocation(lootTableIn.getNamespace(), lootTableIn.getPath())), rand.nextLong());
 +            container.setLootTable(new net.minecraft.resources.ResourceLocation(lootTableIn.getNamespace(), lootTableIn.getPath()), rand.nextLong());
          }
          return true;
