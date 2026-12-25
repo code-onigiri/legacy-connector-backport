@@ -25,18 +25,27 @@ public final class LegacyEnchantments {
     }
 
     public static void register1122() {
+        int before = BuiltInRegistries.ENCHANTMENT.size();
         for (var old : Registries1122.ENCHANTMENTS.getValues()) {
             var name = old == null ? null : old.getRegistryName();
             if (name == null || "minecraft".equals(name.getNamespace())) continue;
             register(Enchantments1122.modernId(name), () -> new Of1122(old));
         }
+        report("1.12.2", before);
     }
 
     public static void register1710() {
+        int before = BuiltInRegistries.ENCHANTMENT.size();
         for (var old : legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment.enchantmentsList) {
             ResourceLocation id = Enchantments1710.modernId(old);
             register(id, () -> new Of1710(old));
         }
+        report("1.4.7-1.7.10", before);
+    }
+
+    private static void report(String versions, int before) {
+        int added = BuiltInRegistries.ENCHANTMENT.size() - before;
+        if (added > 0) LoggerFactory.getLogger("LegacyConnector/Enchantments").info("{}: registered {} mod enchantment(s)", versions, added);
     }
 
     private static void register(ResourceLocation id, Supplier<Enchantment> enchantment) {

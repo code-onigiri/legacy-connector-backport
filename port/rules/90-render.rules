@@ -32,6 +32,8 @@ method com.mojang.blaze3d.vertex.VertexFormatElement#byId(int) => dev.modding.le
 field com.mojang.blaze3d.vertex.VertexFormatElement#MAX_COUNT => dev.modding.legacyconnector.host.render.Formats.MAX_COUNT
 class net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent => dev.modding.legacyconnector.host.event.RegisterRenderBuffersEvent
 method net.minecraft.client.renderer.RenderType#sortOnUpload() => $this.sortOnUpload
+# 組み立て前のアトラスを引くと、1.21.1 は例外、1.20.1 は null
+method net.minecraft.client.renderer.texture.TextureAtlas#getSprite(ResourceLocation) => dev.modding.legacyconnector.host.Rendering.sprite($this, $1)
 # カメラの向き。1.21.1 は手前、1.20.1 は奥を向くので、縦の軸で半回転だけ違う
 method net.minecraft.client.Camera#rotation() => new org.joml.Quaternionf($this.rotation()).rotateY((float) Math.PI)
 method net.minecraft.client.renderer.entity.EntityRenderDispatcher#cameraOrientation() => new org.joml.Quaternionf($this.cameraOrientation()).rotateY((float) Math.PI)

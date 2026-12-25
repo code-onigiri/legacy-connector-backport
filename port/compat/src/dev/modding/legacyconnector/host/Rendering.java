@@ -15,6 +15,13 @@ public final class Rendering {
         return i < 0 ? -1 : format.getOffset(i);
     }
 
+    /** {@code TextureAtlas.getSprite} of 1.21.1, which refuses until the atlas is stitched; 1.20.1 answers null then. */
+    public static net.minecraft.client.renderer.texture.TextureAtlasSprite sprite(net.minecraft.client.renderer.texture.TextureAtlas atlas, ResourceLocation id) {
+        var sprite = atlas.getSprite(id);
+        if (sprite == null) throw new IllegalStateException("Tried to lookup sprite, but atlas is not initialized");
+        return sprite;
+    }
+
     /** In 1.20.1 the model location is itself a ResourceLocation with the variant added; this is the one without it. */
     public static ResourceLocation modelId(ModelResourceLocation model) {
         return new ResourceLocation(model.getNamespace(), model.getPath());
