@@ -13,7 +13,7 @@ mkdir -p "$T"
 JDK21="${JDK21:-/c/Program Files/Java/jdk-21}"
 "$JDK21/bin/javac" -encoding UTF-8 -cp "$(cat loader/build/classpath.txt)" -d "$T/tool" converter/src/main/java/lcsub/*.java || exit 1
 # 互換クラスと変換後のソースが使う 1.20.1 側の非公開メンバーを広げた写し。クラスパスの先頭に置く
-if [ ! -f build/at-classes/.done ] || [ port/at/extra.txt -nt build/at-classes/.done ] || [ tools/Widen.java -nt build/at-classes/.done ]; then
+if [ -z "${AT_CLASSES:-}" ] && { [ ! -f build/at-classes/.done ] || [ port/at/extra.txt -nt build/at-classes/.done ] || [ tools/Widen.java -nt build/at-classes/.done ]; }; then
     FORGE="$(tr ';' '\n' < build/classpath.txt | grep '[\\/]forge-1\.20\.1.*_mapped_official_1\.20\.1\.jar' | head -1)"
     [ -n "$FORGE" ] || { echo "no Forge jar in build/classpath.txt"; exit 1; }
     "$JDK/bin/java" tools/Widen.java "$FORGE" port/at/extra.txt build/at-classes && touch build/at-classes/.done || exit 1

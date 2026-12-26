@@ -109,12 +109,16 @@ def main(argv):
     if '--check' in argv:
         print('\n'.join(compile_(upstream, skip=True)))
         return
-    if stale():
+    # the two versions keep their files apart, so they run side by side
+    with cf.ThreadPoolExecutor(2) as ex:
+        pinned = ex.submit(compile_) if stale() else None
+        opened = access(upstream)
+        first = compile_(upstream)
+    if pinned:
         print('pinned version (rules or patches changed since the last time):')
-        print('\n'.join('  ' + l for l in compile_()))
+        print('\n'.join('  ' + l for l in pinned.result()))
     print(f'{upstream}:')
-    print(f'  access transformer: {access(upstream)} new lines')
-    first = compile_(upstream)
+    print(f'  access transformer: {opened} new lines')
     print('\n'.join('  ' + l for l in first))
     shutil.rmtree(OUT / 'conflicts', ignore_errors=True)
     todo = [(part, f) for part, report in PARTS.values() for f in rejected(OUT / report)]
