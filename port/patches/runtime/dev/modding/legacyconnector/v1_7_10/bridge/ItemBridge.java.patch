@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java
+@@ -735,7 +735,7 @@ public final class ItemBridge {
+         Item outer = discovering;
+         discovering = item;
+         try {
+-            String own = BlockBridge.subtypeOwnName(item, meta);
++            String own = dev.modding.legacyconnector.core.NameMappings.steady(() -> BlockBridge.subtypeOwnName(item, meta));
+             return own == null ? null : dev.modding.legacyconnector.core.NameMappings.ownPath(own.replaceFirst("^(item|tile)\\.", ""));
+         } catch (RuntimeException | LinkageError e) {
+             return null;
