@@ -9,3 +9,5 @@ logs/
 .vscode/
 out/
 bin/
+# 開発メモ。公開しない
+notes/

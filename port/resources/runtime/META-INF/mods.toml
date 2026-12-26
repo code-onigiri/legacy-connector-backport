@@ -1,13 +1,18 @@
 modLoader = "javafml"
 loaderVersion = "[47,)"
 license = "MIT"
+issueTrackerURL = "https://github.com/taikun24/legacy-connector-backport/issues"
 
 [[mods]]
 modId = "legacyconnector"
 version = "${version}"
 displayName = "Legacy Connector (Forge 1.20.1)"
 authors = "KyleBeep"
-description = '''Runs unmodified legacy Forge mods (1.6.4, 1.7.10, 1.12.2) on Forge 1.20.1 by translating them at load time.'''
+displayURL = "https://github.com/taikun24/legacy-connector-backport"
+credits = "Legacy Connector by KyleBeep; parts of the Forge 1.20.1 port by kaitu710-7878, code-onigiri and taikun24"
+description = '''Runs unmodified legacy Forge mods (1.6.4, 1.7.10, 1.12.2) on Forge 1.20.1 by translating them at load time.
+
+Unofficial build, converted from KyleBeep's Legacy Connector for NeoForge 1.21.1. Please do not report its problems to KyleBeep.'''
 
 [[dependencies.legacyconnector]]
 modId = "forge"

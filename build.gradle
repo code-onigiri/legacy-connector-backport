@@ -281,6 +281,9 @@ tasks.register('bundleJar', Jar) {
     from(libsDir) { include 'index.txt'; into 'META-INF/legacyconnector/libs' }
     from({ zipTree(loaderJar.get().output) }) { exclude 'META-INF/MANIFEST.MF' }
     from project(':loader').tasks.named('embedCoremodApi')
+    from('LICENSE') { into 'META-INF' }
+    from('upstream/THIRD_PARTY_NOTICES.md') { into 'META-INF' }
+    from('port/BUNDLED_LIBRARIES.md') { into 'META-INF' }
     manifest {
         attributes('Automatic-Module-Name': 'legacyconnector.loader', 'Implementation-Title': 'Legacy Connector', 'Implementation-Version': project.version)
     }
