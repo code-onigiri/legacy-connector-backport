@@ -37,6 +37,7 @@ append\("type="\)\.append\(q\(required \? "required" : "optional"\)\) => append(
 "\(Lnet/minecraftforge/eventbus/api/IEventBus;Lnet/minecraftforge/fml/ModContainer;\)V", null, null\) => "()V", null, null)
 ^( *)mv\.visitVarInsn\(Opcodes\.ALOAD, 1\);\n *mv\.visitVarInsn\(Opcodes\.ALOAD, 2\); => $1dev.modding.legacyconnector.loader.host.Hosted.busAndContainer(mv);
 @path /loader/transform/LegacyJarTransformer\.java
+^( *)(int absent = 0;)$ => $1for (ClassNode node : nodes.values()) result.compatRedirects += FastutilForEach.apply(node, hierarchy);\n$1$2
 ^( *)(outResources\.put\("META-INF/mods\.toml", .*\);)$ => $1$2\n$1outResources.put("pack.mcmeta", dev.modding.legacyconnector.loader.host.Hosted.packMeta(jar));
 ^( *)(attrs\.putValue\("LegacyConnector-Source", .*\);)$ => $1$2\n$1if (!jar.mixinConfigResources.isEmpty()) attrs.putValue("MixinConfigs", String.join(",", jar.mixinConfigResources));
 static boolean isPlatformLibrary\( => public static boolean isPlatformLibrary(
