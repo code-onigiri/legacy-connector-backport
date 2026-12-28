@@ -1,4 +1,5 @@
 # クライアントの、版による細かい違い
+member legacyconnector.v1_7_10.net.minecraft.client.resources.ResourcePackRepository => public final legacyconnector.v1_7_10.net.minecraft.client.resources.data.IMetadataSerializer rprMetadataSerializer = new legacyconnector.v1_7_10.net.minecraft.client.resources.data.IMetadataSerializer();
 # ---- 描画
 method net.neoforged.neoforge.client.extensions.IBlockEntityRendererExtension#getRenderBoundingBox(BlockEntity) => new net.minecraft.world.phys.AABB($1.getBlockPos())
 override net.neoforged.neoforge.client.extensions.IBlockEntityRendererExtension#getRenderBoundingBox(BlockEntity) => getRenderBoundingBox($1) { member = none }
