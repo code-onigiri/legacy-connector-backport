@@ -1,0 +1,32 @@
+# + import org.apache.logging.log4j.core.appender.RollingRandomAccessFileAppender;
+# + import org.apache.logging.log4j.core.appender.rolling.DefaultRolloverStrategy;
+# + import org.apache.logging.log4j.core.appender.rolling.OnStartupTriggeringPolicy;
+# + import org.apache.logging.log4j.core.appender.rolling.RolloverStrategy;
+# + import org.apache.logging.log4j.core.appender.rolling.TriggeringPolicy;
+diff --git a/dev/modding/legacyconnector/compat/jdk/Log4jCompat.java b/dev/modding/legacyconnector/compat/jdk/Log4jCompat.java
+--- a/dev/modding/legacyconnector/compat/jdk/Log4jCompat.java
++++ b/dev/modding/legacyconnector/compat/jdk/Log4jCompat.java
+@@ -60,2 +60,23 @@ public final class Log4jCompat {
++    public static OnStartupTriggeringPolicy createStartupPolicy() {
++        return OnStartupTriggeringPolicy.createPolicy(1);
++    }
++
++    @SuppressWarnings("deprecation")
++    public static DefaultRolloverStrategy createRolloverStrategy(String max, String min, String fileIndex,
++            String compressionLevel, Configuration config) {
++        return DefaultRolloverStrategy.createStrategy(max, min, fileIndex, compressionLevel, null, true, config);
++    }
++
++    public static RollingRandomAccessFileAppender createRollingAppender(String fileName, String filePattern, String append,
++            String name, String immediateFlush, TriggeringPolicy policy, RolloverStrategy strategy, Layout<? extends Serializable> layout,
++            Filter filter, String ignore, String advertise, String advertiseURI, Configuration config) {
++        if (name == null || fileName == null || filePattern == null || policy == null) return null;
++        return RollingRandomAccessFileAppender.newBuilder().withFileName(fileName).withFilePattern(filePattern)
++                .withAppend(append == null || Boolean.parseBoolean(append)).withPolicy(policy).withStrategy(strategy)
++                .withAdvertise(Boolean.parseBoolean(advertise)).withAdvertiseURI(advertiseURI)
++                .setImmediateFlush(immediateFlush == null || Boolean.parseBoolean(immediateFlush)).setName(name)
++                .setIgnoreExceptions(ignore == null || Boolean.parseBoolean(ignore)).setLayout(layout).setFilter(filter).setConfiguration(config).build();
++    }
++
+     /** log4j 2.0-beta9's {@code Logger.log(Marker, fqcn, Level, Message, Throwable)}; later versions call it {@code logMessage} with the arguments reordered. */
+     public static void log(org.apache.logging.log4j.core.Logger logger, org.apache.logging.log4j.Marker marker, String fqcn,
