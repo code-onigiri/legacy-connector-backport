@@ -1,0 +1,34 @@
+diff --git a/legacyconnector/v1_7_10/cpw/mods/fml/common/LoadController.java b/legacyconnector/v1_7_10/cpw/mods/fml/common/LoadController.java
+--- a/legacyconnector/v1_7_10/cpw/mods/fml/common/LoadController.java
++++ b/legacyconnector/v1_7_10/cpw/mods/fml/common/LoadController.java
+@@ -26,6 +26,30 @@ public class LoadController {
+     public LoadController() {
+     }
+ 
++    /**
++     * FML's mods in the order their state events reach them. A mod may replace the list by reflection during preInit (GregTech moves itself to
++     * the end, so that its addons run their init first); null until then.
++     */
++    private java.util.List<ModContainer> activeModList;
++
++    public java.util.List<ModContainer> getActiveModList() {
++        return activeModList != null ? activeModList : Loader.instance().getModList();
++    }
++
++    /** {@code mods} in the order of a replaced active list; an entry whose container the list does not hold keeps its place. */
++    public <T> java.util.List<T> mcc$order(java.util.List<T> mods, java.util.function.Function<? super T, ?> containerOf) {
++        if (activeModList == null) return mods;
++        java.util.Map<Object, Integer> ranks = new java.util.IdentityHashMap<>();
++        for (ModContainer c : activeModList) ranks.putIfAbsent(c, ranks.size());
++        java.util.List<T> listed = new java.util.ArrayList<>();
++        for (T mod : mods) if (ranks.containsKey(containerOf.apply(mod))) listed.add(mod);
++        listed.sort(java.util.Comparator.comparing(mod -> ranks.get(containerOf.apply(mod))));
++        java.util.Iterator<T> next = listed.iterator();
++        java.util.List<T> out = new java.util.ArrayList<>(mods.size());
++        for (T mod : mods) out.add(ranks.containsKey(containerOf.apply(mod)) ? next.next() : mod);
++        return out;
++    }
++
+     /**
+      * Phantom: FML's per-mod lifecycle channels (mod id -> the Guava bus each mod's own state events were posted to). Libraries
+      * subscribe to every channel by reflection to hear each mod's preInit (WeaponMod's bundled MCLib); see {@link #mcc$get$eventChannels}.
