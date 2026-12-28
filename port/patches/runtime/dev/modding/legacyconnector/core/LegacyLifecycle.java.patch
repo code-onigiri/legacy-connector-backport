@@ -1,0 +1,32 @@
+diff --git a/dev/modding/legacyconnector/core/LegacyLifecycle.java b/dev/modding/legacyconnector/core/LegacyLifecycle.java
+--- a/dev/modding/legacyconnector/core/LegacyLifecycle.java
++++ b/dev/modding/legacyconnector/core/LegacyLifecycle.java
+@@ -198,6 +198,11 @@ public final class LegacyLifecycle {
+         }
+     }
+ 
++    /** The order of the phases after preInit: FML's active mod list, which a mod may have re-sorted. */
++    private static List<LegacyModRecord> activeOrder(List<LegacyModRecord> mods) {
++        return legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$order(mods, m -> m.platformData);
++    }
++
+     private static void runPhases(List<LegacyModRecord> mods, long start) {
+ 
+         dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.DISCOVERED);
+@@ -213,6 +218,7 @@ public final class LegacyLifecycle {
+                 LOG.error("Legacy {} registry events failed", p.version(), t);
+             }
+         }
++        mods = activeOrder(mods);
+         phase(mods, "init", m -> LegacyMods.platform(m.version).init(m));
+         for (LegacyPlatform p : LegacyMods.platforms()) p.coreModPhase("init");
+         dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.INTER_MOD); // addons send their messages before delivery
+@@ -261,7 +267,7 @@ public final class LegacyLifecycle {
+         // A failed startup resource reload can repeat common setup. Legacy FML loadComplete is a one-shot
+         // lifecycle phase, and repeating callbacks can duplicate registrations or corrupt mod state.
+         if (!LOAD_COMPLETE_STARTED.compareAndSet(false, true)) return;
+-        List<LegacyModRecord> now = new ArrayList<>(LegacyMods.ordered());
++        List<LegacyModRecord> now = new ArrayList<>(activeOrder(LegacyMods.ordered()));
+         now.removeAll(DEFERRED);
+         phase(now, "loadComplete", m -> LegacyMods.platform(m.version).loadComplete(m));
+         if (!LegacyMods.isEmpty() || !java.util.Set.<java.lang.String>of().isEmpty()) dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.LOAD_COMPLETE);
