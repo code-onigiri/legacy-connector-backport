@@ -8,7 +8,7 @@ diff --git a/dev/modding/legacyconnector/compat/jdk/Log4jCompat.java b/dev/moddi
 +++ b/dev/modding/legacyconnector/compat/jdk/Log4jCompat.java
 @@ -60,2 +60,23 @@ public final class Log4jCompat {
 +    public static OnStartupTriggeringPolicy createStartupPolicy() {
-+        return OnStartupTriggeringPolicy.createPolicy(0);
++        return OnStartupTriggeringPolicy.createPolicy(1);
 +    }
 +
 +    @SuppressWarnings("deprecation")

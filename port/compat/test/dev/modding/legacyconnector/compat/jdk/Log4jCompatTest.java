@@ -87,6 +87,22 @@ class Log4jCompatTest {
     }
 
     @Test
+    void rollingAppenderDoesNotRollAnEmptyFile(@TempDir Path dir) throws Exception {
+        Path file = Files.createFile(dir.resolve("current.log"));
+        Files.setLastModifiedTime(file, java.nio.file.attribute.FileTime.fromMillis(1000));
+        var appender = Log4jCompat.createRollingAppender(file.toString(), dir.resolve("old-%i.log").toString(), null, "rolling",
+                null, Log4jCompat.createStartupPolicy(), null, null, null, null, null, null, new DefaultConfiguration());
+        assertNotNull(appender);
+        appender.start();
+        try {
+            assertTrue(Files.notExists(dir.resolve("old-1.log")));
+            assertEquals(0, Files.size(file));
+        } finally {
+            appender.stop();
+        }
+    }
+
+    @Test
     void remapsLegacyWrapperAndForwardsLogMetadata() {
         var remapper = new LegacyRemapper(LegacyVersion.V1_7_10, null, null, null);
         assertEquals(Type.getInternalName(AbstractLoggerWrapper.class),
