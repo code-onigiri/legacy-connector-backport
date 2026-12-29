@@ -10,15 +10,16 @@ diff --git a/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.j
          // Beta 1.7.3 jars are obfuscated: named first, then relocated like the other families
          if (jar.version == LegacyVersion.VB1_7_3) c.notes.addAll(BetaDeobfuscator.apply(jar, c.classes,shim));
          // Minecraft 1.2.5 jars (opt-in) are renamed to 1.4.7's obfuscation first and are 1.4.7 jars from here on
-@@ -840,6 +840,7 @@ public final class LegacyJarTransformer {
+@@ -840,6 +840,8 @@ public final class LegacyJarTransformer {
          for (ClassNode node : nodes.values()) Am2SpellBookFix.apply(node);
          for (ClassNode node : nodes.values()) Am2LecternFix.apply(node);
          if (version == LegacyVersion.V1_7_10) for (ClassNode node : nodes.values()) dev.modding.legacyconnector.loader.transform.compat.PoolCatalystFix.apply(node);
 +        if (version == LegacyVersion.V1_7_10) for (ClassNode node : nodes.values()) dev.modding.legacyconnector.loader.transform.compat.ReplicatorAspectsFix.apply(node);
++        if (version == LegacyVersion.V1_7_10) for (ClassNode node : nodes.values()) dev.modding.legacyconnector.loader.transform.compat.NullAspectItemFix.apply(node);
          int downgraded = 0;
          for (ClassNode node : nodes.values()) downgraded += JvmDowngraderStubs.apply(node);
          if (downgraded > 0) result.notes.add(downgraded + " JVM Downgrader stub call(s) turned back into the Java 21 methods they replace");
-@@ -994,8 +995,14 @@ public final class LegacyJarTransformer {
+@@ -994,8 +996,14 @@ public final class LegacyJarTransformer {
          if (LegacyMixinConfigs.handles(version) && jar.hasMods()) {
              jar.mixinConfigResources.clear();
              java.util.Set<String> droppedMixins = new java.util.HashSet<>();
