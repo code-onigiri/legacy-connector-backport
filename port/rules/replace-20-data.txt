@@ -201,7 +201,7 @@ call\(hud, "renderHealthLevel", GRAPHICS, graphics\) => hud.renderHealth(graphic
 call\(hud, "renderFoodLevel", GRAPHICS, graphics\) => hud.renderFood(graphics.guiWidth(), graphics.guiHeight(), graphics)
 call\(hud, "renderArmorLevel", GRAPHICS, graphics\) => call(hud, "renderArmor", new Class<?>[] {GuiGraphics.class, int.class, int.class}, graphics, graphics.guiWidth(), graphics.guiHeight())
 SrgReflect\.getDeclaredMethod\(Gui\.class, method, parameters\) => SrgReflect.getDeclaredMethod(net.minecraftforge.client.gui.overlay.ForgeGui.class, method, parameters)
-call\(hud, "renderExperienceBar"[^;]+;\n            call\(hud, "renderExperienceLevel"[^;]+; => call(hud, "renderExperience", new Class<?>[] {int.class, int.class, GuiGraphics.class}, graphics.guiWidth(), graphics.guiHeight(), graphics);
+call\(hud, "renderExperienceBar"[^;]+;\n            call\(hud, "renderExperienceLevel"[^;]+; => call(hud, "renderExperience", new Class<?>[] {int.class, GuiGraphics.class}, graphics.guiWidth() / 2 - 91, graphics);
 @path /v1_7_10/gui/VanillaWindows1710\.java$
 encodeEffect\(id <= 0 \? null : PotionBridge\.effectOrNull\(id\)\) => net.minecraft.world.effect.MobEffect.getIdFromNullable(id <= 0 ? null : Optional.ofNullable(PotionBridge.effectOrNull(id)).map(Holder::value).orElse(null))
 Optional<Holder<MobEffect>> => Optional<MobEffect>
