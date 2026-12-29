@@ -77,4 +77,12 @@ public final class ClientHost {
             org.slf4j.LoggerFactory.getLogger("Legacy Connector").warn("Failed to unlock the access to level {}", access.getLevelId(), e);
         }
     }
+
+    /** What the client tells the server of its settings ({@code Options.broadcastOptions}). */
+    public static net.minecraft.network.protocol.game.ServerboundClientInformationPacket settings(net.minecraft.client.Options options) {
+        int skin = 0;
+        for (var part : net.minecraft.world.entity.player.PlayerModelPart.values()) if (options.isModelPartEnabled(part)) skin |= part.getMask();
+        return new net.minecraft.network.protocol.game.ServerboundClientInformationPacket(options.languageCode, options.renderDistance().get(), options.chatVisibility().get(),
+                options.chatColors().get(), skin, options.mainHand().get(), net.minecraft.client.Minecraft.getInstance().isTextFilteringEnabled(), options.allowServerListing().get());
+    }
 }

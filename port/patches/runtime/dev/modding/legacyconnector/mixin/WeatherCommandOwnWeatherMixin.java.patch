@@ -4,13 +4,13 @@ diff --git a/dev/modding/legacyconnector/mixin/WeatherCommandOwnWeatherMixin.jav
 @@ -4,9 +4,9 @@ package dev.modding.legacyconnector.mixin;
  @Mixin(WeatherCommand.class)
  public abstract class WeatherCommandOwnWeatherMixin {
-     @Redirect(method = {"setClear", "setRain", "setThunder"},
+     @ModifyExpressionValue(method = {"setClear", "setRain", "setThunder"},
 -            at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;overworld()Lnet/minecraft/server/level/ServerLevel;"),
 +            at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/CommandSourceStack;getLevel()Lnet/minecraft/server/level/ServerLevel;"),
              require = 0)
--    private static ServerLevel legacyconnector$weatherLevel(MinecraftServer server, CommandSourceStack source, int time) {
--        return DimensionWeather.commandLevel(server, source);
-+    private static ServerLevel legacyconnector$weatherLevel(CommandSourceStack source) {
-+        return DimensionWeather.commandLevel(source.getServer(), source);
+-    private static ServerLevel legacyconnector$weatherLevel(ServerLevel overworld, @Local(argsOnly = true) CommandSourceStack source) {
+-        return DimensionWeather.commandLevel(overworld, source);
++    private static ServerLevel legacyconnector$weatherLevel(ServerLevel level, @Local(argsOnly = true) CommandSourceStack source) {
++        return DimensionWeather.commandLevel(source.getServer().overworld(), source);
      }
  }

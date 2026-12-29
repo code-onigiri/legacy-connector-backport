@@ -55,4 +55,9 @@ public final class Items {
     public static void setComponents(Object stack, dev.modding.legacyconnector.host.component.PatchedDataComponentMap components) {
         dev.modding.legacyconnector.host.component.Components.replace((ItemStack) stack, components.asPatch());
     }
+
+    /** An empty stack is an empty tag, not one that names air. */
+    public static net.minecraft.nbt.CompoundTag saveOptional(net.minecraft.world.item.ItemStack stack) {
+        return stack.isEmpty() ? new net.minecraft.nbt.CompoundTag() : stack.save(new net.minecraft.nbt.CompoundTag());
+    }
 }

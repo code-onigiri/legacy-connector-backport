@@ -1,0 +1,18 @@
+diff --git a/dev/modding/legacyconnector/mixin/SavedDataBackportsMixin.java b/dev/modding/legacyconnector/mixin/SavedDataBackportsMixin.java
+--- a/dev/modding/legacyconnector/mixin/SavedDataBackportsMixin.java
++++ b/dev/modding/legacyconnector/mixin/SavedDataBackportsMixin.java
+@@ -3,12 +3,9 @@ package dev.modding.legacyconnector.mixin;
+ /** Stacks of the copies in what a mod or the game keeps for the whole world (compat/backport). */
+ @Mixin(DimensionDataStorage.class)
+ public abstract class SavedDataBackportsMixin {
+-    @Shadow
+-    @Final
+-    private HolderLookup.Provider registries;
+ 
+     @Inject(method = "readTagFromDisk", at = @At("RETURN"))
+-    private void legacyconnector$backports(String name, DataFixTypes fix, int version, CallbackInfoReturnable<CompoundTag> cir) {
+-        dev.modding.legacyconnector.compat.backport.BackportItems.savedData(cir.getReturnValue(), registries);
++    private void legacyconnector$backports(String name, int version, CallbackInfoReturnable<CompoundTag> cir) {
++        dev.modding.legacyconnector.compat.backport.BackportItems.savedData(cir.getReturnValue(), dev.modding.legacyconnector.host.Registries.current());
+     }
+ }

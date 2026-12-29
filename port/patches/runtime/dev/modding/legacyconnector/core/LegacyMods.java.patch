@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/LegacyMods.java b/dev/modding/legacyconnector/core/LegacyMods.java
 --- a/dev/modding/legacyconnector/core/LegacyMods.java
 +++ b/dev/modding/legacyconnector/core/LegacyMods.java
-@@ -372,14 +372,14 @@ public final class LegacyMods {
+@@ -387,14 +387,14 @@ public final class LegacyMods {
  
      /** The ids {@link #presentOnDisk} answers true for, as the loader spelled them. */
      public static List<String> presentIdsOnDisk(String version) {
@@ -18,4 +18,4 @@ diff --git a/dev/modding/legacyconnector/core/LegacyMods.java b/dev/modding/lega
 +        return new ArrayList<>(out);
      }
  
-     public static boolean crossVersionLinkable(String id, String version) {
+     /** The libraries a modern mod stands for (the loader's library bridges) as mods of {@code version} see them: a bridge counts where its API is offered. */

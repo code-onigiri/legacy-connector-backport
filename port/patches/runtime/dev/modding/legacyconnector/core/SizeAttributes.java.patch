@@ -1,0 +1,20 @@
+diff --git a/dev/modding/legacyconnector/core/SizeAttributes.java b/dev/modding/legacyconnector/core/SizeAttributes.java
+--- a/dev/modding/legacyconnector/core/SizeAttributes.java
++++ b/dev/modding/legacyconnector/core/SizeAttributes.java
+@@ -53,9 +53,16 @@ public final class SizeAttributes {
+     static void write(LivingEntity entity, float width, float height, float eyeHeight, boolean absolute) {
+         if (entity.level() == null || entity.level().isClientSide() || entity.getAttributes() == null) return;
+         EntityDimensions base = entity.getType().getDimensions();
++        Size before = read(entity);
+         write(entity.getAttributes(), WIDTH, factor(width, base.width), absolute);
+         write(entity.getAttributes(), HEIGHT, factor(height, base.height), absolute);
+         write(entity.getAttributes(), EYE_HEIGHT, factor(eyeHeight, dev.modding.legacyconnector.host.Dimensions.eyeHeight(base)), absolute);
++        if (!java.util.Objects.equals(before, read(entity))) entity.refreshDimensions();
++    }
++
++    /** Whether it is one of these three. */
++    public static boolean isSize(Attribute attribute) {
++        return attribute == WIDTH.value() || attribute == HEIGHT.value() || attribute == EYE_HEIGHT.value();
+     }
+ 
+     private static void write(AttributeMap attributes, Holder<Attribute> attribute, double factor, boolean absolute) {

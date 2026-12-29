@@ -1,0 +1,17 @@
+# + import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+# - import net.minecraft.client.Minecraft;
+diff --git a/dev/modding/legacyconnector/mixin/MinecraftTickLength1122Mixin.java b/dev/modding/legacyconnector/mixin/MinecraftTickLength1122Mixin.java
+--- a/dev/modding/legacyconnector/mixin/MinecraftTickLength1122Mixin.java
++++ b/dev/modding/legacyconnector/mixin/MinecraftTickLength1122Mixin.java
+@@ -5,9 +5,9 @@ package dev.modding.legacyconnector.mixin;
+  * {@code ticksPerSecond}): slow motion, tick rate changers, a paused replay. Nothing written: the game's own value; not applied: a warning at the title screen.
+  */
+ @ReportUnapplied
+-@Mixin(Minecraft.class)
++@Mixin(net.minecraft.client.Timer.class)
+ public abstract class MinecraftTickLength1122Mixin {
+-    @ModifyReturnValue(method = "getTickTargetMillis", at = @At("RETURN"), require = 0)
++    @ModifyExpressionValue(method = "advanceTime", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Timer;msPerTick:F"), require = 0)
+     private float legacyconnector$legacyTimer(float millis) {
+         return legacyconnector.v1_12_2.net.minecraft.util.Timer.mcc$clientTickLength(millis);
+     }

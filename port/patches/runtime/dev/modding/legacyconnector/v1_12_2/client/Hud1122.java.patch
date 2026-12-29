@@ -1,0 +1,16 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/client/Hud1122.java b/dev/modding/legacyconnector/v1_12_2/client/Hud1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/client/Hud1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/client/Hud1122.java
+@@ -41,10 +41,9 @@ public final class Hud1122 {
+      * HUD draws after them would lose its transparency.
+      */
+     public static void drawKeepingBlend(String method, Object... args) {
+-        var before = new net.minecraftforge.client.GlStateBackup();
+-        com.mojang.blaze3d.systems.RenderSystem.backupGlState(before);
++        boolean blend = org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_BLEND);
+         draw(method, args);
+-        if (before.blendEnabled) com.mojang.blaze3d.systems.RenderSystem.enableBlend();
++        if (blend) com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+         else com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+     }
+ 

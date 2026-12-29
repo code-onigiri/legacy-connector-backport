@@ -1,0 +1,15 @@
+diff --git a/dev/modding/legacyconnector/mixin/ChunkTagGuardMixin.java b/dev/modding/legacyconnector/mixin/ChunkTagGuardMixin.java
+--- a/dev/modding/legacyconnector/mixin/ChunkTagGuardMixin.java
++++ b/dev/modding/legacyconnector/mixin/ChunkTagGuardMixin.java
+@@ -4,8 +4,8 @@ package dev.modding.legacyconnector.mixin;
+ @Mixin(targets = "net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityInfo")
+ public abstract class ChunkTagGuardMixin {
+     @WrapOperation(method = "create", at = @At(value = "INVOKE",
+-            target = "Lnet/minecraft/world/level/block/entity/BlockEntity;getUpdateTag(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag;"))
+-    private static CompoundTag legacyconnector$guardTag(BlockEntity be, HolderLookup.Provider registries, Operation<CompoundTag> original) {
+-        return ChunkTagGuard.tag(be, () -> original.call(be, registries));
++            target = "Lnet/minecraft/world/level/block/entity/BlockEntity;getUpdateTag()Lnet/minecraft/nbt/CompoundTag;"))
++    private static CompoundTag legacyconnector$guardTag(BlockEntity be, Operation<CompoundTag> original) {
++        return ChunkTagGuard.tag(be, () -> original.call(be));
+     }
+ }

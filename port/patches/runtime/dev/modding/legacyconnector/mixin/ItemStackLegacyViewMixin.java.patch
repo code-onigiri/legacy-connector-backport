@@ -1,0 +1,23 @@
+diff --git a/dev/modding/legacyconnector/mixin/ItemStackLegacyViewMixin.java b/dev/modding/legacyconnector/mixin/ItemStackLegacyViewMixin.java
+--- a/dev/modding/legacyconnector/mixin/ItemStackLegacyViewMixin.java
++++ b/dev/modding/legacyconnector/mixin/ItemStackLegacyViewMixin.java
+@@ -29,9 +29,7 @@ public abstract class ItemStackLegacyViewMixin implements LegacyViewHolder {
+     }
+ 
+     /** Forge 1.12.2 wrote the providers' data out when a stack was copied or saved ({@link LegacyStackData}). */
+-    @Inject(method = {"copy", "transmuteCopy(Lnet/minecraft/world/level/ItemLike;I)Lnet/minecraft/world/item/ItemStack;",
+-            "save(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/Tag;",
+-            "save(Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/nbt/Tag;)Lnet/minecraft/nbt/Tag;"}, at = @At("HEAD"))
++    @Inject(method = {"copy", "save"}, at = @At("HEAD"))
+     private void legacyconnector$keepLegacyCaps(CallbackInfoReturnable<?> cir) {
+         LegacyStackData.keep((ItemStack) (Object) this);
+     }
+@@ -42,8 +40,4 @@ public abstract class ItemStackLegacyViewMixin implements LegacyViewHolder {
+         LegacyStackData.beforeComparing(stack, other);
+     }
+ 
+-    @Inject(method = "hashItemAndComponents", at = @At("HEAD"))
+-    private static void legacyconnector$hashLegacyCaps(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+-        LegacyStackData.keep(stack);
+-    }
+ }

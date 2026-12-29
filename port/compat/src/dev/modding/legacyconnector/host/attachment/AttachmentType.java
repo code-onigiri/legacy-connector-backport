@@ -62,6 +62,12 @@ public final class AttachmentType<T> {
         return (T) DATA.computeIfAbsent(chunk, c -> new ConcurrentHashMap<>()).put(type.get(), value);
     }
 
+    @SuppressWarnings("unchecked")
+    public static <T> T remove(ChunkAccess chunk, Supplier<? extends AttachmentType<T>> type) {
+        var data = DATA.get(chunk);
+        return data == null ? null : (T) data.remove(type.get());
+    }
+
     /** A generated chunk becomes the one of the level. */
     public static void promote(ChunkAccess from, ChunkAccess to) {
         var data = DATA.get(from);
@@ -116,6 +122,20 @@ public final class AttachmentType<T> {
         public Builder<T> serialize(IAttachmentSerializer<?, T> serializer) {
             this.serializer = (IAttachmentSerializer<Tag, T>) serializer;
             return this;
+        }
+
+        public Builder<T> serialize(com.mojang.serialization.Codec<T> codec) {
+            return serialize(new IAttachmentSerializer<Tag, T>() {
+                @Override
+                public T read(IAttachmentHolder holder, Tag tag, HolderLookup.Provider registries) {
+                    return codec.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag).result().orElseGet(factory);
+                }
+
+                @Override
+                public Tag write(T attachment, HolderLookup.Provider registries) {
+                    return codec.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, attachment).result().orElse(null);
+                }
+            });
         }
 
         public Builder<T> copyHandler(IAttachmentCopyHandler<T> copy) {

@@ -1,0 +1,11 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/DimensionHooks1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/DimensionHooks1710.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/DimensionHooks1710.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/DimensionHooks1710.java
+@@ -20,7 +20,6 @@ public final class DimensionHooks1710 {
+ 
+     public static void register(IEventBus gameBus) {
+         gameBus.addListener(DimensionHooks1710::onRespawnPosition);
+-        gameBus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, dev.modding.legacyconnector.core.AskedRespawn::place);
+         gameBus.addListener((dev.modding.legacyconnector.host.event.LevelTickEvent.Post e) -> {
+             // 1.7.10 asked the teleporters on every tick; their own work is a modulo 100 check, so every 20th tick is plenty
+             if (!(e.getLevel() instanceof ServerLevel level)) return;

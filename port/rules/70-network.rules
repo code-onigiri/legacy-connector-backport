@@ -57,3 +57,10 @@ method net.minecraft.world.inventory.BeaconMenu#updateEffects(Optional,Optional)
 new net.minecraft.network.protocol.game.ClientboundBundlePacket(Iterable) => new net.minecraft.network.protocol.game.ClientboundBundlePacket((Iterable) ($1))
 class net.minecraft.network.chat.ComponentContents.Type => dev.modding.legacyconnector.host.Texts.Type
 override net.minecraft.network.chat.ComponentContents#type() => delete
+
+# 設定フェーズ。1.20.1 には無いので、プレイヤーがワールドに入るときに、ほかの Mod のパケットより先に送る
+class net.minecraft.server.network.ConfigurationTask => dev.modding.legacyconnector.host.network.ConfigurationTasks.Task
+class net.minecraft.server.network.ConfigurationTask.Type => dev.modding.legacyconnector.host.network.ConfigurationTasks.Type
+class net.neoforged.neoforge.network.configuration.ICustomConfigurationTask => dev.modding.legacyconnector.host.network.ConfigurationTasks.Task
+class net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent => dev.modding.legacyconnector.host.network.ConfigurationTasks.RegisterEvent
+class net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener => dev.modding.legacyconnector.host.network.ConfigurationTasks.Listener

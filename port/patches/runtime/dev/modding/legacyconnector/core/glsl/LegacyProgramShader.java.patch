@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/glsl/LegacyProgramShader.java b/dev/modding/legacyconnector/core/glsl/LegacyProgramShader.java
 --- a/dev/modding/legacyconnector/core/glsl/LegacyProgramShader.java
 +++ b/dev/modding/legacyconnector/core/glsl/LegacyProgramShader.java
-@@ -51,8 +51,7 @@ public final class LegacyProgramShader extends ShaderInstance {
+@@ -57,8 +57,7 @@ public final class LegacyProgramShader extends ShaderInstance {
              }
          }
          String samplers = l.usesSampler0() ? "[{\"name\":\"Sampler0\"}]" : "[]";
@@ -11,7 +11,7 @@ diff --git a/dev/modding/legacyconnector/core/glsl/LegacyProgramShader.java b/de
          Map<ResourceLocation, byte[]> files = new HashMap<>();
          files.put(new net.minecraft.resources.ResourceLocation("legacyconnector", "shaders/core/" + name + ".json"), json.getBytes(StandardCharsets.UTF_8));
          files.put(new net.minecraft.resources.ResourceLocation("legacyconnector", "shaders/core/" + name + ".vsh"), vs.getBytes(StandardCharsets.UTF_8));
-@@ -65,6 +64,15 @@ public final class LegacyProgramShader extends ShaderInstance {
+@@ -71,6 +70,15 @@ public final class LegacyProgramShader extends ShaderInstance {
          return new LegacyProgramShader(provider, new net.minecraft.resources.ResourceLocation("legacyconnector", name), format, p, l);
      }
  
@@ -27,7 +27,7 @@ diff --git a/dev/modding/legacyconnector/core/glsl/LegacyProgramShader.java b/de
      /** The fixed-function alpha test of the next draws: the reference alpha has to be above, negative for no test. */
      public void alphaRef(float ref) {
          alphaRef = ref;
-@@ -167,8 +175,9 @@ public final class LegacyProgramShader extends ShaderInstance {
+@@ -187,8 +195,9 @@ public final class LegacyProgramShader extends ShaderInstance {
              if (!units.contains(unit)) units.add(unit);
          }
          for (int unit : units) {
@@ -38,7 +38,7 @@ diff --git a/dev/modding/legacyconnector/core/glsl/LegacyProgramShader.java b/de
              RenderSystem.bindTexture(id);
              boundUnits.add(unit);
          }
-@@ -222,12 +231,12 @@ public final class LegacyProgramShader extends ShaderInstance {
+@@ -242,12 +251,12 @@ public final class LegacyProgramShader extends ShaderInstance {
      }
  
      /**
@@ -51,6 +51,6 @@ diff --git a/dev/modding/legacyconnector/core/glsl/LegacyProgramShader.java b/de
      private void uploadLights() {
 -        if (!program.drawsThroughUploader) {
 +        if (!program.drawsThroughUploader && LegacyFixedState.current().lightsSet()) {
+             int revision = LegacyFixedState.current().revision(); // read before the state: a change meanwhile is sent with the next draw
+             if (revision == sentLights) return;
              LegacyFixedState.current().forEachUniform(this::set);
-             return;
-         }

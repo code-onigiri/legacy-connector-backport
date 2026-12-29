@@ -120,11 +120,6 @@ method net.minecraft.world.effect.MobEffectUtil#formatDuration(MobEffectInstance
 # 名前や引数だけの違い
 method net.minecraft.world.scores.ScoreHolder#getScoreboardName() => $this
 method net.minecraft.world.entity.Entity#getScoreboardName() => $this.getScoreboardName()
-method net.minecraft.server.level.ServerPlayer#clientInformation() => $this
-class net.minecraft.server.level.ClientInformation => net.minecraft.server.level.ServerPlayer
-method net.minecraft.server.level.ClientInformation#language() => $this.getLanguage()
-method net.minecraft.server.level.ClientInformation#chatVisibility() => $this.getChatVisibility()
-method net.minecraft.server.level.ClientInformation#chatColors() => $this.canChatInColor()
 method net.minecraft.server.players.PlayerList#setAllowCommandsForAllPlayers(boolean) => $this.setAllowCheatsForAllPlayers($1)
 method net.minecraft.world.level.storage.ServerLevelData#isAllowCommands() => $this.getAllowCommands()
 method net.minecraft.world.level.block.entity.SkullBlockEntity#getOwnerProfile() => dev.modding.legacyconnector.host.component.ResolvableProfile.of($this.getOwnerProfile())

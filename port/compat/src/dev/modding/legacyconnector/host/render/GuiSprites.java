@@ -48,6 +48,13 @@ public final class GuiSprites {
         put("container/anvil/text_field", "container/anvil", 0, 166, 110, 16);
         put("container/anvil/text_field_disabled", "container/anvil", 0, 182, 110, 16);
         put("container/anvil/error", "container/anvil", 176, 0, 28, 21);
+        put("container/enchanting_table/enchantment_slot", "container/enchanting_table", 0, 166, 108, 19);
+        put("container/enchanting_table/enchantment_slot_disabled", "container/enchanting_table", 0, 185, 108, 19);
+        put("container/enchanting_table/enchantment_slot_highlighted", "container/enchanting_table", 0, 204, 108, 19);
+        for (int level = 1; level <= 3; level++) {
+            put("container/enchanting_table/level_" + level, "container/enchanting_table", (level - 1) * 16, 223, 16, 16);
+            put("container/enchanting_table/level_" + level + "_disabled", "container/enchanting_table", (level - 1) * 16, 239, 16, 16);
+        }
         for (int bars = 1; bars <= 5; bars++) {
             put("server_list/ping_" + bars, "icons", 0, 176 + (5 - bars) * 8, 10, 8);
             put("server_list/pinging_" + bars, "icons", 10, 176 + (bars - 1) * 8, 10, 8);

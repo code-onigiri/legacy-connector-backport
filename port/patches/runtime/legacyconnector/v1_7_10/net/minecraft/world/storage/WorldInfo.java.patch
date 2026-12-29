@@ -1,8 +1,8 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/world/storage/WorldInfo.java b/legacyconnector/v1_7_10/net/minecraft/world/storage/WorldInfo.java
 --- a/legacyconnector/v1_7_10/net/minecraft/world/storage/WorldInfo.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/world/storage/WorldInfo.java
-@@ -83,6 +83,12 @@ public class WorldInfo {
-     public WorldType getTerrainType() {
+@@ -89,6 +89,12 @@ public class WorldInfo {
+         }
          Level level = level();
          if (level == null || level.dimension() == Level.OVERWORLD) return mcc$overworldType;
 +        // 1.7.10's dimensions share the overworld's type. A mod's dimension can generate with it (Witchery's dream world asks the overworld's type for

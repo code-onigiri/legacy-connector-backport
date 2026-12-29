@@ -1,21 +1,35 @@
 diff --git a/dev/modding/legacyconnector/core/synth/Synth.java b/dev/modding/legacyconnector/core/synth/Synth.java
 --- a/dev/modding/legacyconnector/core/synth/Synth.java
 +++ b/dev/modding/legacyconnector/core/synth/Synth.java
-@@ -47,7 +47,7 @@ public final class Synth {
+@@ -47,9 +47,11 @@ public final class Synth {
      private static Optional<MethodHandle> find(Class<?> type, String name, String desc) {
          for (Class<?> c = type; c != null && c != Object.class; c = c.getSuperclass()) {
              String pkg = c.getPackageName();
 -            if (pkg.startsWith("legacyconnector.") || pkg.startsWith("dev.modding.legacyconnector")) continue; // shim/runtime
 +            boolean shim = pkg.startsWith("legacyconnector.") || pkg.startsWith("dev.modding.legacyconnector");
-             Method[] declared;
-             try {
-                 declared = c.getDeclaredMethods();
-@@ -58,6 +58,8 @@ public final class Synth {
-             }
-             for (Method m : declared) {
-                 if (!m.getName().equals(name) || Modifier.isStatic(m.getModifiers()) || !descriptor(m).equals(desc)) continue;
+             for (dev.modding.legacyconnector.util.OwnMethods.Sig m : dev.modding.legacyconnector.util.OwnMethods.of(c)) {
+                 if (!m.name().equals(name) || m.isStatic() || !m.desc().equals(desc)) continue;
 +                // of the shim classes only what a mod's mixin added: EndlessIDs' Chunk.getBiomeShortArray, which its transformer has other mods call
-+                if (shim && !m.isAnnotationPresent(org.spongepowered.asm.mixin.transformer.meta.MixinMerged.class)) continue;
-                 try {
-                     m.setAccessible(true);
-                     // fixed arity: invokeWithArguments passes a varargs method's array as it came, not wrapped in a second one
++                if (shim && !addedByMixin(c, name, desc)) continue;
+                 MethodHandle handle = dev.modding.legacyconnector.util.OwnMethods.handle(c, m); // fixed arity: a varargs method's array is passed as it came
+                 if (handle == null) LOG.debug("Cannot dispatch {}{} to {}", name, desc, c.getName());
+                 return Optional.ofNullable(handle);
+@@ -202,4 +204,18 @@ public final class Synth {
+         InstanceMethod m = INSTANCE_METHODS.get(key);
+         return m == null ? NONE : m.call(self, args);
+     }
++
++    /** Whether a mixin put this method into the (shim) class; false when the class cannot be reflected. */
++    private static boolean addedByMixin(Class<?> c, String name, String desc) {
++        try {
++            for (java.lang.reflect.Method m : dev.modding.legacyconnector.util.Declared.methods(c)) {
++                if (m.getName().equals(name) && org.objectweb.asm.Type.getMethodDescriptor(m).equals(desc)) {
++                    return m.isAnnotationPresent(org.spongepowered.asm.mixin.transformer.meta.MixinMerged.class);
++                }
++            }
++        } catch (LinkageError | RuntimeException e) {
++            // names a class that is not there
++        }
++        return false;
++    }
+ }

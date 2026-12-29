@@ -2,13 +2,22 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiContainer.java b/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiContainer.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiContainer.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiContainer.java
-@@ -32,6 +32,31 @@ public abstract class GuiContainer extends GuiScreen {
+@@ -29,7 +29,8 @@ public abstract class GuiContainer extends GuiScreen {
+     /** NEI's transfer areas come before the buttons and slots, and after a GUI's own code: one that overrides this reaches them with its super call. */
+     @Override
+     protected void mouseClicked(int mouseX, int mouseY, int button) {
+-        if (dev.modding.legacyconnector.compat.nei.TransferAreas.click(this, mouseX, mouseY, button)) mcc$areaClicked = true;
++        if (nei != null && nei.mouseClicked(mouseX, mouseY, button)) mcc$inputConsumed = true;
++        else if (dev.modding.legacyconnector.compat.nei.TransferAreas.click(this, mouseX, mouseY, button)) mcc$areaClicked = true;
+         else super.mouseClicked(mouseX, mouseY, button);
+     }
+ 
+@@ -48,6 +49,30 @@ public abstract class GuiContainer extends GuiScreen {
      /** The slots an item stack is being spread over while dragging (the hosting screen's quick-craft slots, kept in sync). */
      protected final java.util.Set dragSplittingSlots = new java.util.HashSet();
      protected boolean dragSplitting;
 +    private int dragSplittingLimit;
 +    private int dragSplittingRemnant;
-+    private Slot theSlot;
 +
 +    /** A widget selected this slot for vanilla handling; the host, not the shim, performs the pickup. */
 +    public boolean mcc$hostOwnsSelectedSlot() {
@@ -34,7 +43,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiConta
  
      @SuppressWarnings("unchecked")
      public void mcc$setDragSplitting(boolean active, Iterable<Slot> slots) {
-@@ -50,6 +75,92 @@ public abstract class GuiContainer extends GuiScreen {
+@@ -66,6 +91,86 @@ public abstract class GuiContainer extends GuiScreen {
          return mouseX >= x - 1 && mouseX < x + w + 1 && mouseY >= y - 1 && mouseY < y + h + 1;
      }
  
@@ -103,12 +112,6 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiConta
 +    }
 +
 +    @Override
-+    protected void mouseClicked(int mouseX, int mouseY, int button) {
-+        if (nei != null && nei.mouseClicked(mouseX, mouseY, button)) mcc$inputConsumed = true;
-+        else super.mouseClicked(mouseX, mouseY, button);
-+    }
-+
-+    @Override
 +    protected void mouseMovedOrUp(int mouseX, int mouseY, int which) {
 +        if (nei != null && nei.overrideMouseUp(mouseX, mouseY, which)) {
 +            mcc$inputConsumed = true;
@@ -127,7 +130,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiConta
      /** NEI 1.4.7 / 1.5.2 patched {@code GuiContainer} with a {@code manager} field (see {@link #mcc$get$manager}). */
      public legacyconnector.v1_7_10.codechicken.nei.forge.GuiContainerManager manager;
      /** The manager a stand-in screen was given (the recipe screen of the JEI bridge); other screens get theirs from the manager table. */
-@@ -78,7 +189,7 @@ public abstract class GuiContainer extends GuiScreen {
+@@ -104,7 +209,7 @@ public abstract class GuiContainer extends GuiScreen {
      public java.util.function.Supplier<legacyconnector.v1_7_10.net.minecraft.inventory.Slot> mcc$hovered;
  
      private legacyconnector.v1_7_10.net.minecraft.inventory.Slot mcc$theSlot() {
@@ -136,7 +139,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiConta
      }
  
      /**
-@@ -121,6 +232,9 @@ public abstract class GuiContainer extends GuiScreen {
+@@ -155,6 +260,9 @@ public abstract class GuiContainer extends GuiScreen {
          return guiLeft == 0 && guiTop == 0;
      }
  
@@ -146,11 +149,11 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiConta
      public void mcc$setOrigin(int left, int top) {
          this.guiLeft = left;
          this.guiTop = top;
-@@ -239,6 +353,7 @@ public abstract class GuiContainer extends GuiScreen {
+@@ -273,6 +381,7 @@ public abstract class GuiContainer extends GuiScreen {
       */
      @Override
      protected void keyTyped(char c, int keyCode) {
 +        if (nei != null && nei.lastKeyTyped(keyCode, c)) return;
          if (keyCode == 0) return;
-         boolean inventoryKey = false;
-         try {
+         // NEI's place for the keys the GUI left over, before the keys that close it: recipes and uses of the transfer area under the mouse
+         if (dev.modding.legacyconnector.compat.nei.TransferAreas.key(this, keyCode)) return;

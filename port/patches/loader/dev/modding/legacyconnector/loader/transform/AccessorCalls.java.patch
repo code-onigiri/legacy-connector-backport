@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/loader/transform/AccessorCalls.java b/dev/modding/legacyconnector/loader/transform/AccessorCalls.java
 --- a/dev/modding/legacyconnector/loader/transform/AccessorCalls.java
 +++ b/dev/modding/legacyconnector/loader/transform/AccessorCalls.java
-@@ -43,9 +43,40 @@ final class AccessorCalls {
+@@ -44,9 +44,41 @@ final class AccessorCalls {
              byte[] b = e.getValue();
              if (e.getKey().startsWith("META-INF/") || indexOf(b, MIXIN_BYTES) < 0) continue;
              ClassNode n = read(b);
@@ -36,6 +36,7 @@ diff --git a/dev/modding/legacyconnector/loader/transform/AccessorCalls.java b/d
 +                    if (own.size() == iface.methods.size()) {
 +                        targets.put(name, target);
 +                        plans.put(name, own);
++                        supers.put(name, List.of());
 +                    }
 +                }
 +                continue;
@@ -43,7 +44,7 @@ diff --git a/dev/modding/legacyconnector/loader/transform/AccessorCalls.java b/d
              if (refmap == null) refmap = refmaps(resources);
              Map<String, Plan> own = plan(n, target, refmap.getOrDefault(n.name, Map.of()));
              if (own == null || own.isEmpty()) continue;
-@@ -89,7 +120,8 @@ final class AccessorCalls {
+@@ -94,7 +126,8 @@ final class AccessorCalls {
              }
              if (!mentions) continue;
              ClassNode n = read(b);
@@ -53,7 +54,7 @@ diff --git a/dev/modding/legacyconnector/loader/transform/AccessorCalls.java b/d
              Map<String, String> helpers = new HashMap<>();
              List<MethodNode> added = new ArrayList<>();
              int here = 0;
-@@ -106,16 +138,26 @@ final class AccessorCalls {
+@@ -111,16 +144,26 @@ final class AccessorCalls {
                      if (helper == null) {
                          helper = "lc$accessor$" + helpers.size();
                          helpers.put(key, helper);
@@ -83,7 +84,7 @@ diff --git a/dev/modding/legacyconnector/loader/transform/AccessorCalls.java b/d
              e.setValue(w.toByteArray());
              calls += here;
              rewritten++;
-@@ -170,6 +212,12 @@ final class AccessorCalls {
+@@ -200,6 +243,12 @@ final class AccessorCalls {
              default -> in.add(new MethodInsnNode(p.opcode, p.target, p.name, p.desc, false));
          }
          Type produced = p.opcode == Opcodes.NEW ? Type.getObjectType(p.target) : p.returnType;
@@ -96,7 +97,7 @@ diff --git a/dev/modding/legacyconnector/loader/transform/AccessorCalls.java b/d
          if (ret.getSort() != Type.VOID && produced.getSort() == Type.VOID) {
              in.add(new InsnNode(Opcodes.ACONST_NULL)); // cannot happen for a valid accessor; keeps the helper verifiable
          } else if (ret.getSort() == Type.VOID && produced.getSort() != Type.VOID) {
-@@ -190,6 +238,35 @@ final class AccessorCalls {
+@@ -220,6 +269,35 @@ final class AccessorCalls {
          }
      }
  
@@ -130,5 +131,5 @@ diff --git a/dev/modding/legacyconnector/loader/transform/AccessorCalls.java b/d
 +    }
 +
      /** The plans of an accessor-only interface mixin, or null when any method is not an accessor/invoker (then it is left alone). */
-     private static Map<String, Plan> plan(ClassNode n, String target, Map<String, String> refs) {
+     static Map<String, Plan> plan(ClassNode n, String target, Map<String, String> refs) {
          Map<String, Plan> out = new HashMap<>();

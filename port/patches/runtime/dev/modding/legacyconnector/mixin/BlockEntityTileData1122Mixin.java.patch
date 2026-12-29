@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/mixin/BlockEntityTileData1122Mixin.java b/dev/modding/legacyconnector/mixin/BlockEntityTileData1122Mixin.java
+--- a/dev/modding/legacyconnector/mixin/BlockEntityTileData1122Mixin.java
++++ b/dev/modding/legacyconnector/mixin/BlockEntityTileData1122Mixin.java
+@@ -4,7 +4,7 @@ package dev.modding.legacyconnector.mixin;
+ @Mixin(BlockEntity.class)
+ public abstract class BlockEntityTileData1122Mixin {
+     @Inject(method = "saveWithoutMetadata", at = @At("HEAD"))
+-    private void legacyconnector$saveTileData1122(HolderLookup.Provider registries, CallbackInfoReturnable<CompoundTag> cir) {
++    private void legacyconnector$saveTileData1122(CallbackInfoReturnable<CompoundTag> cir) {
+         TileViewData1122.save((BlockEntity) (Object) this);
+     }
+ }

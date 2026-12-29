@@ -47,8 +47,8 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/world/chunk/Chunk.java b/lega
 +
      public Chunk(World world, int x, int z) {
          this(world, x, z, null);
-         if (DETACHED.get() != null) {
-@@ -104,6 +144,7 @@ public class Chunk {
+         // also the chunk of a mod's own stand-in world that stands for no level (it has nowhere else to keep its blocks)
+@@ -105,6 +145,7 @@ public class Chunk {
              this.mcc$blocks = new Block[65536];
              this.mcc$meta = new byte[65536];
              this.mcc$height = 256;
@@ -56,15 +56,15 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/world/chunk/Chunk.java b/lega
              this.isTerrainPopulated = false;
              this.isLightPopulated = false;
          }
-@@ -202,6 +243,7 @@ public class Chunk {
+@@ -203,6 +244,7 @@ public class Chunk {
          // 1.7.10's constructor copied the arrays into its storage at once: a provider that builds every chunk in one reused array (Realistic World Gen) must not
          // see an earlier chunk change under it when the next one is generated
          this.mcc$blocks = blocks.clone();
 +        mcc$initWideBiomes();
          this.mcc$height = Math.max(1, blocks.length / 256);
          this.mcc$meta = meta == null ? new byte[blocks.length] : meta.clone();
-         this.isTerrainPopulated = false;
-@@ -416,7 +458,11 @@ public class Chunk {
+         // ... and only what is not air: a generator's leftover metadata at air never reached the chunk
+@@ -420,7 +462,11 @@ public class Chunk {
       */
      public byte[] getBiomeArray() {
          if (mcc$biomes != null) return mcc$biomes;
@@ -77,7 +77,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/world/chunk/Chunk.java b/lega
          byte[] ids = currentBiomeIds();
          if (mcc$liveChunk() != null) {
              mcc$biomes = ids;
-@@ -492,13 +538,15 @@ public class Chunk {
+@@ -497,13 +543,15 @@ public class Chunk {
      public legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase getBiomeGenForWorldCoords(int x, int z,
              legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager chunkManager) {
          if (mcc$blocks != null || modern == null) {

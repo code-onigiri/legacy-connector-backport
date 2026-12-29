@@ -1,0 +1,49 @@
+diff --git a/dev/modding/legacyconnector/core/data/CompatEnchantments.java b/dev/modding/legacyconnector/core/data/CompatEnchantments.java
+--- a/dev/modding/legacyconnector/core/data/CompatEnchantments.java
++++ b/dev/modding/legacyconnector/core/data/CompatEnchantments.java
+@@ -1,21 +1,7 @@
+ package dev.modding.legacyconnector.core.data;
+ 
+-/** Properties of legacy enchantments that 1.21.1's enchantment data has no field for, kept as effect components of the generated entry (synced with it). */
++/** Properties of legacy enchantments that 1.21.1's enchantment data has no field for. In 1.20.1 the enchantment itself answers them (LegacyEnchantments). */
+ public final class CompatEnchantments {
+-    public static final DeferredRegister<dev.modding.legacyconnector.host.component.DataComponentType<?>> REGISTER = dev.modding.legacyconnector.host.DeferredHolder.create(Registries.ENCHANTMENT_EFFECT_COMPONENT_TYPE, "legacyconnector");
+-
+-    /**
+-     * The lowest level ({@code Enchantment.getMinLevel}), which every version up to 1.20.6 let an enchantment choose; 1.21.1 always answers 1. The
+-     * enchanting table, loot, villagers' books and the creative tabs still ask the method, so they follow it. Written only when it is above 1.
+-     */
+-    public static final dev.modding.legacyconnector.host.DeferredHolder<dev.modding.legacyconnector.host.component.DataComponentType<?>, dev.modding.legacyconnector.host.component.DataComponentType<Integer>> MIN_LEVEL = dev.modding.legacyconnector.host.DeferredHolder.register(REGISTER, "min_level", () -> dev.modding.legacyconnector.host.component.DataComponentType.<Integer>builder().persistent(ExtraCodecs.POSITIVE_INT).build());
+-
+-    /**
+-     * Forge's {@code isAllowedOnBooks} answering no: the enchanting table does not put it on a book, but still on the items it takes. 1.21.1's table
+-     * has one list for both ({@code #in_enchanting_table}) and offers a book everything on it.
+-     */
+-    public static final dev.modding.legacyconnector.host.DeferredHolder<dev.modding.legacyconnector.host.component.DataComponentType<?>, dev.modding.legacyconnector.host.component.DataComponentType<Unit>> NOT_ON_BOOKS = dev.modding.legacyconnector.host.DeferredHolder.register(REGISTER, "not_on_books", () -> dev.modding.legacyconnector.host.component.DataComponentType.<Unit>builder().persistent(com.mojang.serialization.Codec.unit(net.minecraft.util.Unit.INSTANCE)).build());
+-
+     private CompatEnchantments() {}
+ 
+     /** The enchantments a generated one can not be on an item with: the game asks both sides, so naming them in the mod's file is enough. */
+@@ -31,10 +17,6 @@ public final class CompatEnchantments {
+         effects(enchantment).add("legacyconnector:not_on_books", new JsonObject());
+     }
+ 
+-    public static boolean notOnBooks(Enchantment enchantment) {
+-        return NOT_ON_BOOKS.isBound() && enchantment.effects().has(NOT_ON_BOOKS.get());
+-    }
+-
+     private static JsonObject effects(JsonObject enchantment) {
+         JsonObject effects = enchantment.getAsJsonObject("effects");
+         if (effects == null) enchantment.add("effects", effects = new JsonObject());
+@@ -47,11 +29,4 @@ public final class CompatEnchantments {
+         if (level <= 1) return;
+         effects(enchantment).addProperty("legacyconnector:min_level", level);
+     }
+-
+-    /** The lowest level of an enchantment; {@code original} for one that does not state it. */
+-    public static int minLevel(Enchantment enchantment, int original) {
+-        if (!MIN_LEVEL.isBound()) return original;
+-        Integer level = enchantment.effects().get(MIN_LEVEL.get());
+-        return level == null ? original : level;
+-    }
+ }

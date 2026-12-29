@@ -109,6 +109,13 @@ public final class SecondWorldView {
         return origin.getX() == x && origin.getY() == y && origin.getZ() == z ? chunk : null;
     }
 
+    /** The game's compiled chunk at the block origin, or null: outside the grid, or not compiled yet. */
+    public static ChunkRenderDispatcher.CompiledChunk gameCompiledAt(int x, int y, int z) {
+        var chunk = gameSectionAt(x, y, z);
+        var compiled = chunk == null ? null : chunk.getCompiledChunk();
+        return compiled == ChunkRenderDispatcher.CompiledChunk.UNCOMPILED ? null : compiled;
+    }
+
     private static void failed(String message, RuntimeException e) {
         if (failureLogged) return;
         failureLogged = true;

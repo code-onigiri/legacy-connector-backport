@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraftforge/common/config/Configuration.java b/legacyconnector/v1_7_10/net/minecraftforge/common/config/Configuration.java
 --- a/legacyconnector/v1_7_10/net/minecraftforge/common/config/Configuration.java
 +++ b/legacyconnector/v1_7_10/net/minecraftforge/common/config/Configuration.java
-@@ -585,7 +585,8 @@ public class Configuration {
+@@ -586,7 +586,8 @@ public class Configuration {
                      current.put(listName, prop);
                      list = null;
                      listName = null;

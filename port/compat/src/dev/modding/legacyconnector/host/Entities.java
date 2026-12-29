@@ -79,4 +79,33 @@ public final class Entities {
         projectile.yPower = y;
         projectile.zPower = z;
     }
+
+    /** {@code Leashable.readLeashData}: the saved lead as 1.20.1 writes it, or null. The newer form has a knot's place as three numbers. */
+    public static net.minecraft.nbt.CompoundTag readLeash(net.minecraft.nbt.CompoundTag entity) {
+        var tag = entity.contains("leash") ? entity.get("leash") : entity.get("Leash");
+        if (tag instanceof net.minecraft.nbt.CompoundTag holder && !holder.isEmpty()) return holder.copy();
+        if (!(tag instanceof net.minecraft.nbt.IntArrayTag at) || at.size() != 3) return null;
+        var knot = new net.minecraft.nbt.CompoundTag();
+        knot.putInt("X", at.get(0).getAsInt());
+        knot.putInt("Y", at.get(1).getAsInt());
+        knot.putInt("Z", at.get(2).getAsInt());
+        return knot;
+    }
+
+    /** The holder is looked for in the mob's next ticks, as after loading. */
+    public static void setLeash(net.minecraft.world.entity.Mob mob, net.minecraft.nbt.CompoundTag lead) {
+        mob.leashHolder = null;
+        mob.leashInfoTag = lead;
+    }
+
+    /** Not null when the mob is on a lead, also when the holder is still to be found. */
+    public static Object leash(net.minecraft.world.entity.Mob mob) {
+        return mob.leashHolder != null ? mob.leashHolder : mob.leashInfoTag;
+    }
+
+    /** {@code Mob.tickLeash} without what the game's own creatures do at the end of a lead. */
+    public static void tickLeash(net.minecraft.world.entity.Mob mob) {
+        if (mob.leashInfoTag != null) mob.restoreLeashFromSave();
+        if (mob.leashHolder != null && (!mob.isAlive() || !mob.leashHolder.isAlive())) mob.dropLeash(true, true);
+    }
 }

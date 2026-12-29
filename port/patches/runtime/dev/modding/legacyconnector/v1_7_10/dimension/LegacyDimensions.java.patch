@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/dimension/LegacyDimensions.java b/dev/modding/legacyconnector/v1_7_10/dimension/LegacyDimensions.java
 --- a/dev/modding/legacyconnector/v1_7_10/dimension/LegacyDimensions.java
 +++ b/dev/modding/legacyconnector/v1_7_10/dimension/LegacyDimensions.java
-@@ -182,6 +182,13 @@ public final class LegacyDimensions {
+@@ -196,6 +196,13 @@ public final class LegacyDimensions {
                  new net.minecraft.resources.ResourceLocation(NAMESPACE, PREFIX + id), id(id)}) {
              if (!k.equals(current) && !out.contains(k)) out.add(k);
          }

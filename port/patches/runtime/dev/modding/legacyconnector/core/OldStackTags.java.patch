@@ -1,0 +1,42 @@
+diff --git a/dev/modding/legacyconnector/core/OldStackTags.java b/dev/modding/legacyconnector/core/OldStackTags.java
+--- a/dev/modding/legacyconnector/core/OldStackTags.java
++++ b/dev/modding/legacyconnector/core/OldStackTags.java
+@@ -13,8 +13,14 @@ public final class OldStackTags {
+ 
+     /** The stack of an entry in the present shape, or null when it is none: for the old versions' own readers, which mods hand entries of either shape. */
+     public static ItemStack present(CompoundTag tag, java.util.function.Supplier<HolderLookup.Provider> registries) {
+-        if (tag.contains("Count") || !tag.contains("count") && !tag.contains("components")) return null;
+-        return net.minecraft.world.item.ItemStack.of(tag);
++        if (!now(tag)) return null;
++        ItemStack stack = net.minecraft.world.item.ItemStack.of(tag);
++        return stack.isEmpty() ? null : stack; // a name only the old versions know
++    }
++
++    /** Whether the entry has the shape of 1.20.1: a named item with its count, and no damage beside them. */
++    static boolean now(CompoundTag tag) {
++        return tag.contains("id", Tag.TAG_STRING) && tag.contains("Count") && !tag.contains("Damage");
+     }
+ 
+     /**
+@@ -29,17 +35,16 @@ public final class OldStackTags {
+             out = shallow(out, tag);
+             put(out, key, stack.apply(old), registries);
+         }
+-        if (entity instanceof AbstractHorse && !tag.contains("body_armor_item")) {
++        if (entity instanceof AbstractHorse) {
+             for (String key : new String[] {"ArmorItem", "DecorItem"}) {
+                 if (!(tag.get(key) instanceof CompoundTag old) || !SavedLiving.older(old)) continue;
+                 out = shallow(out, tag);
+-                put(out, "body_armor_item", stack.apply(old), registries);
+-                out.putFloat("body_armor_drop_chance", 2.0F); // always dropped, as the game's own upgrade writes it
++                put(out, key, stack.apply(old), registries);
+             }
+         }
+         for (String key : LISTS) {
+-            // the saddle and the armour had the first two numbers up to 1.20.4
+-            ListTag made = list(tag.get(key), entity instanceof AbstractChestedHorse && key.equals("Items") ? 2 : 0, stack, registries);
++            // the saddle and the armour have the first two numbers in 1.20.1 as well
++            ListTag made = list(tag.get(key), 0, stack, registries);
+             if (made != null) (out = shallow(out, tag)).put(key, made);
+         }
+         if (tag.get("Offers") instanceof CompoundTag old && oldOffers(old)) {

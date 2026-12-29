@@ -1,0 +1,26 @@
+diff --git a/dev/modding/legacyconnector/core/worldgen/LegacyClimateModifier.java b/dev/modding/legacyconnector/core/worldgen/LegacyClimateModifier.java
+--- a/dev/modding/legacyconnector/core/worldgen/LegacyClimateModifier.java
++++ b/dev/modding/legacyconnector/core/worldgen/LegacyClimateModifier.java
+@@ -14,15 +14,18 @@ public record LegacyClimateModifier(HolderSet<Biome> biomes, Optional<Float> tem
+             Codec.FLOAT.optionalFieldOf("downfall").forGetter(LegacyClimateModifier::downfall),
+             Codec.BOOL.optionalFieldOf("precipitation").forGetter(LegacyClimateModifier::precipitation),
+             Codec.INT.optionalFieldOf("water_color").forGetter(LegacyClimateModifier::waterColor)).apply(i, LegacyClimateModifier::new));
+-    public static final DeferredRegister<MapCodec<? extends BiomeModifier>> REGISTER = dev.modding.legacyconnector.host.DeferredHolder.create(net.minecraftforge.registries.ForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, "legacyconnector");
++    public static final DeferredRegister<Codec<? extends BiomeModifier>> REGISTER = dev.modding.legacyconnector.host.DeferredHolder.create(net.minecraftforge.registries.ForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, "legacyconnector");
++
++    /** 1.20.1 registers a codec of a whole file. */
++    private static final Codec<LegacyClimateModifier> SERIALIZER = CODEC.codec();
+ 
+     static {
+-        dev.modding.legacyconnector.host.DeferredHolder.register(REGISTER, "legacy_climate", () -> CODEC);
++        dev.modding.legacyconnector.host.DeferredHolder.register(REGISTER, "legacy_climate", () -> SERIALIZER);
+     }
+ 
+     @Override
+-    public MapCodec<? extends BiomeModifier> codec() {
+-        return CODEC;
++    public Codec<? extends BiomeModifier> codec() {
++        return SERIALIZER;
+     }
+ 
+     @Override

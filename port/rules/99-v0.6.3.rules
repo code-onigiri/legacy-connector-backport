@@ -1,0 +1,83 @@
+# 本家の v0.6.3 が使い始めた API
+
+# クライアントの設定。1.20.1 では、パケットがそのまま値を持つ
+class net.minecraft.server.level.ClientInformation => net.minecraft.network.protocol.game.ServerboundClientInformationPacket
+method net.minecraft.server.level.ClientInformation#createDefault() => dev.modding.legacyconnector.host.network.ClientSettings.createDefault()
+method net.minecraft.server.level.ServerPlayer#clientInformation() => dev.modding.legacyconnector.host.network.ClientSettings.of($this)
+method net.minecraft.client.Options#buildPlayerInformation() => dev.modding.legacyconnector.host.ClientHost.settings($this)
+new net.minecraft.network.protocol.common.ServerboundClientInformationPacket(ClientInformation) => $1
+
+# 起きる場所。Forge 1.20.1 は、眠る生き物も渡し、位置だけを答える
+override net.neoforged.neoforge.common.extensions.IBlockExtension#isBed(BlockState,BlockGetter,BlockPos,LivingEntity) => isBed($1, $2, $3, net.minecraft.world.entity.Entity lcSleeper) { $4 = lcSleeper instanceof net.minecraft.world.entity.LivingEntity lcLiving ? lcLiving : null }
+override net.neoforged.neoforge.common.extensions.IBlockExtension#getRespawnPosition(BlockState,EntityType,LevelReader,BlockPos,float) => java.util.Optional<net.minecraft.world.phys.Vec3> getRespawnPosition($1, $2, $3, $4, $5, net.minecraft.world.entity.LivingEntity lcSleeper) { return = $r.map(lcAt -> lcAt.position()) }
+method net.neoforged.neoforge.common.extensions.IBlockExtension#getRespawnPosition(BlockState,EntityType,LevelReader,BlockPos,float) => dev.modding.legacyconnector.host.block.Blocks.respawn($this.getRespawnPosition($1, $2, $3, $4, $5, null), $5)
+method net.minecraft.server.level.ServerPlayer.RespawnPosAngle#of(Vec3,BlockPos) => dev.modding.legacyconnector.host.block.Blocks.respawnAt($1, $2)
+method net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent#getEntity() => ((net.minecraft.server.level.ServerPlayer) $this.getEntity())
+method net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent#getProblem() => $this.getResultStatus()
+method net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent#getState() => $this.getEntity().level().getBlockState($this.getPos())
+
+# 引きひも。1.20.1 の保存データは "Leash" という名前で、位置を X・Y・Z に分けて書く
+method net.minecraft.world.entity.Leashable#readLeashData(CompoundTag) => dev.modding.legacyconnector.host.Entities.readLeash($1)
+method net.minecraft.world.entity.Mob#setLeashData(LeashData) => dev.modding.legacyconnector.host.Entities.setLeash($this, $1)
+method net.minecraft.world.entity.Mob#getLeashData() => dev.modding.legacyconnector.host.Entities.leash($this)
+field net.minecraft.world.entity.EquipmentSlot.Type#ANIMAL_ARMOR => null
+field net.minecraft.world.entity.Mob#lootTable => dev.modding.legacyconnector.host.world.Loot.key($this.lootTable)
+override net.minecraft.world.entity.Entity#getTeam() => net.minecraft.world.scores.Team getTeam()
+method net.minecraft.world.item.ItemStack#saveOptional(Provider) => dev.modding.legacyconnector.host.Items.saveOptional($this)
+
+# 属性と効果
+method net.minecraft.world.entity.ai.attributes.AttributeMap#hasModifier(Holder,ResourceLocation) => (dev.modding.legacyconnector.host.Modifiers.get($this.getInstance($1.value()), $2) != null)
+method net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent#add(EntityType,Holder) => $this.add($1, $2.value())
+field net.minecraft.world.entity.ai.attributes.Attributes#MINING_EFFICIENCY => dev.modding.legacyconnector.host.Holders.absent("player.mining_efficiency")
+method net.minecraft.world.entity.LivingEntity#getActiveEffectsMap() => dev.modding.legacyconnector.host.Holders.effects($this.getActiveEffectsMap())
+
+# 画面と描画
+method net.minecraft.client.gui.Gui#render(GuiGraphics,DeltaTracker) => $this.render($1, $2.getGameTimeDeltaPartialTick(true))
+field net.neoforged.neoforge.client.gui.VanillaGuiLayers#SPECTATOR_TOOLTIP => new net.minecraft.resources.ResourceLocation("spectator_tooltip")
+method net.neoforged.neoforge.client.event.ScreenEvent.MouseScrolled#getScrollDeltaX() => 0.0D
+method net.neoforged.neoforge.client.ClientHooks#onScreenMouseScrollPre(MouseHandler,Screen,double,double) => net.minecraftforge.client.ForgeHooksClient.onScreenMouseScrollPre($1, $2, $4)
+method net.neoforged.neoforge.client.ClientHooks#onScreenMouseScrollPost(MouseHandler,Screen,double,double) => net.minecraftforge.client.ForgeHooksClient.onScreenMouseScrollPost($1, $2, $4)
+method net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection#rebuildSectionAsync(SectionRenderDispatcher,RenderRegionCache) => $this.rebuildChunkAsync($1, $2)
+method net.minecraft.client.renderer.chunk.SectionRenderDispatcher#rebuildSectionSync(RenderSection,RenderRegionCache) => $this.rebuildChunkSync($1, $2)
+method net.minecraft.client.server.IntegratedServer#isPaused() => $this.paused
+method net.minecraft.client.multiplayer.ServerData#isRealm() => false
+method net.minecraft.network.chat.ClickEvent.Action#getSerializedName() => $this.getName()
+method com.mojang.realmsclient.client.RealmsClient#listRealms() => $this.listWorlds()
+method mezz.jei.api.ingredients.IIngredientHelper#getUid(Object,UidContext) => $this.getUniqueId($1, $2)
+
+# 通信
+new net.minecraft.network.protocol.game.ClientboundResetScorePacket(String,String) => new net.minecraft.network.protocol.game.ClientboundSetScorePacket(net.minecraft.server.ServerScoreboard.Method.REMOVE, $2, $1, 0)
+new net.minecraft.network.protocol.game.ClientboundSetScorePacket(String,String,int,Optional,Optional) => new net.minecraft.network.protocol.game.ClientboundSetScorePacket(net.minecraft.server.ServerScoreboard.Method.CHANGE, $2, $1, $3)
+field net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket#STREAM_CODEC => net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket::new
+field net.minecraft.network.protocol.game.ClientboundSetDisplayObjectivePacket#STREAM_CODEC => net.minecraft.network.protocol.game.ClientboundSetDisplayObjectivePacket::new
+field net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket#STREAM_CODEC => net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket::new
+new net.minecraft.network.protocol.login.ServerboundHelloPacket(String,UUID) => new net.minecraft.network.protocol.login.ServerboundHelloPacket($1, java.util.Optional.ofNullable($2))
+new net.minecraft.network.protocol.login.ClientboundGameProfilePacket(GameProfile,boolean) => new net.minecraft.network.protocol.login.ClientboundGameProfilePacket($1)
+new net.minecraft.network.protocol.status.ServerStatus(Component,Optional,Optional,Optional,boolean) => new net.minecraft.network.protocol.status.ServerStatus($1, $2, $3, $4, $5, java.util.Optional.empty())
+class net.minecraft.server.network.ServerCommonPacketListenerImpl => net.minecraft.server.network.ServerGamePacketListenerImpl
+class net.neoforged.neoforge.common.extensions.ICommonPacketListener => net.minecraft.network.PacketListener
+method net.neoforged.neoforge.network.registration.NetworkRegistry#hasChannel(Connection,ConnectionProtocol,ResourceLocation) => dev.modding.legacyconnector.host.network.Payloads.hasChannel($1, $3)
+method net.minecraft.network.protocol.game.VecDeltaCodec#getBase() => $this.base
+
+# ワールドと保存
+class net.neoforged.neoforge.common.world.chunk.ForcedChunkManager => net.minecraftforge.common.world.ForgeChunkManager
+method net.minecraft.world.level.levelgen.feature.EndPlatformFeature#createEndPlatform(ServerLevelAccessor,BlockPos,boolean) => dev.modding.legacyconnector.host.world.Gateways.endPlatform($1, $2, $3)
+method net.minecraft.world.level.saveddata.SavedData#save(File,Provider) => $this.save($1)
+method net.minecraft.nbt.NbtIo#parse(DataInput,StreamTagVisitor,NbtAccounter) => net.minecraft.nbt.NbtIo.parse($1, $2)
+field net.neoforged.neoforge.common.Tags.Biomes#IS_MOUNTAIN_PEAK => net.minecraftforge.common.Tags.Biomes.IS_PEAK
+method net.neoforged.neoforge.attachment.IAttachmentHolder#removeData(Supplier) => dev.modding.legacyconnector.host.attachment.AttachmentType.remove($this, $1)
+method net.minecraft.world.phys.AABB#encapsulatingFullBlocks(BlockPos,BlockPos) => net.minecraft.world.phys.AABB.of(net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners($1, $2))
+method net.minecraft.server.level.ThreadedLevelLightEngine#waitForPendingTasks(int,int) => dev.modding.legacyconnector.host.world.Chunks.lightDone($this)
+class net.minecraft.world.level.storage.loot.functions.LootItemFunctionType => net.minecraft.world.level.storage.loot.functions.LootItemFunctionType<>
+field net.minecraft.advancements.critereon.BlockPredicate#CODEC => dev.modding.legacyconnector.host.component.AdventureModePredicate.BLOCK_CODEC
+
+# レシピとパック
+method net.minecraft.world.item.crafting.RecipeManager#getOrderedRecipes() => dev.modding.legacyconnector.host.RecipeHolder.all($this)
+method net.minecraft.world.item.crafting.Ingredient#hasNoItems() => $this.isEmpty()
+method net.neoforged.neoforge.event.AddPackFindersEvent#isTrusted() => false
+
+# 進捗
+new net.minecraft.advancements.DisplayInfo(ItemStack,Component,Component,Optional,AdvancementType,boolean,boolean,boolean) => new net.minecraft.advancements.DisplayInfo($1, $2, $3, $4.orElse(null), $5, $6, $7, $8)
+
+# サーバーの時刻 (1.20.1 はミリ秒)
+method net.minecraft.server.MinecraftServer#getNextTickTime() => ($this.getNextTickTime() * 1_000_000L)

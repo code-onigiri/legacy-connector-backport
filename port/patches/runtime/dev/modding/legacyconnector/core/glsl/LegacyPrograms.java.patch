@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/glsl/LegacyPrograms.java b/dev/modding/legacyconnector/core/glsl/LegacyPrograms.java
 --- a/dev/modding/legacyconnector/core/glsl/LegacyPrograms.java
 +++ b/dev/modding/legacyconnector/core/glsl/LegacyPrograms.java
-@@ -434,6 +434,14 @@ public final class LegacyPrograms {
+@@ -460,6 +460,14 @@ public final class LegacyPrograms {
          current = p;
      }
  

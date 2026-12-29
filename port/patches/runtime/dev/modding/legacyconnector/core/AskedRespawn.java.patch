@@ -1,0 +1,77 @@
+diff --git a/dev/modding/legacyconnector/core/AskedRespawn.java b/dev/modding/legacyconnector/core/AskedRespawn.java
+--- a/dev/modding/legacyconnector/core/AskedRespawn.java
++++ b/dev/modding/legacyconnector/core/AskedRespawn.java
+@@ -2,33 +2,34 @@ package dev.modding.legacyconnector.core;
+ 
+ /**
+  * A respawn a mod asks for itself (1.7.10 {@code ServerConfigurationManager.respawnPlayer}, 1.12.2 {@code PlayerList.recreatePlayerEntity}): the player
+- * is made anew in the dimension the mod names, and only a bed of that dimension counts. The game's own respawn makes the player; where it lands is
+- * answered in NeoForge's {@link PlayerRespawnPositionEvent}, so it does not travel a second time.
++ * is made anew in the dimension the mod names, and only a bed of that dimension counts. The game's own respawn makes the player,
++ * who is moved from there when it is the wrong place.
+  *
+  * <p>The game's packet handler puts the new player into the connection after its own call. The old games' handler did the same, and a mod wrote
+  * {@code playerEntity} of the old handler; that handler is a view here, so {@link #takeOver} does it: a connection that keeps the removed player answers its
+  * packets, and moves by teleports, for a player who is in no world.
+  */
+ public final class AskedRespawn {
+-    private record Asked(ServerPlayer player, ServerLevel level, BiFunction<ServerLevel, ServerPlayer, BlockPos> spot) {}
+-
+-    private static final ThreadLocal<Asked> ASKED = new ThreadLocal<>();
+-
+     private AskedRespawn() {}
+ 
+-    /** @param spot where the old version's provider puts a player without a bed itself, or null for the level's spawn */
++    /**
++     * {@code PlayerList.respawn} into a level a mod chose. Forge 1.20.1 asks nobody where the player goes: the game has put the player to its own place, a
++     * bed or the spawn of the overworld, and a player without a bed in the level is moved from there.
++     */
+     public static ServerPlayer respawn(PlayerList list, ServerPlayer player, boolean conqueredEnd, ServerLevel level,
+             BiFunction<ServerLevel, ServerPlayer, BlockPos> spot) {
+-        Asked outer = ASKED.get();
+-        ASKED.set(new Asked(player, level, spot));
+-        ServerPlayer now;
+-        try {
+-            now = list.respawn(player, conqueredEnd);
+-        } finally {
+-            if (outer == null) ASKED.remove();
+-            else ASKED.set(outer);
+-        }
++        ServerPlayer now = list.respawn(player, conqueredEnd);
+         takeOver(player, now);
++        if (now == null || level == null) return now;
++        // the new player keeps the bed only when it was found
++        if (now.getRespawnPosition() != null && now.getRespawnDimension() == level.dimension() && now.serverLevel() == level) return now;
++        BlockPos at = spot.apply(level, now);
++        BlockPos to = at != null ? at : level.getSharedSpawnPos();
++        now.teleportTo(level, to.getX() + 0.5D, to.getY(), to.getZ() + 0.5D, level.getSharedSpawnAngle(), 0.0F);
++        if (at == null) {
++            now.fudgeSpawnLocation(level); // the game's search for a free place around the spawn
++            now.connection.teleport(now.getX(), now.getY(), now.getZ(), now.getYRot(), now.getXRot());
++        }
+         return now;
+     }
+ 
+@@ -36,22 +37,4 @@ public final class AskedRespawn {
+     public static void takeOver(ServerPlayer before, ServerPlayer now) {
+         if (now != null && now != before && now.connection != null && now.connection.player == before) now.connection.player = now;
+     }
+-
+-    /** Asked last: the mod named the dimension, so no rule of the dimension the player leaves decides. */
+-    public static void place(dev.modding.legacyconnector.host.event.PlayerRespawnPositionEvent e) {
+-        Asked asked = ASKED.get();
+-        if (asked == null || e.getEntity() != asked.player || asked.level == null) return;
+-        var player = asked.player;
+-        dev.modding.legacyconnector.host.world.DimensionTransition found = e.getOriginalDimensionTransition();
+-        boolean stored = player.getRespawnPosition() != null && player.getRespawnDimension() == asked.level.dimension();
+-        boolean bed = stored && !found.missingRespawnBlock();
+-        if (bed) {
+-            e.setDimensionTransition(found);
+-            return;
+-        }
+-        BlockPos spot = asked.spot.apply(asked.level, player);
+-        if (spot == null) spot = player.adjustSpawnLocation(asked.level, asked.level.getSharedSpawnPos());
+-        e.setDimensionTransition(new dev.modding.legacyconnector.host.world.DimensionTransition(asked.level, Vec3.atBottomCenterOf(spot), Vec3.ZERO, asked.level.getSharedSpawnAngle(), 0.0F,
+-                stored && found.missingRespawnBlock(), found.postDimensionTransition()));
+-    }
+ }

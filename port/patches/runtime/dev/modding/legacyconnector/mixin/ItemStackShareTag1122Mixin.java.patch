@@ -5,7 +5,7 @@
 diff --git a/dev/modding/legacyconnector/mixin/ItemStackShareTag1122Mixin.java b/dev/modding/legacyconnector/mixin/ItemStackShareTag1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/ItemStackShareTag1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/ItemStackShareTag1122Mixin.java
-@@ -7,18 +7,30 @@ package dev.modding.legacyconnector.mixin;
+@@ -7,19 +7,30 @@ package dev.modding.legacyconnector.mixin;
   * or older item whose getShareTag answers false sends no tag) is applied on the same call
   * ({@link dev.modding.legacyconnector.v1_7_10.bridge.ShareTags1710}). Every other stack is untouched.
   */
@@ -17,7 +17,8 @@ diff --git a/dev/modding/legacyconnector/mixin/ItemStackShareTag1122Mixin.java b
 -    private dev.modding.legacyconnector.host.component.DataComponentPatch legacyconnector$shareTag(dev.modding.legacyconnector.host.component.PatchedDataComponentMap components, Operation<dev.modding.legacyconnector.host.component.DataComponentPatch> original,
 -            dev.modding.legacyconnector.host.network.RegistryFriendlyByteBuf buffer, ItemStack stack) {
 -        dev.modding.legacyconnector.host.component.DataComponentPatch sent = dev.modding.legacyconnector.v1_12_2.bridge.ShareTags1122.outgoing(stack, original.call(components));
--        return dev.modding.legacyconnector.v1_7_10.bridge.ShareTags1710.outgoing(stack, sent);
+-        sent = dev.modding.legacyconnector.v1_7_10.bridge.ShareTags1710.outgoing(stack, sent);
+-        return dev.modding.legacyconnector.core.LegacyStackData.withoutCaps(sent); // PacketBuffer.writeItemStack sent the item, count, damage and share tag
 +    @WrapOperation(method = "writeItemStack", remap = false,
 +            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getShareTag()Lnet/minecraft/nbt/CompoundTag;", remap = false))
 +    private CompoundTag legacyconnector$shareTag(ItemStack stack, Operation<CompoundTag> original) {

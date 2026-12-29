@@ -15,7 +15,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyRailBlockAdapter.
      @Override
      public void neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block neighbor, BlockPos from, boolean moving) {
          LegacyBlockCore c = core;
-@@ -566,6 +573,11 @@ public class LegacyRailBlockAdapter extends BaseRailBlock implements LegacyBlock
+@@ -603,6 +610,11 @@ public class LegacyRailBlockAdapter extends BaseRailBlock implements LegacyBlock
          if (state.hasBlockEntity() && !state.is(newState.getBlock())) level.removeBlockEntity(pos);
      }
  

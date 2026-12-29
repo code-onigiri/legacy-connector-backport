@@ -48,16 +48,14 @@ static boolean isPlatformLibrary\( => public static boolean isPlatformLibrary(
 List<Path> nativeModArchives = new ArrayList<>\(\) => List<Path> nativeModArchives = new ArrayList<>(context.modArchives())
 private (static (?:boolean isModArchive\(Path|boolean autoSortMods\(|Path moveIntoVersionFolder\()) => $1
 BundledLibraries\.provide\(pipeline, cacheDir, => BundledLibraries.provide(pipeline, HostLibraryGroups.begin(cacheDir, legacy),
-splitInputs = translated; => splitInputs = HostLibraryGroups.withExtended(translated);
 
 # 1.20.1 だけで要るライブラリ (HostLibraryGroups)
 @path /loader/BundledLibraries\.java
 (GROUPS = )List\.of\( => $1HostLibraryGroups.with(
 ^( *)(usage\.values\(\)\.forEach\(needed::addAll\);)$ => $1$2\n$1if (needed.contains("jaxb")) needed.add("activation"); // JAXB's own classes use javax.activation
-^( *)(if \(!Files\.exists\(target\)\) writeLibrary\(read\(f\), target, carried\.keySet\(\)\);)$ => $1$2\n$1HostLibraryGroups.addTo(read(f), f, libDir, g.description, carried, carrierPaths, keep);
 excluded\.contains\(p\.toAbsolutePath\(\)\.normalize\(\)\) => excluded.contains(p.toAbsolutePath().normalize()) || HostLibraryGroups.isLegacy(p)
 # JAXB は記述子を外して自動モジュールにする。記述子は javax.activation のモジュール名を決めていて、別の名前の jar がそれを持つ構成で起動しない
 ^( *)(if \(n\.startsWith\("META-INF/"\) && \(n\.endsWith\("\.SF"\).*)$ => $1if (HostLibraryGroups.leavesOut(target, n)) continue;\n$1$2
 # 変換で外す写し (UniMixins の MixinExtras) は、持っていることにならない
-for \(Group g : own\) \{ => if (!dev.modding.legacyconnector.loader.transform.LegacyJarTransformer.isPlatformLibrary(n)) for (Group g : own) {
+^( {16})for \(Group g : own\) \{ => $1if (!dev.modding.legacyconnector.loader.transform.LegacyJarTransformer.isPlatformLibrary(n)) for (Group g : own) {
 @path

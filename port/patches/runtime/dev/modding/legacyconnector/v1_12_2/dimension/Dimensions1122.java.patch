@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_12_2/dimension/Dimensions1122.java b/dev/modding/legacyconnector/v1_12_2/dimension/Dimensions1122.java
 --- a/dev/modding/legacyconnector/v1_12_2/dimension/Dimensions1122.java
 +++ b/dev/modding/legacyconnector/v1_12_2/dimension/Dimensions1122.java
-@@ -79,16 +79,10 @@ public final class Dimensions1122 {
+@@ -112,16 +112,10 @@ public final class Dimensions1122 {
      /** The legacy mod whose classes include the provider (same module, or same class loader outside modules). */
      private static dev.modding.legacyconnector.core.LegacyModRecord owner(Class<?> provider) {
          try {
@@ -20,7 +20,7 @@ diff --git a/dev/modding/legacyconnector/v1_12_2/dimension/Dimensions1122.java b
      }
  
      public static ResourceKey<Level> levelKey(int dimension) {
-@@ -341,11 +335,7 @@ public final class Dimensions1122 {
+@@ -428,11 +422,7 @@ public final class Dimensions1122 {
      private static void contributeReplacedEnd(Map<String, Supplier<byte[]>> out) {
          Class<?> provider = replacedEnd();
          if (provider == null) return;

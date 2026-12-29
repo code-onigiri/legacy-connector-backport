@@ -12,7 +12,16 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/world/biome/BiomeGenBase.java
      public static final Set<BiomeGenBase> explorationBiomesList = new HashSet<>();
      public static final Height height_Default = new Height(0.1F, 0.2F);
      public static final Height height_ShallowWaters = new Height(-0.5F, 0.0F);
-@@ -246,7 +248,8 @@ public class BiomeGenBase {
+@@ -94,7 +96,7 @@ public class BiomeGenBase {
+     /** What mods wrote into the climate fields of the game's own biomes ({@code temperature}, {@code setEnableSnow()}, ...), by biome. */
+     public static java.util.Map<BiomeGenBase, dev.modding.legacyconnector.core.worldgen.LegacyClimate.Change> mcc$climateChanges() {
+         var out = new java.util.LinkedHashMap<BiomeGenBase, dev.modding.legacyconnector.core.worldgen.LegacyClimate.Change>();
+-        for (int i = 0; i < biomeList.length; i++) {
++        for (int i = 0; i < MCC_CLIMATE_BASE.length; i++) { // a mod may have made the list longer
+             BiomeGenBase b = biomeList[i];
+             // a mod's own biome in the place of the game's: its climate is the vanilla biome's now
+             if (MCC_CLIMATE_BASE[i] == null || b == null || b.mcc$owner != null && !b.mcc$replacesVanilla()) continue;
+@@ -273,7 +275,8 @@ public class BiomeGenBase {
          // from the top down: mods' configs default to low ids (ASJCore's Helheim to 40), and a biome built later checks that its
          // configured id still holds its own biome, so a moved biome must not take an id another mod has yet to fill
          int free = -1;

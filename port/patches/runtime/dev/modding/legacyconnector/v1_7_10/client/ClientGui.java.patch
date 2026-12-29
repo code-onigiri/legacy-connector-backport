@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/ClientGui.java b/dev/modding/legacyconnector/v1_7_10/client/ClientGui.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/ClientGui.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/ClientGui.java
-@@ -75,6 +75,11 @@ public final class ClientGui {
+@@ -78,6 +78,11 @@ public final class ClientGui {
              // draws its background layer, components and labels; a plain screen only ran drawScreen, which for a
              // GuiContainer draws just the buttons. The container keeps its own window id, as in 1.7.10.
              var inv = mc.player.getInventory();
@@ -11,5 +11,5 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/ClientGui.java b/dev/mod
 +                return;
 +            }
              var menu = new LegacyMenu(GuiBridge.menuType(), gc.inventorySlots.windowId, inv, gc.inventorySlots, gc);
-             menu.mcc$setDetached(true);
-             mc.setScreen(new LegacyContainerScreen(menu, inv, net.minecraft.network.chat.Component.empty()));
+             boolean open = assigned != null && mc.player.containerMenu == assigned && assigned.legacy() == gc.inventorySlots;
+             menu.mcc$setDetached(!open);

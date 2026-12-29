@@ -1,0 +1,21 @@
+# + import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+# + import com.mojang.blaze3d.vertex.VertexSorting;
+# + import org.spongepowered.asm.mixin.injection.At;
+diff --git a/dev/modding/legacyconnector/mixin/GuiHoldBufferSourceMixin.java b/dev/modding/legacyconnector/mixin/GuiHoldBufferSourceMixin.java
+--- a/dev/modding/legacyconnector/mixin/GuiHoldBufferSourceMixin.java
++++ b/dev/modding/legacyconnector/mixin/GuiHoldBufferSourceMixin.java
+@@ -3,9 +3,10 @@ package dev.modding.legacyconnector.mixin;
+ /** Legacy rectangles held back ({@link GuiHold}) that the buffer source draws because another type begins are drawn as they would have been. */
+ @Mixin(MultiBufferSource.BufferSource.class)
+ public abstract class GuiHoldBufferSourceMixin {
+-    @WrapMethod(method = "endBatch(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/BufferBuilder;)V")
+-    private void legacyconnector$held(RenderType type, BufferBuilder builder, Operation<Void> original) {
+-        if (GuiHold.ends(type)) GuiHold.white(() -> original.call(type, builder));
+-        else original.call(type, builder);
++    @WrapOperation(method = "endBatch(Lnet/minecraft/client/renderer/RenderType;)V", at = @At(value = "INVOKE",
++            target = "Lnet/minecraft/client/renderer/RenderType;end(Lcom/mojang/blaze3d/vertex/BufferBuilder;Lcom/mojang/blaze3d/vertex/VertexSorting;)V"))
++    private void legacyconnector$held(RenderType type, BufferBuilder builder, VertexSorting sorting, Operation<Void> original) {
++        if (GuiHold.ends(type)) GuiHold.white(() -> original.call(type, builder, sorting));
++        else original.call(type, builder, sorting);
+     }
+ }

@@ -1,11 +1,14 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/renderer/texture/TextureMap.java b/legacyconnector/v1_7_10/net/minecraft/client/renderer/texture/TextureMap.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/renderer/texture/TextureMap.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/renderer/texture/TextureMap.java
-@@ -196,7 +196,12 @@ public class TextureMap implements IIconRegister, ITickableTextureObject {
- 
+@@ -197,10 +197,12 @@ public class TextureMap extends AbstractTexture implements IIconRegister, ITicka
+     /** The id of the game's block atlas, which holds the sprites of every legacy atlas; 0 off the render thread or before the game made it. */
      @Override
      public int getGlTextureId() {
--        return 0;
+-        var mc = net.minecraft.client.Minecraft.getInstance();
+-        if (mc == null || mc.getTextureManager() == null || !com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return 0;
+-        var atlas = mc.getTextureManager().getTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS, null);
+-        return atlas == null ? 0 : atlas.getId();
 +        if (!com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return 0;
 +        var atlas = dev.modding.legacyconnector.core.client.StitchedAtlases.blocks();
 +        if (atlas == null) return 0;
@@ -14,4 +17,4 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/renderer/texture/Textu
 +        return id;
      }
  
-     public int getTextureType() {
+     /** The atlas belongs to the game: a mod that throws its own atlas away must not take the blocks' textures with it. */

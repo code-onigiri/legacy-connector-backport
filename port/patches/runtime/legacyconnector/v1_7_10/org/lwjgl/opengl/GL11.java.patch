@@ -80,7 +80,7 @@ diff --git a/legacyconnector/v1_7_10/org/lwjgl/opengl/GL11.java b/legacyconnecto
      }
  
      /** LWJGL 2's {@code glGetTexLevelParameter(target, level, pname, buffer)} (the old name of glGetTexLevelParameteriv): the value at the buffer's position. */
-@@ -181,6 +212,8 @@ public class GL11 extends GL11Guard {
+@@ -185,6 +216,8 @@ public class GL11 extends GL11Guard {
      public static int glGetInteger(int pname) {
          // legacy programs are the layer's own (GlCompat): code that saves the bound program and binds it back after its pass gets that one
          if (pname == GL_CURRENT_PROGRAM) return dev.modding.legacyconnector.core.glsl.LegacyPrograms.currentId();

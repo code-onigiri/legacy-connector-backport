@@ -1,0 +1,18 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/entity/EntitySelfTest.java b/dev/modding/legacyconnector/v1_7_10/entity/EntitySelfTest.java
+--- a/dev/modding/legacyconnector/v1_7_10/entity/EntitySelfTest.java
++++ b/dev/modding/legacyconnector/v1_7_10/entity/EntitySelfTest.java
+@@ -53,13 +53,7 @@ public final class EntitySelfTest {
+         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((dev.modding.legacyconnector.host.event.ServerTickEvent.Post e) -> {
+             if (SelfTestClock.ran()) tick();
+         });
+-        // asked first by every vanilla hurt path (legacy code reaches it through its super call); the second event catches hosts that skip the check
+-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.EntityInvulnerabilityCheckEvent e) -> {
+-            if (!e.isInvulnerable() && fromAnother(e.getEntity(), e.getSource())) {
+-                e.setInvulnerable(true);
+-                BLOCKED.incrementAndGet();
+-            }
+-        });
++        // 1.20.1 asks no event whether an entity can be hurt; its first question is this one
+         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((dev.modding.legacyconnector.host.event.LivingIncomingDamageEvent e) -> {
+             if (fromAnother(e.getEntity(), e.getSource())) {
+                 e.setCanceled(true);

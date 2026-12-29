@@ -1,0 +1,11 @@
+diff --git a/dev/modding/legacyconnector/LegacyConnector.java b/dev/modding/legacyconnector/LegacyConnector.java
+--- a/dev/modding/legacyconnector/LegacyConnector.java
++++ b/dev/modding/legacyconnector/LegacyConnector.java
+@@ -216,7 +216,6 @@ public final class LegacyConnector {
+         
+ 
+         CompatComponents.REGISTER.register(modBus);
+-        dev.modding.legacyconnector.core.data.CompatEnchantments.REGISTER.register(modBus);
+         
+         dev.modding.legacyconnector.core.worldgen.LegacyClimateModifier.REGISTER.register(modBus);
+         

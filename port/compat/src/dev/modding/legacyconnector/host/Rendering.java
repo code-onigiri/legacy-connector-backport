@@ -46,8 +46,13 @@ public final class Rendering {
 
     /** The baked models by the keys of 1.21.1; changes go through to {@code models}. */
     public static java.util.Map<ModelResourceLocation, BakedModel> models(java.util.Map<ResourceLocation, BakedModel> models) {
-        return new Models(models);
+        Models last = LAST_MODELS.get();
+        if (last == null || last.models != models) LAST_MODELS = new java.lang.ref.WeakReference<>(last = new Models(models));
+        return last;
     }
+
+    /** One view for one map: who keeps a registry of the models asks whether it still shows the same ones. */
+    private static volatile java.lang.ref.WeakReference<Models> LAST_MODELS = new java.lang.ref.WeakReference<>(null);
 
     private static final class Models extends java.util.AbstractMap<ModelResourceLocation, BakedModel> {
         private final java.util.Map<ResourceLocation, BakedModel> models;

@@ -1,0 +1,39 @@
+diff --git a/dev/modding/legacyconnector/core/worldgen/PopulationOrder.java b/dev/modding/legacyconnector/core/worldgen/PopulationOrder.java
+--- a/dev/modding/legacyconnector/core/worldgen/PopulationOrder.java
++++ b/dev/modding/legacyconnector/core/worldgen/PopulationOrder.java
+@@ -54,7 +54,7 @@ public final class PopulationOrder {
+ 
+     private static final DeferredRegister<dev.modding.legacyconnector.host.attachment.AttachmentType<?>> TYPES = net.minecraftforge.registries.DeferredRegister.create(dev.modding.legacyconnector.host.Registries.ATTACHMENT_TYPES.key(), "legacyconnector");
+     /** Kept with a chunk that was populated ahead of its own features step: a world saved and closed in between must not populate it again. */
+-    private static final Supplier<dev.modding.legacyconnector.host.attachment.AttachmentType<Boolean>> AHEAD = dev.modding.legacyconnector.host.DeferredHolder.register(TYPES, "populated_ahead", () -> dev.modding.legacyconnector.host.attachment.AttachmentType.builder(() -> Boolean.FALSE).serialize(com.mojang.serialization.Codec.BOOL).build());
++    private static final Supplier<dev.modding.legacyconnector.host.attachment.AttachmentType<Boolean>> AHEAD = dev.modding.legacyconnector.host.DeferredHolder.supplier(TYPES, "populated_ahead", () -> dev.modding.legacyconnector.host.attachment.AttachmentType.<Boolean>builder(() -> Boolean.FALSE).serialize(com.mojang.serialization.Codec.BOOL).build());
+ 
+     public static void register(IEventBus bus) {
+         TYPES.register(bus);
+@@ -176,13 +176,7 @@ public final class PopulationOrder {
+ 
+     /** The chunk with its terrain, or null: not there, or not that far. */
+     private static ChunkAccess chunkAt(WorldGenRegion region, int x, int z) {
+-        if (dev.modding.legacyconnector.host.world.Chunks.distance(region.getCenter(), x, z) >= dev.modding.legacyconnector.host.world.ChunkStep.of(region).directDependencies().size()) return null;
+-        try {
+-            var holder = region.cache.get(x, z);
+-            return holder == null ? null : dev.modding.legacyconnector.host.world.Chunks.ifPresentUnchecked(holder, net.minecraft.world.level.chunk.ChunkStatus.CARVERS);
+-        } catch (RuntimeException e) {
+-            return null;
+-        }
++        return dev.modding.legacyconnector.host.world.Chunks.inRegion(region, x, z, net.minecraft.world.level.chunk.ChunkStatus.CARVERS);
+     }
+ 
+     private static boolean neighboursStand(WorldGenRegion region, int x, int z) {
+@@ -196,10 +190,6 @@ public final class PopulationOrder {
+ 
+     /** The region the chunk's own features step would get, as far as the chunks this step holds reach. */
+     private static WorldGenRegion regionAround(WorldGenRegion region, ChunkAccess chunk) {
+-        dev.modding.legacyconnector.host.world.ChunkStep step = dev.modding.legacyconnector.host.world.ChunkStep.of(region);
+-        ImmutableList<net.minecraft.world.level.chunk.ChunkStatus> all = step.directDependencies().asList();
+-        int held = all.size() - dev.modding.legacyconnector.host.world.Chunks.distance(region.getCenter(), chunk.getPos().x, chunk.getPos().z);
+-        dev.modding.legacyconnector.host.world.ChunkStep near = new dev.modding.legacyconnector.host.world.ChunkStep(step.targetStatus(), new ChunkDependencies(all.subList(0, held)), step.accumulatedDependencies(), step.blockStateWriteRadius(), step.task());
+-        return new WorldGenRegion(region.getLevel(), region.cache, near, chunk);
++        return dev.modding.legacyconnector.host.world.Chunks.regionAround(region, chunk);
+     }
+ }

@@ -34,4 +34,36 @@ public final class Chunks {
     public static int distance(ChunkPos pos, int x, int z) {
         return Math.max(Math.abs(pos.x - x), Math.abs(pos.z - z));
     }
+
+    /** The chunk of a generation region once it has reached the status; null: outside the region, or not that far. */
+    public static ChunkAccess inRegion(net.minecraft.server.level.WorldGenRegion region, int x, int z, ChunkStatus status) {
+        int size = net.minecraft.util.Mth.floor(Math.sqrt(region.cache.size()));
+        int dx = x - region.getCenter().x + size / 2, dz = z - region.getCenter().z + size / 2;
+        if (dx < 0 || dz < 0 || dx >= size || dz >= size) return null;
+        ChunkAccess chunk = region.cache.get(dx + dz * size);
+        return chunk != null && chunk.getStatus().isOrAfter(status) ? chunk : null;
+    }
+
+    /** The region around another chunk of the region, as far as its chunks reach. */
+    public static net.minecraft.server.level.WorldGenRegion regionAround(net.minecraft.server.level.WorldGenRegion region, ChunkAccess chunk) {
+        int size = net.minecraft.util.Mth.floor(Math.sqrt(region.cache.size()));
+        ChunkPos center = region.getCenter(), at = chunk.getPos();
+        int radius = size / 2 - distance(center, at.x, at.z);
+        var held = new java.util.ArrayList<ChunkAccess>();
+        for (int z = at.z - radius; z <= at.z + radius; z++) {
+            for (int x = at.x - radius; x <= at.x + radius; x++) held.add(region.cache.get(x - center.x + size / 2 + (z - center.z + size / 2) * size));
+        }
+        return new net.minecraft.server.level.WorldGenRegion(region.getLevel(), held, ChunkStatus.FEATURES, region.writeRadiusCutoff);
+    }
+
+    /** Done when the light engine has caught up; 1.20.1 has no future for one chunk. */
+    public static CompletableFuture<?> lightDone(net.minecraft.server.level.ThreadedLevelLightEngine light) {
+        light.tryScheduleUpdate();
+        return new CompletableFuture<Object>() {
+            @Override
+            public boolean isDone() {
+                return !light.hasLightWork();
+            }
+        };
+    }
 }

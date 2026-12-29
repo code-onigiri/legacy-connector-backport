@@ -1,4 +1,4 @@
-# v0.6.2 には使う場所が無く、本家の master (2026-12 の 82fc3ef) が使い始めた API。本家を更新するまで unused-rules.txt に出る
+# v0.6.2 には使う場所が無く、その後の本家 (master の 82fc3ef と v0.6.3) が使い始めた API
 
 # 位置と乗り物。1.21.1 の「乗る側の取り付け位置」は、1.20.1 の getMyRidingOffset の符号を逆にしたもの
 method net.minecraft.core.BlockPos#getBottomCenter() => net.minecraft.world.phys.Vec3.atBottomCenterOf($this)
@@ -57,4 +57,4 @@ method net.minecraft.client.renderer.GameRenderer#renderLevel(DeltaTracker) => $
 override net.neoforged.neoforge.client.extensions.common.IClientItemExtensions#renderHelmetOverlay(ItemStack,Player,GuiGraphics,DeltaTracker) => renderHelmetOverlay($1, $2, int lcWidth, int lcHeight, float lcPartial) { $3 = new net.minecraft.client.gui.GuiGraphics(net.minecraft.client.Minecraft.getInstance(), net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource()); $4 = dev.modding.legacyconnector.host.DeltaTracker.of(lcPartial) }
 
 # 1.13 以降の層にある補助メソッド。レジストリがデータで決まる 1.21.1 のために両側のレジストリを試すもので、1.20.1 では要らない
-method dev.modding.legacyconnector.v1_20_1.migrate.MigrateContext#encode(Codec,Object) => $1.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, $2)
+method dev.modding.legacyconnector.v1_20_1.migrate.MigrateContext#encode(Codec,Object) => $1.encodeStart(net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, dev.modding.legacyconnector.host.Registries.current()), $2)

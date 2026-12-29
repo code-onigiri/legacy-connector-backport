@@ -1,0 +1,17 @@
+diff --git a/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java b/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java
+--- a/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java
++++ b/dev/modding/legacyconnector/compat/jei/Jei1122Bridge.java
+@@ -230,13 +230,6 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
+         }
+     };
+ 
+-    /** A plugin's own search index becomes the storage the modern JEI searches. */
+-    @Override
+-    public void registerAdvancedSearch(mezz.jei.api.registration.IAdvancedSearchRegistration registration) {
+-        loadPlugins();
+-        for (IModPlugin p : plugins) guard(p, "registerAdvancedSearch", () -> p.registerAdvancedSearch(factory -> Jei1122Search.replace(registration, factory)));
+-    }
+-
+     @SuppressWarnings({"unchecked", "rawtypes"})
+     private static void registerModType(mezz.jei.api.registration.IModIngredientRegistration registration, Class<?> cls, Object[] o) {
+         if (o[0] == null || o[1] == null) return;

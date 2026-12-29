@@ -1,0 +1,47 @@
+diff --git a/dev/modding/legacyconnector/core/DimensionFolders.java b/dev/modding/legacyconnector/core/DimensionFolders.java
+--- a/dev/modding/legacyconnector/core/DimensionFolders.java
++++ b/dev/modding/legacyconnector/core/DimensionFolders.java
+@@ -14,8 +14,17 @@ public final class DimensionFolders {
+ 
+     private DimensionFolders() {}
+ 
++    /** The running server, or null; also null for a coremod that empties a folder while the jars are translated, where the game's classes are missing. */
++    private static MinecraftServer server() {
++        try {
++            return ServerLifecycleHooks.getCurrentServer();
++        } catch (NoClassDefFoundError e) {
++            return null;
++        }
++    }
++
+     public static void cleanDirectory(File dir) throws IOException {
+-        var server = ServerLifecycleHooks.getCurrentServer();
++        var server = server();
+         var key = server == null ? null : dimensionOf(server, dir);
+         if (key == null) {
+             FileUtils.cleanDirectory(dir);
+@@ -26,21 +35,21 @@ public final class DimensionFolders {
+     }
+ 
+     public static void deleteDirectory(File dir) throws IOException {
+-        var server = ServerLifecycleHooks.getCurrentServer();
++        var server = server();
+         var key = server == null ? null : dimensionOf(server, dir);
+         if (key == null) FileUtils.deleteDirectory(dir);
+         else discard(server, key, dir);
+     }
+ 
+     public static void forceDelete(File file) throws IOException {
+-        var server = ServerLifecycleHooks.getCurrentServer();
++        var server = server();
+         var key = server == null ? null : dimensionOf(server, file);
+         if (key == null) FileUtils.forceDelete(file);
+         else discard(server, key, file);
+     }
+ 
+     public static boolean deleteQuietly(File file) {
+-        var server = ServerLifecycleHooks.getCurrentServer();
++        var server = server();
+         var key = server == null || file == null ? null : dimensionOf(server, file);
+         if (key == null) return FileUtils.deleteQuietly(file);
+         try {

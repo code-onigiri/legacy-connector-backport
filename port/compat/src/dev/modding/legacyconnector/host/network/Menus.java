@@ -19,6 +19,11 @@ public final class Menus {
         T create(int window, Inventory inventory, RegistryFriendlyByteBuf data);
     }
 
+    /** NeoForge's {@code IMenuProviderExtension}: opened with {@code Player.openMenu}, and still sends more (ServerPlayerMenuDataMixin). */
+    public interface WithData extends MenuProvider {
+        void writeClientSideData(RegistryFriendlyByteBuf data);
+    }
+
     private Menus() {
     }
 

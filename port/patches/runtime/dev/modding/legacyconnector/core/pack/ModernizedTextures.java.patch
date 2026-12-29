@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/core/pack/ModernizedTextures.java b/dev/modding/legacyconnector/core/pack/ModernizedTextures.java
 --- a/dev/modding/legacyconnector/core/pack/ModernizedTextures.java
 +++ b/dev/modding/legacyconnector/core/pack/ModernizedTextures.java
-@@ -69,14 +69,7 @@ public final class ModernizedTextures {
+@@ -59,14 +59,7 @@ public final class ModernizedTextures {
          }
          // every jar at once (each one's textures in parallel too), in the texture pool: one jar after the other on the reload thread was
          // the longest single-threaded stretch of a big pack's resource reload
@@ -17,7 +17,7 @@ diff --git a/dev/modding/legacyconnector/core/pack/ModernizedTextures.java b/dev
          for (var file : files) {
              Path jar = file.getFile().getFilePath();
              List<TextureModernizer.Hit> hits = SCANNED.getOrDefault(jar, List.of());
-@@ -146,6 +139,20 @@ public final class ModernizedTextures {
+@@ -136,6 +129,20 @@ public final class ModernizedTextures {
          }
      }
  
