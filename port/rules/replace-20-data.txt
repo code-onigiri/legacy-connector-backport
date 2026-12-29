@@ -173,6 +173,7 @@ m\.setLeashData\(null\) => dev.modding.legacyconnector.core.SavedLiving.readLeas
 ^    /\*\* Where a boat is on its way to: a packet that only turns it leaves that alone\. \*/\n(?:    @Override\n    public (?:double|float) lerpTarget\w+\(\) \{\n[^\n]+\n    \}\n\n)+ => (nothing)
 @path /core/worldgen/RegionChunks\.java$
 ^import net\.minecraft\.server\.level\.GenerationChunkHolder;\n => (nothing)
+(public static boolean preview\(net\.minecraft\.world\.level\.LevelReader level\) \{\n) => $1        if (level instanceof StructurePreviews.Land) return true;\n
 GenerationChunkHolder holder = region\.cache\.get\(center\.x, center\.z\);\n            return holder == null \|\| [^;]+; => return region.getChunk(center.x, center.z, net.minecraft.world.level.chunk.ChunkStatus.EMPTY, false) == null;
 GenerationChunkHolder holder = region\.cache\.get\(cx, cz\);\n            var chunk = holder == null \? null : [^;]+; => ChunkAccess chunk = region.getChunk(cx, cz, net.minecraft.world.level.chunk.ChunkStatus.EMPTY, false);
 GenerationChunkHolder holder = region\.cache\.get\(cx, cz\);\n            return holder != null && [^;]+; => return region.getChunk(cx, cz, net.minecraft.world.level.chunk.ChunkStatus.FULL, false) != null;
