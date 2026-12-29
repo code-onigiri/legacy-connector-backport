@@ -57,5 +57,8 @@ body dev.modding.legacyconnector.v1_12_2.client.ScreenEvents1122#recipeBookButto
 member dev.modding.legacyconnector.v1_12_2.client.TintedGlint1122.Tint => @Override public void endVertex() { delegate.endVertex(); }
 member dev.modding.legacyconnector.v1_7_10.client.TextureMatrixConsumer => @Override public void endVertex() { delegate.endVertex(); }
 member dev.modding.legacyconnector.v1_7_10.client.UnlitNormalConsumer => @Override public void endVertex() { delegate.endVertex(); }
+member dev.modding.legacyconnector.v1_7_10.client.CornerByCorner => @Override public void endVertex() { delegate.endVertex(); }
+member dev.modding.legacyconnector.v1_7_10.client.LitTint.Consumer => @Override public void endVertex() { delegate.endVertex(); }
+member dev.modding.legacyconnector.v1_7_10.client.SlotNormalConsumer => @Override public void endVertex() { delegate.endVertex(); }
 member legacyconnector.v1_12_2.net.minecraft.client.renderer.BlockFluidRenderer.Consumer => @Override public void endVertex() { flush(); }
 method com.mojang.blaze3d.systems.RenderSystem#setShaderTexture(int,ResourceLocation) => dev.modding.legacyconnector.host.Rendering.bind($1, $2)

@@ -66,16 +66,24 @@ org/kyle(?:pitcock|beep)/(?!legacyconnector) => dev/modding/legacyconnector/
 # 生成したパックの出口で、中身を 1.20.1 の書式に変える
 @path /core/pack/GeneratedPack\.java
 ^        dump\(\);$ =>         files.replaceAll(dev.modding.legacyconnector.host.pack.DataFiles::convert); dump();
+^        if \(type == PackType\.SERVER_DATA && event\.isTrusted\(\)\) \{\n(?:            [^\n]*\n)*        \}\n => (nothing)
 @path
 
 # 1.20.2 で部品に分かれた GUI の画像。1.20.1 にはまだ元の 1 枚がある
 @path /v1_7_10/client/Legacy(Widgets|Icons|ToastSheet|CreativeTabs)\.java
-^    public static void ensure\(\) \{$ =>     public static void ensure() {} private static void compose() {
+^    public static void ensure\(\) \{$ =>     public static void ensure() {} private static void composeAndRegister() {
 @path /v1_7_10/client/LegacyGuiTextures\.java
 ^    public static void toasts\((.*)\) \{$ =>     public static void toasts($1) {} private static void composeToasts($1) {
 LegacySprites\.vanillaTexture\(path\) => dev.modding.legacyconnector.host.render.GuiSprites.read(path, LegacySprites::vanillaTexture)
 @path /LegacyConnector\.java
 ^.*LegacyGuiIcons\.register\(\);$ => (nothing)
+DeferredRegister\.Items ITEMS = DeferredRegister\.createItems\(MOD_ID\) => DeferredRegister<net.minecraft.world.item.Item> ITEMS = DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.ITEMS, MOD_ID)
+ITEMS\.registerItem\("original_item", (\S+)::new,\s+([^;]+)\); => ITEMS.register("original_item", () -> new $1($2));
+LootItemFunctionType<\?> => LootItemFunctionType
+\(\) -> (dev\.modding\.legacyconnector\.core\.worldgen\.RecordedPlacement\.CODEC) => () -> $1.codec()
+^        if \(FMLEnvironment\.dist\.isClient\(\)\) \{ // GeckoLib 3 armour[^\n]*\n[^\n]*\n[^\n]*GeckoArmor\.register\(\)[^\n]*\n        \}\n => (nothing)
+@path /compat/jei/Jei1122Bridge\.java$
+^    /\*\* A plugin's own search index[^\n]*\n    @Override\n    public void registerAdvancedSearch\([^\n]*\n(?:        [^\n]*\n)*    \}\n\n => (nothing)
 @path
 
 # エンチャントは 1.20.1 ではデータではなく登録する物 (host.LegacyEnchantments)
@@ -131,6 +139,78 @@ Util\.getNanos\(\) => Util.getMillis()
 @path /core/SilentFailureChecks\.java
 ^.*Holders\.absent\(.*$ => (nothing)
 ^ *check\("1\.20\.1 .*$ => (nothing)
+@path /core/OwnEffectInstance\.java$
+super\(effect, own\.duration\(\), => super(effect.value(), own.duration(),
+@path /core/client/HudShown\.java$
+\bICancellableEvent\b => Event
+event instanceof Event c && c\.isCanceled\(\) => event instanceof Event c && c.isCancelable() && c.isCanceled()
+@path /core/worldgen/GenerationChunkWait\.java$
+^import net\.minecraft\.server\.level\.ChunkResult; => import com.mojang.datafixers.util.Either;\nimport net.minecraft.server.level.ChunkHolder;
+ChunkResult<T> => Either<T, ChunkHolder.ChunkLoadingFailure>
+result\.orElse\(null\) => result.left().orElse(null)
+result\.getError\(\) => result.right().orElse(null)
+@path /core/worldgen/GenerationStallLog\.java$
+server::isPaused => () -> server instanceof net.minecraft.client.server.IntegratedServer client && client.paused
+@path /core/HostedBeds\.java$
+ServerPlayer player = e\.getEntity\(\); => if (!(e.getEntity() instanceof ServerPlayer player) || e.getPos() == null) return;\n        BlockState state = player.level().getBlockState(e.getPos());
+e\.getState\(\) => state
+e\.getProblem\(\) => e.getResultStatus()
+@path /v1_(7_10|12_2)/adapter/Legacy[^/]*Block[^/]*\.java$
+((?:mcc\$super\$)?isBed\(BlockState state, [^\n]+@javax\.annotation\.Nullable )LivingEntity => $1net.minecraft.world.entity.Entity
+(java\.util\.Optional)<dev\.modding\.legacyconnector\.host\.block\.Blocks\.RespawnPosAngle>( (?:mcc\$super\$)?getRespawnPosition\([^)]*float yaw)\) => $1<net.minecraft.world.phys.Vec3>$2, @javax.annotation.Nullable LivingEntity sleeper)
+getRespawnPosition\(state, type, level, pos, yaw\) => getRespawnPosition(state, type, level, pos, yaw, sleeper)
+if \(!isBed\(state, level, pos, null\)\) => if (!isBed(state, level, pos, sleeper))
+dev\.modding\.legacyconnector\.host\.block\.Blocks\.RespawnPosAngle\.of\(at\.add\(0, 0\.1, 0\), pos\) => at.add(0, 0.1, 0)
+@path /core/SavedLiving\.java$
+mob\.getLeashData\(\) != null => mob.isLeashed() || mob.leashInfoTag != null
+mob\.setLeashData\(mob\.readLeashData\(tag\)\) => readLeash(mob, tag)
+(?=    /\*\* Ties the mob to the saved holder) =>     public static void readLeash(Mob mob, CompoundTag tag) {\n        mob.dropLeash(false, false);\n        if (tag != null && tag.contains("leash", 10)) mob.leashInfoTag = tag.getCompound("leash");\n        else mob.leashInfoTag = tag != null && tag.contains("Leash", 10) ? tag.getCompound("Leash") : null;\n    }\n\n
+@path /v1_(7_10|12_2)/net/minecraft/entity/EntityLiving\.java$
+(modern|tag\.mcc\$modern\(\))\.contains\("leash"\) => $1.contains("leash", 10)
+m\.setLeashData\(m\.readLeashData\((modern|tag\.mcc\$modern\(\))\)\) => dev.modding.legacyconnector.core.SavedLiving.readLeash(m, $1)
+m\.setLeashData\(null\) => dev.modding.legacyconnector.core.SavedLiving.readLeash(m, null)
+@path /v1_12_2/entity/(EntityHost1122|ItemHost1122)\.java$
+^    /\*\* Where a boat is on its way to: a packet that only turns it leaves that alone\. \*/\n(?:    @Override\n    public (?:double|float) lerpTarget\w+\(\) \{\n[^\n]+\n    \}\n\n)+ => (nothing)
+@path /core/worldgen/RegionChunks\.java$
+^import net\.minecraft\.server\.level\.GenerationChunkHolder;\n => (nothing)
+GenerationChunkHolder holder = region\.cache\.get\(center\.x, center\.z\);\n            return holder == null \|\| [^;]+; => return region.getChunk(center.x, center.z, net.minecraft.world.level.chunk.ChunkStatus.EMPTY, false) == null;
+GenerationChunkHolder holder = region\.cache\.get\(cx, cz\);\n            var chunk = holder == null \? null : [^;]+; => ChunkAccess chunk = region.getChunk(cx, cz, net.minecraft.world.level.chunk.ChunkStatus.EMPTY, false);
+GenerationChunkHolder holder = region\.cache\.get\(cx, cz\);\n            return holder != null && [^;]+; => return region.getChunk(cx, cz, net.minecraft.world.level.chunk.ChunkStatus.FULL, false) != null;
+@path /v1_(7_10/client/HudEvents1710|12_2/client/ClientEvents1122)\.java$
+^import dev\.modding\.legacyconnector\.core\.client\.CameraOverlays;\n => (nothing)
+^        [^\n]*CameraOverlays\.add\([^\n]+\n => (nothing)
+^    /\*\* (?:The elements|Elements) that are parts of one layer now[^\n]*\n    private static final class Camera implements CameraOverlays\.Events \{[\s\S]*?^    \}\n\n => (nothing)
+^(    private static final Map<ResourceLocation, ElementType> LAYERS = Map\.ofEntries\(\n) => $1            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.HELMET.id(), ElementType.HELMET),\n            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.PORTAL.id(), ElementType.PORTAL),\n
+@path /v1_12_2/client/ClientEvents1122\.java$
+(Map.entry\(net\.minecraftforge\.client\.gui\.overlay\.VanillaGuiOverlay\.PORTAL\.id\(\), ElementType\.PORTAL\),) => $1\n            Map.entry(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.VIGNETTE.id(), ElementType.VIGNETTE),
+if \(Hud1122\.leavesOut\(e\.getOverlay\(\)\.id\(\)\)\) return;(?=\n        // the sidebar) => if (Hud1122.leavesOut(e.getOverlay().id())) { e.setCanceled(true); return; }
+@path /v1_12_2/client/Hud1122\.java$
+var before = new net\.minecraftforge\.client\.GlStateBackup\(\);\n        com\.mojang\.blaze3d\.systems\.RenderSystem\.backupGlState\(before\); => boolean blend = org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_BLEND);
+if \(before\.blendEnabled\) => if (blend)
+mc\.gui\.render\(gui, (dev\.modding\.legacyconnector\.host\.DeltaTracker\.of\(mc\))\) => mc.gui.render(gui, $1.getGameTimeDeltaPartialTick(false))
+        mc\.gui\.leftHeight = 39;\n        mc\.gui\.rightHeight = 39; =>         if (mc.gui instanceof net.minecraftforge.client.gui.overlay.ForgeGui forge) { forge.leftHeight = 39; forge.rightHeight = 39; }
+@path /v1_12_2/client/HudElements1122\.java$
+^    private static final Map<ResourceLocation, Element> PARTS = [^;]*; =>     private static final Map<ResourceLocation, Element> PARTS = Map.of();
+Gui gui = Minecraft\.getInstance\(\)\.gui; => if (!(Minecraft.getInstance().gui instanceof net.minecraftforge.client.gui.overlay.ForgeGui gui)) return false;
+void draw\(Gui hud, GuiGraphics graphics\); => void draw(net.minecraftforge.client.gui.overlay.ForgeGui hud, GuiGraphics graphics);
+if \(graphics == null \|\| mc\.gui == null \|\| mc\.player == null => if (graphics == null || !(mc.gui instanceof net.minecraftforge.client.gui.overlay.ForgeGui forge) || mc.player == null
+mc\.gui\.(leftHeight|rightHeight) => forge.$1
+drawing\.draw\(mc\.gui, graphics\) => drawing.draw(forge, graphics)
+call\(hud, "renderHealthLevel", GRAPHICS, graphics\) => hud.renderHealth(graphics.guiWidth(), graphics.guiHeight(), graphics)
+call\(hud, "renderFoodLevel", GRAPHICS, graphics\) => hud.renderFood(graphics.guiWidth(), graphics.guiHeight(), graphics)
+call\(hud, "renderArmorLevel", GRAPHICS, graphics\) => call(hud, "renderArmor", new Class<?>[] {GuiGraphics.class, int.class, int.class}, graphics, graphics.guiWidth(), graphics.guiHeight())
+SrgReflect\.getDeclaredMethod\(Gui\.class, method, parameters\) => SrgReflect.getDeclaredMethod(net.minecraftforge.client.gui.overlay.ForgeGui.class, method, parameters)
+call\(hud, "renderExperienceBar"[^;]+;\n            call\(hud, "renderExperienceLevel"[^;]+; => call(hud, "renderExperience", new Class<?>[] {int.class, int.class, GuiGraphics.class}, graphics.guiWidth(), graphics.guiHeight(), graphics);
+@path /v1_7_10/gui/VanillaWindows1710\.java$
+encodeEffect\(id <= 0 \? null : PotionBridge\.effectOrNull\(id\)\) => net.minecraft.world.effect.MobEffect.getIdFromNullable(id <= 0 ? null : Optional.ofNullable(PotionBridge.effectOrNull(id)).map(Holder::value).orElse(null))
+Optional<Holder<MobEffect>> => Optional<MobEffect>
+power\.map\(PotionBridge::idOf\) => power.map(dev.modding.legacyconnector.host.Holders::effect).map(PotionBridge::idOf)
+@path /v1_12_2/entity/PlayerGuis1122\.java$
+java\.util\.Optional<net\.minecraft\.core\.Holder<net\.minecraft\.world\.effect\.MobEffect>> => java.util.Optional<net.minecraft.world.effect.MobEffect>
+\b(?:net\.minecraft\.world\.inventory\.BeaconMenu\.)?encodeEffect\( => net.minecraft.world.effect.MobEffect.getIdFromNullable(
+null : potion\.mcc\$modern\(\)\) => null : potion.mcc\$modern().value())
+net\.minecraft\.world\.inventory\.BeaconMenu\.decodeEffect\(value\) => net.minecraft.world.effect.MobEffect.byId(value)
+CoremodSites1122\.legacyPotion\(effect\) => CoremodSites1122.legacyPotion(dev.modding.legacyconnector.host.Holders.effect(effect))
 @path /core/emulation/LegacyEmulation\.java
 getNamespace\(\)\.equals\("c"\) => getNamespace().equals("forge")
 ResourceLocation\("c",  => ResourceLocation("forge", 

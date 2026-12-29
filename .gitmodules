@@ -1,4 +1,5 @@
 [submodule "upstream"]
 	path = upstream
 	url = https://github.com/code-onigiri/Legacy-Connector.git
+	branch = master
 	shallow = true

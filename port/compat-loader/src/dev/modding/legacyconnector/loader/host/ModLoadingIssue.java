@@ -1,6 +1,10 @@
 package dev.modding.legacyconnector.loader.host;
 
+import cpw.mods.modlauncher.Launcher;
+import cpw.mods.modlauncher.api.IModuleLayerManager.Layer;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,6 +20,30 @@ public record ModLoadingIssue(Severity severity, String translationKey, List<Obj
 
     public static ModLoadingIssue error(String key, Object... args) {
         return new ModLoadingIssue(Severity.ERROR, key, List.of(args), null, null);
+    }
+
+    public static List<ModLoadingIssue> loadingErrors() {
+        if (Launcher.INSTANCE == null) return List.of();
+        var fml = Launcher.INSTANCE.findLayerManager().flatMap(manager -> manager.getLayer(Layer.GAME))
+                .flatMap(layer -> layer.findModule("fmlcore"));
+        if (fml.isEmpty()) return List.of();
+        List<ModLoadingIssue> issues = new ArrayList<>();
+        try {
+            Class<?> loader = Class.forName(fml.get(), "net.minecraftforge.fml.ModLoader");
+            Class<?> exception = Class.forName(fml.get(), "net.minecraftforge.fml.ModLoadingException");
+            if (loader == null || exception == null) return issues;
+            var errors = loader.getDeclaredField("loadingExceptions");
+            if (!errors.trySetAccessible()) return issues;
+            var key = exception.getMethod("getI18NMessage");
+            var args = exception.getMethod("getContext");
+            for (Object issue : (List<?>) errors.get(loader.getMethod("get").invoke(null))) {
+                issues.add(new ModLoadingIssue(Severity.ERROR, (String) key.invoke(issue),
+                        Arrays.asList((Object[]) args.invoke(issue)), ((Throwable) issue).getCause(), null));
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            // Keep the shutdown hook's crash-report fallback when the game loader is unavailable.
+        }
+        return issues;
     }
 
     public ModLoadingIssue withCause(Throwable cause) {

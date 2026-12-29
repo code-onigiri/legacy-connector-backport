@@ -115,6 +115,8 @@ method net.neoforged.neoforge.attachment.AttachmentHolder#hasData(AttachmentType
 method net.neoforged.neoforge.attachment.IAttachmentHolder#getData(Supplier) => dev.modding.legacyconnector.host.attachment.AttachmentType.get($this, $1)
 method net.neoforged.neoforge.attachment.IAttachmentHolder#setData(Supplier,Object) => dev.modding.legacyconnector.host.attachment.AttachmentType.set($this, $1, $2)
 method net.neoforged.neoforge.attachment.IAttachmentHolder#hasData(Supplier) => dev.modding.legacyconnector.host.attachment.AttachmentType.has($this, $1)
+method net.neoforged.neoforge.attachment.IAttachmentHolder#removeData(Supplier) => dev.modding.legacyconnector.host.attachment.AttachmentType.remove($this, $1)
+method net.neoforged.neoforge.attachment.AttachmentHolder#hasAttachments() => dev.modding.legacyconnector.host.attachment.AttachmentType.hasAny($this)
 method net.neoforged.neoforge.event.entity.player.CriticalHitEvent#isCriticalHit() => dev.modding.legacyconnector.host.event.Events.critical($this)
 new net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck(Player,BlockState,BlockGetter,BlockPos,boolean) => new net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck($1, $2, $5)
 new net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent(Mob,ServerLevelAccessor,double,double,double,DifficultyInstance,MobSpawnType,SpawnGroupData,Either) => new net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn($1, $2, $3, $4, $5, $6, $7, $8, null, null)

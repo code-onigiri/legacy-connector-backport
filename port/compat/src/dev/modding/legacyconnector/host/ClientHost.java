@@ -32,6 +32,10 @@ public final class ClientHost {
         options.renderDebug = !options.renderDebug;
     }
 
+    public static boolean serverPaused(net.minecraft.server.MinecraftServer server) {
+        return !server.isDedicatedServer() && server instanceof net.minecraft.client.server.IntegratedServer integrated && integrated.paused;
+    }
+
     /** The pinger of 1.20.1 does not tell when the answer is there: {@link #state} finds it in the data, so {@code answered} is not run. */
     public static void ping(ServerStatusPinger pinger, ServerData server, Runnable save, Runnable answered) throws UnknownHostException {
         STATES.put(server, ServerState.PINGING);

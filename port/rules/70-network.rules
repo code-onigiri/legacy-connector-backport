@@ -50,6 +50,8 @@ class net.minecraft.network.DisconnectionDetails => dev.modding.legacyconnector.
 override net.minecraft.network.PacketListener#onDisconnect(DisconnectionDetails) => onDisconnect(net.minecraft.network.chat.Component lcReason) { $1 = new dev.modding.legacyconnector.host.network.DisconnectionDetails(lcReason) }
 method net.minecraft.network.Connection#connectToServer(InetSocketAddress,boolean,LocalSampleLogger) => net.minecraft.network.Connection.connectToServer($1, $2)
 method net.minecraft.network.Connection#initiateServerboundStatusConnection(String,int,ClientStatusPacketListener) => dev.modding.legacyconnector.host.network.Connections.status($this, $1, $2, $3)
+method net.minecraft.network.protocol.game.VecDeltaCodec#getBase() => $this.decode(0L, 0L, 0L)
+method net.minecraft.network.chat.ClickEvent.Action#getSerializedName() => $this.getName()
 method net.minecraft.nbt.NbtIo#readAnyTag(DataInput,NbtAccounter) => net.minecraft.nbt.NbtIo.read($1, $2)
 method net.minecraft.nbt.NbtIo#writeAnyTag(Tag,DataOutput) => net.minecraft.nbt.NbtIo.write($1, $2)
 method net.minecraft.util.StringUtil#filterText(String) => net.minecraft.SharedConstants.filterText($1)

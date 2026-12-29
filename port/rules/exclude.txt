@@ -4,14 +4,20 @@
 ^dev/modding/legacyconnector/compat/(b173|fabric)/
 # 1.20.1 の KubeJS のスクリプトは、名前の読み替えなしでそのまま動く
 ^dev/modding/legacyconnector/compat/kubejs/LegacyScriptTags\.java
+^dev/modding/legacyconnector/compat/kubejs/old/
+^dev/modding/legacyconnector/mixin/compat/KubeJSOldScripts.*Mixin\.java$
+^dev/modding/legacyconnector/mixin/compat/(Emi|Jei|Rei)FabricPluginsMixin\.java$
+^dev/modding/legacyconnector/mixin/compat/(LivingEntityAddedStepHeight|PlayerAddedReach)FabricMixin\.java$
 # 除外した層だけに使う Mixin。共通の Mixin は残し、差し替えで対応する
-! ^dev/modding/legacyconnector/mixin/(BufferUploaderLegacyProgram|LootPoolProvenance|MappedRegistryUnregisteredReport|MinecraftReloadFailure)Mixin\.java
+! ^dev/modding/legacyconnector/mixin/(BufferUploaderLegacyProgram|ItemStackShareTag1122|LootPoolProvenance|MappedRegistryUnregisteredReport|MinecraftReloadFailure)Mixin\.java
 ^dev/modding/legacyconnector/mixin/ :: legacyconnector[./](vb1_7_3|v1_13_2|v1_14_4|v1_15_2|v1_16_5|v1_17_1|v1_18_2|v1_19_2|v1_20_1|fabric)\b
 ^dev/modding/legacyconnector/mixin/.*(1201|1192|1182|1171|1165|1152|1144)(Mixin|Access)?\.java
 ^dev/modding/legacyconnector/mixin/PackSelectionAccess1201\.java
 # 任意の連携。Forestry CE、Sable、Create は 1.20.1 版の依存を足せば戻せる
 ^dev/modding/legacyconnector/compat/forestry/ :: \bforestry\.api\.(core|apiculture|IForestryApi|plugin)
 ^dev/modding/legacyconnector/compat/(sable|create)/
+^dev/modding/legacyconnector/mixin/compat/ApiaryHostedFramesMixin\.java$
+^dev/modding/legacyconnector/compat/jei/Jei1122Search\.java$
 # 開発用の確認コード
 ^dev/modding/legacyconnector/core/JoinPayloadSizeTest\.java
 ^dev/modding/legacyconnector/client/renderoracle/
@@ -23,16 +29,25 @@
 ^dev/modding/legacyconnector/core/client/(BuilderElements|StaleBuilders)\.java
 ^dev/modding/legacyconnector/mixin/(BaseMappedRegistryAliasesAccessor|ChunkMapWorldGenContextAccess|ClientExtensionsManagerAccess|FilePackResourcesAccess|SharedZipFileAccessAccess|RegistrationEventsAccess)\.java
 ^dev/modding/legacyconnector/mixin/compat/MantleBlockDropsAttributeGuardMixin\.java
+^dev/modding/legacyconnector/mixin/(Player)?DamageContainerOutsideHurtMixin\.java$
+^dev/modding/legacyconnector/mixin/LivingEntitySizeAttributesMixin\.java$
+^dev/modding/legacyconnector/(core/OldForgeData\.java|mixin/(BlockEntity|Entity)OldForgeDataMixin\.java)$
 # 1.20.1 用に書き直せば戻せる Mixin。今の移植版にも無い
 ^dev/modding/legacyconnector/mixin/(ChunkStatusTasksLegacyGuard|AtlasDefinitionRead|ModelLoaderProgress|SectionCompilerHeldFluidHook1122r9D|SectionCompilerHook1122r8B|RebuildTaskHook1122r8B|WorldGenRegionFarBiome)Mixin\.java
 ^dev/modding/legacyconnector/mixin/(BlockLootSupplier|CustomStatReregister|CreativeTabDuplicate|WorldGenRegionFarWrite)Mixin\.java
 # 1.16 以降の Mod だけが使うもの
 ^dev/modding/legacyconnector/(core/ExtraChunkTracking|mixin/ChunkMapExtraTrackingMixin)\.java
 ^dev/modding/legacyconnector/core/worldgen/CodeDimension(s|Generator)\.java
+^dev/modding/legacyconnector/v1_18_1/migrate/Structures1181\.java$
+^dev/modding/legacyconnector/(core/client/CameraOverlays\.java|mixin/Gui(CameraOverlays|LayerManagerReplacedHud)Mixin\.java)$
+^dev/modding/legacyconnector/mixin/GenerationChunkHolderStallMixin\.java$
+^dev/modding/legacyconnector/mixin/GameEventIdentityMixin\.java$
+^dev/modding/legacyconnector/mixin/(ClientboundCustomPayload|ServerboundCustomPayload|DustParticleOptionsColor|DustColorTransitionOptionsColor|FontSetProviders)Access\.java$
 # 1.21.1 の設定フェーズの計測。1.20.1 ではログインのパケットにまとめて入る
 ^dev/modding/legacyconnector/core/ConfigPacketSizes\.java
 # ワールド全体の 2 つ目の視点。地形の描画の仕組みが違うので port/overrides の小さな版で代える
 ^dev/modding/legacyconnector/mixin/(SecondViewBlockEntityProbe|SecondViewFlushProbe|compat/SodiumSectionDirty)Mixin\.java
+^dev/modding/legacyconnector/(client/NestedLevel(Render|Probe)|mixin/(GameRendererSecondView|LevelRendererNestedOrder)Mixin)\.java$
 # KubeJS 7 のイベント。プラグインの本体は port/overrides にある
 ^dev/modding/legacyconnector/compat/kubejs/ZenLangClient\.java
 # 1.19.2 の Mod のアトラスと、b1.7.3 の持ち物画面の配置だけが使うもの
@@ -47,3 +62,7 @@
 ^dev/modding/legacyconnector/v1_12_2/bridge/ShiftedChunkViewSelfTest1122\.java
 # Entity#getGravity が無い。port/compat の EntityGravityHook1122・ThrownGravityHook1122 が代わりをする
 ^dev/modding/legacyconnector/mixin/EntityGravityMixin\.java
+^dev/modding/legacyconnector/mixin/(ClientRegistrySyncBackportsMixin|ModelManagerBlockStatesAccess)\.java$
+^dev/modding/legacyconnector/mixin/(RegistrySnapshotIdsAccessor|RegistryManagerLateIdsMixin|EnchantmentLegacyMinLevelMixin)\.java$
+^dev/modding/legacyconnector/v1_7_10/client/SectionEvents1710\.java$
+^dev/modding/legacyconnector/v1_16_1/migrate/SerializationTags1161\.java$

@@ -1,0 +1,108 @@
+@path /v1_7_10/net/minecraft/entity/item/EntityItem\.java$
+mcc\$entity\.getGravity\(\) => 0.04D
+@path /core/entity/OldFireball\.java$
+^        Vec3 motion = games\.getDeltaMovement\(\);\n        return [^\n]+; =>         return new Vec3(games.xPower, games.yPower, games.zPower);
+\(games, mcc\$ax, mcc\$ay, mcc\$az\) => (games, x, y, z)
+@path /v1_(7_10|12_2)/net/minecraft/entity/EntityLiving\.java$
+stack\.saveOptional\(m\.level\(\)\.registryAccess\(\)\) => stack.save(new net.minecraft.nbt.CompoundTag())
+\bm\.lootTable\.location\(\) => m.lootTable
+@path /v1_(7_10|12_2)/net/minecraft/entity/EntityLivingBase\.java$
+net\.minecraftforge\.common\.ForgeHooks\.canMobEffectBeApplied\(l, modern\) => l.canBeAffected(modern)
+@path /v1_(7_10|12_2)/net/minecraft/(?:tileentity/(?:TileEntityCommandBlock|CommandBlockBaseLogic))\.java$
+\.setCustomName\(name == null \? null : => .setName(name == null ? null :
+@path /v1_12_2/net/minecraft/util/text/event/HoverEvent\.java$
+^            var ops = [^\n]+;\n => (nothing)
+net\.minecraft\.network\.chat\.HoverEvent\.CODEC\.parse\(ops, event\)\.result\(\)\.orElse\(null\) => net.minecraft.network.chat.HoverEvent.deserialize(event)
+@path /v1_12_2/net/minecraft/advancements/DisplayInfo\.java$
+java\.util\.Optional\.ofNullable\(background == null \? null : background\.mcc\$modern\(\)\) => background == null ? null : background.mcc\$modern()
+@path /v1_12_2/net/minecraft/advancements/Advancement\.java$
+^            java\.util\.List<java\.util\.List<String>> groups = [^\n]+\n            for \(String\[\] group[^\n]+\n => (nothing)
+^            ResourceLocation parentName = mcc\$parentId\(\);\n            return new net\.minecraft\.advancements\.Advancement\(id\.mcc\$modern\(\), new net\.minecraft\.advancements\.Advancement\([\s\S]*?false\)\); =>             return new net.minecraft.advancements.Advancement(id.mcc\$modern(), parent == null ? null : parent.mcc\$modern(),\n                    shown == null ? null : shown.mcc\$modern(), rewards.mcc\$modern(), java.util.Map.of(), mcc\$groups(), false);
+@path /v1_12_2/net/minecraft/client/Minecraft\.java$
+^        var server = net\.minecraft\.client\.Minecraft\.getInstance\(\)[^\n]+\n        return connectedToRealms \|\| server != null && server\.isRealm\(\); =>         var game = net.minecraft.client.Minecraft.getInstance();\n        return connectedToRealms || game != null && game.isConnectedToRealms();
+@path /v1_12_2/net/minecraft/client/gui/GuiOverlayDebug\.java$
+game\.options\.render\(gui\) => game.gui.debugScreen.render(gui)
+@path /v1_12_2/net/minecraft/tileentity/TileEntityEndGateway\.java$
+TheEndGatewayBlockEntity\.portalTick\( => TheEndGatewayBlockEntity.beamAnimationTick(
+@path /core/LayerSavedData\.java$
+save\(target, net\.minecraft\.core\.RegistryAccess\.EMPTY\) => save(target)
+@path /core/SavedChunks\.java$
+NbtIo\.parse\(in, fields, net\.minecraft\.nbt\.NbtAccounter\.UNLIMITED\) => NbtIo.parse(in, fields)
+@path /core/SavedLiving\.java$
+entity\.getActiveEffectsMap\(\)\.put\(dev\.modding\.legacyconnector\.host\.Holders\.effect\(effect\.getEffect\(\)\), effect\) => entity.getActiveEffectsMap().put(effect.getEffect(), effect)
+@path /core/OldStackTags\.java$
+var now = MerchantOffers\.CODEC\.encodeStart\([^\n]+\.result\(\); => var now = offers.apply(old);
+if \(now\.isPresent\(\)\) out\.put\("Offers", now\.get\(\)\); else out\.remove\("Offers"\); => if (now != null) out.put("Offers", now.createTag()); else out.remove("Offers");
+@path /core/network/ForgeSpawnData\.java$
+new ClientboundAddEntityPacket\(entity, tracker, data\(entity\)\) => new ClientboundAddEntityPacket(entity, data(entity))
+@path /core/LevelUnloads\.java$
+^import net\.minecraftforge\.[^;]+\.(?:IOUtilities|ForcedChunkManager);\n => (nothing)
+\bForcedChunkManager\. => net.minecraftforge.common.world.ForgeChunkManager.
+^        IOUtilities\.waitUntilIOWorkerComplete\(\);\n => (nothing)
+@path /core/ChatLines\.java$
+Holder\.direct\(LINE_TYPE\) => LINE_TYPE
+type\.chatType\(\)\.value\(\) => type.chatType()
+@path /core/client/DebugScreen\.java$
+import net\.minecraft\.client\.gui\.components\.DebugScreenOverlay; => import net.minecraft.client.Options;
+DebugScreenOverlay overlay\(\) => Options overlay()
+@path /core/client/DirtySections\.java$
+area\.getViewDistance\(\) => renderer.lastViewDistance
+waitingIn\.getViewDistance\(\) => renderer.lastViewDistance
+@path /client/WorldLastDepth\.java$
+\bNeoForgeConfig\b => ForgeConfig
+@path /client/FaintParticles\.java$
+public BufferBuilder begin\(Tesselator tesselator, TextureManager textures\) \{\n                BufferBuilder builder = type\.begin\(tesselator, textures\);\n                begun\(\);\n                return builder; => public void begin(BufferBuilder builder, TextureManager textures) {\n                type.begin(builder, textures);\n                begun();
+public boolean isTranslucent\(\) \{\n                return type\.isTranslucent\(\); => public void end(Tesselator tesselator) {\n                type.end(tesselator);
+@path /core/worldgen/Legacy(Climate|SpawnList)Modifier\.java$
+^import com\.mojang\.serialization\.MapCodec;\n => (nothing)
+\bMapCodec< => Codec<
+RecordCodecBuilder\.mapCodec\( => RecordCodecBuilder.create(
+@path /core/worldgen/LateBiomes\.java$
+applyBiomeModifiers\(holder, modifiers, access\) => applyBiomeModifiers(holder, modifiers)
+@path /core/WorldRuns\.java$
+^import net\.minecraft\.world\.TickRateManager;\n => (nothing)
+^        return level == null \|\| now\(level\.tickRateManager\(\)\);[\s\S]*?(?=^    \}) =>         return true;\n
+^    static boolean now\(TickRateManager rates\) \{[\s\S]*?^    \}\n => (nothing)
+@path /v1_12_2/net/minecraft/server/integrated/IntegratedServer\.java$
+host\.isPaused\(\) => host.paused
+@path /core/ServerLagLog\.java$
+!host\.isPaused\(\) => !dev.modding.legacyconnector.host.ClientHost.serverPaused(host)
+@path /v1_12_2/net/minecraftforge/fml/common/network/handshake/NetworkDispatcher\.java$
+manager\.mcc\$modern\(\)\.getPacketListener\(\) instanceof net\.minecraftforge\.common\.extensions\.ICommonPacketListener listener => manager.mcc\$modern().getPacketListener() instanceof net.minecraft.network.PacketListener listener
+@path /core/EntityDataGuard\.java$
+^import net\.minecraft\.network\.syncher\.SyncedDataHolder;\n => (nothing)
+^import net\.minecraftforge\.network\.connection\.ConnectionType;\n => (nothing)
+SyncedDataHolder holder => Entity entity
+values == null \|\| !\(holder instanceof Entity entity\) => values == null
+, ConnectionType\.NEOFORGE => (nothing)
+@path /mixin/SynchedEntityDataGuardMixin\.java$
+^import net\.minecraft\.network\.syncher\.SyncedDataHolder; => import net.minecraft.world.entity.Entity;
+private SyncedDataHolder entity; => private Entity entity;
+@path /v1_(7_10/entity/LegacyMobHost|12_2/entity/MobHost1122)\.java$
+^    @Override\n    public boolean handleLeashAtDistance\([^\n]+\{\n[^\n]+\n    \}\n => (nothing)
+ && slot\.getType\(\) != net\.minecraft\.world\.entity\.EquipmentSlot\.Type\.ANIMAL_ARMOR => (nothing)
+if \(slot\.getType\(\) != net\.minecraft\.world\.entity\.EquipmentSlot\.Type\.ANIMAL_ARMOR\n\s+&& => if (
+net\.minecraft\.world\.scores\.PlayerTeam getTeam\(\) => net.minecraft.world.scores.Team getTeam()
+@path /v1_12_2/bridge/EntityEvents1122\.java$
+slot\.getType\(\) == net\.minecraft\.world\.entity\.EquipmentSlot\.Type\.ANIMAL_ARMOR \? null : => (nothing)
+@path /core/worldgen/LegacyStructureIndex\.java$
+Component\.translatableEscape\( => Component.translatable(
+@path /core/client/ModRows\.java$
+game\.gui\.(leftHeight|rightHeight) => forgeGui.$1
+game\.gui == null \|\| !BEFORE_ROWS => !(game.gui instanceof net.minecraftforge.client.gui.overlay.ForgeGui forgeGui) || !BEFORE_ROWS
+@path /core/BlockTagMirror\.java$
+\bitemsByBlock\(\) => net.minecraft.world.item.Item.BY_BLOCK
+@path /mixin/WorldOpenFlowsMissingContentMixin\.java$
+readAdditionalLevelSaveData\(false\) => readAdditionalLevelSaveData()
+@path /core/client/OldOptions\.java$
+Minecraft\.getInstance\(\)\.options\.toggleProfilerChart\(\) => Minecraft.getInstance().options.renderDebugCharts = show
+@path /mixin/LivingTravelSideMixin\.java$
+"isControlledByLocalInstance\(\)Z" => "Lnet/minecraft/world/entity/LivingEntity;isControlledByLocalInstance()Z"
+@path /compat/hwyla/WailaRenderEvent\.java$
+import net\.minecraftforge\.eventbus\.api\.ICancellableEvent; => import net.minecraftforge.eventbus.api.Cancelable;
+public static class Pre extends WailaRenderEvent implements ICancellableEvent => @Cancelable\n    public static class Pre extends WailaRenderEvent
+@path /core/WorldQuestion\.java$
+world\.getLevelDirectory\(\)\.path\(\), world\.parent\(\)\.getBaseDir\(\) => world.getLevelPath(net.minecraft.world.level.storage.LevelResource.ROOT), world.getLevelPath(net.minecraft.world.level.storage.LevelResource.ROOT).getParent()
+@path /v1_7_10/client/VanillaSky\.java$
+around\(view -> mc\.levelRenderer\.renderSky\(view, ([^\n]+\n[^\n]+)\); => around(view -> {\n            PoseStack pose = new PoseStack();\n            pose.mulPoseMatrix(view);\n            mc.levelRenderer.renderSky(pose, $1;\n        });
+@path

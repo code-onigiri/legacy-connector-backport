@@ -1,9 +1,10 @@
-# + import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-# + import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+# + import com.llamalad7.mixinextras.expression.Definition;
+# + import com.llamalad7.mixinextras.expression.Expression;
+# + import org.spongepowered.asm.mixin.injection.At;
 diff --git a/dev/modding/legacyconnector/mixin/mixinextras/AttackArrowCheckHookMixin.java b/dev/modding/legacyconnector/mixin/mixinextras/AttackArrowCheckHookMixin.java
 --- a/dev/modding/legacyconnector/mixin/mixinextras/AttackArrowCheckHookMixin.java
 +++ b/dev/modding/legacyconnector/mixin/mixinextras/AttackArrowCheckHookMixin.java
-@@ -7,15 +7,12 @@ package dev.modding.legacyconnector.mixin.mixinextras;
+@@ -7,14 +7,11 @@ package dev.modding.legacyconnector.mixin.mixinextras;
  @CoremodHook
  @Mixin(targets = "net.minecraft.server.network.ServerGamePacketListenerImpl$1")
  public abstract class AttackArrowCheckHookMixin {
@@ -11,15 +12,15 @@ diff --git a/dev/modding/legacyconnector/mixin/mixinextras/AttackArrowCheckHookM
 -    @Shadow(aliases = "val$entity", remap = false)
 -    private Entity val$entity;
 -
+-    // The instanceof itself is wrapped: @ModifyExpressionValue types this target Class, so a boolean handler failed at class load. Not an @Expression:
+-    // MixinExtras 0.4.1 (NeoForge 21.1.172 and older) does not know them. The first of two: the second is the cast behind it, which cannot be wrapped.
+-    @WrapOperation(method = "onAttack", constant = @Constant(classValue = AbstractArrow.class, ordinal = 0), require = 0)
 +    // Both names of the method: the annotation processor finds none for an anonymous class.
-     // An expression on the instanceof itself: the CONSTANT/classValue target is typed Class by MixinExtras, so a boolean handler there failed at class load.
-     @Definition(id = "arrow", type = AbstractArrow.class)
-     @Expression("? instanceof arrow")
--    @ModifyExpressionValue(method = "onAttack", at = @At("MIXINEXTRAS:EXPRESSION"), require = 0)
--    private boolean legacyconnector$coremodAttackArrow(boolean arrow) {
--        return arrow && !(CoremodSites.ARROW_TARGET.listed() && !CoremodSites.isArrowTarget(val$entity));
++    @Definition(id = "arrow", type = AbstractArrow.class)
++    @Expression("? instanceof arrow")
 +    @WrapOperation(method = {"onAttack()V", "m_141994_()V"}, remap = false, at = @At("MIXINEXTRAS:EXPRESSION"), require = 0)
-+    private boolean legacyconnector$coremodAttackArrow(Object target, Operation<Boolean> original) {
+     private boolean legacyconnector$coremodAttackArrow(Object target, Operation<Boolean> original) {
+-        return original.call(target) && !(CoremodSites.ARROW_TARGET.listed() && !CoremodSites.isArrowTarget(val$entity));
 +        return original.call(target) && !(CoremodSites.ARROW_TARGET.listed() && !CoremodSites.isArrowTarget((Entity) target));
      }
  }

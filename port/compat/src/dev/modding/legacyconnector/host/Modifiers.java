@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.ItemAttributeModifierEvent;
@@ -87,6 +88,11 @@ public final class Modifiers {
         if (made != null) return made;
         for (AttributeModifier m : attribute.getModifiers()) if (id(m).equals(id)) return m;
         return null;
+    }
+
+    public static boolean has(AttributeMap attributes, Holder<Attribute> attribute, ResourceLocation id) {
+        AttributeInstance instance = attributes.getInstance(attribute.value());
+        return instance != null && get(instance, id) != null;
     }
 
     public static boolean remove(AttributeInstance attribute, ResourceLocation id) {

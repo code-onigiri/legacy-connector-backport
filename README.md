@@ -18,7 +18,9 @@ This is an unofficial Forge 1.20.1 build of KyleBeep's [Legacy Connector](https:
 
 ## 対応状況
 
-元にしているのは本家の v0.6.2 をベースとした [code-onigiri の `backport-1.20.1` ブランチ](https://github.com/code-onigiri/Legacy-Connector/tree/backport-1.20.1)です。本家にある 1.13 以降と Beta 1.7.3 の Mod への対応は含まれていません。
+元にしているのは [code-onigiri の Legacy Connector フォークの `master` ブランチ](https://github.com/code-onigiri/Legacy-Connector/tree/master)です。本家にある 1.13 以降と Beta 1.7.3 の Mod への対応は含まれていません。
+
+Forge 1.20.1 には本家が置換先にする Minecraft 1.21.1 のコンテンツが揃っていないため、`mods.disableBackportCopies` による置換は行いません。
 
 | 確認 | 環境 | 結果 |
 |---|---|---|
@@ -40,7 +42,7 @@ This is an unofficial Forge 1.20.1 build of KyleBeep's [Legacy Connector](https:
 
 | 場所 | 中身 |
 |---|---|
-| `upstream/` | Legacy Connector フォークの submodule。`backport-1.20.1` のコミットに固定。編集しない |
+| `upstream/` | Legacy Connector フォークの `master` を追跡する submodule。編集しない |
 | `converter/` | 変換器。本家のソースを 1.21.1 のクラスパスで解析し、参照先の API ごとに規則を当てる |
 | `port/rules/*.rules` | 型に基づく規則。書式は `TypedRules.java` の先頭を参照 |
 | `port/rules/replace-*.txt` | 型を見ない置換。パッケージ名 (`10`)、データの名前 (`20`)、Mixin の注入先 (`30`)、loader (`40`) |

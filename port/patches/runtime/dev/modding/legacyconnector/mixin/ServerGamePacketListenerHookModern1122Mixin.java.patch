@@ -8,7 +8,7 @@ diff --git a/dev/modding/legacyconnector/mixin/ServerGamePacketListenerHookModer
 -    @WrapOperation(method = "handleSetCreativeModeSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getMaxStackSize()I"), require = 0)
 -    private int legacyconnector$coremodModernCreativeLimit(ItemStack stack, Operation<Integer> original) {
 -        int value = original.call(stack);
-+    @ModifyConstant(method = "handleSetCreativeModeSlot", constant = @Constant(intValue = 64), require = 0)
++    @ModifyExpressionValue(method = "handleSetCreativeModeSlot", at = @At(value = "CONSTANT", args = "intValue=64"), require = 0)
 +    private int legacyconnector$coremodModernCreativeLimit(int value) {
          return CoremodSitesModern1122.CREATIVE_STACK_LIMIT.listed() ? CoremodSitesModern1122.creativeStackLimit(value) : value;
      }

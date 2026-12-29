@@ -1,0 +1,12 @@
+@path /mixin/LevelRendererSecondViewMixin\.java$
+^    @Inject\(method = "setupRender",[\s\S]*?(?=^    /\*\*) => (nothing)
+^    /\*\*\n     \* renderLevel rebinds[\s\S]*?^    \}\n => (nothing)
+
+@path /mixin/LevelRendererNestedLayerMixin\.java$
+^import [^\n]+\.NestedLevelRender;\n => (nothing)
+^import org\.joml\.Matrix4f; => import com.mojang.blaze3d.vertex.PoseStack;\nimport org.joml.Matrix4f;
+^/\*\*[\s\S]*?^ \*/\n => (nothing)
+renderSectionLayer\(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;\)V => renderChunkLayer(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack;DDDLorg/joml/Matrix4f;)V
+RenderType type, double x, double y, double z, Matrix4f view, Matrix4f projection => RenderType type, PoseStack pose, double x, double y, double z, Matrix4f projection
+^        RenderType drawn = NestedLevelRender\.layer\(type\);[\s\S]*?(?=^    \}) =>         original.call(renderer, type, pose, x, y, z, projection);\n
+@path

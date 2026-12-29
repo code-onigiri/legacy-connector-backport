@@ -1,0 +1,28 @@
+@path /core/worldgen/(PopulationOrder|LatePopulation|LateRegion|StructurePreviews)\.java$
+^import (com\.google\.common\.collect\.ImmutableList|net\.minecraft\.world\.level\.chunk\.status\.ChunkDependencies|net\.minecraft\.server\.level\.GenerationChunkHolder|net\.minecraft\.util\.StaticCache2D);\n => (nothing)
+
+@path /core/worldgen/PopulationOrder\.java$
+DeferredHolder\.register\(TYPES, "populated_ahead" => DeferredHolder.supplier(TYPES, "populated_ahead"
+^        if \(dev\.modding\.legacyconnector\.host\.world\.Chunks\.distance\(region\.getCenter\(\), x, z\) >= [\s\S]*?(?=^    \}) =>         return dev.modding.legacyconnector.host.world.Chunks.held(region, x, z, net.minecraft.world.level.chunk.ChunkStatus.CARVERS);\n
+new WorldGenRegion\(region\.getLevel\(\), region\.cache, stepAround\(region, chunk\), chunk\) => new WorldGenRegion(region.getLevel(), dev.modding.legacyconnector.host.world.Chunks.around(region, chunk), net.minecraft.world.level.chunk.ChunkStatus.FEATURES, region.writeRadiusCutoff)
+^    static [^\n]*ChunkStep stepAround\([\s\S]*?^    \}\n => (nothing)
+
+@path /core/worldgen/LatePopulation\.java$
+DeferredHolder\.register\(types, "late_population" => DeferredHolder.supplier(types, "late_population"
+^        GenerationChunkHolder holder = region\.cache\.get\(x, z\);\n        return [^\n]+; =>         return dev.modding.legacyconnector.host.world.Chunks.held(region, x, z, net.minecraft.world.level.chunk.ChunkStatus.EMPTY);
+
+@path /core/worldgen/LateRegion\.java$
+super\(held\.getLevel\(\), held\.cache, PopulationOrder\.stepAround\(held, centre\), centre\) => super(held.getLevel(), dev.modding.legacyconnector.host.world.Chunks.around(held, centre), net.minecraft.world.level.chunk.ChunkStatus.FEATURES, held.writeRadiusCutoff)
+^        GenerationChunkHolder holder = cache\.get\(cx, cz\);\n        return [^\n]+; =>         return dev.modding.legacyconnector.host.world.Chunks.held(held, cx, cz, net.minecraft.world.level.chunk.ChunkStatus.EMPTY);
+
+@path /core/worldgen/StructurePreviews\.java$
+server\.getAverageTickTimeNanos\(\) => (long) (server.getAverageTickTime() * 1_000_000)
+^        /\*\* None of them ever has a chunk, so all lands share them\. \*/\n[^\n]+\n[^\n]+\n => (nothing)
+private final Map<ChunkPos, ProtoChunk> chunks = new java\.util\.concurrent\.ConcurrentHashMap<>\(\); => private final Map<ChunkPos, ProtoChunk> chunks;
+this\(level, ground, ground\.take\(CENTER\)\); => this(level, ground, new java.util.concurrent.ConcurrentHashMap<>());
+private Land\(ServerLevel level, PreviewGround ground, ProtoChunk center\) \{[\s\S]*?(?=        /\*\* The block at that height) => private Land(ServerLevel level, PreviewGround ground, Map<ChunkPos, ProtoChunk> chunks) {\n            super(level, previewChunks(ground, chunks), net.minecraft.world.level.chunk.ChunkStatus.FEATURES, REACH);\n            this.ground = ground;\n            this.chunks = chunks;\n        }\n\n        private static List<ChunkAccess> previewChunks(PreviewGround ground, Map<ChunkPos, ProtoChunk> chunks) {\n            return new java.util.AbstractList<>() {\n                private static final int SIDE = REACH * 2 + 1;\n\n                @Override\n                public ChunkAccess get(int index) {\n                    java.util.Objects.checkIndex(index, size());\n                    ChunkPos pos = new ChunkPos(CENTER.x - REACH + index % SIDE, CENTER.z - REACH + index / SIDE);\n                    return chunks.computeIfAbsent(pos, ground::take);\n                }\n\n                @Override\n                public int size() {\n                    return SIDE * SIDE;\n                }\n            };\n        }\n\n
+^    private static final class NoChunk[\s\S]*?^    \}\n => (nothing)
+
+@path /core/worldgen/PreviewGround\.java$
+chunk\.hasAttachments\(\) => dev.modding.legacyconnector.host.attachment.AttachmentType.hasAny(chunk)
+@path
