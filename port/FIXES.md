@@ -95,6 +95,9 @@
 | NotEnoughItems のレシピから元の画面に戻ると、開いている容器と別のものとして扱う | NotEnoughItems | `ClientGui` `LegacyContainerScreen` |
 | 1.7.10 の容器の画面、設定画面、HUD の配置画面で、後ろの景色が暗くならない | Iron Chests | `LegacyContainerScreen` `LegacyConnectorConfigScreen` `HudLayoutScreen` |
 | 墨や骨粉などの昔の染料で、花火の星のレシピが作れない | NotEnoughItems の花火のレシピ | `RecipeFireworks` |
+| 起動中に翻訳キーかどうかを調べる Mod で、TX Loader などのフォルダの翻訳が見つからない | Custom Main Menu のタイトル画面 | `FolderLanguages` `Platform1710` |
+| TX Loader のフォルダのうち、`Amun-Ra[amunra]` のような名前のものの翻訳が使われない | GTNH の日本語や中国語の翻訳 | `FolderLanguages` `GameResourcesFolderPack` |
+| Mod の翻訳を上書きする翻訳が、読み込みの順番によって使われない。TX Loader の `load` が `forceload` より優先される | GTNH の `____gtnhoverridenames` | `ClientLanguagePackOrderMixin` `FolderLanguages` `GameResourcesFolderPack` |
 
 ## ブロックとアイテム
 
