@@ -1,0 +1,21 @@
+diff --git a/dev/modding/legacyconnector/core/synth/Synth.java b/dev/modding/legacyconnector/core/synth/Synth.java
+--- a/dev/modding/legacyconnector/core/synth/Synth.java
++++ b/dev/modding/legacyconnector/core/synth/Synth.java
+@@ -47,7 +47,7 @@ public final class Synth {
+     private static Optional<MethodHandle> find(Class<?> type, String name, String desc) {
+         for (Class<?> c = type; c != null && c != Object.class; c = c.getSuperclass()) {
+             String pkg = c.getPackageName();
+-            if (pkg.startsWith("legacyconnector.") || pkg.startsWith("dev.modding.legacyconnector")) continue; // shim/runtime
++            boolean shim = pkg.startsWith("legacyconnector.") || pkg.startsWith("dev.modding.legacyconnector");
+             Method[] declared;
+             try {
+                 declared = c.getDeclaredMethods();
+@@ -58,6 +58,8 @@ public final class Synth {
+             }
+             for (Method m : declared) {
+                 if (!m.getName().equals(name) || Modifier.isStatic(m.getModifiers()) || !descriptor(m).equals(desc)) continue;
++                // of the shim classes only what a mod's mixin added: EndlessIDs' Chunk.getBiomeShortArray, which its transformer has other mods call
++                if (shim && !m.isAnnotationPresent(org.spongepowered.asm.mixin.transformer.meta.MixinMerged.class)) continue;
+                 try {
+                     m.setAccessible(true);
+                     // fixed arity: invokeWithArguments passes a varargs method's array as it came, not wrapped in a second one

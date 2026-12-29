@@ -77,12 +77,42 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoreModPlugins.java b/de
      }
  
      private interface Step {
-@@ -122,7 +174,7 @@ public final class CoreModPlugins {
+@@ -122,13 +174,17 @@ public final class CoreModPlugins {
          p.injectData(data);
          // FML registered the plugin's mod container as a mod: mods check isModLoaded("<its id>").
          String containerClass = p.getModContainerClass();
 -        if (containerClass != null && !containerClass.isEmpty()) {
+-            Object container = containerClass.equals(cls.getName()) ? plugin
+-                    : Class.forName(containerClass, true, loader).getDeclaredConstructor().newInstance();
+-            if (container instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer mc) {
+-                if (mc instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.DummyModContainer d && d.mcc$source == null) d.mcc$source = location(cls);
+-                legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$addCoreModContainer(mc);
+-                legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$registerCoreModBus(mc);
 +        if (containerClass != null && !containerClass.isEmpty() && !WITHOUT_EFFECT.contains(name)) {
-             Object container = containerClass.equals(cls.getName()) ? plugin
-                     : Class.forName(containerClass, true, loader).getDeclaredConstructor().newInstance();
-             if (container instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer mc) {
++            addContainer(containerClass.equals(cls.getName()) ? plugin : Class.forName(containerClass, true, loader).getDeclaredConstructor().newInstance(), cls);
++        }
++        // and the ones a plugin put into FML's own list (EndlessIDs: "endlessids_biome" and one for each other module)
++        List<String> more = legacyconnector.v1_7_10.cpw.mods.fml.relauncher.FMLInjectionData.containers;
++        while (!more.isEmpty()) {
++            String added = more.remove(0);
++            try {
++                addContainer(Class.forName(added, true, loader).getDeclaredConstructor().newInstance(), cls);
++            } catch (ReflectiveOperationException | LinkageError e) {
++                LOG.warn("Legacy coremod {}: mod container {} could not be created: {}", name, added, e.toString());
+             }
+         }
+         String setup = p.getSetupClass();
+@@ -145,6 +201,13 @@ public final class CoreModPlugins {
+         LOG.info("Legacy coremod {} loaded", name);
+     }
+ 
++    private static void addContainer(Object container, Class<?> plugin) {
++        if (!(container instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer mc)) return;
++        if (mc instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.DummyModContainer d && d.mcc$source == null) d.mcc$source = location(plugin);
++        legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$addCoreModContainer(mc);
++        legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$registerCoreModBus(mc);
++    }
++
+     private static Map<String, Object> baseData(File gameDir, Class<?> plugin) {
+         Map<String, Object> data = new HashMap<>();
+         data.put("mcLocation", gameDir);

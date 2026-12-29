@@ -50,6 +50,7 @@ This is an unofficial Forge 1.20.1 build of KyleBeep's [Legacy Connector](https:
 | `port/patches/` | 規則で書けない変更。変換後のソースに対するパッチ |
 | `port/FIXES.md` | 本家に無い修正の一覧。本家の更新で同じ問題が直ったら、こちらの修正を消す |
 | `port/compat-loader/src/` | loader 側の、1.20.1 に無いクラスの代わりと、1.20.1 だけで要る処理 |
+| `port/coremod-api/` | 変換の段階でコアモッドに見せる FML のクラスのうち、本家のものを差し替えるファイル |
 | `port/resources/rules/` | リソースの置き場所と中身を変える規則 |
 | `port/resources/{runtime,loader}/` | 本家のリソースに重ねるもの (`mods.toml` など) |
 | `port/accesstransformer.cfg` | 本家の AT を SRG 名に変換した生成物。追加分は `accesstransformer-extra.cfg` と `at/extra.txt` に書く |
