@@ -97,7 +97,7 @@ public final class DataFiles {
         for (String key : new String[] {"ingredient", "ingredients", "key", "base", "addition", "template"}) {
             JsonElement old = recipe.get(key);
             if (old == null) continue;
-            JsonElement now = ingredients(old);
+            JsonElement now = key.equals("ingredients") && old instanceof JsonArray list ? eachIngredient(list) : ingredients(old);
             if (now == old) continue;
             recipe.add(key, now);
             changed = true;
@@ -107,6 +107,18 @@ public final class DataFiles {
 
     private static boolean isStack(JsonElement e) {
         return e instanceof JsonObject o && o.has("id") && !o.has("amount"); // with an amount it is a fluid
+    }
+
+    /** The list of a shapeless recipe: the alternatives of one ingredient stay an array inside it, or each would be asked for as well. */
+    private static JsonElement eachIngredient(JsonArray list) {
+        JsonArray out = new JsonArray();
+        boolean changed = false;
+        for (JsonElement x : list) {
+            JsonElement y = ingredients(x);
+            changed |= y != x;
+            out.add(y);
+        }
+        return changed ? out : list;
     }
 
     /** The element with every ingredient in it that names components as one that names NBT; the same object when there is none. */

@@ -30,6 +30,7 @@
 | `Minecraft.mcThread` が null | sparkNH | `Minecraft` `MinecraftThreadAccess` |
 | 生物群系の ID が 256 以上だと登録できない | rwg2, EndlessIDs | `BiomeGenBase` `Chunk` `GenLayerRiverMix` |
 | 登録後に変えた不定形レシピの材料が反映されない | Eternal Singularity, dreamcraft | `ShapelessOreRecipe` `ShapedOreRecipe` `ShapelessRecipes` `ShapedRecipes` `RecipeBridge` |
+| 鉱石辞書のアイテムを代わりに使える不定形レシピで、代わりのアイテムがすべて必要な材料になる (9 個を超えるとレシピを読めない) | GTNH (バニラの染料、コンクリートパウダーなど 36 件) | `DataFiles` |
 | イベントの受け手の持ち主が null | mobsinfo | `ASMEventHandler` `VillagerRegistry` |
 | Forge が最初から登録していた鉱石名 (`ingotBrick`、`dye`、`blockGlassColorless` など) が足りない | GregTech, dreamcraft | `OreDictBridge` |
 | 新しいゲームに無いアイテムの個数が 0 になり、割り算で止まる | GregTech (リサイクルのレシピ) | `ItemStack` |
@@ -57,6 +58,7 @@
 | 処理中の Mod を呼び出し元から探さない | BetterQuesting | `Loader` |
 | 別のスレッドが同時に鉱石辞書の名前を足すと ID がずれる | CoFH Core | `OreDictionary` |
 | 複製機のデータにアスペクトが保存されない | GregTech, Thaumcraft | `ReplicatorAspectsFix` `LegacyJarTransformer` |
+| アイテムの無いブロックにアスペクトを登録でき、MineTweaker の読み込みが途中で止まる | Et Futurum, Thaumcraft 4 Tweaks | `NullAspectItemFix` `LegacyJarTransformer` |
 | プレイヤーが null のとき Baubles の持ち物の取得が例外になる | Baubles を使う Mod | `PlayerHandler` |
 | ポーションの ID が、ほかの Mod の使う番号と重なる | gadomancy, Thaumcraft | `Potion` |
 
