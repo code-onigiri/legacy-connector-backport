@@ -75,6 +75,13 @@
 | 結合前のテクスチャやバニラの画像を調べると例外になる | テクスチャを直接読む Mod | `AtlasUV` `TextureMap` `FallbackResourceManager` `LegacySprites` |
 | 読み取るテクスチャと大きさを調べたテクスチャが違う | JourneyMap | `GL11` |
 | キーの名前がキーボードの配列で変わる | 設定にキーの名前を書く Mod | `Keyboard` |
+| シェーダーを GLSL 3.30 で用意してしまい、コンパイルに失敗する | OpenComputers | `GL11` |
+| ジオメトリシェーダーで描くダムの水が見えない | HydroEnergy (Mod が持つ通常の描画に切り替える) | `HydroEnergyRenderingFix` `LegacyJarTransformer` |
+| 頂点配列オブジェクトが、頂点配列とインデックスバッファを覚えていない | OpenComputers のロボット | `ClientArrays` `UserAttributes` `GL13` `GL15` |
+| Mod のシェーダーに、テクスチャの座標と面の向きが正しく渡らない | OpenComputers のロボット | `LegacyProgramShader` |
+| Mod のシェーダーで、ゲームが用意するライトが使われない | OpenComputers のロボット | `LegacyProgramShader` `LegacyFixedState` |
+| 明るさのテクスチャも使うシェーダーで、元のテクスチャが明るさのテクスチャに置き換わる | OpenComputers のロボット | `LegacyProgramShader` |
+| GTNHLib でまとめた形が、頂点の数が 0 になって描かれない | OpenComputers のロボット | `Tessellator` |
 
 ## 画面と操作
 

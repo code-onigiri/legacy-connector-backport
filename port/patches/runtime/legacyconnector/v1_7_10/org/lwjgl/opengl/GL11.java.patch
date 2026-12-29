@@ -80,3 +80,12 @@ diff --git a/legacyconnector/v1_7_10/org/lwjgl/opengl/GL11.java b/legacyconnecto
      }
  
      /** LWJGL 2's {@code glGetTexLevelParameter(target, level, pname, buffer)} (the old name of glGetTexLevelParameteriv): the value at the buffer's position. */
+@@ -181,6 +212,8 @@ public class GL11 extends GL11Guard {
+     public static int glGetInteger(int pname) {
+         // legacy programs are the layer's own (GlCompat): code that saves the bound program and binds it back after its pass gets that one
+         if (pname == GL_CURRENT_PROGRAM) return dev.modding.legacyconnector.core.glsl.LegacyPrograms.currentId();
++        // the layer stands in for a compatibility context: OpenComputers picks core profile shaders otherwise, which legacy programs do not run
++        if (pname == GL32.GL_CONTEXT_PROFILE_MASK) return 2; // GL_CONTEXT_COMPATIBILITY_PROFILE_BIT
+         if (pname == 3041) return RenderContext.blendSrc(); // GL_BLEND_SRC
+         if (pname == 3040) return RenderContext.blendDst(); // GL_BLEND_DST
+         if (pname == GL_TEXTURE_BINDING_2D && RenderSystem.isOnRenderThread() && RenderContext.onDefaultTextureUnit()) {

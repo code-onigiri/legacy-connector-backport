@@ -1,0 +1,17 @@
+diff --git a/dev/modding/legacyconnector/core/glsl/UserAttributes.java b/dev/modding/legacyconnector/core/glsl/UserAttributes.java
+--- a/dev/modding/legacyconnector/core/glsl/UserAttributes.java
++++ b/dev/modding/legacyconnector/core/glsl/UserAttributes.java
+@@ -53,11 +53,13 @@ public final class UserAttributes {
+ 
+     public static synchronized void bindVertexArray(int id) {
+         current = id == 0 ? DEFAULT : VAOS.computeIfAbsent(id, k -> new Vao());
++        ClientArrays.bindVertexArray(id);
+     }
+ 
+     public static synchronized void deleteVertexArray(int id) {
+         Vao v = VAOS.remove(id);
+         if (v != null && v == current) current = DEFAULT;
++        ClientArrays.deleteVertexArray(id);
+     }
+ 
+     public static synchronized boolean isVertexArray(int id) {

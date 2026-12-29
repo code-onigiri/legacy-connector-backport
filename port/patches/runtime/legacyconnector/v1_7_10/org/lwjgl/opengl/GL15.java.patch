@@ -1,0 +1,20 @@
+diff --git a/legacyconnector/v1_7_10/org/lwjgl/opengl/GL15.java b/legacyconnector/v1_7_10/org/lwjgl/opengl/GL15.java
+--- a/legacyconnector/v1_7_10/org/lwjgl/opengl/GL15.java
++++ b/legacyconnector/v1_7_10/org/lwjgl/opengl/GL15.java
+@@ -56,4 +56,16 @@ public class GL15 extends org.lwjgl.opengl.GL15 {
+     public static void glBufferData(int target, long size, int usage) {
+         if (!ClientArrays.dataSize(target, size) && RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL15.glBufferData(target, size, usage);
+     }
++
++    public static void glBufferSubData(int target, long offset, ByteBuffer data) {
++        if (!ClientArrays.subData(target, offset, data) && RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data);
++    }
++
++    public static void glBufferSubData(int target, long offset, FloatBuffer data) {
++        if (!ClientArrays.subData(target, offset, data) && RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data);
++    }
++
++    public static void glBufferSubData(int target, long offset, IntBuffer data) {
++        if (!ClientArrays.subData(target, offset, data) && RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL15.glBufferSubData(target, offset, data);
++    }
+ }
