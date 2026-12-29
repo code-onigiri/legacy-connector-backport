@@ -52,6 +52,7 @@ public final class LoginPayloads {
                     });
                 }, java.util.Optional.of(NetworkDirection.LOGIN_TO_CLIENT));
         channel.messageBuilder(Ack.class, 1, NetworkDirection.LOGIN_TO_SERVER)
+                .encoder((ack, buf) -> {})
                 .decoder(buf -> new Ack())
                 .loginIndex(Ack::getAsInt, (ack, index) -> ack.index = index)
                 .consumerNetworkThread(HandshakeHandler.indexFirst((handshake, ack, from) -> from.get().setPacketHandled(true)))
