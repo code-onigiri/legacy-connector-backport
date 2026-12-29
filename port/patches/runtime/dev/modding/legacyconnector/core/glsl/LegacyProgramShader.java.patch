@@ -1,0 +1,56 @@
+diff --git a/dev/modding/legacyconnector/core/glsl/LegacyProgramShader.java b/dev/modding/legacyconnector/core/glsl/LegacyProgramShader.java
+--- a/dev/modding/legacyconnector/core/glsl/LegacyProgramShader.java
++++ b/dev/modding/legacyconnector/core/glsl/LegacyProgramShader.java
+@@ -51,8 +51,7 @@ public final class LegacyProgramShader extends ShaderInstance {
+             }
+         }
+         String samplers = l.usesSampler0() ? "[{\"name\":\"Sampler0\"}]" : "[]";
+-        String json = "{\"vertex\":\"legacyconnector:" + name + "\",\"fragment\":\"legacyconnector:" + name + "\",\"samplers\":" + samplers
+-                + ",\"uniforms\":[" + uniforms + "]}";
++        String json = json(name, samplers, uniforms);
+         Map<ResourceLocation, byte[]> files = new HashMap<>();
+         files.put(new net.minecraft.resources.ResourceLocation("legacyconnector", "shaders/core/" + name + ".json"), json.getBytes(StandardCharsets.UTF_8));
+         files.put(new net.minecraft.resources.ResourceLocation("legacyconnector", "shaders/core/" + name + ".vsh"), vs.getBytes(StandardCharsets.UTF_8));
+@@ -65,6 +64,15 @@ public final class LegacyProgramShader extends ShaderInstance {
+         return new LegacyProgramShader(provider, new net.minecraft.resources.ResourceLocation("legacyconnector", name), format, p, l);
+     }
+ 
++    /**
++     * The shader's description. 1.20.1 binds the vertex attributes to the format's locations only when it has {@code attributes} (their names come
++     * from the format): without them the driver chose the locations, and the texture coordinates and normals of every program were wrong.
++     */
++    static String json(String name, String samplers, CharSequence uniforms) {
++        return "{\"attributes\":[],\"vertex\":\"legacyconnector:" + name + "\",\"fragment\":\"legacyconnector:" + name + "\",\"samplers\":" + samplers
++                + ",\"uniforms\":[" + uniforms + "]}";
++    }
++
+     /** The fixed-function alpha test of the next draws: the reference alpha has to be above, negative for no test. */
+     public void alphaRef(float ref) {
+         alphaRef = ref;
+@@ -167,8 +175,9 @@ public final class LegacyProgramShader extends ShaderInstance {
+             if (!units.contains(unit)) units.add(unit);
+         }
+         for (int unit : units) {
+-            int id = unit == 0 ? RenderSystem.getShaderTexture(0) : textureId(LegacyPrograms.unitTexture(unit), unit);
++            // the unit first: looking up the lightmap binds it, which replaced the texture just bound to unit 0
+             RenderSystem.activeTexture(33984 + unit);
++            int id = unit == 0 ? RenderSystem.getShaderTexture(0) : textureId(LegacyPrograms.unitTexture(unit), unit);
+             RenderSystem.bindTexture(id);
+             boundUnits.add(unit);
+         }
+@@ -222,12 +231,12 @@ public final class LegacyProgramShader extends ShaderInstance {
+     }
+ 
+     /**
+-     * The lighting state: for an older mod's program what its GL calls set (glLight, glMaterial, glLightModel; GL's initial values until then); for a
+-     * 1.16 mod's program the game's two diffuse lights, which 1.16 set as GL lights ({@link LegacyFixedState#gameLighting}), in the eye space of the
++     * The lighting state: for an older mod's program what its GL calls set (glLight, glMaterial, glLightModel); until it sets a light, and for a
++     * 1.16 mod's program, the game's two diffuse lights, which 1.16 and before set as GL lights ({@link LegacyFixedState#gameLighting}), in the eye space of the
+      * draw's model-view matrix.
+      */
+     private void uploadLights() {
+-        if (!program.drawsThroughUploader) {
++        if (!program.drawsThroughUploader && LegacyFixedState.current().lightsSet()) {
+             LegacyFixedState.current().forEachUniform(this::set);
+             return;
+         }

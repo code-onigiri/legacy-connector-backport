@@ -1,0 +1,35 @@
+diff --git a/dev/modding/legacyconnector/core/glsl/LegacyFixedState.java b/dev/modding/legacyconnector/core/glsl/LegacyFixedState.java
+--- a/dev/modding/legacyconnector/core/glsl/LegacyFixedState.java
++++ b/dev/modding/legacyconnector/core/glsl/LegacyFixedState.java
+@@ -23,6 +23,7 @@ public final class LegacyFixedState {
+     private float shininess;
+     private float[] modelAmbient = {0.2f, 0.2f, 0.2f, 1};
+     private int revision;
++    private boolean lightsSet;
+ 
+     public LegacyFixedState() {
+         reset();
+@@ -38,9 +39,15 @@ public final class LegacyFixedState {
+         mSpecular = new float[] {0, 0, 0, 1};
+         shininess = 0;
+         modelAmbient = new float[] {0.2f, 0.2f, 0.2f, 1};
++        lightsSet = false;
+         revision++;
+     }
+ 
++    /** Whether a {@code glLight} call has set a light; until then the lights are those the game set up (1.7.10's RenderHelper). */
++    public synchronized boolean lightsSet() {
++        return lightsSet;
++    }
++
+     /** Counts changes, so a caller can tell when something it uploaded is stale. */
+     public synchronized int revision() {
+         return revision;
+@@ -88,6 +95,7 @@ public final class LegacyFixedState {
+                 return;
+             }
+         }
++        lightsSet = true;
+         revision++;
+     }
+ 

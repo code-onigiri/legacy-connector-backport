@@ -16,14 +16,16 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/renderer/Tessellator.j
  
      /**
       * 1.7.10's raw buffer view of the draw: 8 ints per vertex (x, y, z, u, v as float bits, colour ABGR, normal, brightness). Mods take
-@@ -41,6 +49,27 @@ public class Tessellator {
+@@ -41,6 +49,29 @@ public class Tessellator {
      /** Declared for linking; mod code reads and writes them through the accessors below. */
      public int[] rawBuffer;
      public int rawBufferIndex;
 +    public int vertexCount;
 +
++    /** The vertices recorded here, or for a subclass that keeps its own vertices (GTNHLib's DirectTessellator) the count it wrote. */
 +    public static int mcc$get$vertexCount(Tessellator t) {
-+        return t.vertices.mcc$vertices().size();
++        int recorded = t.vertices.mcc$vertices().size();
++        return recorded > 0 || t.getClass() == Tessellator.class ? recorded : t.vertexCount;
 +    }
 +
 +    private boolean compiling;

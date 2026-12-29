@@ -1,0 +1,93 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/client/ClientArrays.java b/dev/modding/legacyconnector/v1_7_10/client/ClientArrays.java
+--- a/dev/modding/legacyconnector/v1_7_10/client/ClientArrays.java
++++ b/dev/modding/legacyconnector/v1_7_10/client/ClientArrays.java
+@@ -17,7 +17,16 @@ public final class ClientArrays {
+ 
+     /** Per-thread state: GL state is per context, and legacy code uses one context. */
+     private static int boundArray, boundElements;
+-    private static final Pointer VERTEX = new Pointer(), NORMAL = new Pointer(), TEXCOORD = new Pointer(), COLOR = new Pointer();
++    private static Pointer VERTEX = new Pointer(), NORMAL = new Pointer(), TEXCOORD = new Pointer(), COLOR = new Pointer();
++    /** Texture coordinates of the units after the first (the lightmap): kept apart so they do not replace those of unit 0. */
++    private static Pointer OTHER_TEXCOORD = new Pointer();
++    private static int clientUnit;
++
++    /** What a vertex array object remembers here: the fixed-function arrays and the element buffer (the array buffer binding is not part of it). */
++    private record VertexArray(Pointer vertex, Pointer normal, Pointer texCoord, Pointer color, Pointer otherTexCoord, int elements) {}
++
++    private static final java.util.HashMap<Integer, VertexArray> VERTEX_ARRAYS = new java.util.HashMap<>();
++    private static int vertexArray;
+ 
+     private static final class Pointer {
+         boolean enabled;
+@@ -29,6 +38,33 @@ public final class ClientArrays {
+ 
+     private ClientArrays() {}
+ 
++    /** {@code glBindVertexArray}: puts the arrays and the element buffer of the bound object aside and takes up those of {@code id}. */
++    public static void bindVertexArray(int id) {
++        if (id == vertexArray) return;
++        VERTEX_ARRAYS.put(vertexArray, new VertexArray(VERTEX, NORMAL, TEXCOORD, COLOR, OTHER_TEXCOORD, boundElements));
++        VertexArray next = VERTEX_ARRAYS.get(id);
++        if (next == null) next = new VertexArray(new Pointer(), new Pointer(), new Pointer(), new Pointer(), new Pointer(), 0);
++        VERTEX = next.vertex();
++        NORMAL = next.normal();
++        TEXCOORD = next.texCoord();
++        COLOR = next.color();
++        OTHER_TEXCOORD = next.otherTexCoord();
++        boundElements = next.elements();
++        vertexArray = id;
++    }
++
++    /** {@code glDeleteVertexArrays}: a bound object is unbound first. */
++    public static void deleteVertexArray(int id) {
++        if (id == 0) return;
++        if (id == vertexArray) bindVertexArray(0);
++        VERTEX_ARRAYS.remove(id);
++    }
++
++    /** {@code glClientActiveTexture}: the unit the texture coordinate calls that follow are about. */
++    public static void clientActiveTexture(int unit) {
++        clientUnit = unit - 0x84C0;
++    }
++
+     /** The id bound to {@code target} now (0 when none). */
+     public static int boundId(int target) {
+         return bound(target);
+@@ -161,6 +197,16 @@ public final class ClientArrays {
+         return true;
+     }
+ 
++    /** {@code glBufferSubData} on the emulated buffer bound to {@code target}; false when a real (or no) buffer is bound. */
++    public static boolean subData(int target, long offset, Buffer data) {
++        ByteBuffer dest = boundData(target);
++        if (dest == null) return false;
++        ByteBuffer src = copy(data);
++        int at = (int) offset, n = Math.min(src.limit(), dest.capacity() - at);
++        if (at >= 0 && n > 0) dest.put(at, src, 0, n);
++        return true;
++    }
++
+     /** The contents of the emulated buffer bound to {@code target}, or null when a real (or no) buffer is bound. */
+     public static ByteBuffer boundData(int target) {
+         int buffer = bound(target);
+@@ -203,7 +249,7 @@ public final class ClientArrays {
+         return switch (array) {
+             case VERTEX_ARRAY -> VERTEX;
+             case NORMAL_ARRAY -> NORMAL;
+-            case TEXTURE_COORD_ARRAY -> TEXCOORD;
++            case TEXTURE_COORD_ARRAY -> clientUnit == 0 ? TEXCOORD : OTHER_TEXCOORD;
+             case COLOR_ARRAY -> COLOR;
+             default -> null;
+         };
+@@ -243,9 +289,9 @@ public final class ClientArrays {
+         return switch (p.type) {
+             case GL_FLOAT -> src.getFloat(at);
+             case GL_INT -> src.getInt(at);
+-            case GL_SHORT -> src.getShort(at);
++            case GL_SHORT -> p == NORMAL ? Math.max(-1, src.getShort(at) / 32767.0F) : src.getShort(at);
+             case GL_UNSIGNED_BYTE -> (src.get(at) & 255) / 255.0F;
+-            default -> src.get(at);
++            default -> p == NORMAL || p == COLOR ? Math.max(-1, src.get(at) / 127.0F) : src.get(at);
+         };
+     }
+ 
