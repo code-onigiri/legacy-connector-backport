@@ -21,7 +21,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/Platform1710.java b/dev/modding
          LegacyModContainer1710.setActive(container);
          try {
              // @Mod(modLanguageAdapter): the adapter constructs the mod and sets its proxies (Kotlin objects), as FML's FMLModContainer did
-@@ -66,17 +65,19 @@ public final class Platform1710 implements LegacyPlatform {
+@@ -66,23 +65,26 @@ public final class Platform1710 implements LegacyPlatform {
          if (FMLEnvironment.dist.isClient()) dev.modding.legacyconnector.v1_7_10.client.LegacyConfigScreens.register(mod);
      }
  
@@ -45,7 +45,14 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/Platform1710.java b/dev/modding
              try {
                  legacyconnector.v1_7_10.cpw.mods.fml.common.registry.LanguageRegistry.mcc$loadLanguagesFor(m.originalFile());
              } catch (RuntimeException e) {
-@@ -314,11 +315,12 @@ public final class Platform1710 implements LegacyPlatform {
+                 LOG.debug("Could not read the lang files of {}: {}", m, e.toString());
+             }
+         }
++        dev.modding.legacyconnector.core.pack.FolderLanguages.readEarly(net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get());
+     }
+ 
+     private static void injectInstanceAndMetadata(LegacyModRecord mod, LegacyModContainer1710 container) throws IllegalAccessException {
+@@ -314,11 +316,12 @@ public final class Platform1710 implements LegacyPlatform {
      }
  
      /** Dispatches a server lifecycle event to every 1.7.10 mod. */
@@ -60,7 +67,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/Platform1710.java b/dev/modding
              } catch (Exception | LinkageError e) {
                  // A mod that failed to link (a missing optional API such as ComputerCraft's turtle API) must not end the server.
                  LOG.error("{} failed handling a server lifecycle event", mod.legacyId, e);
-@@ -339,6 +341,7 @@ public final class Platform1710 implements LegacyPlatform {
+@@ -339,6 +342,7 @@ public final class Platform1710 implements LegacyPlatform {
              case "construct" -> new legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLConstructionEvent();
              case "preInit" -> new FMLPreInitializationEvent(null);
              case "init" -> new FMLInitializationEvent();
