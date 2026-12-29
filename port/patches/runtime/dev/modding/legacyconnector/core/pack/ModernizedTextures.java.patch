@@ -1,0 +1,40 @@
+diff --git a/dev/modding/legacyconnector/core/pack/ModernizedTextures.java b/dev/modding/legacyconnector/core/pack/ModernizedTextures.java
+--- a/dev/modding/legacyconnector/core/pack/ModernizedTextures.java
++++ b/dev/modding/legacyconnector/core/pack/ModernizedTextures.java
+@@ -69,14 +69,7 @@ public final class ModernizedTextures {
+         }
+         // every jar at once (each one's textures in parallel too), in the texture pool: one jar after the other on the reload thread was
+         // the longest single-threaded stretch of a big pack's resource reload
+-        TextureModernizer.inPool(() -> {
+-            files.parallelStream().forEach(file -> {
+-                Path jar = file.getFile().getFilePath();
+-                boolean oresElsewhere = !modernizesOres(file);
+-                SCANNED.computeIfAbsent(jar, j -> scan(modernizer, j, oresElsewhere));
+-            });
+-            return null;
+-        });
++        scanAll(SCANNED, files, file -> file.getFile().getFilePath(), (file, jar) -> scan(modernizer, jar, !modernizesOres(file)));
+         for (var file : files) {
+             Path jar = file.getFile().getFilePath();
+             List<TextureModernizer.Hit> hits = SCANNED.getOrDefault(jar, List.of());
+@@ -146,6 +139,20 @@ public final class ModernizedTextures {
+         }
+     }
+ 
++    /**
++     * Fills {@code into} for the files that are not in it yet, in the texture pool. Not with computeIfAbsent: a scan waits for its own parallel
++     * stream, the waiting thread takes another file's scan meanwhile, and that one failed with "Recursive update" if it fell into the same bin.
++     */
++    static <F, V> void scanAll(Map<Path, V> into, List<F> files, java.util.function.Function<F, Path> jarOf, java.util.function.BiFunction<F, Path, V> scan) {
++        TextureModernizer.inPool(() -> {
++            files.parallelStream().forEach(file -> {
++                Path jar = jarOf.apply(file);
++                if (!into.containsKey(jar)) into.put(jar, scan.apply(file, jar));
++            });
++            return null;
++        });
++    }
++
+     /**
+      * Whether every mod of the jar is from Minecraft 1.14 or later. 1.14 replaced all of vanilla's textures, and those are the ones 1.21 still
+      * has, so a copy of vanilla art in such a mod already is the modern texture: the scan would change nothing (it decoded every texture of

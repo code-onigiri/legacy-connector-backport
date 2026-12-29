@@ -76,6 +76,7 @@
 | 頂点の要素の並び順だけが違う形式に、同じシェーダーを使う | 独自の頂点形式を使う Mod | `FixedFunctionPrograms` |
 | リソースパックの `pack.mcmeta` を読めず、渡された読み取り役も使わない | リソースパックを自分で読む Mod | `AbstractResourcePack` `DefaultResourcePack` `FallbackResourceManager` `SimpleResource` `LegacyResourcePacks` `IMetadataSerializer` |
 | 実績のページが 1 つ読めないと、ほかのページも出ない | KubaTech | `Achievements1710` |
+| 起動時に `Recursive update` で失敗し、古いバニラのテクスチャが新しいものに置き換わらないことがある (Java 17) | GTNH (起動ごとに起きたり起きなかったりする) | `ModernizedTextures` |
 | 結合前のテクスチャやバニラの画像を調べると例外になる | テクスチャを直接読む Mod | `AtlasUV` `TextureMap` `FallbackResourceManager` `LegacySprites` |
 | 読み取るテクスチャと大きさを調べたテクスチャが違う | JourneyMap | `GL11` |
 | キーの名前がキーボードの配列で変わる | 設定にキーの名前を書く Mod | `Keyboard` |
