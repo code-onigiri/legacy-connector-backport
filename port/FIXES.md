@@ -81,7 +81,10 @@
 | ModularUI 2 の画面にマウスとキーの入力が届かない | GregTech の機械の画面 | `ModularUiInput` `GuiScreen` `GuiContainer` `Timer` |
 | Mod が処理し終えたクリックを、ゲームがもう一度処理する | ModularUI 2 | `LegacyContainerScreen` |
 | `DrawScreenEvent.Pre` が無く、イベントで変えた画面の配置が反映されない | ModularUI 2 | `ScreenEvents1710` `LegacyContainerScreen` |
-| NotEnoughItems が画面ごとの管理役を持てない | NotEnoughItems | `ShimLinker` `GuiContainer` |
+| NotEnoughItems の一覧が普通の機械の画面に出ず、キーとマウスの操作も届かない | NotEnoughItems (レシピ、検索、ページ送り) | `NeiHooks` `NeiForwarders` `GuiContainer` `LegacyContainerScreen` |
+| NotEnoughItems のレシピから元の画面に戻ると、開いている容器と別のものとして扱う | NotEnoughItems | `ClientGui` `LegacyContainerScreen` |
+| 1.7.10 の容器の画面、設定画面、HUD の配置画面で、後ろの景色が暗くならない | Iron Chests | `LegacyContainerScreen` `LegacyConnectorConfigScreen` `HudLayoutScreen` |
+| 墨や骨粉などの昔の染料で、花火の星のレシピが作れない | NotEnoughItems の花火のレシピ | `RecipeFireworks` |
 
 ## ブロックとアイテム
 

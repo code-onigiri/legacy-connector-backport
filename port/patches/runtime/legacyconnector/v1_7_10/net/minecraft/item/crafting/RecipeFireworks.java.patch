@@ -1,0 +1,19 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/item/crafting/RecipeFireworks.java b/legacyconnector/v1_7_10/net/minecraft/item/crafting/RecipeFireworks.java
+--- a/legacyconnector/v1_7_10/net/minecraft/item/crafting/RecipeFireworks.java
++++ b/legacyconnector/v1_7_10/net/minecraft/item/crafting/RecipeFireworks.java
+@@ -19,6 +19,15 @@ public class RecipeFireworks implements IRecipe {
+         field_92102_a = null;
+         var input = inv == null ? null : inv.mcc$craftingInput();
+         if (input == null) return false;
++        // 1.7.10's dyes 0, 3, 4 and 15 were these items; the modern recipes only take the dyes made from them
++        for (int i = 0; i < input.getContainerSize(); i++) {
++            var stack = input.getItem(i);
++            var dye = stack.is(net.minecraft.world.item.Items.INK_SAC) ? net.minecraft.world.item.Items.BLACK_DYE
++                    : stack.is(net.minecraft.world.item.Items.COCOA_BEANS) ? net.minecraft.world.item.Items.BROWN_DYE
++                    : stack.is(net.minecraft.world.item.Items.LAPIS_LAZULI) ? net.minecraft.world.item.Items.BLUE_DYE
++                    : stack.is(net.minecraft.world.item.Items.BONE_MEAL) ? net.minecraft.world.item.Items.WHITE_DYE : null;
++            if (dye != null) input.setItem(i, new net.minecraft.world.item.ItemStack(dye, stack.getCount()));
++        }
+         net.minecraft.world.level.Level level = world == null ? null : world.mcc$liveLevel();
+         for (var recipe : MODERN) {
+             try {

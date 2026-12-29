@@ -1,0 +1,11 @@
+diff --git a/dev/modding/legacyconnector/client/hud/HudLayoutScreen.java b/dev/modding/legacyconnector/client/hud/HudLayoutScreen.java
+--- a/dev/modding/legacyconnector/client/hud/HudLayoutScreen.java
++++ b/dev/modding/legacyconnector/client/hud/HudLayoutScreen.java
+@@ -70,6 +70,7 @@ public final class HudLayoutScreen extends Screen {
+ 
+     @Override
+     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
++        renderBackground(g); // 1.21.1: part of super.render
+         super.render(g, mouseX, mouseY, partial);
+         g.drawCenteredString(font, title, width / 2, 6, 0xFFFFFF);
+         if (listing) {
