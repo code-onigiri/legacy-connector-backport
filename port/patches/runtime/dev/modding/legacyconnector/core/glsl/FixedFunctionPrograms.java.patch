@@ -1,0 +1,41 @@
+diff --git a/dev/modding/legacyconnector/core/glsl/FixedFunctionPrograms.java b/dev/modding/legacyconnector/core/glsl/FixedFunctionPrograms.java
+--- a/dev/modding/legacyconnector/core/glsl/FixedFunctionPrograms.java
++++ b/dev/modding/legacyconnector/core/glsl/FixedFunctionPrograms.java
+@@ -22,8 +22,9 @@ public final class FixedFunctionPrograms {
+     /** GL alpha functions ({@code GL_NEVER} .. {@code GL_ALWAYS}). */
+     public static final int GL_GREATER = 516, GL_ALWAYS = 519;
+ 
+-    private static final Map<VertexFormat, ShaderInstance> PROGRAMS = new HashMap<>();
+-    private static final Set<VertexFormat> FAILED = new HashSet<>();
++    // two formats with the same elements in another order are equal, but their attributes have other locations
++    private static final Map<java.util.List<String>, ShaderInstance> PROGRAMS = new HashMap<>();
++    private static final Set<java.util.List<String>> FAILED = new HashSet<>();
+     private static int counter;
+     private static boolean installed;
+ 
+@@ -96,8 +97,8 @@ public final class FixedFunctionPrograms {
+     public static ShaderInstance get(VertexFormat format) {
+         if (!ENABLED || format == null) return null;
+         synchronized (PROGRAMS) {
+-            ShaderInstance known = PROGRAMS.get(format);
+-            if (known != null || FAILED.contains(format)) return known;
++            ShaderInstance known = PROGRAMS.get(format.getElementAttributeNames());
++            if (known != null || FAILED.contains(format.getElementAttributeNames())) return known;
+         }
+         if (!supports(format) || !RenderSystem.isOnRenderThread()) return null;
+         return compile(format, Minecraft.getInstance().getResourceManager());
+@@ -123,12 +124,12 @@ public final class FixedFunctionPrograms {
+         try {
+             ShaderInstance made = new ShaderInstance(provider, new net.minecraft.resources.ResourceLocation("legacyconnector", name), format);
+             synchronized (PROGRAMS) {
+-                PROGRAMS.put(format, made);
++                PROGRAMS.put(format.getElementAttributeNames(), made);
+             }
+             return made;
+         } catch (Exception | LinkageError error) {
+             synchronized (PROGRAMS) {
+-                FAILED.add(format);
++                FAILED.add(format.getElementAttributeNames());
+             }
+             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("Could not make the fixed-function shader for the vertex format {} ({})", format,
+                     a.signature(), error);

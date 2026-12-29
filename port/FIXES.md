@@ -34,6 +34,10 @@
 | Forge が最初から登録していた鉱石名 (`ingotBrick`、`dye`、`blockGlassColorless` など) が足りない | GregTech, dreamcraft | `OreDictBridge` |
 | 新しいゲームに無いアイテムの個数が 0 になり、割り算で止まる | GregTech (リサイクルのレシピ) | `ItemStack` |
 | 設定ファイルのリストの空行を読み飛ばす | ExtraUtilities (QED) | `Configuration` |
+| 影のフィールドを返すだけの Mixin のインターフェースを、呼び出し側が使えない | GTNHLib (`Tessellator`), mobsinfo | `AccessorCalls` `Tessellator` |
+| 言語データを持つ `I18n` のフィールドが無い | IC2 | `I18n` |
+| コアモッドが、Mod を作る前に Mod の一覧やクラスの元のファイルを調べると見つからない | GTNH のコアモッド | `Platform1710` `ASMDataTable` |
+| `loadComplete` とサーバーの開始や終了のイベントを、コアモッドに送らない | NotEnoughItems (サーバーの設定) | `LegacyLifecycle` `Platform1710` `EventBridge1710` |
 | `jar:` の URI の `getPath()` が null | OpenSecurity | `ResourceCompat` `JavaCompatRedirects` |
 
 ## ワールドとセーブデータ
@@ -63,10 +67,29 @@
 | 配列の大きさが定数名のシェーダーを変換できない | Avaritia | `GlslTranslator` |
 | 描画が例外で止まると、シェーダーが有効なまま残る | Avaritia | `LegacyPrograms` `LegacyItemRenderer` `LegacyEntityRenderer` `LegacyBlockEntityRenderer` |
 | 草と葉の色を調べると例外になる | GregTech | `BlockAccessView` |
+| 頂点の要素の並び順だけが違う形式に、同じシェーダーを使う | 独自の頂点形式を使う Mod | `FixedFunctionPrograms` |
+| リソースパックの `pack.mcmeta` を読めず、渡された読み取り役も使わない | リソースパックを自分で読む Mod | `AbstractResourcePack` `DefaultResourcePack` `FallbackResourceManager` `SimpleResource` `LegacyResourcePacks` `IMetadataSerializer` |
 | 実績のページが 1 つ読めないと、ほかのページも出ない | KubaTech | `Achievements1710` |
 | 結合前のテクスチャやバニラの画像を調べると例外になる | テクスチャを直接読む Mod | `AtlasUV` `TextureMap` `FallbackResourceManager` `LegacySprites` |
 | 読み取るテクスチャと大きさを調べたテクスチャが違う | JourneyMap | `GL11` |
 | キーの名前がキーボードの配列で変わる | 設定にキーの名前を書く Mod | `Keyboard` |
+
+## 画面と操作
+
+| 直した問題 | 確認 | 場所 |
+|---|---|---|
+| ModularUI 2 の画面にマウスとキーの入力が届かない | GregTech の機械の画面 | `ModularUiInput` `GuiScreen` `GuiContainer` `Timer` |
+| Mod が処理し終えたクリックを、ゲームがもう一度処理する | ModularUI 2 | `LegacyContainerScreen` |
+| `DrawScreenEvent.Pre` が無く、イベントで変えた画面の配置が反映されない | ModularUI 2 | `ScreenEvents1710` `LegacyContainerScreen` |
+| NotEnoughItems が画面ごとの管理役を持てない | NotEnoughItems | `ShimLinker` `GuiContainer` |
+
+## ブロックとアイテム
+
+| 直した問題 | 確認 | 場所 |
+|---|---|---|
+| 隣にチェストなどのバニラの容器を置いても、機械が気付かない | GregTech, Thermal Expansion | `LegacyBlockCore` `LegacyBlockHostBase` `LegacyPlainBlockAdapter` `LegacyRailBlockAdapter` |
+| 点火中のかまどのように、アイテムが無くなったブロックのアイテムが空になる | GregTech のレシピ | `ItemBridge` |
+| 1.12.2 のブロックが、透過の設定に関係なく空の光を遮る | 1.12.2 の祭壇 | `Legacy1122BlockCore` |
 
 ## 速さ
 

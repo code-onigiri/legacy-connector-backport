@@ -28,7 +28,18 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/mo
              return own == null ? null : dev.modding.legacyconnector.core.NameMappings.ownPath(own.replaceFirst("^(item|tile)\\.", ""));
          } catch (RuntimeException | LinkageError e) {
              return null;
-@@ -2125,21 +2129,15 @@ public final class ItemBridge {
+@@ -1357,6 +1361,10 @@ public final class ItemBridge {
+             }
+             net.minecraft.world.item.Item fixed = fixedModern(info, meta);
+             net.minecraft.world.item.Item modern = fixed != null ? fixed : vanillaItem(info.legacyName(), item.getHasSubtypes() ? meta : 0);
++            // Some 1.7 ItemBlocks (lit_furnace, double slabs) survived flattening only as block states.
++            if (modern == Items.AIR && item instanceof ItemBlock ib && ib.mcc$block() != null) {
++                modern = BlockBridge.toModern(ib.mcc$block(), meta).getBlock().asItem();
++            }
+             var stack = new net.minecraft.world.item.ItemStack(modern, count);
+             if (modern instanceof net.minecraft.world.item.MapItem) {
+                 // a filled map's legacy damage is its map id; the wildcard reads back as itself
+@@ -2125,21 +2133,15 @@ public final class ItemBridge {
      /** Stacks mods publish by name (FML's customItemStacks table), keyed "modid:name". */
      public static synchronized void registerCustomStack(String name, ItemStack stack) {
          var owner = dev.modding.legacyconnector.v1_7_10.LegacyModContainer1710.active();

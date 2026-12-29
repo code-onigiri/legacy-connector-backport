@@ -1,0 +1,13 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/client/resources/I18n.java b/legacyconnector/v1_7_10/net/minecraft/client/resources/I18n.java
+--- a/legacyconnector/v1_7_10/net/minecraft/client/resources/I18n.java
++++ b/legacyconnector/v1_7_10/net/minecraft/client/resources/I18n.java
+@@ -2,6 +2,9 @@ package legacyconnector.v1_7_10.net.minecraft.client.resources;
+ 
+ /** 1.7.10's client-side translation entry point; the same table as {@link StatCollector}. */
+ public class I18n {
++    /** IC2 looks for the Locale in this class when the language files are reloaded. */
++    public static final Locale i18nLocale = LanguageManager.currentLocale;
++
+     public static String format(String key, Object... args) {
+         return args == null || args.length == 0 ? StatCollector.translateToLocal(key) : StatCollector.translateToLocalFormatted(key, args);
+     }

@@ -25,12 +25,14 @@ diff --git a/dev/modding/legacyconnector/core/LegacyLifecycle.java b/dev/modding
          dev.modding.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.refreshAll();
          for (LegacyPlatform p : LegacyMods.platforms()) {
              try {
-@@ -261,7 +271,7 @@ public final class LegacyLifecycle {
+@@ -261,8 +271,9 @@ public final class LegacyLifecycle {
          // A failed startup resource reload can repeat common setup. Legacy FML loadComplete is a one-shot
          // lifecycle phase, and repeating callbacks can duplicate registrations or corrupt mod state.
          if (!LOAD_COMPLETE_STARTED.compareAndSet(false, true)) return;
 -        List<LegacyModRecord> now = new ArrayList<>(LegacyMods.ordered());
 +        List<LegacyModRecord> now = new ArrayList<>(inActiveOrder(LegacyMods.ordered()));
          now.removeAll(DEFERRED);
++        for (LegacyPlatform p : LegacyMods.platforms()) p.coreModPhase("loadComplete");
          phase(now, "loadComplete", m -> LegacyMods.platform(m.version).loadComplete(m));
          if (!LegacyMods.isEmpty() || !java.util.Set.<java.lang.String>of().isEmpty()) dev.modding.legacyconnector.api.internal.AddonHost.enter(dev.modding.legacyconnector.api.LegacyPhase.LOAD_COMPLETE);
+     }

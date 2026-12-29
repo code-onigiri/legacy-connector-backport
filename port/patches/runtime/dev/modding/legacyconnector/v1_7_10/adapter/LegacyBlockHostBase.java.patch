@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockHostBase.java b/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockHostBase.java
+--- a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockHostBase.java
++++ b/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockHostBase.java
+@@ -42,6 +42,8 @@ public interface LegacyBlockHostBase {
+ 
+     void mcc$super$onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving);
+ 
++    void mcc$super$onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor);
++
+     void mcc$super$neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block neighbor, BlockPos from, boolean moving);
+ 
+     void mcc$super$tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random);
