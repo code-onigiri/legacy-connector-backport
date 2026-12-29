@@ -1,0 +1,37 @@
+diff --git a/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java b/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java
+--- a/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java
++++ b/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java
+@@ -186,7 +186,12 @@ public class Loader {
+     }
+ 
+     public List<ModContainer> getActiveModList() {
+-        return getModList();
++        return modController.getActiveModList();
++    }
++
++    /** The active mod list a mod put in place of FML's by reflection, or null. */
++    public List<ModContainer> mcc$replacedModList() {
++        return modController.mcc$replacedModList();
+     }
+ 
+     private static final Map<String, ModContainer> PSEUDO = new java.util.concurrent.ConcurrentHashMap<>();
+@@ -268,7 +273,18 @@ public class Loader {
+ 
+     public ModContainer activeModContainer() {
+         ModContainer active = LegacyModContainer1710.active();
+-        return active != null ? active : mcc$otherVersionActive();
++        if (active != null) return active;
++        ModContainer other = mcc$otherVersionActive();
++        return other != null ? other : mcc$containerFromStack();
++    }
++
++    /** FML's {@code findActiveContainerFromStack}: the mod of the nearest mod class on the stack (BetterQuesting saves its quests through it). */
++    private static ModContainer mcc$containerFromStack() {
++        String id = dev.modding.legacyconnector.core.degraded.Ledgers.ownerFromStack();
++        for (dev.modding.legacyconnector.core.LegacyModRecord r : dev.modding.legacyconnector.core.LegacyMods.ordered()) {
++            if (r.legacyId.equals(id) && r.platformData instanceof LegacyModContainer1710 c) return c;
++        }
++        return null;
+     }
+ 
+     private static final java.util.Map<dev.modding.legacyconnector.core.LegacyModRecord, ModContainer> MCC_OTHER_VERSION =

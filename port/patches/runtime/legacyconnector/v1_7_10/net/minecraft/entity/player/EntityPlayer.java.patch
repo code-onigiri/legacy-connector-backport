@@ -1,0 +1,38 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/entity/player/EntityPlayer.java b/legacyconnector/v1_7_10/net/minecraft/entity/player/EntityPlayer.java
+--- a/legacyconnector/v1_7_10/net/minecraft/entity/player/EntityPlayer.java
++++ b/legacyconnector/v1_7_10/net/minecraft/entity/player/EntityPlayer.java
+@@ -119,6 +119,10 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
+         // A client level has no fake players: use the integrated server's overworld when there is one.
+         net.minecraft.server.MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+         if (server != null) return dev.modding.legacyconnector.core.LegacyFakePlayers.get(server.overworld(), profile);
++        // a client mod's preview player made while mods load (BlockRenderer6343): neither a server nor a world exists yet
++        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
++            return legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer.mcc$standIn(profile);
++        }
+         throw new IllegalStateException("Cannot create a stand-in player without a server");
+     }
+ 
+@@ -263,6 +267,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
+     public String mcc$username;
+ 
+     public String getDisplayName() {
++        if (mcc$player().level() == null) return getCommandSenderName(); // a stand-in without a world has no team or name parts
+         return mcc$player().getDisplayName().getString();
+     }
+ 
+@@ -693,7 +698,14 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
+ 
+     /** Bit {@code bit} of 1.7.10's hidden-parts byte; only bit 1 (the cape) existed, read from the modern model-part settings. */
+     protected boolean getHideCape(int bit) {
+-        return bit == 1 && mcc$entity != null && !mcc$player().isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.CAPE);
++        return (mcc$hiddenParts & 1 << bit) != 0 || bit == 1 && mcc$entity != null && !mcc$player().isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.CAPE);
++    }
++
++    private int mcc$hiddenParts;
++
++    /** What a mod hides (Et Futurum hides the cape under an elytra), beside the player's own settings. */
++    protected void setHideCape(int bit, boolean hide) {
++        mcc$hiddenParts = hide ? mcc$hiddenParts | 1 << bit : mcc$hiddenParts & ~(1 << bit);
+     }
+ 
+     /** Players wait 80 ticks in a portal before travelling, or none when they cannot take damage (creative). */

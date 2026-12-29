@@ -1,0 +1,12 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/item/crafting/ShapedRecipes.java b/legacyconnector/v1_7_10/net/minecraft/item/crafting/ShapedRecipes.java
+--- a/legacyconnector/v1_7_10/net/minecraft/item/crafting/ShapedRecipes.java
++++ b/legacyconnector/v1_7_10/net/minecraft/item/crafting/ShapedRecipes.java
+@@ -5,7 +5,7 @@ public class ShapedRecipes implements IRecipe {
+     public final int recipeWidth;
+     public final int recipeHeight;
+     public final ItemStack[] recipeItems;
+-    private final ItemStack recipeOutput;
++    private ItemStack recipeOutput; // not final: mods' accessors set it
+     private boolean field_92101_f;
+ 
+     public ShapedRecipes(int width, int height, ItemStack[] items, ItemStack output) {

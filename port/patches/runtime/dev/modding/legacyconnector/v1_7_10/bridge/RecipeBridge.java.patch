@@ -1,0 +1,60 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/RecipeBridge.java
+@@ -140,8 +140,24 @@ public final class RecipeBridge {
+         if (recipe instanceof ShapedOreRecipe s) {
+             addShapedSpec(s, s.getRecipeOutput(), s.mcc$args, overridesLogic(s, ShapedOreRecipe.class));
+         } else if (recipe instanceof ShapelessOreRecipe s) {
+-            if (s.getRecipeOutput() != null && java.util.Arrays.stream(s.mcc$args).noneMatch(java.util.Objects::isNull)) {
+-                RECIPES.add(new Shapeless(owner(), s, s.getRecipeOutput().copy(), new ArrayList<>(List.of(s.mcc$args))));
++            if (s.getRecipeOutput() != null && s.mcc$ingredients().stream().noneMatch(java.util.Objects::isNull)) {
++                // read when the recipe is written: mods still change the ingredients of a recipe they have registered
++                RECIPES.add(new Shapeless(owner(), s, s.getRecipeOutput().copy(), new java.util.AbstractList<>() {
++                    @Override
++                    public java.util.Iterator<Object> iterator() {
++                        return s.mcc$ingredients().iterator();
++                    }
++
++                    @Override
++                    public Object get(int index) {
++                        return s.mcc$ingredients().get(index);
++                    }
++
++                    @Override
++                    public int size() {
++                        return s.mcc$ingredients().size();
++                    }
++                }));
+             }
+         } else if (recipe instanceof ShapedRecipes s) {
+             int live = overridesLogic(s, ShapedRecipes.class) ? addCustom(s) : -1;
+@@ -275,7 +291,7 @@ public final class RecipeBridge {
+         Set<Object> crafting = liveCrafting();
+         Map<Object, ResourceLocation> ids = new IdentityHashMap<>();
+         Map<ResourceLocation, JsonObject> jsons = new java.util.HashMap<>();
+-        Set<String> used = new HashSet<>();
++        Map<String, Integer> used = new java.util.HashMap<>();
+         int removed = 0;
+         for (Spec spec : RECIPES) {
+             try {
+@@ -330,7 +346,7 @@ public final class RecipeBridge {
+     }
+ 
+     /** {@code <kind>/<output item path>} (the output's namespace too when it is another mod's item), unique within {@code ns}. */
+-    private static String uniquePath(String ns, Spec spec, Set<String> used) {
++    private static String uniquePath(String ns, Spec spec, Map<String, Integer> used) {
+         String kind = switch (spec) {
+             case Shaped s -> "shaped";
+             case Shapeless s -> "shapeless";
+@@ -354,7 +370,10 @@ public final class RecipeBridge {
+         }
+         String base = kind + "/" + item;
+         String path = base;
+-        for (int n = 2; !used.add(ns + ":" + path); n++) path = base + "_" + n;
++        // the number to go on from is kept: counting from 2 again for each of an item's thousands of recipes (GregTech's metadata items) is quadratic
++        int n = used.getOrDefault(ns + ":" + base, 2);
++        while (used.putIfAbsent(ns + ":" + path, 2) != null) path = base + "_" + n++;
++        used.put(ns + ":" + base, n);
+         return path;
+     }
+ 

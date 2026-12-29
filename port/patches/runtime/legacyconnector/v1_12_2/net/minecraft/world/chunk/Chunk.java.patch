@@ -1,0 +1,12 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/world/chunk/Chunk.java b/legacyconnector/v1_12_2/net/minecraft/world/chunk/Chunk.java
+--- a/legacyconnector/v1_12_2/net/minecraft/world/chunk/Chunk.java
++++ b/legacyconnector/v1_12_2/net/minecraft/world/chunk/Chunk.java
+@@ -127,7 +127,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
+         if (h <= access.getMinBuildHeight() + 1) {
+             // heightmap not primed yet (a chunk still being generated answers the minimum): 1.12 chunks always had a height map, so scan the column
+             var m = new net.minecraft.core.BlockPos.MutableBlockPos();
+-            for (int y = access.getMaxBuildHeight() - 1; y >= access.getMinBuildHeight(); y--) {
++            for (int y = access.getHighestSectionPosition() + 15; y >= access.getMinBuildHeight(); y--) {
+                 var st = access.getBlockState(m.set(access.getPos().getMinBlockX() + (bx & 15), y, access.getPos().getMinBlockZ() + (bz & 15)));
+                 if (st.blocksMotion() || !st.getFluidState().isEmpty()) return y + 1;
+             }

@@ -24,17 +24,18 @@ This is an unofficial Forge 1.20.1 build of KyleBeep's [Legacy Connector](https:
 |---|---|---|
 | 本家のテスト用 Mod の自己テスト | 専用サーバー (Forge 47.4.10) | すべて成功 |
 | 本家のクライアントの自己テスト | クライアント (Forge 47.2.0) | 問題 0 件 |
-| GT New Horizons 2.9.3 の Mod を入れて起動 | クライアント (Forge 47.2.0) | ワールドに入れる。55 個の Mod は読み込みに失敗 |
+| GT New Horizons 2.9.3 の Mod を入れて起動 | クライアント (Forge 47.2.0) | ワールドに入れる。読み込みに失敗する Mod は無い (JourneyMap は外した) |
 
 遊び続けたときの動作、マルチプレイ、機械の動作は確認していません。
 
 分かっている問題は次のとおりです。
 
-- GregTech 1.7.10 と、GregTech に依存する Mod の多くは読み込みに失敗します。
+- GT New Horizons を以前の版 (v0.6.2-forge1.20.1-alpha.1) で起動したことがあると、`config/ExtraUtilities.cfg` が書き換わっていて dreamcraft の読み込みに失敗します。このファイルを配布時のものに戻してください。
+- GT New Horizons では、一部のブロックのテクスチャや Mod の画面の一部が正しく動かないことがあります。
 - JourneyMap 1.7.10 を入れると、読み込み画面から進みません。
 - 起動の途中で、クラッシュログを残さずに終了したことが 1 回あります (0xC0000005)。原因は分かっていません。
 
-本家 v0.6.2 と違い、同じ名前を使う複数のアイテムの ID が起動のたびに入れ替わる不具合を直しています。
+本家 v0.6.2 に無い修正も入っています。一覧は [port/FIXES.md](port/FIXES.md) にあります。
 
 ## 構成
 
@@ -46,7 +47,8 @@ This is an unofficial Forge 1.20.1 build of KyleBeep's [Legacy Connector](https:
 | `port/rules/replace-*.txt` | 型を見ない置換。パッケージ名 (`10`)、データの名前 (`20`)、Mixin の注入先 (`30`)、loader (`40`) |
 | `port/rules/exclude.txt` | 変換しないファイル |
 | `port/compat/src/` | 1.20.1 に無いクラスの代わり (`host` パッケージ) と、移植版だけにあるクラス |
-| `port/patches/` | 規則で書けない変更。変換後のソースに対するパッチ。loader には無い |
+| `port/patches/` | 規則で書けない変更。変換後のソースに対するパッチ |
+| `port/FIXES.md` | 本家に無い修正の一覧。本家の更新で同じ問題が直ったら、こちらの修正を消す |
 | `port/compat-loader/src/` | loader 側の、1.20.1 に無いクラスの代わりと、1.20.1 だけで要る処理 |
 | `port/resources/rules/` | リソースの置き場所と中身を変える規則 |
 | `port/resources/{runtime,loader}/` | 本家のリソースに重ねるもの (`mods.toml` など) |

@@ -1,0 +1,82 @@
+# 本家に無い修正
+
+1.20.1 に合わせるための変更とは別に、このリポジトリで足した修正の一覧です。本家の更新で同じ問題が直ったら、こちらの修正を消して本家の実装を使います。
+
+`python tools/update.py <本家の場所>` は、「場所」に挙げたファイルを本家が変更していると、その行を表示します。表示された行は、修正を外した状態で「確認」の Mod を動かし、まだ必要かどうかを確かめてください。
+
+「確認」の Mod は、断りが無ければ GT New Horizons 2.9.3 のものです。
+
+## 起動時の失敗
+
+| 直した問題 | 確認 | 場所 |
+|---|---|---|
+| log4j 2.0-beta9 の古い呼び出しと `AbstractLoggerWrapper` が無い | GregTech | `Log4jCompat` `JavaCompatRedirects` `AbstractLoggerWrapper` |
+| fastutil 8.5.13 以降の `forEach` と `Object2LongMap.entry` が無い | GregTech, GTNHLib | `FastutilForEach` `FastutilCompat` `LegacyRemapper` |
+| `rprMetadataSerializer` が無い。登録した種類の `.mcmeta` をほかの場所で読めない | GregTech (色の設定) | `ResourcePackRepository` `IMetadataSerializer` `SimpleReloadableResourceManager` `Minecraft` |
+| コアモッドのコンテナの ID が `@Optional` の判定に入らない | EnderCore, FloodLights (NotEnoughItems との連携) | `LegacyModLocator` |
+| Mixin が 1 つも適用できない設定ファイルが残る | JourneyMap | `LegacyMixinConfigs` |
+| CodeChickenLib を同梱した Mod を見つけられない | CodeChickenLib | `LibraryBridges` |
+| Mod が `activeModList` に入れた順番どおりに初期化しない | GregTech (BartWorks の液体を使う蜂のレシピ) | `LoadController` `Loader` `LegacyLifecycle` `ModListOrder` |
+| `config/injectedDependencies.json` の読み込み順を無視する | ExtraUtilities | `LegacyBootstrap` |
+| `IEarlyMixinLoader.getMixins` を呼び出さないので、そこで設定を読む Mod のブロックが登録されない | Et Futurum Requiem, dreamcraft, cropsnh | `CoreModPlugins` `IEarlyMixinLoader` |
+| 効果の無い Player API を入っていると答える | Galacticraft | `CoreModPlugins` `LegacyModLocator` |
+| ライブラリの版を調べて止まるコアモッドがある | GTNHLib, Healer | `CoreModPlugins` |
+| コードで組み立てた遅い段階の Mixin の一覧を読まない | gadomancy, dreamcraft | `LateMixinEnums` `LegacyMixinConfigs` `LegacyJarTransformer` |
+| Mixin のうちインターフェースを足す部分も捨てる | Amazing Trophies | `LegacyMixinConfigs` |
+| 変換前の Mixin の設定をコアモッドが登録する | GTNH のコアモッド | `StagedMixinRegistrations` `LegacyCoreModTransformers` |
+| 登録名に、動いている Mod ではなく引数の Mod ID を使う | dreamcraft (GTNHBioItems) | `BlockBridge` `ItemBridge` |
+| `Tessellator.byteBuffer` などの静的フィールドが無い | ae2fc, GTNHLib | `Tessellator` `TextureUtil` |
+| サーバーもワールドも無い段階で仮のプレイヤーを作れない | blockrenderer6343 | `EntityPlayer` `AbstractClientPlayer` |
+| `Minecraft.mcThread` が null | sparkNH | `Minecraft` `MinecraftThreadAccess` |
+| 生物群系の ID が 256 以上だと登録できない | rwg2, EndlessIDs | `BiomeGenBase` `Chunk` `GenLayerRiverMix` |
+| 登録後に変えた不定形レシピの材料が反映されない | Eternal Singularity, dreamcraft | `ShapelessOreRecipe` `ShapedOreRecipe` `ShapelessRecipes` `ShapedRecipes` `RecipeBridge` |
+| イベントの受け手の持ち主が null | mobsinfo | `ASMEventHandler` `VillagerRegistry` |
+| Forge が最初から登録していた鉱石名 (`ingotBrick`、`dye`、`blockGlassColorless` など) が足りない | GregTech, dreamcraft | `OreDictBridge` |
+| 新しいゲームに無いアイテムの個数が 0 になり、割り算で止まる | GregTech (リサイクルのレシピ) | `ItemStack` |
+| 設定ファイルのリストの空行を読み飛ばす | ExtraUtilities (QED) | `Configuration` |
+| `jar:` の URI の `getPath()` が null | OpenSecurity | `ResourceCompat` `JavaCompatRedirects` |
+
+## ワールドとセーブデータ
+
+| 直した問題 | 確認 | 場所 |
+|---|---|---|
+| 同じ名前の複数のアイテムの ID が起動のたびに入れ替わる | dreamcraft, Tinkers' Construct | `LearnedNames` `NameMappings` `ItemBridge` |
+| 読み込めなくなった Mod のディメンションや生物群系があると、ワールドを開けない | GregTech を外したワールド | `SavedDimensions` `SavedDimensionsMixin` |
+| 1 つの jar に複数の Mod があると、ディメンションの名前が起動ごとに変わる | GregTech | `DimensionIds` `LegacyDimensions` `DimensionManager` `Dimensions1122` |
+| 置き換えたエンドの種類の JSON を 1.20.1 が読めない | エンドを置き換える Mod | `ReplacedEnd` `Dimensions1122` |
+| 「探検家の地図」が入ったチェストを Mod が調べると、生成中のチャンクと互いに待ち合って止まる | IC2 と Et Futurum (ワールドに入った直後) | `TileEntityBridge` |
+| チャンクの読み込みのイベント中に隣のチャンクを待って止まる | GregTech | `TileEntityBridge` |
+| 参加のイベント中にディメンションを移すとサーバーが止まる | Witchery | `EntityBridge` `EventBridge1710` `ServerConfigurationManager` |
+| ディメンションの種類が、上の世界の種類の生成器を使わない | Witchery | `WorldInfo` |
+| ワールドを持たない Mod 独自の `World` で例外になる | StructureLib, blockrenderer6343 | `World` |
+| セーブデータの場所の名前が `.` になる | CosmeticArmor | `World` |
+| 処理中の Mod を呼び出し元から探さない | BetterQuesting | `Loader` |
+| 別のスレッドが同時に鉱石辞書の名前を足すと ID がずれる | CoFH Core | `OreDictionary` |
+| 複製機のデータにアスペクトが保存されない | GregTech, Thaumcraft | `ReplicatorAspectsFix` `LegacyJarTransformer` |
+| プレイヤーが null のとき Baubles の持ち物の取得が例外になる | Baubles を使う Mod | `PlayerHandler` |
+| ポーションの ID が、ほかの Mod の使う番号と重なる | gadomancy, Thaumcraft | `Potion` |
+
+## 描画
+
+| 直した問題 | 確認 | 場所 |
+|---|---|---|
+| 配列の大きさが定数名のシェーダーを変換できない | Avaritia | `GlslTranslator` |
+| 描画が例外で止まると、シェーダーが有効なまま残る | Avaritia | `LegacyPrograms` `LegacyItemRenderer` `LegacyEntityRenderer` `LegacyBlockEntityRenderer` |
+| 草と葉の色を調べると例外になる | GregTech | `BlockAccessView` |
+| 実績のページが 1 つ読めないと、ほかのページも出ない | KubaTech | `Achievements1710` |
+| 結合前のテクスチャやバニラの画像を調べると例外になる | テクスチャを直接読む Mod | `AtlasUV` `TextureMap` `FallbackResourceManager` `LegacySprites` |
+| 読み取るテクスチャと大きさを調べたテクスチャが違う | JourneyMap | `GL11` |
+| キーの名前がキーボードの配列で変わる | 設定にキーの名前を書く Mod | `Keyboard` |
+
+## 速さ
+
+| 直した問題 | 確認 | 場所 |
+|---|---|---|
+| 鉱石辞書を引くたびに、すべての名前を調べる | ProjectRed と GregTech | `OreDictionary` `OreList` |
+| 液体の容器を引くたびに、すべての容器を調べる | GregTech | `FluidContainerRegistry` |
+| 同じアイテムのレシピが多いと、レシピの名前を決めるのに時間がかかる | GregTech | `RecipeBridge` |
+| テクスチャを探すたびに、すべての Mod のファイルを調べる | GregTech | `LegacySprites` `LegacyModPacks` |
+| 1 つのアイテムの種類とタグが多いと、クリエイティブの検索の索引がメモリを使い切る | GregTech | `SearchTags` `IdSearchTreeTagsMixin` |
+| 生成中のチャンクで高さを調べるたびに、世界の一番上から 1 ブロックずつ下りる | Et Futurum (粗い土の生成) | `World` `Chunk` `ColumnTop` |
+| 燃料の表を毎回作り直す | GregTech | `TileEntityFurnace` |
+| 登録されていない名前の検索が遅い | GregTech | `ItemBridge` `LegacyMods` |

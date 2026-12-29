@@ -1,0 +1,36 @@
+diff --git a/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.java b/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.java
+--- a/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.java
++++ b/dev/modding/legacyconnector/loader/transform/LegacyJarTransformer.java
+@@ -190,7 +190,7 @@ public final class LegacyJarTransformer {
+         // the mod's calls of its own accessor/invoker mixin interfaces on vanilla classes access the vanilla class directly
+         if (LegacyMixinConfigs.handles(jar.version)) c.notes.addAll(AccessorCalls.rewrite(c.classes, c.other));
+         // 1.12.2 mixins on vanilla classes: their @Shadow fields become accesses of the vanilla class, translated like the mod's own code
+-        if (jar.version == LegacyVersion.V1_12_2) c.notes.addAll(LegacyMixinConfigs.retargetShadowFields(c.classes));
++        if (LegacyMixinConfigs.handles(jar.version)) c.notes.addAll(LegacyMixinConfigs.retargetShadowFields(c.classes));
+         // Beta 1.7.3 jars are obfuscated: named first, then relocated like the other families
+         if (jar.version == LegacyVersion.VB1_7_3) c.notes.addAll(BetaDeobfuscator.apply(jar, c.classes,shim));
+         // Minecraft 1.2.5 jars (opt-in) are renamed to 1.4.7's obfuscation first and are 1.4.7 jars from here on
+@@ -840,6 +840,7 @@ public final class LegacyJarTransformer {
+         for (ClassNode node : nodes.values()) Am2SpellBookFix.apply(node);
+         for (ClassNode node : nodes.values()) Am2LecternFix.apply(node);
+         if (version == LegacyVersion.V1_7_10) for (ClassNode node : nodes.values()) dev.modding.legacyconnector.loader.transform.compat.PoolCatalystFix.apply(node);
++        if (version == LegacyVersion.V1_7_10) for (ClassNode node : nodes.values()) dev.modding.legacyconnector.loader.transform.compat.ReplicatorAspectsFix.apply(node);
+         int downgraded = 0;
+         for (ClassNode node : nodes.values()) downgraded += JvmDowngraderStubs.apply(node);
+         if (downgraded > 0) result.notes.add(downgraded + " JVM Downgrader stub call(s) turned back into the Java 21 methods they replace");
+@@ -994,8 +995,14 @@ public final class LegacyJarTransformer {
+         if (LegacyMixinConfigs.handles(version) && jar.hasMods()) {
+             jar.mixinConfigResources.clear();
+             java.util.Set<String> droppedMixins = new java.util.HashSet<>();
++            List<ClassNode> rewritten = new ArrayList<>();
+             result.notes.addAll(LegacyMixinConfigs.apply(jar, outResources, nodes, hierarchy, droppedMixins, remapper::map,
+-                    id -> presentMods.contains(id.toLowerCase(java.util.Locale.ROOT))));
++                    id -> presentMods.contains(id.toLowerCase(java.util.Locale.ROOT)), rewritten::add));
++            for (ClassNode node : rewritten) {
++                ClassWriter writer = new ClassWriter(0);
++                node.accept(writer);
++                outClasses.put(node.name + ".class", writer.toByteArray());
++            }
+             // a mixin that is not applied is never loaded: what it references of the legacy API is not a placeholder in use
+             result.links.forgetReferencesFrom(droppedMixins);
+         }
