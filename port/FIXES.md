@@ -114,6 +114,7 @@
 | 同じアイテムのレシピが多いと、レシピの名前を決めるのに時間がかかる | GregTech | `RecipeBridge` |
 | テクスチャを探すたびに、すべての Mod のファイルを調べる | GregTech | `LegacySprites` `LegacyModPacks` |
 | 1 つのアイテムの種類とタグが多いと、クリエイティブの検索の索引がメモリを使い切る | GregTech | `SearchTags` `IdSearchTreeTagsMixin` |
+| クリエイティブの画面を最初に開くと、検索の索引ができるまで 1 分ほど止まる | GT New Horizons | `GradualSearches` `GradualSearchIndex` `PlainIdSearch` `IdSearchTreeTagsMixin` `FullTextSearchTreeGradualMixin` `SearchRegistryReplaceMixin` `CreativeSearchGrowsMixin` |
 | 生成中のチャンクで高さを調べるたびに、世界の一番上から 1 ブロックずつ下りる | Et Futurum (粗い土の生成) | `World` `Chunk` `ColumnTop` |
 | 燃料の表を毎回作り直す | GregTech | `TileEntityFurnace` |
 | 登録されていない名前の検索が遅い | GregTech | `ItemBridge` `LegacyMods` |
