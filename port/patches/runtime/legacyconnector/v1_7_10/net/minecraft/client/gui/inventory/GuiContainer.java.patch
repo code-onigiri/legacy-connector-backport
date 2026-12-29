@@ -1,3 +1,4 @@
+# + import dev.modding.legacyconnector.v1_7_10.compat.NeiHooks;
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiContainer.java b/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiContainer.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiContainer.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiContainer.java
@@ -33,22 +34,100 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiConta
  
      @SuppressWarnings("unchecked")
      public void mcc$setDragSplitting(boolean active, Iterable<Slot> slots) {
-@@ -50,6 +75,14 @@ public abstract class GuiContainer extends GuiScreen {
+@@ -50,6 +75,92 @@ public abstract class GuiContainer extends GuiScreen {
          return mouseX >= x - 1 && mouseX < x + w + 1 && mouseY >= y - 1 && mouseY < y + h + 1;
      }
  
-+    // Standalone NEI injects its own manager into the vanilla constructor. Its class lives in the mod's module.
-+    private Object neiManager;
++    /** Standalone NEI's hooks of this screen; NEI's class transformer puts the same calls into the game's class (null without NEI). */
++    private NeiHooks nei;
 +
-+    public Object mcc$neiManager(Class<?> type) throws ReflectiveOperationException {
-+        if (neiManager == null) neiManager = type.getConstructor(GuiContainer.class).newInstance(this);
-+        return neiManager;
++    /** What NEI's {@code getManager} returns (see the loader's NeiForwarders). */
++    public static Object mcc$neiManager(GuiContainer self, Class<?> type) {
++        if (self == null) return null;
++        if (self.nei == null) self.nei = NeiHooks.create(self);
++        return self.nei == null ? null : self.nei.manager();
++    }
++
++    /** NEI's call back into the screen for a key it did not use. */
++    public final void mcc$callKeyTyped(char c, int keyCode) {
++        keyTyped(c, keyCode);
++    }
++
++    /** The host's slot click through NEI's slot click handlers, the last of which clicks the slot; false when NEI is not there. */
++    public final boolean mcc$neiSlotClick(Slot slot, int slotId, int button, int mode) {
++        return nei != null && nei.slotClick(slot, slotId, button, mode);
++    }
++
++    private boolean neiTooltips;
++
++    /** Whether NEI drew the tooltips of the last frame, so the host does not draw them again. */
++    public final boolean mcc$neiTooltips() {
++        return neiTooltips;
++    }
++
++    @Override
++    public void setWorldAndResolution(legacyconnector.v1_7_10.net.minecraft.client.Minecraft mc, int width, int height) {
++        super.setWorldAndResolution(mc, width, height);
++        if (this != legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$currentScreen(mc)) return;
++        nei = NeiHooks.create(this);
++        if (nei != null) nei.load();
++    }
++
++    @Override
++    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
++        neiTooltips = false;
++        if (nei != null) nei.preDraw();
++        super.drawScreen(mouseX, mouseY, partialTicks);
++        if (nei != null) neiTooltips = nei.draw(inventorySlots, guiLeft, guiTop, mouseX, mouseY);
++    }
++
++    @Override
++    public void updateScreen() {
++        super.updateScreen();
++        if (nei != null) nei.updateScreen();
++    }
++
++    @Override
++    public void handleKeyboardInput() {
++        if (nei == null || !nei.keyboardInput()) super.handleKeyboardInput();
++    }
++
++    @Override
++    public void handleMouseInput() {
++        if (nei != null && nei.mouseHotkey()) {
++            mcc$inputConsumed = true;
++            return;
++        }
++        super.handleMouseInput();
++        if (nei != null) nei.mouseWheel();
++    }
++
++    @Override
++    protected void mouseClicked(int mouseX, int mouseY, int button) {
++        if (nei != null && nei.mouseClicked(mouseX, mouseY, button)) mcc$inputConsumed = true;
++        else super.mouseClicked(mouseX, mouseY, button);
++    }
++
++    @Override
++    protected void mouseMovedOrUp(int mouseX, int mouseY, int which) {
++        if (nei != null && nei.overrideMouseUp(mouseX, mouseY, which)) {
++            mcc$inputConsumed = true;
++            return;
++        }
++        super.mouseMovedOrUp(mouseX, mouseY, which);
++        if (nei != null && which >= 0) nei.mouseUp(mouseX, mouseY, which);
++    }
++
++    @Override
++    protected void mouseClickMove(int mouseX, int mouseY, int button, long time) {
++        super.mouseClickMove(mouseX, mouseY, button, time);
++        if (nei != null) nei.mouseDragged(mouseX, mouseY, button, time);
 +    }
 +
      /** NEI 1.4.7 / 1.5.2 patched {@code GuiContainer} with a {@code manager} field (see {@link #mcc$get$manager}). */
      public legacyconnector.v1_7_10.codechicken.nei.forge.GuiContainerManager manager;
      /** The manager a stand-in screen was given (the recipe screen of the JEI bridge); other screens get theirs from the manager table. */
-@@ -78,7 +111,7 @@ public abstract class GuiContainer extends GuiScreen {
+@@ -78,7 +189,7 @@ public abstract class GuiContainer extends GuiScreen {
      public java.util.function.Supplier<legacyconnector.v1_7_10.net.minecraft.inventory.Slot> mcc$hovered;
  
      private legacyconnector.v1_7_10.net.minecraft.inventory.Slot mcc$theSlot() {
@@ -57,7 +136,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiConta
      }
  
      /**
-@@ -121,6 +154,9 @@ public abstract class GuiContainer extends GuiScreen {
+@@ -121,6 +232,9 @@ public abstract class GuiContainer extends GuiScreen {
          return guiLeft == 0 && guiTop == 0;
      }
  
@@ -67,3 +146,11 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/inventory/GuiConta
      public void mcc$setOrigin(int left, int top) {
          this.guiLeft = left;
          this.guiTop = top;
+@@ -239,6 +353,7 @@ public abstract class GuiContainer extends GuiScreen {
+      */
+     @Override
+     protected void keyTyped(char c, int keyCode) {
++        if (nei != null && nei.lastKeyTyped(keyCode, c)) return;
+         if (keyCode == 0) return;
+         boolean inventoryKey = false;
+         try {

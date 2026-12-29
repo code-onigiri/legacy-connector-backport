@@ -2,7 +2,15 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiScreen.java b/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiScreen.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiScreen.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiScreen.java
-@@ -205,7 +205,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
+@@ -199,13 +199,15 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
+     // ------------------------------------------------------------------ bridge entry points used by the hosting modern screen
+ 
+     private boolean mcc$dispatching;
++    /** Set while a mouse event is dispatched when the screen used it up: the host then does nothing with it. */
++    protected boolean mcc$inputConsumed;
+     private int mcc$eventX;
+     private int mcc$eventY;
+     private static int mcc$pendingWheel;
      private static int mcc$frameWheel;
  
      /** Runs {@link #handleMouseInput} with the LWJGL 2 event state of one modern mouse event. */
@@ -11,7 +19,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiScreen.java b/l
          boolean outer = mcc$dispatching;
          int ox = mcc$eventX;
          int oy = mcc$eventY;
-@@ -215,7 +215,14 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
+@@ -215,7 +217,15 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
          legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$setEvent(button, pressed);
          legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$setEventWheel(wheel, true);
          try {
@@ -20,13 +28,14 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiScreen.java b/l
 +                return !(this instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer gui
 +                        && gui.mcc$hostOwnsSelectedSlot());
 +            }
++            mcc$inputConsumed = false;
              handleMouseInput();
 +            if (this == Minecraft.mcc$get$currentScreen(mc)) ModularUiInput.MOUSE_POST.post(this);
-+            return false;
++            return mcc$inputConsumed;
          } finally {
              if (!outer && (button >= 0 || wheel != 0)) legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$holdEvent(button, pressed, wheel);
              mcc$dispatching = outer;
-@@ -226,12 +233,12 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
+@@ -226,12 +236,12 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
          }
      }
  
@@ -43,7 +52,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/gui/GuiScreen.java b/l
      }
  
      /** A movement with no button held: 1.7.10 to 1.12 sent it through handleMouseInput too (CoFH GUIs take their tooltip position from it). */
-@@ -277,7 +284,9 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
+@@ -277,7 +287,9 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
      private boolean mcc$dispatchKey(char c, int legacyKeyCode, boolean pressed) {
          legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.mcc$setEvent(legacyKeyCode, pressed, c);
          try {

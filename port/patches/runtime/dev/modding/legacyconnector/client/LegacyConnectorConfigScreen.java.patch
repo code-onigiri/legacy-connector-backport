@@ -1,0 +1,11 @@
+diff --git a/dev/modding/legacyconnector/client/LegacyConnectorConfigScreen.java b/dev/modding/legacyconnector/client/LegacyConnectorConfigScreen.java
+--- a/dev/modding/legacyconnector/client/LegacyConnectorConfigScreen.java
++++ b/dev/modding/legacyconnector/client/LegacyConnectorConfigScreen.java
+@@ -30,6 +30,7 @@ public final class LegacyConnectorConfigScreen extends Screen {
+ 
+     @Override
+     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
++        renderBackground(g); // 1.21.1: part of super.render
+         super.render(g, mouseX, mouseY, partial);
+         g.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
+         g.drawCenteredString(font, Component.literal("Hover a setting for its description. Most changes apply after a restart."), width / 2, 20, 0xA0A0A0);
