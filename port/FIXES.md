@@ -56,6 +56,7 @@
 | 参加のイベント中にディメンションを移すとサーバーが止まる | Witchery | `EntityBridge` `EventBridge1710` `ServerConfigurationManager` |
 | ディメンションの種類が、上の世界の種類の生成器を使わない | Witchery | `WorldInfo` |
 | 生成中のチャンクに生物群系を書かない Mod では、未設定のはずの生物群系が海として読まれる | Galacticraft (月) | `Chunk` |
+| 生物群系を範囲で調べるメソッドだけを上書きしたディメンションで、生物群系が平原になり、鉱脈などの生成とフォグが失敗する | GT++ (Toxic Everglades) | `WorldChunkManager` |
 | ワールドを持たない Mod 独自の `World` で例外になる | StructureLib, blockrenderer6343 | `World` |
 | セーブデータの場所の名前が `.` になる | CosmeticArmor | `World` |
 | 処理中の Mod を呼び出し元から探さない | BetterQuesting | `Loader` |
