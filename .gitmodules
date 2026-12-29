@@ -1,4 +1,4 @@
 [submodule "upstream"]
 	path = upstream
-	url = https://github.com/KyleBeep/Legacy-Connector.git
+	url = https://github.com/code-onigiri/Legacy-Connector.git
 	shallow = true

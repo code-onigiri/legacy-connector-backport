@@ -46,8 +46,10 @@ neoforge:(?=[a-z]) => forge:
 /neoforge/(biome_modifier|structure_modifier)/ => /forge/$1/
 data/neoforge/ => data/forge/
 # NeoForge の Mod かどうかを見分けている所はそのまま
-@path ^(?!.*/(LegacyJarInspector|MixinOnlyJars)\.java)
+@path ^(?!.*/(LegacyJarInspector|MixinOnlyJars|LibraryBridges)\.java)
 META-INF/neoforge\.mods\.toml => META-INF/mods.toml
+@path /LibraryBridges\.java
+(ZipEntry e = zip\.getEntry\("|n\.getName\(\)\.equals\(")META-INF/neoforge\.mods\.toml => $1META-INF/mods.toml
 @path
 mezz/jei/neoforge/ => mezz/jei/forge/
 "neoforge" => "forge"
