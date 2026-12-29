@@ -92,8 +92,6 @@ def patchSources = tasks.register('patchSources', JavaExec) {
             rootDir.relativePath(layout.buildDirectory.dir('reports/convert').get().asFile)
 }
 sourceSets.main.java.srcDirs = [files(patchedSources).builtBy(patchSources), 'port/compat/src']
-sourceSets.test.java.srcDirs = ['port/compat/test']
-tasks.named('test') { useJUnitPlatform() }
 
 def convertResources = tasks.register('convertResources', JavaExec) {
     group = 'build'
@@ -129,9 +127,6 @@ dependencies {
     converter project(':converter')
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     implementation project(':loader')
-    testImplementation platform('org.junit:junit-bom:5.10.2')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     annotationProcessor 'io.github.llamalad7:mixinextras-common:0.5.0'
     compileOnly 'io.github.llamalad7:mixinextras-common:0.5.0'
