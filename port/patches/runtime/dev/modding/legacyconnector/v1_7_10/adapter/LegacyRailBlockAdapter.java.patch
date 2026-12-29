@@ -1,0 +1,29 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyRailBlockAdapter.java b/dev/modding/legacyconnector/v1_7_10/adapter/LegacyRailBlockAdapter.java
+--- a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyRailBlockAdapter.java
++++ b/dev/modding/legacyconnector/v1_7_10/adapter/LegacyRailBlockAdapter.java
+@@ -184,6 +184,13 @@ public class LegacyRailBlockAdapter extends BaseRailBlock implements LegacyBlock
+         c.onRemove(state, level, pos, newState, moving);
+     }
+ 
++    @Override
++    public void onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
++        LegacyBlockCore c = core;
++        if (c == null) super.onNeighborChange(state, level, pos, neighbor);
++        else c.onNeighborChange(state, level, pos, neighbor);
++    }
++
+     @Override
+     public void neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block neighbor, BlockPos from, boolean moving) {
+         LegacyBlockCore c = core;
+@@ -566,6 +573,11 @@ public class LegacyRailBlockAdapter extends BaseRailBlock implements LegacyBlock
+         if (state.hasBlockEntity() && !state.is(newState.getBlock())) level.removeBlockEntity(pos);
+     }
+ 
++    @Override
++    public void mcc$super$onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
++        super.onNeighborChange(state, level, pos, neighbor);
++    }
++
+     @Override
+     public void mcc$super$neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block neighbor, BlockPos from, boolean moving) {
+         net.minecraft.network.protocol.game.DebugPackets.sendNeighborsUpdatePacket(level, pos);

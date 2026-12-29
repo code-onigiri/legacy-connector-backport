@@ -1,0 +1,29 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyPlainBlockAdapter.java b/dev/modding/legacyconnector/v1_7_10/adapter/LegacyPlainBlockAdapter.java
+--- a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyPlainBlockAdapter.java
++++ b/dev/modding/legacyconnector/v1_7_10/adapter/LegacyPlainBlockAdapter.java
+@@ -102,6 +102,13 @@ public class LegacyPlainBlockAdapter extends net.minecraft.world.level.block.Blo
+         else c.onRemove(state, level, pos, newState, moving);
+     }
+ 
++    @Override
++    public void onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
++        LegacyBlockCore c = core;
++        if (c == null) super.onNeighborChange(state, level, pos, neighbor);
++        else c.onNeighborChange(state, level, pos, neighbor);
++    }
++
+     @Override
+     public void neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block neighbor, BlockPos from, boolean moving) {
+         LegacyBlockCore c = core;
+@@ -475,6 +482,11 @@ public class LegacyPlainBlockAdapter extends net.minecraft.world.level.block.Blo
+         super.onRemove(state, level, pos, newState, moving);
+     }
+ 
++    @Override
++    public void mcc$super$onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
++        super.onNeighborChange(state, level, pos, neighbor);
++    }
++
+     @Override
+     public void mcc$super$neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block neighbor, BlockPos from, boolean moving) {
+         super.neighborChanged(state, level, pos, neighbor, from, moving);

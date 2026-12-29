@@ -1,0 +1,15 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraftforge/common/AchievementPage.java b/legacyconnector/v1_7_10/net/minecraftforge/common/AchievementPage.java
+--- a/legacyconnector/v1_7_10/net/minecraftforge/common/AchievementPage.java
++++ b/legacyconnector/v1_7_10/net/minecraftforge/common/AchievementPage.java
+@@ -23,6 +23,11 @@ public class AchievementPage {
+         return achievements;
+     }
+ 
++    /** The registered list, before a client page filters it for the current player. */
++    public final List<Achievement> mcc$registeredAchievements() {
++        return achievements;
++    }
++
+     public static synchronized void registerAchievementPage(AchievementPage page) {
+         if (getAchievementPage(page.getName()) != null) {
+             throw new RuntimeException("Duplicate achievement page name \"" + page.getName() + "\"!");

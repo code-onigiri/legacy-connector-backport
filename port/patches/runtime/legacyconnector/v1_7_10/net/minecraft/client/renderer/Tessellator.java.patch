@@ -16,3 +16,31 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/renderer/Tessellator.j
  
      /**
       * 1.7.10's raw buffer view of the draw: 8 ints per vertex (x, y, z, u, v as float bits, colour ABGR, normal, brightness). Mods take
+@@ -41,6 +49,27 @@ public class Tessellator {
+     /** Declared for linking; mod code reads and writes them through the accessors below. */
+     public int[] rawBuffer;
+     public int rawBufferIndex;
++    public int vertexCount;
++
++    public static int mcc$get$vertexCount(Tessellator t) {
++        return t.vertices.mcc$vertices().size();
++    }
++
++    private boolean compiling;
++
++    /** The interface GTNHLib's mixin adds; its capturing subclasses have their own. */
++    public void discard() {
++        mcc$reset();
++    }
++
++    public boolean gtnhlib$isCompiling() {
++        return compiling;
++    }
++
++    public void gtnhlib$setCompiling(boolean value) {
++        compiling = value;
++    }
++
+     public double xOffset, yOffset, zOffset;
+     private int[] rawView, rawBefore;
+     private static final boolean LITTLE = java.nio.ByteOrder.nativeOrder() == java.nio.ByteOrder.LITTLE_ENDIAN;

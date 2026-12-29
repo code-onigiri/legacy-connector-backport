@@ -1,0 +1,12 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/client/resources/DefaultResourcePack.java b/legacyconnector/v1_7_10/net/minecraft/client/resources/DefaultResourcePack.java
+--- a/legacyconnector/v1_7_10/net/minecraft/client/resources/DefaultResourcePack.java
++++ b/legacyconnector/v1_7_10/net/minecraft/client/resources/DefaultResourcePack.java
+@@ -43,7 +43,7 @@ public class DefaultResourcePack implements IResourcePack {
+         var meta = vanilla().getRootResource("pack.mcmeta");
+         if (meta == null) return null;
+         try (InputStream in = meta.get()) {
+-            return IMetadataSerializer.mcc$parse(in.readAllBytes(), section);
++            return serializer.mcc$read(in.readAllBytes(), section);
+         }
+     }
+ 

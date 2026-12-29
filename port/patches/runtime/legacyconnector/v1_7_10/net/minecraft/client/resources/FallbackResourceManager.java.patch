@@ -10,7 +10,13 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/resources/FallbackReso
      }
  
      @Override
-@@ -31,10 +31,11 @@ public class FallbackResourceManager implements IResourceManager {
+@@ -26,15 +26,16 @@ public class FallbackResourceManager implements IResourceManager {
+     public IResource getResource(ResourceLocation location) throws IOException {
+         for (int i = resourcePacks.size() - 1; i >= 0; i--) {
+             IResourcePack pack = (IResourcePack) resourcePacks.get(i);
+-            if (pack.resourceExists(location)) return LegacyResourcePacks.resource(pack, location);
++            if (pack.resourceExists(location)) return LegacyResourcePacks.resource(pack, location, frmMetadataSerializer);
+         }
          throw new FileNotFoundException(location.toString());
      }
  
@@ -23,3 +29,12 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/resources/FallbackReso
              try {
                  if (pack.resourceExists(location)) return pack;
              } catch (RuntimeException | LinkageError e) {
+@@ -49,7 +50,7 @@ public class FallbackResourceManager implements IResourceManager {
+         List out = new ArrayList();
+         for (Object o : resourcePacks) {
+             IResourcePack pack = (IResourcePack) o;
+-            if (pack.resourceExists(location)) out.add(LegacyResourcePacks.resource(pack, location));
++            if (pack.resourceExists(location)) out.add(LegacyResourcePacks.resource(pack, location, frmMetadataSerializer));
+         }
+         if (out.isEmpty()) throw new FileNotFoundException(location.toString());
+         return out;
