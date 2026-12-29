@@ -154,7 +154,12 @@ def generateBuildId = tasks.register('generateBuildId') {
 
 // The LaunchWrapper and FML classes the coremods of the legacy versions link against, loaded only in the class loader that runs them
 sourceSets {
-    coremodApi { java.srcDirs = [rootProject.file('upstream/loader/src/coremodApi/java')] }
+    coremodApi {
+        // port/coremod-api replaces the original's files of the same path
+        def original = rootProject.file('upstream/loader/src/coremodApi/java'), ported = rootProject.file('port/coremod-api')
+        java.srcDirs = [original, ported]
+        java.exclude { !it.directory && it.file.toPath().startsWith(original.toPath()) && new File(ported, it.path).exists() }
+    }
     coremodApi164 { java.srcDirs = [rootProject.file('upstream/loader/src/coremodApi164/java')]; compileClasspath += sourceSets.coremodApi.output }
     coremodApi1122 { java.srcDirs = [rootProject.file('upstream/loader/src/coremodApi1122/java')]; compileClasspath += sourceSets.coremodApi.output }
 }

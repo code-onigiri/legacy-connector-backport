@@ -14,3 +14,12 @@ diff --git a/dev/modding/legacyconnector/loader/transform/LegacyCoreModTransform
              });
              Class<?> lclImpl = api == LegacyVersion.V1_6_4 ? apiLoader.loadClass("cpw.mods.fml.relauncher.RelaunchClassLoader") : lclClass;
              URLClassLoader lcl = (URLClassLoader) lclImpl.getConstructor(URL[].class, ClassLoader.class)
+@@ -563,6 +565,8 @@ public final class LegacyCoreModTransformers {
+             var addOpens = impl.findVirtual(Module.class, "implAddOpens", java.lang.invoke.MethodType.methodType(void.class, String.class, Module.class));
+             addOpens.invoke(Object.class.getModule(), "java.lang", lcl.getUnnamedModule());
+             addOpens.invoke(Object.class.getModule(), "java.lang.invoke", lcl.getUnnamedModule());
++            // FalsePatternLib clears the final flag of fields while EndlessIDs reads its configuration; without it that coremod does not start
++            addOpens.invoke(Object.class.getModule(), "java.lang.reflect", lcl.getUnnamedModule());
+         } catch (Throwable t) {
+             LOG.debug("Legacy Connector: could not open legacy reflection packages to the coremod class loader: {}", t.toString());
+         }

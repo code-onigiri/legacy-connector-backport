@@ -38,6 +38,8 @@
 | 影のフィールドを返すだけの Mixin のインターフェースを、呼び出し側が使えない | GTNHLib (`Tessellator`), mobsinfo | `AccessorCalls` `Tessellator` |
 | 言語データを持つ `I18n` のフィールドが無い | IC2 | `I18n` |
 | コアモッドが、Mod を作る前に Mod の一覧やクラスの元のファイルを調べると見つからない | GTNH のコアモッド | `Platform1710` `ASMDataTable` |
+| EndlessIDs のコアモッドが変換の段階で起動できず、ほかの Mod のクラスを書き換えない (チャンクを生成している間、ID が 256 以上の生物群系を Mod が平原などとして読む) | EndlessIDs (Thaumcraft の `biome_eldritch` を 256 以上にしたとき) | `LegacyCoreModTransformers` `Synth` |
+| コアモッドが FML の一覧に足したコンテナ (`endlessids_biome` など) を、入っている Mod として扱わない | EndlessIDs (Angelica, Et Futurum Requiem が調べる) | `FMLInjectionData` `CoreModPlugins` |
 | `loadComplete` とサーバーの開始や終了のイベントを、コアモッドに送らない | NotEnoughItems (サーバーの設定) | `LegacyLifecycle` `Platform1710` `EventBridge1710` |
 | `jar:` の URI の `getPath()` が null | OpenSecurity | `ResourceCompat` `JavaCompatRedirects` |
 
@@ -53,6 +55,7 @@
 | チャンクの読み込みのイベント中に隣のチャンクを待って止まる | GregTech | `TileEntityBridge` |
 | 参加のイベント中にディメンションを移すとサーバーが止まる | Witchery | `EntityBridge` `EventBridge1710` `ServerConfigurationManager` |
 | ディメンションの種類が、上の世界の種類の生成器を使わない | Witchery | `WorldInfo` |
+| 生成中のチャンクに生物群系を書かない Mod では、未設定のはずの生物群系が海として読まれる | Galacticraft (月) | `Chunk` |
 | ワールドを持たない Mod 独自の `World` で例外になる | StructureLib, blockrenderer6343 | `World` |
 | セーブデータの場所の名前が `.` になる | CosmeticArmor | `World` |
 | 処理中の Mod を呼び出し元から探さない | BetterQuesting | `Loader` |
