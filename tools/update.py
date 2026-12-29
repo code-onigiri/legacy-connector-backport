@@ -98,6 +98,22 @@ def unused(base):
     return set.intersection(*(set((base / r / 'unused-rules.txt').read_text(encoding='utf-8').split('\n')) for _, r in PARTS.values()))
 
 
+def own_fixes():
+    """The fixes of port/FIXES.md in files this version of upstream changed: upstream may have fixed the same thing, and then its way stays."""
+    changed = set()
+    for part, _ in PARTS.values():
+        old, new = trees(pathlib.Path('.'), part)[0], trees(OUT, part)[0]
+        for f in old.rglob('*.java'):
+            to = new / f.relative_to(old)
+            if not to.exists() or f.read_bytes() != to.read_bytes(): changed.add(f.stem)
+    rows = []
+    for l in pathlib.Path('port/FIXES.md').read_text(encoding='utf-8').split('\n'):
+        cells = [c.strip() for c in l.strip('|').split('|')]
+        hit = [n for n in re.findall('`(\\w+)`', cells[-1]) if n in changed] if l.startswith('|') and len(cells) == 3 else []
+        if hit: rows.append((cells[0], cells[1], hit))
+    return rows
+
+
 def main(argv):
     if argv == ['--save']:
         for name, (part, _) in PARTS.items():
@@ -139,6 +155,9 @@ def main(argv):
     new = [now[k] for k in now if k not in was]
     print(f'{len(new)} new references to layers that are left out, and what stands in for them (they compile; check that the value does no harm):')
     for l in new: print('  ' + '  =>  '.join(' '.join(x.split())[:150] for x in l.split('\t')))
+    fixes = own_fixes()
+    print(f'{len(fixes)} fixes of our own (port/FIXES.md) in files upstream changed; drop the ones upstream has now:')
+    for what, mods, files in fixes: print(f"  {what}  [{', '.join(files)}]  check with: {mods}")
     print('errors by cause: build/update/build/try/{runtime,loader}.report')
 
 

@@ -1,0 +1,19 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java b/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/EventBridge1710.java
+@@ -593,7 +593,14 @@ public final class EventBridge1710 {
+         // ---- Forge bus: entities
+         gameBus.addListener((EntityJoinLevelEvent e) -> {
+             if (!wants(forge(), EntityJoinWorldEvent.class)) return;
+-            if (forge().post(new EntityJoinWorldEvent(EntityBridge.wrap(e.getEntity()), World.mcc$wrap(e.getLevel())))) e.setCanceled(true);
++            var joining = legacyconnector.v1_7_10.net.minecraft.server.management.ServerConfigurationManager.MCC_JOINING;
++            var outer = joining.get();
++            if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) joining.set(sp);
++            try {
++                if (forge().post(new EntityJoinWorldEvent(EntityBridge.wrap(e.getEntity()), World.mcc$wrap(e.getLevel())))) e.setCanceled(true);
++            } finally {
++                joining.set(outer);
++            }
+         });
+         // 1.7.10 posted LivingUpdateEvent first thing in EntityLivingBase.onUpdate. A player's update ran its own start before that
+         // (noClip = isSpectator()...), so a handler's noClip or motion held for that tick's move: players get the event from

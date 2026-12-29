@@ -1,7 +1,9 @@
 diff --git a/dev/modding/legacyconnector/loader/LegacyModLocator.java b/dev/modding/legacyconnector/loader/LegacyModLocator.java
 --- a/dev/modding/legacyconnector/loader/LegacyModLocator.java
 +++ b/dev/modding/legacyconnector/loader/LegacyModLocator.java
-@@ -814,12 +814,18 @@
+@@ -769,14 +769,23 @@ public final class LegacyModLocator extends dev.modding.legacyconnector.loader.h
+             // (Slab Machines extended FastWorkbench's container). Dependencies on it still count as satisfied (obsoleteIds).
+             // A client-only mod on a dedicated server is not there either: FML dropped it, so isModLoaded said false and its integrations stayed off
              // (Roots and Mystical World call Just Enough Resources' API when it is loaded).
 -            List<String> present = new ArrayList<>(legacy.stream().filter(j -> LibraryBridges.obsoleteReason(j) == null && !clientOnlyHere(j)).flatMap(j -> j.mods.stream())
 -                    .map(m -> m.legacyId).toList());
@@ -16,8 +18,11 @@ diff --git a/dev/modding/legacyconnector/loader/LegacyModLocator.java b/dev/modd
 +                for (var m : j.mods) ids.add(m.legacyId);
 +                ids.addAll(j.containerModIds);
 +                if (j.containerMod != null) ids.add(j.containerMod.legacyId);
++                // Player API only patches 1.7.10's own player classes, which does not happen here (CoreModPlugins.WITHOUT_EFFECT)
++                boolean withoutEffect = "api.player.forge.PlayerAPIPlugin".equals(j.coreModClass);
 +                for (String id : ids) {
 +                    present.add(id);
++                    if (withoutEffect && j.containerModIds.contains(id)) continue;
 +                    presentTagged.add(j.version == null ? id : j.version.family().id() + ":" + id);
 +                }
              }

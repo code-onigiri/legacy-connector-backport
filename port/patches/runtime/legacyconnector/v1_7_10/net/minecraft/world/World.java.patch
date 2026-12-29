@@ -1,0 +1,106 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/world/World.java b/legacyconnector/v1_7_10/net/minecraft/world/World.java
+--- a/legacyconnector/v1_7_10/net/minecraft/world/World.java
++++ b/legacyconnector/v1_7_10/net/minecraft/world/World.java
+@@ -1249,6 +1249,8 @@ public class World implements IBlockAccess {
+     }
+ 
+     public boolean setBlockToAir(int x, int y, int z) {
++        // 1.7.10's setBlockToAir was setBlock: a mod's own world without a modern level overrides that one (StructureLib's)
++        if (lvl() == null) return setBlock(x, y, z, legacyconnector.v1_7_10.net.minecraft.init.Blocks.air, 0, 3);
+         if (outsideRegion(pos(x, y, z))) {
+             dev.modding.legacyconnector.core.worldgen.GenAudit.write(dev.modding.legacyconnector.core.worldgen.GenAudit.Outcome.DROPPED_OUTSIDE_REGION);
+             return false;
+@@ -1356,7 +1358,7 @@ public class World implements IBlockAccess {
+             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+             boolean floor = type == Heightmap.Types.OCEAN_FLOOR;
+             boolean noLeaves = floor || type == Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
+-            for (int y = region.getMaxBuildHeight() - 1; y >= region.getMinBuildHeight(); y--) {
++            for (int y = dev.modding.legacyconnector.core.worldgen.ColumnTop.of(region, x, z); y >= region.getMinBuildHeight(); y--) {
+                 var state = region.getBlockState(p.set(x, y, z));
+                 if (state.isAir()) continue;
+                 if (noLeaves && state.is(net.minecraft.tags.BlockTags.LEAVES)) continue;
+@@ -1468,7 +1470,8 @@ public class World implements IBlockAccess {
+         // a client world in single player (1.2.5-1.6.4 mods read Minecraft.theWorld.saveHandler to find the save folder): the integrated server's
+         if (server == null && level != null && level.isClientSide() && net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) server = ClientServers.integrated();
+         java.io.File dir = server != null ? server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toFile() : new java.io.File(".");
+-        return new legacyconnector.v1_7_10.net.minecraft.world.storage.SaveHandler(dir, dir.getName());
++        // the root path is "world/.": the folder's name is the normalised path's (CosmeticArmor saved its players in "saves/.")
++        return new legacyconnector.v1_7_10.net.minecraft.world.storage.SaveHandler(dir, dir.toPath().toAbsolutePath().normalize().toFile().getName());
+     }
+ 
+     /** Client-only lookup in its own class: a dedicated server must never load the client classes. */
+@@ -1622,7 +1625,7 @@ public class World implements IBlockAccess {
+     }
+ 
+     public void notifyBlocksOfNeighborChange(int x, int y, int z, Block block) {
+-        lvl().blockUpdated(pos(x, y, z), BlockBridge.modernBlock(block));
++        if (lvl() != null) lvl().blockUpdated(pos(x, y, z), BlockBridge.modernBlock(block));
+     }
+ 
+     public void notifyBlocksOfNeighborChange(int x, int y, int z, Block block, int skipSide) {
+@@ -1647,6 +1650,7 @@ public class World implements IBlockAccess {
+     }
+ 
+     public void scheduleBlockUpdate(int x, int y, int z, Block block, int delay) {
++        if (lvl() == null) return;
+         var modern = BlockBridge.modernBlock(block);
+         lvl().scheduleTick(pos(x, y, z), modern, delay);
+         // A vanilla plant's growth is its random tick now, which a scheduled tick does not run: legacy code scheduling one to
+@@ -2092,6 +2096,7 @@ public class World implements IBlockAccess {
+ 
+     /** {@link #getChunkFromChunkCoords} for the layer's own code: null where the chunk is not available. */
+     public legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk mcc$chunkOrNull(int cx, int cz) {
++        if (lvl() == null) return null; // a mod's own world without a modern level behind it
+         if (lvl() instanceof net.minecraft.server.level.ServerLevel sl && !sl.getServer().isSameThread()) {
+             // another thread (the render thread reading the integrated server's world, as BuildCraft's RenderTank does): the level would
+             // block until the busy server thread answers; 1.7.10 read the loaded chunk directly and had nothing for an unloaded one
+@@ -2274,6 +2279,7 @@ public class World implements IBlockAccess {
+ 
+     public List selectEntitiesWithinAABB(Class type, AxisAlignedBB box, legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector) {
+         List<Entity> out = new ArrayList<>();
++        if (lvl() == null) return out;
+         AABB modern = box.mcc$modern();
+         for (var e : lvl().getEntities((net.minecraft.world.entity.Entity) null, modern, World::visibleToLegacy)) {
+             if (e instanceof dev.modding.legacyconnector.core.host.LegacyPartEntity) continue; // only the query below knew the parts of multi-part entities
+@@ -2285,6 +2291,7 @@ public class World implements IBlockAccess {
+ 
+     public List getEntitiesWithinAABBExcludingEntity(Entity except, AxisAlignedBB box) {
+         List<Entity> out = new ArrayList<>();
++        if (lvl() == null) return out;
+         var exceptModern = except == null ? null : except.mcc$entity();
+         for (var e : lvl().getEntities(exceptModern, box.mcc$modern(), World::visibleToLegacy)) {
+             if (e instanceof dev.modding.legacyconnector.core.host.LegacyPartEntity part && (part.getParent() == exceptModern || part.legacy() == except || !part.stands())) continue;
+@@ -2335,6 +2342,7 @@ public class World implements IBlockAccess {
+     }
+ 
+     public boolean checkNoEntityCollision(AxisAlignedBB box, Entity except) {
++        if (lvl() == null) return true; // a mod's own world without a level holds no modern entities (BlockRenderer6343 places machines in one)
+         var exceptModern = except == null ? null : except.mcc$entity();
+         return lvl().isUnobstructed(exceptModern, net.minecraft.world.phys.shapes.Shapes.create(box.mcc$modern()));
+     }
+@@ -2456,13 +2464,13 @@ public class World implements IBlockAccess {
+     public long getTotalWorldTime() {
+         var info = mcc$modInfo();
+         if (info != null) return info.getWorldTotalTime();
+-        return lvl().getLevelData().getGameTime();
++        return lvl() == null ? 0 : lvl().getLevelData().getGameTime();
+     }
+ 
+     public long getWorldTime() {
+         var info = mcc$modInfo();
+         if (info != null) return info.getWorldTime();
+-        return lvl().getLevelData().getDayTime();
++        return lvl() == null ? 0 : lvl().getLevelData().getDayTime();
+     }
+ 
+     public void setWorldTime(long time) {
+@@ -3110,7 +3118,8 @@ public class World implements IBlockAccess {
+     // ------------------------------------------------------------------ helpers used by other shims
+ 
+     public int mcc$maxBuildHeight() {
+-        return lvl().getMaxBuildHeight();
++        LevelAccessor level = lvl();
++        return level == null ? mcc$buildTop() : level.getMaxBuildHeight(); // a mod's own world (BlockRenderer6343's previews) has no level
+     }
+ 
+     public void mcc$playPlaceSound(Block block, int x, int y, int z) {

@@ -1,7 +1,25 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java
-@@ -735,7 +735,7 @@ public final class ItemBridge {
+@@ -34,6 +34,8 @@ public final class ItemBridge {
+     private static volatile Map<net.minecraft.world.item.Item, Object[]> vanillaReverse;
+     private static final List<Item> MOD_ITEMS = new ArrayList<>();
+     private static final Map<String, ItemStack> CUSTOM_STACKS = new HashMap<>();
++    /** The same stacks by lower-case name: GregTech looks up names nobody registered for every tooltip, and there are thousands of stacks. */
++    private static final Map<String, ItemStack> CUSTOM_STACKS_ANY_CASE = new HashMap<>();
+     private static int nextId = FIRST_MOD_ID;
+     /** Item whose subtypes are being discovered; its stacks carry metadata in a placeholder. */
+     private static Item discovering;
+@@ -464,6 +466,8 @@ public final class ItemBridge {
+     }
+ 
+     public static void register(Item item, String name, String modId) {
++        // Forge ignores the id: the name is the active mod's (GTNHCoreMod registers GTNHBioItems with BartWorks' id and looks it up under its own)
++        if (LegacyModContainer1710.active() != null) modId = null;
+         // a numeric-id mod's item that replaced another mod's item on its id runs in that item's modern items (ItemSwaps164), outside this lock
+         if (dev.modding.legacyconnector.v1_6_4.bridge.ItemSwaps164.adoptOnRegister(item)) return;
+         registerLocked(item, name, modId);
+@@ -735,7 +739,7 @@ public final class ItemBridge {
          Item outer = discovering;
          discovering = item;
          try {
@@ -10,3 +28,29 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/mo
              return own == null ? null : dev.modding.legacyconnector.core.NameMappings.ownPath(own.replaceFirst("^(item|tile)\\.", ""));
          } catch (RuntimeException | LinkageError e) {
              return null;
+@@ -2125,21 +2129,15 @@ public final class ItemBridge {
+     /** Stacks mods publish by name (FML's customItemStacks table), keyed "modid:name". */
+     public static synchronized void registerCustomStack(String name, ItemStack stack) {
+         var owner = dev.modding.legacyconnector.v1_7_10.LegacyModContainer1710.active();
+-        CUSTOM_STACKS.put((owner != null ? owner.getModId() : "minecraft") + ":" + name, stack);
++        String key = (owner != null ? owner.getModId() : "minecraft") + ":" + name;
++        CUSTOM_STACKS.put(key, stack);
++        CUSTOM_STACKS_ANY_CASE.put(key.toLowerCase(java.util.Locale.ROOT), stack);
+         if (name != null && stack != null) legacyconnector.v1_7_10.cpw.mods.fml.common.registry.GameData.mcc$customItemStack(owner != null ? owner.getModId() : "minecraft", name, stack);
+     }
+ 
+     public static synchronized ItemStack customStack(String modId, String name, int size) {
+         ItemStack found = CUSTOM_STACKS.get(modId + ":" + name);
+-        if (found == null) {
+-            String wanted = (modId + ":" + name).toLowerCase(java.util.Locale.ROOT);
+-            for (var e : CUSTOM_STACKS.entrySet()) {
+-                if (e.getKey().toLowerCase(java.util.Locale.ROOT).equals(wanted)) {
+-                    found = e.getValue();
+-                    break;
+-                }
+-            }
+-        }
++        if (found == null) found = CUSTOM_STACKS_ANY_CASE.get((modId + ":" + name).toLowerCase(java.util.Locale.ROOT));
+         if (found == null) return null;
+         ItemStack copy = found.copy();
+         copy.mcc$setCount(size);

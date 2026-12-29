@@ -1,0 +1,79 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/TileEntityBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/TileEntityBridge.java
+--- a/dev/modding/legacyconnector/v1_7_10/bridge/TileEntityBridge.java
++++ b/dev/modding/legacyconnector/v1_7_10/bridge/TileEntityBridge.java
+@@ -172,16 +172,23 @@ public final class TileEntityBridge {
+         }
+         // A tile entity invalidated while the server saves and stops (Galacticraft's wire network splitting) asks for its neighbours: the chunk
+         // system no longer runs its load tasks then, and a blocking getChunk would never return (the server hung in "Saving worlds").
+-        if (level instanceof net.minecraft.server.level.ServerLevel server && !server.getServer().isRunning()) {
++        // The same holds inside a chunk's load event: a neighbour that is not loaded yet cannot finish before the handler returns.
++        if (level instanceof net.minecraft.server.level.ServerLevel server && mustNotWait(server)) {
+             var loaded = server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+             return loaded == null ? null : loaded.getBlockEntity(pos);
+         }
+         return level.getBlockEntity(pos);
+     }
+ 
++    /** Whether a chunk that is not loaded right now can never load while the caller waits for it. */
++    private static boolean mustNotWait(net.minecraft.server.level.ServerLevel server) {
++        return !server.getServer().isRunning() || legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.get();
++    }
++
+     public static TileEntity legacyAt(World world, BlockPos pos) {
+         var be = blockEntityAt(world.mcc$level(), pos);
+-        if (be == null && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel stopping && !stopping.getServer().isRunning()) return null;
++        if (be == null && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel server
++                && (!server.getServer().isRunning() || mustNotWait(server) && server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null)) return null;
+         if (be == null && world.mcc$level() instanceof net.minecraft.world.level.Level live) {
+             // 1.7.10's Chunk.func_150806_e creates the tile entity of a block that has one on the first request: a block's onBlockAdded asks for it
+             // (ReactorCraft's steam line, many pipes) before the modern chunk has made the block entity
+@@ -220,7 +227,7 @@ public final class TileEntityBridge {
+             }
+             return te;
+         }
+-        TileEntity view = VIEWS.computeIfAbsent(be, TileEntityBridge::view);
++        TileEntity view = keptView(be);
+         if (view != null) {
+             view.worldObj = world;
+             view.xCoord = pos.getX();
+@@ -255,7 +262,7 @@ public final class TileEntityBridge {
+         net.minecraft.core.Direction d = net.minecraft.world.level.block.ChestBlock.getConnectedDirection(state);
+         BlockPos other = pos.relative(d);
+         if (!(blockEntityAt(level, other) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity otherBe)) return;
+-        TileEntity v = VIEWS.computeIfAbsent(otherBe, TileEntityBridge::view);
++        TileEntity v = keptView(otherBe);
+         if (!(v instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest oc)) return;
+         oc.worldObj = world;
+         oc.xCoord = other.getX();
+@@ -311,7 +318,7 @@ public final class TileEntityBridge {
+      * position and the client world are set so the view answers like the one {@link #legacyAt} gives). Null when no legacy view applies.
+      */
+     public static TileEntity renderViewOf(net.minecraft.world.level.block.entity.BlockEntity be, BlockPos pos) {
+-        TileEntity view = VIEWS.computeIfAbsent(be, TileEntityBridge::view);
++        TileEntity view = keptView(be);
+         if (view == null) return null;
+         if (view.worldObj == null) {
+             var level = be.getLevel();
+@@ -384,8 +391,22 @@ public final class TileEntityBridge {
+         return view;
+     }
+ 
++    /**
++     * The view of a modern block entity, made on the first request. It is made outside the lock of {@link #VIEWS}: a chest rolls its loot table when it
++     * is first read, an explorer map in it waits for chunks, and the worker that generates them asks for this lock ({@link #beforeBlockChange}).
++     */
++    private static TileEntity keptView(net.minecraft.world.level.block.entity.BlockEntity be) {
++        TileEntity known = VIEWS.get(be);
++        if (known != null) return known;
++        TileEntity made = view(be);
++        if (made == null) return null;
++        TileEntity other = VIEWS.putIfAbsent(be, made);
++        return other != null ? other : made;
++    }
++
+     /** Called before legacy code changes the block at {@code pos}: writes back reflective edits to chest views. */
+     public static void beforeBlockChange(World world, BlockPos pos) {
++        if (world.mcc$level() == null) return; // a mod's own world that only holds its blocks (StructureLib building a multiblock to measure it)
+         var be = blockEntityAt(world.mcc$level(), pos);
+         if (be == null) return;
+         TileEntity view = VIEWS.get(be);
