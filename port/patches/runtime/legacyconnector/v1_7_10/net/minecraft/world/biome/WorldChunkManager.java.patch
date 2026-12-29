@@ -1,0 +1,18 @@
+diff --git a/legacyconnector/v1_7_10/net/minecraft/world/biome/WorldChunkManager.java b/legacyconnector/v1_7_10/net/minecraft/world/biome/WorldChunkManager.java
+--- a/legacyconnector/v1_7_10/net/minecraft/world/biome/WorldChunkManager.java
++++ b/legacyconnector/v1_7_10/net/minecraft/world/biome/WorldChunkManager.java
+@@ -62,9 +62,11 @@ public class WorldChunkManager {
+             block = mcc$columnCache.get(key);
+             if (block == null) {
+                 if (mcc$columnCache.size() >= MCC$CACHED_BLOCKS) mcc$columnCache.clear();
+-                int[] ids = biomeIndexLayer.getInts(x & ~15, z & ~15, 16, 16);
+-                block = new BiomeGenBase[256];
+-                for (int i = 0; i < 256; i++) block[i] = BiomeGenBase.mcc$biomeOrOcean(ids[i]);
++                // through the rectangle method, as BiomeCache did: a mod's manager may override only that one (GT++'s Toxic Everglades keeps its layers to itself)
++                BiomeGenBase[] wanted = new BiomeGenBase[256];
++                block = getBiomeGenAt(wanted, x & ~15, z & ~15, 16, 16, false);
++                if (block == null) block = wanted;
++                else if (block != wanted) block = java.util.Arrays.copyOf(block, 256); // the mod may reuse its array
+                 mcc$columnCache.put(key, block);
+             }
+         }
