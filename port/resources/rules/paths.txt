@@ -2,7 +2,7 @@
 ^assets/(minecraft|forge)/ => (nothing)
 # 変換しない層だけが使う表
 ^legacyconnector/(b1\.7\.3|b173)/ => (nothing)
-^legacyconnector/forward/(1\.15\.2|1\.16\.5|1\.17\.1|1\.18\.2|1\.19\.2|1\.20\.1)/ => (nothing)
+^legacyconnector/forward/(1\.13\.2|1\.14\.4|1\.15\.2|1\.16\.1|1\.16\.5|1\.17\.1|1\.18\.1|1\.18\.2|1\.19\.2|1\.19\.4|1\.20\.1|fabric-[^/]+)/ => (nothing)
 ^META-INF/services/forestry\.api\.plugin\.IForestryPlugin$ => (nothing)
 # Access Transformer は AccessTransformerConverter、loader のサービスは port/resources/loader
 ^META-INF/accesstransformer\.cfg$ => (nothing)

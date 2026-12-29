@@ -1,6 +1,13 @@
 = org.kylepitcock.legacyconnector => dev.modding.legacyconnector
 = org.kylebeep.legacyconnector => dev.modding.legacyconnector
 
+@path ^kubejs\.plugins\.txt$
+^dev\.modding\.legacyconnector\.compat\.kubejs\.old\.OldScriptsPlugin\n? => (nothing)
+
+# The upstream substitution table assumes Minecraft 1.21.1 content is available.
+@path ^legacyconnector/backport-copies\.tsv$
+^[^#\s][^\n]*\n? => (nothing)
+
 # Mixin の設定
 @path \.mixins\.json$
 "compatibilityLevel"\s*:\s*"JAVA_21" => "compatibilityLevel": "JAVA_17", "refmap": "legacyconnector.refmap.json"

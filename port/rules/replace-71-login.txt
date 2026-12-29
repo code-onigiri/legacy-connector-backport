@@ -1,0 +1,20 @@
+@path /core/numbers/NumbersSync\.java$
+^import (?:net\.minecraft\.network\.protocol\.configuration\.ServerConfigurationPacketListener|net\.minecraft\.server\.network\.ConfigurationTask|net\.(?:minecraftforge|neoforged\.neoforge)\.network\.(?:configuration\.ICustomConfigurationTask|event\.RegisterConfigurationTasksEvent)|java\.util\.function\.Consumer);\n => (nothing)
+^    private record Task\([\s\S]*?^    \}\n\n => (nothing)
+^        event\.registrar\("1"\)\.optional\(\)\.configurationToClient\(Piece\.TYPE, Piece\.CODEC, \(piece, context\) -> \{ =>         dev.modding.legacyconnector.host.network.LoginPayloads.register(Piece.TYPE, Piece.CODEC, () -> {\n            CompoundTag table = SavedNumbers.toSend();\n            return table.isEmpty() ? List.of() : pieces(table);\n        }, (piece, connection) -> {
+^                if \(table != null\) SavedNumbers\.onServersTable\(table\); =>                 if (table != null) SavedNumbers.onServersTable(table);\n                return null;
+context\.disconnect\(([^;]+)\); => return $1;
+^    public static void onConfigurationTasks\([\s\S]*?^    \}\n\n => (nothing)
+
+@path /compat/backport/BackportHandshake\.java$
+^import (?:net\.minecraft\.server\.network\.ConfigurationTask|net\.(?:minecraftforge|neoforged\.neoforge)\.network\.(?:configuration\.ICustomConfigurationTask|event\.RegisterConfigurationTasksEvent)|java\.util\.function\.Consumer);\n => (nothing)
+^    /\*\* The client runs with the same values\. \*/[\s\S]*?(?=^    private BackportHandshake) => (nothing)
+(^    public static void onRegisterPayloads[^\n]+\{)[\s\S]*?(?=^    private static Map<String, String> values) => $1\n        dev.modding.legacyconnector.host.network.LoginPayloads.register(Values.TYPE, Values.CODEC, () -> {\n            Map<String, String> values = values();\n            return values.isEmpty() ? java.util.List.of() : java.util.List.of(new Values(values));\n        }, (server, connection) -> different(server.mods(), BackportHandshake::value));\n    }\n\n
+
+@path /LegacyConnector\.java$
+^ *modBus\.addListener\([^\n]*(?:NumbersSync|BackportHandshake)::onConfigurationTasks\);\n => (nothing)
+
+@path /core/SilentFailureChecks\.java$
+^ *\|\| id\.equals\([^\n]*BackportHandshake\.Same\.TYPE\.id\(\)\)\n => (nothing)
+phase\.equals\("CONFIGURATION"\) && => phase.equals("LOGIN") &&
+@path

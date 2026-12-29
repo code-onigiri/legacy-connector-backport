@@ -1,0 +1,252 @@
+@path /v1_12_2/com/mojang/realmsclient/exception/RealmsServiceException\.java$
+^        int http = [\s\S]*?(?=^        legacy\.initCause) =>         var legacy = new RealmsServiceException(modern.httpResultCode, modern.getMessage(), modern.realmsErrorCodeOrDefault(-1),\n                error == null ? modern.getMessage() : error.getErrorMessage());\n
+@path /v1_12_2/com/mojang/realmsclient/client/RealmsClient\.java$
+modern\.listRealms\(\) => modern.listWorlds()
+@path /v1_12_2/com/mojang/realmsclient/dto/RealmsServer\.java$
+^    static String mcc\$id\(java\.util\.UUID id\) \{\n[^\n]+ =>     static String mcc\$id(String id) {\n        return id == null ? "" : id;
+@path /core/client/MouseQueueEvents\.java$
+e\.getScrollDeltaX\(\) => 0
+onScreenMouseScroll(Pre|Post)\(handler, screen, dx, dy\) => onScreenMouseScroll$1(handler, screen, dy)
+@path /v1_12_2/net/minecraft/client/renderer/chunk/ChunkRenderDispatcher\.java$
+rebuildSection(Async|Sync)\( => rebuildChunk$1(
+@path /v1_12_2/net/minecraft/client/renderer/chunk/RenderChunk\.java$
+^        dev\.modding\.legacyconnector\.client\.DetachedSection own = mcc\$own;\n        net\.minecraft\.client\.renderer\.chunk\.ChunkRenderDispatcher\.CompiledChunk compiled = own != null \? own\.compiled\(\)\n                : dev\.modding\.legacyconnector\.client\.SecondWorldView\.gameCompiledAt =>         var section = dev.modding.legacyconnector.client.SecondWorldView.gameSectionAt
+return compiled == null \? CompiledChunk\.DUMMY : mcc\$viewOf\(compiled\); => return section == null ? CompiledChunk.DUMMY : mcc\$viewOf(section.getCompiledChunk());
+@path /v1_12_2/net/minecraft/block/BlockChorusFlower\.java$
+net\.minecraft\.world\.level\.block\.ChorusPlantBlock\.getStateWithConnections\(access, at, plant\) => ((net.minecraft.world.level.block.ChorusPlantBlock) plant.getBlock()).getStateForPlacement(access, at)
+@path /v1_12_2/net/minecraft/util/text/event/HoverEvent\.java$
+entity\.name\.ifPresent\(name -> tag\.putString\("name", name\.getString\(\)\)\); => if (entity.name != null) tag.putString("name", entity.name.getString());
+@path /v1_(7_10|12_2)/adapter/CauldronWash(1710|1122)\.java$
+dev\.modding\.legacyconnector\.host\.block\.ItemInteractionResult\.PASS_TO_DEFAULT_BLOCK_INTERACTION => net.minecraft.world.InteractionResult.PASS
+dev\.modding\.legacyconnector\.host\.block\.ItemInteractionResult\.sidedSuccess => net.minecraft.world.InteractionResult.sidedSuccess
+@path /v1_12_2/bridge/BlockBridge1122\.java$
+p\.offsetFunction = \((state, getter, pos)\) -> ownOffset\(block, state, getter, pos\); => p.offsetFunction = java.util.Optional.of(($1) -> ownOffset(block, state, getter, pos));
+@path /compat/terrablender/LegacySurfaceRules\.java$
+\(Object\) null\); => null);
+@path /core/worldgen/InPlaceStructureGuard\.java$
+net\.minecraftforge\.common\.Tags\.Biomes\.IS_BADLANDS => net.minecraft.tags.BiomeTags.IS_BADLANDS
+@path /mixin/ForeignMultipartMixin\.java$
+^import net\.minecraft\.client\.resources\.model\.BlockStateModelLoader; => import net.minecraft.client.resources.model.ModelBakery;
+BlockStateModelLoader\.class => ModelBakery.class
+method = "loadBlockStateDefinitions" => method = "loadModel"
+@Local\(argsOnly = true\) StateDefinition => @Local StateDefinition
+@path /compat/jade/(LegacyConnectorJadeClient|LegacyJade1122|HwylaJade)\.java$
+^import snownee\.jade\.api\.ui\.TooltipRect; => import net.minecraft.client.renderer.Rect2i;
+snownee\.jade\.api\.ui\.TooltipRect => net.minecraft.client.renderer.Rect2i
+\bTooltipRect\b => Rect2i
+addBeforeRenderCallback\(\(box, rect, graphics, accessor\) => addBeforeRenderCallback((box, rect, graphics, accessor, colors)
+\brect\.rect\b => rect
+\bvar rect = at\.rect; => var rect = at;
+\bvar r = rect\.rect; => var r = rect;
+(box|tooltip)\.getMessage\(snownee\.jade\.api\.Identifiers\.CORE_OBJECT_NAME\) => dev.modding.legacyconnector.host.jade.Tooltips.message($1, snownee.jade.api.Identifiers.CORE_OBJECT_NAME)
+setName\(snownee\.jade\.api\.ui\.IBoxElement box => setName(snownee.jade.api.ITooltip box
+tooltip\.replace\(snownee\.jade\.api\.Identifiers\.CORE_OBJECT_NAME, line\); => {\n                    tooltip.remove(snownee.jade.api.Identifiers.CORE_OBJECT_NAME);\n                    tooltip.add(line, snownee.jade.api.Identifiers.CORE_OBJECT_NAME);\n                }
+@path /core/ChatLines\.java$
+new ChatType\.Bound\(LINE_TYPE, name, Optional\.empty\(\)\) => new ChatType.Bound(LINE_TYPE, name, null)
+@path /core/SpawnAsk\.java$
+ \|\| type == MobSpawnType\.TRIAL_SPAWNER => (nothing)
+@path /v1_7_10/bridge/BlockTagMirror\.java$
+\bitemsByBlock\(\) => placing().items()
+@path /compat/jei/Jei1122Screens\.java$
+!LegacyInventoryJeiPlugin\.placed\(screen\) \? null\s+: => (nothing)
+@path /compat/jei/JeiViewer\.java$
+helper\.getUid\(s, UidContext\.Ingredient\) => helper.getUniqueId(s, UidContext.Ingredient)
+@path /mixin/SimpleRegionStorageUnitWorldsMixin\.java$
+^import net\.minecraft\.world\.level\.chunk\.storage\.SimpleRegionStorage; => import net.minecraft.world.level.chunk.storage.EntityStorage;
+@Mixin\(SimpleRegionStorage\.class\) => @Mixin(EntityStorage.class)
+upgradeChunkTag\(Lnet/minecraft/nbt/CompoundTag;I\) => upgradeChunkTag(Lnet/minecraft/nbt/CompoundTag;)
+^    @Inject\(method = "write"[\s\S]*?(?=^\}) =>     @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "storeEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/storage/IOWorker;store(Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/nbt/CompoundTag;)Ljava/util/concurrent/CompletableFuture;"))\n    private CompletableFuture<Void> legacyconnector\$era(net.minecraft.world.level.chunk.storage.IOWorker worker, ChunkPos pos, CompoundTag chunk, com.llamalad7.mixinextras.injector.wrapoperation.Operation<CompletableFuture<Void>> original) {\n        if (chunk != null && chunk.contains("Entities")) UnitWorlds.stamp(chunk);\n        return original.call(worker, pos, chunk);\n    }\n
+@path /core/pack/OldModPacks\.java$
+extends PathPackResources\.PathResourcesSupplier => implements dev.modding.legacyconnector.host.pack.ResourcesSupplier
+^        super\(root\);\n => (nothing)
+ \|\| !\(neoforge instanceof PathPackResources\.PathResourcesSupplier\) => (nothing)
+super\(location, root\) => super(location.id(), root, false)
+(^    public PackResources openPrimary[\s\S]*?^    \}) => $1\n\n    @Override\n    public PackResources openFull(dev.modding.legacyconnector.host.pack.PackLocationInfo location, net.minecraft.server.packs.repository.Pack.Info metadata) {\n        return openPrimary(location);\n    }
+@path /core/worldgen/(OldBiomeMap|OwnBiomePlacement)\.java$
+IS_MOUNTAIN_(PEAK|SLOPE) => IS_$1
+\(\(dev\.modding\.legacyconnector\.mixin\.ChunkMapWorldGenContextAccess\) map\)\.legacyconnector\$worldGenContext\(\)\.generator\(\) => map.generator()
+@path /core/LegacyTravel\.java$
+^import net\.minecraft\.world\.level\.levelgen\.feature\.EndPlatformFeature;\n => (nothing)
+        EndPlatformFeature\.createEndPlatform\(end, entrance\.below\(\), true\); =>         for (BlockPos pos : BlockPos.betweenClosed(entrance.offset(-2, -2, -2), entrance.offset(2, 1, 2))) {\n            var block = pos.getY() == entrance.getY() - 2 ? net.minecraft.world.level.block.Blocks.OBSIDIAN : net.minecraft.world.level.block.Blocks.AIR;\n            end.setBlockAndUpdate(pos, block.defaultBlockState());\n        }
+@path /v1_16_1/migrate/Gui1161\.java$
+net\.minecraftforge\.client\.extensions\.IKeyMappingExtension => net.minecraftforge.client.extensions.IForgeKeyMapping
+@path /v1_16_1/migrate/Worldgen1161\.java$
+return name\.startsWith\("MEGA_"\)[^;]+; => return null;
+@path /v1_7_10/client/ScreenEvents1710\.java$
+ \|\| screen instanceof net\.minecraft\.client\.gui\.screens\.multiplayer\.ServerReconfigScreen => (nothing)
+@path /v1_7_10/bridge/LegacyCombat1710\.java$
+stack\.getAttributeModifiers\(\)\.modifiers\(\) => stack.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND).entries()
+entry\.attribute\(\)\.value\(\) => entry.getKey()
+entry\.modifier\(\) => entry.getValue()
+@path /v1_12_2/client/BakedRegistry1122\.java$
+net\.minecraft\.client\.resources\.model\.ModelResourceLocation\.INVENTORY_VARIANT => "inventory"
+@path /v1_12_2/net/minecraft/client/renderer/block/model/ModelManager\.java$
+models = manager == null \? null : manager\.bakedRegistry; => models = manager == null ? null : (java.util.Map<net.minecraft.client.resources.model.ModelResourceLocation, net.minecraft.client.resources.model.BakedModel>) (java.util.Map<?, ?>) manager.bakedRegistry;
+@path /core/recipe/SameGridRecipes\.java$
+manager\.getOrderedRecipes\(\) => dev.modding.legacyconnector.host.RecipeHolder.of(manager.getRecipes())
+ingredient\.hasNoItems\(\) => ingredient.isEmpty()
+dev\.modding\.legacyconnector\.host\.recipe\.Ingredients\.custom\(ingredient\) instanceof dev\.modding\.legacyconnector\.host\.component\.ComponentIngredient d && d\.isStrict\(\) => ingredient instanceof net.minecraftforge.common.crafting.StrictNBTIngredient
+@path /core/recipe/CampfireNothingRecipe\.java$
+super\(group, category, ingredient => super(dev.modding.legacyconnector.host.recipe.RecipeIds.current(), group, category, ingredient
+@path /core/OldChunkFormat\.java$
+, net\.minecraftforge\.common\.world\.LevelChunkAuxiliaryLightManager\.LIGHT_NBT_KEY,\n            net\.minecraftforge\.attachment\.AttachmentHolder\.ATTACHMENTS_NBT_KEY => , "ForgeCaps", "legacyconnector:attachments"
+@path /client/(HoledSprites|EvenSprites)\.java$
+dev\.modding\.legacyconnector\.host\.Rendering\.animation\(sprite\.metadata\(\)\) => dev.modding.legacyconnector.host.Rendering.animation(sprite).orElse(net.minecraft.client.resources.metadata.animation.AnimationMetadataSection.EMPTY)
+@path /v1_7_10/client/EveryContentTest\.java$
+AABB\.encapsulatingFullBlocks\(from, to\) => new AABB(net.minecraft.world.phys.Vec3.atLowerCornerOf(from), net.minecraft.world.phys.Vec3.atLowerCornerOf(to)).expandTowards(1, 1, 1)
+@path /v1_7_10/bridge/ChestLootBridge1710\.java$
+new EnchantWithLevelsFunction\.Builder\(ConstantValue\.exactly\(30\.0F\)\)\.fromOptions\(\n\s*registries\.lookupOrThrow\(Registries\.ENCHANTMENT\)\.getOrThrow\(dev\.modding\.legacyconnector\.host\.EnchantmentTags\.IN_ENCHANTING_TABLE\)\) => new EnchantWithLevelsFunction.Builder(ConstantValue.exactly(30.0F))
+@path /core/BreakExperience\.java$
+state\.getExpDrop\(level, pos, level\.getBlockEntity\(pos\), player, player\.getMainHandItem\(\)\) => state.getExpDrop(level, level.random, pos, net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.BLOCK_FORTUNE, player.getMainHandItem()), net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH, player.getMainHandItem()))
+@path /compat/jei/NeiTransfer\.java$
+dev\.modding\.legacyconnector\.host\.RecipeHolder<CraftingRecipe> holder => CraftingRecipe recipe
+^        CraftingRecipe recipe = holder\.value\(\);\n => (nothing)
+@path /compat/backport/BackportBarrels\.java$
+barrel\.applyComponents\([^;]*; => barrel.setCustomName(Component.literal(name));
+@path /v1_12_2/client/ModernScreens1122\.java$
+modern\.details\.reason\(\) => modern.reason
+@path /v1_12_2/client/ClientEvents1122\.java$
+^        bus\.addListener\(\(Object e\) -> onTooltipDrawn[^\n]+\n => (nothing)
+^    private static void onTooltipDrawn\([\s\S]*?^    \}\n => (nothing)
+@path /v1_12_2/bridge/WorldEvents1122\.java$
+net\.minecraftforge\.event\.level\.block\.CreateFluidSourceEvent => net.minecraftforge.event.level.BlockEvent.CreateFluidSourceEvent
+@path /v1_12_2/bridge/EventBridge1122\.java$
+net\.minecraftforge\.network\.registration\.NetworkRegistry\.hasChannel\(connection, net\.minecraft\.network\.ConnectionProtocol\.PLAY, => dev.modding.legacyconnector.host.network.Payloads.hasChannel(connection.getPacketListener(),
+LegacyPayload\.TYPE\.id\(\) => LegacyPayload.TYPE.id()
+@path /v1_12_2/gui/EnchantingTable1122\.java$
+^        @Override\n        public void writeClientSideData\(AbstractContainerMenu menu, dev\.modding\.legacyconnector\.host\.network\.RegistryFriendlyByteBuf buf\) =>         public void writeClientSideData(AbstractContainerMenu menu, net.minecraft.network.FriendlyByteBuf buf)
+@path /v1_12_2/net/minecraft/item/ItemBow\.java$
+^        modern\.firedFromWeapon[\s\S]*?^        net\.minecraft\.world\.item\.enchantment\.EnchantmentHelper\.onProjectileSpawned[^\n]+ =>         int pierced = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.PIERCING, weapon);\n        if (pierced > 0) modern.setPierceLevel((byte) pierced);
+@path /v1_12_2/entity/SpawnPlaces1122\.java$
+^    static net\.minecraft\.world\.entity\.SpawnPlacements\.Type of\(Class<\?> cls\) \{[\s\S]*?^    \} =>     static boolean allows(Class<?> cls, LevelReader level, BlockPos pos, EntityType<?> type) {\n        if (onGround(cls)) return net.minecraft.world.entity.SpawnPlacements.Type.ON_GROUND.canSpawnAt(level, pos, type);\n        return level instanceof LevelAccessor access && level.getWorldBorder().isWithinBounds(pos)\n                && RuntimeApis1122.placementAllows(EntitySpawnPlacementRegistry.getPlacementForEntity(cls), WorldBridge1122.wrap(access),\n                new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(pos.getX(), pos.getY(), pos.getZ()));\n    }
+@path /v1_12_2/entity/Hosts1122\.java$
+SpawnPlaces1122\.of\(cls\) => net.minecraft.world.entity.SpawnPlacements.Type.NO_RESTRICTIONS
+&& \(!SpawnPlaces1122\.onGround\(cls\) => && SpawnPlaces1122.allows(cls, level, pos, t)\n                            && (!SpawnPlaces1122.onGround(cls)
+@path /mixin/OpenContainerEvent1122Mixin\.java$
+@Mixin\(\{Player\.class, ServerPlayer\.class, ServerGamePacketListenerImpl\.class\}\) => @Mixin(ServerPlayer.class)
+@path /mixin/MobEffectTemplatesAccess\.java$
+Map<Holder<Attribute>, MobEffect\.AttributeTemplate> => Map<Attribute, net.minecraft.world.entity.ai.attributes.AttributeModifier>
+@path /v1_7_10/client/ClientEvents1710\.java$
+^        SectionEvents1710\.register\(bus\);\n => (nothing)
+@path /v1_12_2/bridge/CoremodSitesResults1122\.java$
+^import net\.minecraftforge\.event\.enchanting\.GetEnchantmentLevelEvent;\n => (nothing)
+^        if \(ENCHANTMENT_LEVEL\.listed\(\) \|\| ENCHANTMENT_MAP\.listed\(\)\) gameBus\.addListener\(CoremodSitesResults1122::levels\);\n => (nothing)
+^    private static Enchantment legacy\(Holder[\s\S]*?(?=^    /\*\* The shim's EnchantmentHelper\.getEnchantmentLevel) => (nothing)
+@path /v1_7_10/entity/EntitySelfTest\.java$
+^        net\.minecraftforge\.common\.MinecraftForge\.EVENT_BUS\.addListener\(\(net\.minecraftforge\.event\.entity\.EntityInvulnerabilityCheckEvent[\s\S]*?^        \}\);\n => (nothing)
+@path /core/BreakExperience\.java$
+^    private static boolean listening;[\s\S]*?(?=^    /\*\* A handler set) =>     public static void changed(Level level, BlockPos pos, int exp, net.minecraft.world.entity.player.Player player) {\n        set(level, pos, exp, player);\n    }\n\n
+^    public static void onDrops[\s\S]*?^    \} =>     public static boolean suppress() {\n        return NONE.get();\n    }
+@path /v1_(7_10/bridge/EventBridge1710|12_2/bridge/Breaks1122)\.java$
+^        (gameBus|bus)\.addListener\([^\n]*BreakExperience::onDrops\);\n => (nothing)
+^            else if \(legacy\.mcc\$expSet\(\) && e\.getLevel\(\) instanceof net\.minecraft\.world\.level\.Level level\) \{\n[^\n]*BreakExperience\.set[^\n]*\n            \} =>             else if (legacy.mcc\$expSet()) e.setExpToDrop(legacy.getExpToDrop());
+else if \(event\.mcc\$expSet\(\)\) BreakExperience\.set\(level, e\.getPos\(\), event\.getExpToDrop\(\), e\.getPlayer\(\)\); => else if (event.mcc\$expSet()) e.setExpToDrop(event.getExpToDrop());
+@path /core/AskedRespawn\.java$
+player\.adjustSpawnLocation\(asked\.level, asked\.level\.getSharedSpawnPos\(\)\) => asked.level.getSharedSpawnPos()
+@path /core/data/CompatEnchantments\.java$
+^    public static final DeferredRegister[\s\S]*?(?=^    private CompatEnchantments) => (nothing)
+return NOT_ON_BOOKS\.isBound\(\) && enchantment\.effects\(\)\.has\(NOT_ON_BOOKS\.get\(\)\); => return !enchantment.isAllowedOnBooks();
+^        if \(!MIN_LEVEL\.isBound\(\)\)[\s\S]*?^        return level == null \? original : level; =>         return enchantment.getMinLevel();
+@path /LegacyConnector\.java$
+^        dev\.modding\.legacyconnector\.core\.data\.CompatEnchantments\.REGISTER\.register\(modBus\);\n => (nothing)
+@path /v1_12_2/client/Fluids1122\.java$
+living\.getAttributeValue\([^\n]*Attributes\.OXYGEN_BONUS[^\n]*?\.value\(\)\) => net.minecraft.world.item.enchantment.EnchantmentHelper.getRespiration(living)
+@path /v1_12_2/bridge/ItemTags1122\.java$
+BlockPredicate\.CODEC\.parse\(OPS, p\) => dev.modding.legacyconnector.host.component.AdventureModePredicate.BLOCK_CODEC.parse(OPS, p)
+@path /v1_(7_10|12_2)/bridge/FluidBridge(1122)?\.java$
+formerId\(net\.minecraftforge\.registries\.ForgeRegistries\.FLUID_TYPES, id\) => formerFluidTypeId(id)
+@path /v1_7_10/bridge/FluidBridge\.java$
+^    public static synchronized FluidStack toModern =>     public static void formerFluidTypeId(ResourceLocation now) {\n        ResourceLocation former = new ResourceLocation("legacyconnector", now.getPath());\n        var registry = net.minecraftforge.registries.ForgeRegistries.FLUID_TYPES.get();\n        if (!former.equals(now) && registry instanceof net.minecraftforge.registries.ForgeRegistry<?> forge && !forge.containsKey(former)) forge.addAlias(former, now);\n    }\n\n    public static synchronized FluidStack toModern
+@path /v1_12_2/bridge/WorldEvents1122\.java$
+e\.setCanConvert\(legacy\.getResult\(\) == Event\.Result\.ALLOW\) => e.setResult(legacy.getResult() == Event.Result.ALLOW ? net.minecraftforge.eventbus.api.Event.Result.ALLOW : net.minecraftforge.eventbus.api.Event.Result.DENY)
+@path /v1_12_2/entity/Effects1122\.java$
+public void fillEffectCures\(java\.util\.Set<dev\.modding\.legacyconnector\.host\.EffectCure> cures, net\.minecraft\.world\.effect\.MobEffectInstance instance\) \{\n            super\.fillEffectCures\(cures, instance\); => public java.util.List<net.minecraft.world.item.ItemStack> getCurativeItems() {\n            var cures = new java.util.LinkedHashSet<dev.modding.legacyconnector.host.EffectCure>();\n            cures.add(dev.modding.legacyconnector.host.EffectCure.MILK);
+            Cures1122\.fill\(cures, potion\); =>             Cures1122.fill(cures, potion);\n            return cures.stream().map(dev.modding.legacyconnector.host.EffectCure::stack).filter(s -> !s.isEmpty()).collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+@path /v1_12_2/PlacementSelfTest1122\.java$
+level\.getChunkSource\(\)\.getLightEngine\(\)\.waitForPendingTasks\(ground\.getX\(\) >> 4, ground\.getZ\(\) >> 4\) => java.util.concurrent.CompletableFuture.completedFuture(null)
+@path /mixin/PlayerEfficiencyGetter1122Mixin\.java$
+target = "Lnet/minecraft/world/entity/player/Player;getAttributeValue\(Lnet/minecraft/core/Holder;\)D" => target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getBlockEfficiency(Lnet/minecraft/world/entity/LivingEntity;)I"
+private double legacyconnector\$hookedEfficiency\(Player player, Holder<Attribute> attribute, Operation<Double> original\) \{[\s\S]*?^    \} => private int legacyconnector\$hookedEfficiency(net.minecraft.world.entity.LivingEntity entity, Operation<Integer> original) {\n        int value = original.call(entity);\n        return entity instanceof Player player && LegacyMods.hasFamily("1.12.2") ? (int) EnchantmentGetters1122.efficiency(player, value) : value;\n    }
+@path /v1_12_2/bridge/VanillaSwap1122\.java$
+(useWithoutItem\(BlockSwap s, BlockState state, Level level, BlockPos pos, Player player, )BlockHitResult => $1InteractionHand hand, BlockHitResult
+activate\(s, state, level, pos, player, InteractionHand\.MAIN_HAND, hit, \(\) -> vanilla\.get\(\)\.consumesAction\(\)\) => activate(s, state, level, pos, player, hand, hit, () -> vanilla.get().consumesAction())
+@path /mixin/GuiHoldBufferSourceMixin\.java$
+^import com\.mojang\.blaze3d\.vertex\.BufferBuilder;\n => (nothing)
+;Lcom/mojang/blaze3d/vertex/BufferBuilder;\)V => ;)V
+, BufferBuilder builder(?=, Operation) => (nothing)
+original\.call\(type, builder\) => original.call(type)
+@path /core/SizeAttributes\.java$
+changed\(LivingEntity entity, Holder<Attribute> attribute\) => changed(LivingEntity entity, Attribute attribute)
+attribute\.is\((WIDTH|HEIGHT|EYE_HEIGHT)\.getKey\(\)\) => attribute == $1.value()
+@path /mixin/PlayerDataStorageOriginalWorldMixin\.java$
+load\(Lnet/minecraft/world/entity/player/Player;Ljava/lang/String;\)Ljava/util/Optional; => load
+readCompressed\(Ljava/nio/file/Path;Lnet/minecraft/nbt/NbtAccounter;\) => readCompressed(Ljava/io/File;)
+@path /mixin/PlayerDataStorageUnitWorldsMixin\.java$
+import java\.util\.Optional;\n => (nothing)
+import com\.llamalad7\.mixinextras\.injector\.ModifyReturnValue; => import org.spongepowered.asm.mixin.injection.ModifyArg;
+@ModifyReturnValue\(method = "load\(Lnet/minecraft/world/entity/player/Player;Ljava/lang/String;\)Ljava/util/Optional;", at = @At\("RETURN"\)\) => @ModifyArg(method = "load", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;load(Lnet/minecraft/nbt/CompoundTag;)V"))
+Optional<CompoundTag> legacyconnector\$names\(Optional<CompoundTag> player\) => CompoundTag legacyconnector\$names(CompoundTag player)
+player\.map\(UnitWorlds::playerRead\) => UnitWorlds.playerRead(player)
+@path /mixin/LivingEntitySteps1122Mixin\.java$
+^import net\.minecraft\.server\.level\.ServerLevel;\n => (nothing)
+legacyconnector\$frostWalk\(ServerLevel level, BlockPos => legacyconnector\$frostWalk(BlockPos
+@path /mixin/TemplateTurn1122Mixin\.java$
+^import net\.minecraft\.core\.HolderLookup;\n => (nothing)
+loadWithComponents\(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup\$Provider;\) => load(Lnet/minecraft/nbt/CompoundTag;)
+, HolderLookup\.Provider registries(?=, Operation) => (nothing)
+original\.call\(placed, tag, registries\) => original.call(placed, tag)
+@path /mixin/(BlockEntityUnread|HostedMovingPistonLoad)Mixin\.java$
+^import net\.minecraft\.core\.HolderLookup;\n => (nothing)
+, HolderLookup\.Provider registries => (nothing)
+(UnreadHosted\.loadKept|HostedMovingPiston\.load)\(pos, state, tag, registries => $1(pos, state, tag
+@path /core/(UnreadHosted|HostedMovingPiston)\.java$
+(BlockEntity (?:loadKept|load)\(BlockPos pos, BlockState state, CompoundTag tag), HolderLookup\.Provider registries => $1
+@path /mixin/(BlockEntityTileData1122|ChunkUnread|LevelChunkWrittenTile|ChunkTagGuard|LevelChunkPacketTags)Mixin\.java$
+^import net\.minecraft\.core\.HolderLookup;\n => (nothing)
+HolderLookup\.Provider registries,  => (nothing)
+Lnet/minecraft/core/HolderLookup\$Provider;(?=\)) => (nothing)
+, registries(?=\)) => (nothing)
+@path /mixin/CraftingWindowMixin\.java$
+import net\.minecraft\.world\.item\.crafting\.CraftingRecipe; => import net.minecraft.world.item.crafting.Recipe;
+dev\.modding\.legacyconnector\.host\.RecipeHolder<CraftingRecipe> recipe, (?=Operation<Void>) => (nothing)
+, recipe(?=\);) => (nothing)
+dev\.modding\.legacyconnector\.host\.RecipeHolder<CraftingRecipe> recipe => Recipe<? super CraftingContainer> recipe
+@path /mixin/ItemStackLegacyViewMixin\.java$
+\{"copy", "transmuteCopy[^\n]*\n[^\n]*\n[^\n]*"\} => {"copy", "save(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;"}
+\n    @Inject\(method = "hashItemAndComponents",[\s\S]*?\n    \}\n => (nothing)
+@path /mixin/MinecraftServerStartCrashMixin\.java$
+private void handleDelayedCrash\(\) \{\} => private java.util.function.Supplier<net.minecraft.CrashReport> delayedCrash;
+handleDelayedCrash\(\); => if (delayedCrash != null) Minecraft.crash(delayedCrash.get());
+@path /mixin/ChatComponentReplacedMixin\.java$
+, boolean focused(?=, CallbackInfo) => (nothing)
+@path /mixin/LevelStorageSourceOriginalWorldMixin\.java$
+method = "readLevelDataTagFixed" => method = {"lambda\$getLevelData\$4", "m_264027_"}, remap = false
+at = @At\(value = "INVOKE", target = "Lnet/minecraft/world/level/storage/LevelStorageSource;readLevelDataTagRaw\(Ljava/nio/file/Path;\)Lnet/minecraft/nbt/CompoundTag;"\) => at = {@At(value = "INVOKE", target = "Lnet/minecraft/nbt/NbtIo;readCompressed(Ljava/io/File;)Lnet/minecraft/nbt/CompoundTag;", remap = false), @At(value = "INVOKE", target = "Lnet/minecraft/nbt/NbtIo;m_128937_(Ljava/io/File;)Lnet/minecraft/nbt/CompoundTag;", remap = false)}
+@path /mixin/VanillaSwap(Client)?Break1710Mixin\.java$
+    @WrapOperation\(method = "destroyBlock", at = @At\(value = "INVOKE", target = "[^"]*;playerWillDestroy[^\n]*\n    private BlockState legacyconnector\$swapHarvested[\s\S]*?\n    \}\n\n => (nothing)
+(Boolean answer = s == null \? null : VanillaSwap1710\.removed) => if (s != null) VanillaSwap1710.harvested(s, state, level, pos, player);\n        var swapped1122 = VanillaSwap1122.swapOf(state.getBlock());\n        if (swapped1122 != null) VanillaSwap1122.harvested(swapped1122, state, level, pos, player);\n        $1
+var later = answer != null \? null : VanillaSwap1122\.swapOf\(state.getBlock\(\)\); => var later = answer != null ? null : swapped1122;
+@path /mixin/PlayerListOriginalDimensionMixin\.java$
+^import java\.util\.Optional;\n => (nothing)
+Optional<CompoundTag> => CompoundTag
+player\.map\(OriginalDimensions::apply\) => player == null ? null : OriginalDimensions.apply(player)
+@path /mixin/TextureAtlasMissingSurveyMixin\.java$
+^import org\.spongepowered\.asm\.mixin\.Shadow;\n => (nothing)
+    @Shadow\n    private TextureAtlasSprite missingSprite;\n\n => (nothing)
+sprite == missingSprite => sprite != null && net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())
+@path /mixin/LevelRendererCameraWatchMixin\.java$
+dev\.modding\.legacyconnector\.host\.DeltaTracker deltaTracker, boolean renderBlockOutline => com.mojang.blaze3d.vertex.PoseStack pose, float partialTick, long finishTime, boolean renderBlockOutline
+, Matrix4f frustumMatrix(?=, Matrix4f projectionMatrix) => (nothing)
+CameraWatch\.drawing\(frustumMatrix, => CameraWatch.drawing(pose.last().pose(),
+@path /mixin/FinalizedSpawnSideMixin\.java$
+method = "finalizeMobSpawn" => method = "onFinalizeSpawn"
+MobSpawnType type, SpawnGroupData data, => MobSpawnType type, SpawnGroupData data, net.minecraft.nbt.CompoundTag tag,
+original\.call\(mob, level, difficulty, type, data\) => original.call(mob, level, difficulty, type, data, tag)
+@path /mixin/LevelRendererProviderHandlersMixin\.java$
+providerSky\(Matrix4f frustumMatrix, => providerSky(PoseStack pose,
+providerClouds\(PoseStack pose, Matrix4f frustumMatrix, => providerClouds(PoseStack pose,
+partialTick, frustumMatrix(?=[,)]) => partialTick, pose.last().pose()
+@path /mixin/LivingEntityRendererRender1122Mixin\.java$
+int light, int overlay, int color, => int light, int overlay, float r, float g, float b, float a,
+light, overlay, color(?=\)) => light, overlay, r, g, b, a
+@path

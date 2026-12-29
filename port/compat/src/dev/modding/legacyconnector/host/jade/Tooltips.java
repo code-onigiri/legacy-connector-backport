@@ -20,6 +20,11 @@ public final class Tooltips {
         return true;
     }
 
+    public static String message(ITooltip tooltip, ResourceLocation tag) {
+        return tooltip.get(tag).stream().map(IElement::getMessage).filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.joining());
+    }
+
     /** The style in the format text of the mod name ("§9§o%s"). */
     public static Style style(String format) {
         Style style = Style.EMPTY;

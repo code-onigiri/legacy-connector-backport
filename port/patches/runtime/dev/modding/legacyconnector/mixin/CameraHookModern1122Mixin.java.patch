@@ -1,13 +1,15 @@
+# + import org.spongepowered.asm.mixin.injection.Constant;
+# + import org.spongepowered.asm.mixin.injection.ModifyConstant;
 diff --git a/dev/modding/legacyconnector/mixin/CameraHookModern1122Mixin.java b/dev/modding/legacyconnector/mixin/CameraHookModern1122Mixin.java
 --- a/dev/modding/legacyconnector/mixin/CameraHookModern1122Mixin.java
 +++ b/dev/modding/legacyconnector/mixin/CameraHookModern1122Mixin.java
-@@ -9,14 +9,14 @@ package dev.modding.legacyconnector.mixin;
+@@ -9,14 +9,13 @@ package dev.modding.legacyconnector.mixin;
  @Mixin(Camera.class)
  public abstract class CameraHookModern1122Mixin {
      @Shadow private Entity entity;
 -    @Shadow private float partialTickTime;
- 
--    @ModifyConstant(method = "setup", constant = @Constant(floatValue = 4.0F), require = 0)
+-
+-    @ModifyExpressionValue(method = "setup", at = @At(value = "CONSTANT", args = "floatValue=4.0"), require = 0)
 -    private float legacyconnector$coremodModernViewDistance(float value) {
 -        return CoremodSitesModern1122.Client.VIEW_DISTANCE.listed() ? CoremodSitesModern1122.Client.viewDistance(entity, partialTickTime, value) : value;
 +    @ModifyConstant(method = "setup", constant = @Constant(doubleValue = 4.0D), require = 0)

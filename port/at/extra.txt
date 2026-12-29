@@ -29,6 +29,13 @@ net.minecraft.world.item.alchemy.PotionBrewing addContainer addContainerRecipe a
 net.minecraft.client.renderer.texture.atlas.SpriteSources TYPES
 net.minecraft.world.entity.projectile.Arrow getPickupItem
 net.minecraft.world.entity.item.ItemEntity target
+net.minecraft.world.entity.Mob leashInfoTag
+net.minecraft.client.server.IntegratedServer paused
+net.minecraft.client.gui.GuiGraphics tooltipStack
+net.minecraft.client.gui.Gui debugScreen
+net.minecraft.server.level.ChunkMap m_183719_()Lnet/minecraft/world/level/chunk/ChunkGenerator;
+net.minecraft.client.gui.screens.DisconnectedScreen f_95988_
+net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity triggerCooldown
 net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity exitPortal exactTeleport findExitPosition findOrCreateValidTeleportPos spawnGatewayPortal
 net.minecraft.world.entity.vehicle.AbstractMinecart destroy
 net.minecraft.server.level.ChunkMap entityMap

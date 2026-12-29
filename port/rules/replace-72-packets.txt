@@ -1,0 +1,45 @@
+@path /v1_(7_10|12_2)/net/minecraft/network/NetworkManager\.java$
+\.getDisconnectionDetails\(\) => .getDisconnectedReason()
+\bended\.reason\(\) => ended
+mcc\$lazy\(net\.minecraft\.network\.Connection\.((?:NETWORK(?:_EPOLL)?|LOCAL)_WORKER_GROUP)\) => mcc\$lazy(net.minecraft.network.Connection.$1::get)
+
+@path /v1_12_2/bridge/PacketCodec1122\.java$
+^import net\.(?:minecraftforge|neoforged\.neoforge)\.network\.connection\.ConnectionType;\n => (nothing)
+, ConnectionType\.NEOFORGE => (nothing)
+net\.minecraft\.server\.level\.ServerPlayer (clientSettings|settings)\( => net.minecraft.network.protocol.game.ServerboundClientInformationPacket $1(
+net\.minecraft\.server\.level\.ServerPlayer\.createDefault\(\) => defaults()
+^    /\*\* Client classes, loaded on a client only\. \*/ =>     private static net.minecraft.network.protocol.game.ServerboundClientInformationPacket defaults() {\n        return new net.minecraft.network.protocol.game.ServerboundClientInformationPacket("en_us", 2, net.minecraft.world.entity.player.ChatVisiblity.FULL, true, 0, net.minecraft.world.entity.HumanoidArm.RIGHT, false, true);\n    }\n\n    /** Client classes, loaded on a client only. */
+return mc == null \|\| mc\.options == null \? defaults\(\) : mc\.options\.buildPlayerInformation\(\); => if (mc == null || mc.options == null) return defaults();\n            var options = mc.options;\n            int parts = 0;\n            for (var part : net.minecraft.world.entity.player.PlayerModelPart.values()) if (options.isModelPartEnabled(part)) parts |= part.getMask();\n            return new net.minecraft.network.protocol.game.ServerboundClientInformationPacket(options.languageCode, options.renderDistance().get(),\n                    options.chatVisibility().get(), options.chatColors().get(), parts, options.mainHand().get(), mc.isTextFilteringEnabled(), options.allowServerListing().get());
+
+@path /v1_12_2/net/minecraft/network/play/client/CPacketClientSettings\.java$
+\bnet\.minecraft\.server\.level\.ServerPlayer settings => net.minecraft.network.protocol.game.ServerboundClientInformationPacket settings
+settings\.getLanguage\(\) => settings.language()
+settings\.getChatVisibility\(\) => settings.chatVisibility()
+settings\.canChatInColor\(\) => settings.chatColors()
+new net\.minecraft\.server\.level\.ServerPlayer\(lang, => new net.minecraft.network.protocol.game.ServerboundClientInformationPacket(lang,
+net\.minecraft\.server\.level\.ServerPlayer mcc\$settings\(net\.minecraft\.server\.level\.ServerPlayer others\) => net.minecraft.network.protocol.game.ServerboundClientInformationPacket mcc\$settings(boolean filtering, boolean listing)
+others\.textFilteringEnabled\(\), others\.allowsListing\(\) => filtering, listing
+\? null\n                : new net\.minecraft\.network\.protocol\.game\.ServerboundClientInformationPacket\(mcc\$settings\(dev\.modding\.legacyconnector\.v1_12_2\.bridge\.PacketCodec1122\.clientSettings\(\)\)\); => ? null : mcc\$settings(current.textFilteringEnabled(), current.allowsListing());
+public net\.minecraft\.network\.protocol\.Packet<\?> mcc\$modern\(\) \{ => public net.minecraft.network.protocol.Packet<?> mcc\$modern() {\n        var current = dev.modding.legacyconnector.v1_12_2.bridge.PacketCodec1122.clientSettings();
+
+@path /v1_12_2/net/minecraft/entity/player/EntityPlayerMP\.java$
+packetIn\.mcc\$settings\(p\) => packetIn.mcc\$settings(p.isTextFilteringEnabled(), p.allowsListing())
+
+@path /v1_12_2/net/minecraft/network/NetHandlerPlayServer\.java$
+net\.minecraft\.server\.network\.ServerCommonPacketListenerImpl\.class => net.minecraft.server.network.ServerGamePacketListenerImpl.class
+
+@path /v1_12_2/net/minecraft/network/play/server/SPacket(Teams|DisplayObjective|MoveVehicle|EntityAttach)\.java$
+\.((?:ClientboundSet(?:PlayerTeam|DisplayObjective|Passengers)|ClientboundMoveVehicle)Packet)\.STREAM_CODEC(?:\.decode\(buf\))? => .$1::new
+return (net\.minecraft\.network\.protocol\.game\.ClientboundSetPassengersPacket)::new; => return new $1(buf);
+
+@path /v1_12_2/net/minecraft/network/play/server/SPacketUpdateScore\.java$
+new net\.minecraft\.network\.protocol\.game\.ClientboundResetScorePacket\(name, objective == null \|\| objective\.isEmpty\(\) \? null : objective\) => new net.minecraft.network.protocol.game.ClientboundSetScorePacket(net.minecraft.server.ServerScoreboard.Method.REMOVE, objective == null || objective.isEmpty() ? null : objective, name, value)
+new net\.minecraft\.network\.protocol\.game\.ClientboundSetScorePacket\(name, objective, value, java\.util\.Optional\.empty\(\), java\.util\.Optional\.empty\(\)\) => new net.minecraft.network.protocol.game.ClientboundSetScorePacket(net.minecraft.server.ServerScoreboard.Method.CHANGE, objective, name, value)
+
+@path /v1_12_2/net/minecraft/network/login/client/CPacketLoginStart\.java$
+profile\.getName\(\), profile\.getId\(\) => profile.getName(), java.util.Optional.ofNullable(profile.getId())
+@path /v1_12_2/net/minecraft/network/login/server/SPacketLoginSuccess\.java$
+ClientboundGameProfilePacket\(profile, true\) => ClientboundGameProfilePacket(profile)
+@path /v1_(7_10|12_2)/net/minecraft/network/ServerStatusResponse\.java$
+count, named, icon, false\) => count, named, icon, false, java.util.Optional.empty())
+@path

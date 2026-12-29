@@ -3,7 +3,11 @@
 # インターフェースだったものが、port/compat-loader では抽象クラス
 @path /loader/\w+\.java
 implements (dev\.modding\.legacyconnector\.loader\.host\.)?(CandidateLocator|DependencyLocator|CoreMod)\b => extends dev.modding.legacyconnector.loader.host.$2
+@path /loader/(?:\w+/)*\w+\.java$
 dev\.modding\.legacyconnector\.host\.event\.ModLoadingIssue\b => dev.modding.legacyconnector.loader.host.ModLoadingIssue
+@path /loader/fabric/FailedStarts\.java$
+^import net\.minecraftforge\.fml\.ModLoader;\n => (nothing)
+\bModLoader\.getLoadingErrors\(\) => dev.modding.legacyconnector.loader.host.ModLoadingIssue.loadingErrors()
 # 利用者に見せる版の番号
 @path /loader/(LegacyDependencies|MissingLegacyApi|transform/CustomMainMenuVersionFix)\.java
 NeoForge 1\.21\.1 build => Forge 1.20.1 build
@@ -40,6 +44,8 @@ append\("type="\)\.append\(q\(required \? "required" : "optional"\)\) => append(
 ^( *)(outResources\.put\("META-INF/mods\.toml", .*\);)$ => $1$2\n$1outResources.put("pack.mcmeta", dev.modding.legacyconnector.loader.host.Hosted.packMeta(jar));
 ^( *)(attrs\.putValue\("LegacyConnector-Source", .*\);)$ => $1$2\n$1if (!jar.mixinConfigResources.isEmpty()) attrs.putValue("MixinConfigs", String.join(",", jar.mixinConfigResources));
 static boolean isPlatformLibrary\( => public static boolean isPlatformLibrary(
+@path /loader/transform/PlaceSearchFloor\.java$
+Type\.getArgumentCount\(c\.desc\) => Type.getArgumentTypes(c.desc).length
 
 @path /loader/LegacyJarInspector\.java
 ^( *)public static LegacyJar inspect\(Path path\) throws IOException \{ => $1public static LegacyJar inspect(Path path) throws IOException {\n$1    return dev.modding.legacyconnector.loader.host.Hosted.known(inspectAny(path));\n$1}\n\n$1private static LegacyJar inspectAny(Path path) throws IOException {
@@ -58,5 +64,5 @@ excluded\.contains\(p\.toAbsolutePath\(\)\.normalize\(\)\) => excluded.contains(
 # JAXB は記述子を外して自動モジュールにする。記述子は javax.activation のモジュール名を決めていて、別の名前の jar がそれを持つ構成で起動しない
 ^( *)(if \(n\.startsWith\("META-INF/"\) && \(n\.endsWith\("\.SF"\).*)$ => $1if (HostLibraryGroups.leavesOut(target, n)) continue;\n$1$2
 # 変換で外す写し (UniMixins の MixinExtras) は、持っていることにならない
-for \(Group g : own\) \{ => if (!dev.modding.legacyconnector.loader.transform.LegacyJarTransformer.isPlatformLibrary(n)) for (Group g : own) {
+for \(Group g : own\) \{(?=\s+int slash = n\.lastIndexOf\('/'\);) => if (!dev.modding.legacyconnector.loader.transform.LegacyJarTransformer.isPlatformLibrary(n)) for (Group g : own) {
 @path

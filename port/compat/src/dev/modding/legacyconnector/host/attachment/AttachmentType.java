@@ -1,6 +1,7 @@
 package dev.modding.legacyconnector.host.attachment;
 
 import com.google.common.collect.MapMaker;
+import com.mojang.serialization.Codec;
 import dev.modding.legacyconnector.host.Registries;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -55,6 +57,17 @@ public final class AttachmentType<T> {
     public static boolean has(ChunkAccess chunk, Supplier<? extends AttachmentType<?>> type) {
         var data = DATA.get(chunk);
         return data != null && data.containsKey(type.get());
+    }
+
+    public static boolean hasAny(ChunkAccess chunk) {
+        var data = DATA.get(chunk);
+        return data != null && !data.isEmpty();
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <T> T remove(ChunkAccess chunk, Supplier<? extends AttachmentType<T>> type) {
+        var data = DATA.get(chunk);
+        return data == null ? null : (T) data.remove(type.get());
     }
 
     @SuppressWarnings("unchecked")
@@ -116,6 +129,20 @@ public final class AttachmentType<T> {
         public Builder<T> serialize(IAttachmentSerializer<?, T> serializer) {
             this.serializer = (IAttachmentSerializer<Tag, T>) serializer;
             return this;
+        }
+
+        public Builder<T> serialize(Codec<T> codec) {
+            return serialize(new IAttachmentSerializer<Tag, T>() {
+                @Override
+                public T read(IAttachmentHolder holder, Tag tag, HolderLookup.Provider registries) {
+                    return codec.parse(NbtOps.INSTANCE, tag).result().orElseGet(factory);
+                }
+
+                @Override
+                public Tag write(T value, HolderLookup.Provider registries) {
+                    return codec.encodeStart(NbtOps.INSTANCE, value).result().orElse(null);
+                }
+            });
         }
 
         public Builder<T> copyHandler(IAttachmentCopyHandler<T> copy) {
