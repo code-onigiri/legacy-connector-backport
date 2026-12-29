@@ -77,6 +77,7 @@
 | キーの名前がキーボードの配列で変わる | 設定にキーの名前を書く Mod | `Keyboard` |
 | シェーダーを GLSL 3.30 で用意してしまい、コンパイルに失敗する | OpenComputers | `GL11` |
 | ジオメトリシェーダーで描くダムの水が見えない | HydroEnergy (Mod が持つ通常の描画に切り替える) | `HydroEnergyRenderingFix` `LegacyJarTransformer` |
+| 水位が変わってもダムの水面が描き直されない | HydroEnergy | `HydroEnergyWaterFix` `HydroEnergyWater` `LegacyJarTransformer` |
 | 頂点配列オブジェクトが、頂点配列とインデックスバッファを覚えていない | OpenComputers のロボット | `ClientArrays` `UserAttributes` `GL13` `GL15` |
 | Mod のシェーダーに、テクスチャの座標と面の向きが正しく渡らない | OpenComputers のロボット | `LegacyProgramShader` |
 | Mod のシェーダーで、ゲームが用意するライトが使われない | OpenComputers のロボット | `LegacyProgramShader` `LegacyFixedState` |
@@ -102,6 +103,7 @@
 | 隣にチェストなどのバニラの容器を置いても、機械が気付かない | GregTech, Thermal Expansion | `LegacyBlockCore` `LegacyBlockHostBase` `LegacyPlainBlockAdapter` `LegacyRailBlockAdapter` |
 | 点火中のかまどのように、アイテムが無くなったブロックのアイテムが空になる | GregTech のレシピ | `ItemBridge` |
 | 1.12.2 のブロックが、透過の設定に関係なく空の光を遮る | 1.12.2 の祭壇 | `Legacy1122BlockCore` |
+| ダムの水が最初のチャンクより先へ広がらない | HydroEnergy, EndlessIDs | `HydroEnergyWaterFix` `LegacyJarTransformer` |
 
 ## 速さ
 
