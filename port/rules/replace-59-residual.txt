@@ -250,3 +250,5 @@ partialTick, frustumMatrix(?=[,)]) => partialTick, pose.last().pose()
 int light, int overlay, int color, => int light, int overlay, float r, float g, float b, float a,
 light, overlay, color(?=\)) => light, overlay, r, g, b, a
 @path
+@path /v1_7_10/bridge/RolledChestEntry1710\.java$
+super\(List\.of\(\)\); => super(new net.minecraft.world.level.storage.loot.predicates.LootItemCondition[0]);
