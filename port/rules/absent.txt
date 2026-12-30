@@ -10,3 +10,4 @@
 ^dev\.modding\.legacyconnector\.core\.worldgen\.CodeDimension(s|Generator)(\.|$)
 ^dev\.modding\.legacyconnector\.v1_7_10\.client\.RemoteControl$
 ^dev\.modding\.legacyconnector\.compat\.kubejs\.ZenLangClient$
+^dev\.modding\.legacyconnector\.client\.NestedLevelRender$

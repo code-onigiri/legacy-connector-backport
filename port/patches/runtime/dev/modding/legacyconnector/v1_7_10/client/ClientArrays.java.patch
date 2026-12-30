@@ -70,7 +70,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/ClientArrays.java b/dev/
      /** The contents of the emulated buffer bound to {@code target}, or null when a real (or no) buffer is bound. */
      public static ByteBuffer boundData(int target) {
          int buffer = bound(target);
-@@ -203,7 +249,7 @@ public final class ClientArrays {
+@@ -206,7 +252,7 @@ public final class ClientArrays {
          return switch (array) {
              case VERTEX_ARRAY -> VERTEX;
              case NORMAL_ARRAY -> NORMAL;
@@ -79,12 +79,9 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/ClientArrays.java b/dev/
              case COLOR_ARRAY -> COLOR;
              default -> null;
          };
-@@ -243,9 +289,9 @@ public final class ClientArrays {
-         return switch (p.type) {
-             case GL_FLOAT -> src.getFloat(at);
-             case GL_INT -> src.getInt(at);
--            case GL_SHORT -> src.getShort(at);
-+            case GL_SHORT -> p == NORMAL ? Math.max(-1, src.getShort(at) / 32767.0F) : src.getShort(at);
+@@ -253,7 +299,7 @@ public final class ClientArrays {
+             case GL_SHORT -> unit ? (2 * src.getShort(at) + 1) / 65535.0F : src.getShort(at);
+             case GL_BYTE -> unit ? (2 * src.get(at) + 1) / 255.0F : src.get(at);
              case GL_UNSIGNED_BYTE -> (src.get(at) & 255) / 255.0F;
 -            default -> src.get(at);
 +            default -> p == NORMAL || p == COLOR ? Math.max(-1, src.get(at) / 127.0F) : src.get(at);

@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/LegacyModPacks.java b/dev/modding/legacyconnector/v1_7_10/LegacyModPacks.java
 --- a/dev/modding/legacyconnector/v1_7_10/LegacyModPacks.java
 +++ b/dev/modding/legacyconnector/v1_7_10/LegacyModPacks.java
-@@ -45,6 +45,23 @@ public final class LegacyModPacks extends AbstractPackResources {
+@@ -94,6 +94,23 @@ public final class LegacyModPacks extends AbstractPackResources {
  
      /** Each container's custom pack (and the plain one over its jar), made on first use. */
      private static List<IResourcePack[]> packs() {

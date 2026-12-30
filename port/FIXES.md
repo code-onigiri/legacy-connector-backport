@@ -15,14 +15,13 @@
 | `rprMetadataSerializer` が無い。登録した種類の `.mcmeta` をほかの場所で読めない | GregTech (色の設定) | `ResourcePackRepository` `IMetadataSerializer` `SimpleReloadableResourceManager` `Minecraft` |
 | コアモッドのコンテナの ID が `@Optional` の判定に入らない | EnderCore, FloodLights (NotEnoughItems との連携) | `LegacyModLocator` |
 | Mixin が 1 つも適用できない設定ファイルが残る | JourneyMap | `LegacyMixinConfigs` |
-| CodeChickenLib を同梱した Mod を見つけられない | CodeChickenLib | `LibraryBridges` |
 | Mod が `activeModList` に入れた順番どおりに初期化しない | GregTech (BartWorks の液体を使う蜂のレシピ) | `LoadController` `Loader` `LegacyLifecycle` `ModListOrder` |
 | `config/injectedDependencies.json` の読み込み順を無視する | ExtraUtilities | `LegacyBootstrap` |
-| `IEarlyMixinLoader.getMixins` を呼び出さないので、そこで設定を読む Mod のブロックが登録されない | Et Futurum Requiem, dreamcraft, cropsnh | `CoreModPlugins` `IEarlyMixinLoader` |
 | 効果の無い Player API を入っていると答える | Galacticraft | `CoreModPlugins` `LegacyModLocator` |
+| 変換の段階でフォルダを空にするコアモッドが止まる | TX Loader | `DimensionFolders` |
 | ライブラリの版を調べて止まるコアモッドがある | GTNHLib, Healer | `CoreModPlugins` |
 | コードで組み立てた遅い段階の Mixin の一覧を読まない | gadomancy, dreamcraft | `LateMixinEnums` `LegacyMixinConfigs` `LegacyJarTransformer` |
-| Mixin のうちインターフェースを足す部分も捨てる | Amazing Trophies | `LegacyMixinConfigs` |
+| ほかの Mod のクラスにインターフェースを足す Mixin を、コードで一覧を作る Mod では捨てる | Amazing Trophies | `LegacyMixinConfigs` `MixinInterfaceParts` |
 | 変換前の Mixin の設定をコアモッドが登録する | GTNH のコアモッド | `StagedMixinRegistrations` `LegacyCoreModTransformers` |
 | 登録名に、動いている Mod ではなく引数の Mod ID を使う | dreamcraft (GTNHBioItems) | `BlockBridge` `ItemBridge` |
 | `Tessellator.byteBuffer` などの静的フィールドが無い | ae2fc, GTNHLib | `Tessellator` `TextureUtil` |
@@ -32,7 +31,6 @@
 | 登録後に変えた不定形レシピの材料が反映されない | Eternal Singularity, dreamcraft | `ShapelessOreRecipe` `ShapedOreRecipe` `ShapelessRecipes` `ShapedRecipes` `RecipeBridge` |
 | 鉱石辞書のアイテムを代わりに使える不定形レシピで、代わりのアイテムがすべて必要な材料になる (9 個を超えるとレシピを読めない) | GTNH (バニラの染料、コンクリートパウダーなど 36 件) | `DataFiles` |
 | イベントの受け手の持ち主が null | mobsinfo | `ASMEventHandler` `VillagerRegistry` |
-| Forge が最初から登録していた鉱石名 (`ingotBrick`、`dye`、`blockGlassColorless` など) が足りない | GregTech, dreamcraft | `OreDictBridge` |
 | 新しいゲームに無いアイテムの個数が 0 になり、割り算で止まる | GregTech (リサイクルのレシピ) | `ItemStack` |
 | 設定ファイルのリストの空行を読み飛ばす | ExtraUtilities (QED) | `Configuration` |
 | 影のフィールドを返すだけの Mixin のインターフェースを、呼び出し側が使えない | GTNHLib (`Tessellator`), mobsinfo | `AccessorCalls` `Tessellator` |
@@ -72,7 +70,6 @@
 |---|---|---|
 | 配列の大きさが定数名のシェーダーを変換できない | Avaritia | `GlslTranslator` |
 | 描画が例外で止まると、シェーダーが有効なまま残る | Avaritia | `LegacyPrograms` `LegacyItemRenderer` `LegacyEntityRenderer` `LegacyBlockEntityRenderer` |
-| 草と葉の色を調べると例外になる | GregTech | `BlockAccessView` |
 | 頂点の要素の並び順だけが違う形式に、同じシェーダーを使う | 独自の頂点形式を使う Mod | `FixedFunctionPrograms` |
 | リソースパックの `pack.mcmeta` を読めず、渡された読み取り役も使わない | リソースパックを自分で読む Mod | `AbstractResourcePack` `DefaultResourcePack` `FallbackResourceManager` `SimpleResource` `LegacyResourcePacks` `IMetadataSerializer` |
 | 実績のページが 1 つ読めないと、ほかのページも出ない | KubaTech | `Achievements1710` |
@@ -110,7 +107,6 @@
 |---|---|---|
 | 隣にチェストなどのバニラの容器を置いても、機械が気付かない | GregTech, Thermal Expansion | `LegacyBlockCore` `LegacyBlockHostBase` `LegacyPlainBlockAdapter` `LegacyRailBlockAdapter` |
 | 点火中のかまどのように、アイテムが無くなったブロックのアイテムが空になる | GregTech のレシピ | `ItemBridge` |
-| 1.12.2 のブロックが、透過の設定に関係なく空の光を遮る | 1.12.2 の祭壇 | `Legacy1122BlockCore` |
 | ダムの水が最初のチャンクより先へ広がらない | HydroEnergy, EndlessIDs | `HydroEnergyWaterFix` `LegacyJarTransformer` |
 
 ## 速さ

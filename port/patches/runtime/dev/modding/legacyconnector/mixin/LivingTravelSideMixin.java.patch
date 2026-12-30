@@ -1,0 +1,13 @@
+diff --git a/dev/modding/legacyconnector/mixin/LivingTravelSideMixin.java b/dev/modding/legacyconnector/mixin/LivingTravelSideMixin.java
+--- a/dev/modding/legacyconnector/mixin/LivingTravelSideMixin.java
++++ b/dev/modding/legacyconnector/mixin/LivingTravelSideMixin.java
+@@ -6,7 +6,8 @@ package dev.modding.legacyconnector.mixin;
+  */
+ @Mixin({LivingEntity.class, FlyingMob.class, Turtle.class, Axolotl.class, Allay.class, Frog.class, Drowned.class, Guardian.class})
+ public abstract class LivingTravelSideMixin {
+-    @ModifyExpressionValue(method = "travel", at = @At(value = "INVOKE", target = "isControlledByLocalInstance()Z"), require = 0)
++    // no owner, as each class names itself there; without one the name is not translated, so it is the one of a released game (m_6109_)
++    @ModifyExpressionValue(method = "travel", at = @At(value = "INVOKE", target = "m_6109_()Z", remap = false), require = 0)
+     private boolean legacyconnector$serverMovesToo(boolean steeredHere) {
+         return TravelSide.moves((LivingEntity) (Object) this, steeredHere);
+     }

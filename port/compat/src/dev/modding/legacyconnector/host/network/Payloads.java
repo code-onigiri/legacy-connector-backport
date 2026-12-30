@@ -60,6 +60,15 @@ public final class Payloads {
         return channel != null && channel.isPresent(connection(listener));
     }
 
+    public static boolean hasChannel(ConfigurationTasks.Listener listener, CustomPacketPayload.Type<?> type) {
+        return hasChannel(listener.getConnection(), type.id());
+    }
+
+    public static boolean hasChannel(Connection connection, ResourceLocation id) {
+        PayloadChannel<?> channel = CHANNELS.get(id);
+        return channel != null && channel.isPresent(connection);
+    }
+
     private static Connection connection(PacketListener listener) {
         return listener instanceof ServerGamePacketListenerImpl server ? server.connection : Client.connection(listener);
     }

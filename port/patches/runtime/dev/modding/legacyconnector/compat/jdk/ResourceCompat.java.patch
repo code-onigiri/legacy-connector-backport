@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/compat/jdk/ResourceCompat.java b/dev/modding/legacyconnector/compat/jdk/ResourceCompat.java
 --- a/dev/modding/legacyconnector/compat/jdk/ResourceCompat.java
 +++ b/dev/modding/legacyconnector/compat/jdk/ResourceCompat.java
-@@ -196,6 +196,22 @@ public final class ResourceCompat {
+@@ -373,6 +373,22 @@ public final class ResourceCompat {
          }
      }
  

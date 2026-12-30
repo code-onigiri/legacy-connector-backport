@@ -12,8 +12,15 @@
 "minecraft:short_grass" => "minecraft:grass"
 
 # 1.20.3 で変わったブロック名のテクスチャ
-@path (texture-renames|vanilla-texture-renames|texture-fingerprints)\.(txt|tsv)$
+@path (texture-renames|vanilla-texture-renames|vanilla-model-names|texture-fingerprints|old-items)\.(txt|tsv)$
 \bshort_grass\b => grass
+
+# 1.20.1 がまだ同じ名前で持っているモデルと音。生成したパックはゲームのパックより優先されるので、残すと元のものを上書きする
+@path /vanilla-model-names\.tsv$
+(?m)^(block/grass|item/grass|item/scute)\t.*\n => (nothing)
+@path /vanilla-sound-files\.tsv$
+(?m)^music/.*\n => (nothing)
+@path
 
 # シェーダー。1.20.1 は blend の無い定義で描くとブレンドを切り、attributes の無い定義では頂点の属性の番号を決めない
 # (配列の中身は見ず、頂点の書式の順に割り当てる)

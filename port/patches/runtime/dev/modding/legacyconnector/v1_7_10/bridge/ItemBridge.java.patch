@@ -10,7 +10,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/mo
      private static int nextId = FIRST_MOD_ID;
      /** Item whose subtypes are being discovered; its stacks carry metadata in a placeholder. */
      private static Item discovering;
-@@ -464,6 +466,8 @@ public final class ItemBridge {
+@@ -549,6 +551,8 @@ public final class ItemBridge {
      }
  
      public static void register(Item item, String name, String modId) {
@@ -19,7 +19,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/mo
          // a numeric-id mod's item that replaced another mod's item on its id runs in that item's modern items (ItemSwaps164), outside this lock
          if (dev.modding.legacyconnector.v1_6_4.bridge.ItemSwaps164.adoptOnRegister(item)) return;
          registerLocked(item, name, modId);
-@@ -735,7 +739,7 @@ public final class ItemBridge {
+@@ -818,7 +822,7 @@ public final class ItemBridge {
          Item outer = discovering;
          discovering = item;
          try {
@@ -28,7 +28,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/mo
              return own == null ? null : dev.modding.legacyconnector.core.NameMappings.ownPath(own.replaceFirst("^(item|tile)\\.", ""));
          } catch (RuntimeException | LinkageError e) {
              return null;
-@@ -1357,6 +1361,10 @@ public final class ItemBridge {
+@@ -1440,6 +1444,10 @@ public final class ItemBridge {
              }
              net.minecraft.world.item.Item fixed = fixedModern(info, meta);
              net.minecraft.world.item.Item modern = fixed != null ? fixed : vanillaItem(info.legacyName(), item.getHasSubtypes() ? meta : 0);
@@ -37,9 +37,9 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/ItemBridge.java b/dev/mo
 +                modern = BlockBridge.toModern(ib.mcc$block(), meta).getBlock().asItem();
 +            }
              var stack = new net.minecraft.world.item.ItemStack(modern, count);
-             if (modern instanceof net.minecraft.world.item.MapItem) {
-                 // a filled map's legacy damage is its map id; the wildcard reads back as itself
-@@ -2125,21 +2133,15 @@ public final class ItemBridge {
+             Map<Item, Map<Integer, Carried>> hosted = carried;
+             Carried own = hosted == null || !hosted.containsKey(item) ? null : hosted.get(item).get(meta);
+@@ -2237,21 +2245,15 @@ public final class ItemBridge {
      /** Stacks mods publish by name (FML's customItemStacks table), keyed "modid:name". */
      public static synchronized void registerCustomStack(String name, ItemStack stack) {
          var owner = dev.modding.legacyconnector.v1_7_10.LegacyModContainer1710.active();

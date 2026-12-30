@@ -62,8 +62,6 @@ Player player, BlockHitResult hit, => Player player, net.minecraft.world.Interac
 "playerWillDestroy\((.*?)\)Lnet/minecraft/world/level/block/state/BlockState; => "playerWillDestroy($1)V
 (coremodR9dLowerHalfBroken\(.*)CallbackInfoReturnable<BlockState> cir => $1org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci
 preventDropFromBottomPart => preventCreativeDropFromBottomPart
-@path /mixin/ServerPlaceRecipeLimitHookModern1122bMixin\.java
-intValue = Integer\.MAX_VALUE => intValue = 64
 @path /mixin/FoodDataHookMixin1122\.java
 method = "add" => method = "eat(IF)V"
 

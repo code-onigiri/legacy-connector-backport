@@ -24,9 +24,9 @@ diff --git a/dev/modding/legacyconnector/core/glsl/FixedFunctionPrograms.java b/
          }
          if (!supports(format) || !RenderSystem.isOnRenderThread()) return null;
          return compile(format, Minecraft.getInstance().getResourceManager());
-@@ -123,12 +124,12 @@ public final class FixedFunctionPrograms {
-         try {
-             ShaderInstance made = new ShaderInstance(provider, new net.minecraft.resources.ResourceLocation("legacyconnector", name), format);
+@@ -124,12 +125,12 @@ public final class FixedFunctionPrograms {
+             ResourceLocation id = new net.minecraft.resources.ResourceLocation("legacyconnector", name);
+             ShaderInstance made = UniformCache.ON ? new UniformCache.Program(provider, id, format) : new ShaderInstance(provider, id, format);
              synchronized (PROGRAMS) {
 -                PROGRAMS.put(format, made);
 +                PROGRAMS.put(format.getElementAttributeNames(), made);

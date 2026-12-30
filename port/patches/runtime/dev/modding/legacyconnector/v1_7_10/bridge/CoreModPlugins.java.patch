@@ -47,37 +47,23 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoreModPlugins.java b/de
                  Object plugin = cls.getDeclaredConstructor().newInstance();
                  var index = cls.getAnnotation(IFMLLoadingPlugin.SortingIndex.class);
                  synchronized (plugins) {
-@@ -69,6 +98,29 @@ public final class CoreModPlugins {
-                 setUp(name, o[1], loader, gameDir, plugins);
-             });
-         }
-+        askMixins(ordered, loader);
-+    }
-+
-+    /**
-+     * GTNH Mixins asked every early mixin loader for its mixins once the coremods were there, and mods read their configuration in that call
-+     * (Et Futurum's {@code getMixins} starts with {@code initConfigs}). The loader layer asks too, but in its own class loader: the game's copy
-+     * of the configuration kept its zeros, so Et Futurum took each of its blocks for disabled and registered none, without an error. The
-+     * answers are not used here.
-+     */
-+    private static void askMixins(List<Object[]> ordered, ClassLoader loader) {
-+        Set<String> names = new LinkedHashSet<>();
-+        for (Object[] o : ordered) names.add((String) o[0]);
-+        for (Object[] o : ordered) {
-+            if (!(o[1] instanceof legacyconnector.v1_7_10.com.gtnewhorizon.gtnhmixins.IEarlyMixinLoader early)) continue;
-+            timed((String) o[0], loader, () -> {
-+                try {
-+                    early.getMixins(new LinkedHashSet<>(names));
-+                } catch (org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError e) {
-+                    // the list is an enum in the mod's own mixin package, which Mixin keeps closed once the configs are read; nothing is lost
-+                    LOG.debug("Legacy coremod {} keeps its list of mixins in its mixin package: {}", o[0], e.getMessage());
-+                }
-+            });
+@@ -80,8 +109,13 @@ public final class CoreModPlugins {
+      * that call: one reads all its config files there and nowhere else, and without it ran with every switch off.
+      */
+     static void askForMixins(IEarlyMixinLoader plugin, Set<String> loadedCoreMods) {
+-        plugin.getMixinConfig();
+-        plugin.getMixins(loadedCoreMods);
++        try {
++            plugin.getMixinConfig();
++            plugin.getMixins(loadedCoreMods);
++        } catch (org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError e) {
++            // the list is an enum in the mod's own mixin package, which Mixin keeps closed once the configs are read; nothing is lost
++            LOG.debug("Legacy coremod {} keeps its list of mixins in its mixin package: {}", plugin.getClass().getName(), e.getMessage());
 +        }
      }
  
-     private interface Step {
-@@ -122,13 +174,17 @@ public final class CoreModPlugins {
+     /** The names GTNH Mixins gave: what each plugin's toString has in front of "@" (its class name), and a library it knew by one of its classes. */
+@@ -143,13 +177,17 @@ public final class CoreModPlugins {
          p.injectData(data);
          // FML registered the plugin's mod container as a mod: mods check isModLoaded("<its id>").
          String containerClass = p.getModContainerClass();
@@ -102,7 +88,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/CoreModPlugins.java b/de
              }
          }
          String setup = p.getSetupClass();
-@@ -145,6 +201,13 @@ public final class CoreModPlugins {
+@@ -166,6 +204,13 @@ public final class CoreModPlugins {
          LOG.info("Legacy coremod {} loaded", name);
      }
  

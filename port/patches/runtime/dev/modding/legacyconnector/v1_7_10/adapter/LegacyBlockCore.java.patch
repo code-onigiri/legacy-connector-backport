@@ -1,20 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockCore.java b/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockCore.java
 --- a/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockCore.java
 +++ b/dev/modding/legacyconnector/v1_7_10/adapter/LegacyBlockCore.java
-@@ -931,11 +931,7 @@ public final class LegacyBlockCore {
-                 BlockPos at = pos.relative(d);
-                 if (!server.isLoaded(at)) continue;
-                 if (server.getBlockState(at).getBlock() instanceof LegacyBlockAdapter neighbour) {
--                    try {
--                        neighbour.mcc$core().legacy.onNeighborChange(world(server), at.getX(), at.getY(), at.getZ(), pos.getX(), pos.getY(), pos.getZ());
--                    } catch (RuntimeException | LinkageError e) {
--                        legacyFailure("onNeighborChange", e);
--                    }
-+                    neighbour.mcc$core().notifyTileChange(server, at, pos);
-                 }
-             }
-         }));
-@@ -971,12 +967,29 @@ public final class LegacyBlockCore {
+@@ -1112,12 +1112,29 @@ public final class LegacyBlockCore {
          }
      }
  

@@ -1,0 +1,14 @@
+diff --git a/dev/modding/legacyconnector/compat/jei/NeiTransfer.java b/dev/modding/legacyconnector/compat/jei/NeiTransfer.java
+--- a/dev/modding/legacyconnector/compat/jei/NeiTransfer.java
++++ b/dev/modding/legacyconnector/compat/jei/NeiTransfer.java
+@@ -72,9 +72,8 @@ final class NeiTransfer {
+     }
+ 
+     /** A crafting table recipe as NEI's own crafting page showed it (overlay id {@code crafting}). */
+-    private static Page crafting(GuiContainer gui, dev.modding.legacyconnector.host.RecipeHolder<CraftingRecipe> holder, IRecipeSlotsView slots) {
++    private static Page crafting(GuiContainer gui, CraftingRecipe recipe, IRecipeSlotsView slots) {
+         if (!RecipeInfo.hasOverlayHandler(gui, "crafting") && !RecipeInfo.hasDefaultOverlay(gui, "crafting")) return null;
+-        CraftingRecipe recipe = holder.value();
+         List<ItemStack[]> ingredients = new java.util.ArrayList<>();
+         for (var ingredient : recipe.getIngredients()) ingredients.add(legacy(List.of(ingredient.getItems())));
+         int width = recipe instanceof ShapedRecipe shaped ? shaped.getWidth() : 0;

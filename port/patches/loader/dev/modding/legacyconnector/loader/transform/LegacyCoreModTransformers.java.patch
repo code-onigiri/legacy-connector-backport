@@ -1,10 +1,10 @@
 diff --git a/dev/modding/legacyconnector/loader/transform/LegacyCoreModTransformers.java b/dev/modding/legacyconnector/loader/transform/LegacyCoreModTransformers.java
 --- a/dev/modding/legacyconnector/loader/transform/LegacyCoreModTransformers.java
 +++ b/dev/modding/legacyconnector/loader/transform/LegacyCoreModTransformers.java
-@@ -228,8 +228,10 @@ public final class LegacyCoreModTransformers {
-             LegacyVersion renameVersion = api == LegacyVersion.V1_6_4 ? coremods.get(0).version : null;
+@@ -239,8 +239,10 @@ public final class LegacyCoreModTransformers {
              lclClass.getField("mcc$definer").set(null, (UnaryOperator<byte[]>) b -> {
-                 byte[] transformed = CoremodPresenceProbe.rewrite(forwardRenames(modernizeApi(DependencyLoaderStubs.applyToBytes(b)), renameVersion));
+                 byte[] transformed = HookReplacerChecks.lenient(
+                         CoremodPresenceProbe.rewrite(forwardRenames(modernizeApi(DependencyLoaderStubs.applyToBytes(b)), renameVersion)));
 -                return captureMixinRequests && captureClass.test(new ClassReader(transformed).getClassName())
 -                        ? StagedMixinRegistrations.redirect(transformed) : transformed;
 +                // 1.7.10 plugins see the host's Mixin here (it is isolated for 1.12.2 only): a config they register while staged would be
@@ -14,7 +14,7 @@ diff --git a/dev/modding/legacyconnector/loader/transform/LegacyCoreModTransform
              });
              Class<?> lclImpl = api == LegacyVersion.V1_6_4 ? apiLoader.loadClass("cpw.mods.fml.relauncher.RelaunchClassLoader") : lclClass;
              URLClassLoader lcl = (URLClassLoader) lclImpl.getConstructor(URL[].class, ClassLoader.class)
-@@ -563,6 +565,8 @@ public final class LegacyCoreModTransformers {
+@@ -684,6 +686,8 @@ public final class LegacyCoreModTransformers {
              var addOpens = impl.findVirtual(Module.class, "implAddOpens", java.lang.invoke.MethodType.methodType(void.class, String.class, Module.class));
              addOpens.invoke(Object.class.getModule(), "java.lang", lcl.getUnnamedModule());
              addOpens.invoke(Object.class.getModule(), "java.lang.invoke", lcl.getUnnamedModule());

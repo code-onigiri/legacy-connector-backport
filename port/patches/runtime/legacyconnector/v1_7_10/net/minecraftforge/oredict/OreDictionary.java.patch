@@ -15,23 +15,23 @@ diff --git a/legacyconnector/v1_7_10/net/minecraftforge/oredict/OreDictionary.ja
      /** Ore ids per item object and metadata (-1: any metadata), what registerOre put in the lists; getOreIDs reads it. */
      private static final Map<Item, Map<Integer, List<Integer>>> byItem = new HashMap<>();
      /** Forge's item-key to ore-ids map; mods that replace vanilla blocks read it by reflection. Key: item id | (damage + 1) << 16. */
-     private static final Map<Integer, List<Integer>> stackToId = new HashMap<>();
+     private static volatile Map<Integer, List<Integer>> stackToId = new HashMap<>();
      /** Ore ids registered for an item at any metadata (see getOreIDs). */
-     private static final Map<Integer, java.util.Set<Integer>> itemToIds = new HashMap<>();
-+    private record TagIds(int generation, int itemId, int ownCount, int[] ids) {}
+     private static final Map<Item, java.util.Set<Integer>> itemToIds = new HashMap<>();
++    private record TagIds(int generation, int ownCount, int[] ids) {}
 +    private static final Map<net.minecraft.world.item.Item, TagIds> tagIds = new java.util.concurrent.ConcurrentHashMap<>();
 +
 +    // A metadata item can have thousands of tags, almost all exported from its own registrations.
-+    private static int[] externalTags(ItemStack stack, int itemId) {
++    private static int[] externalTags(ItemStack stack) {
 +        var item = stack.mcc$modern().getItem();
 +        int generation = OreDictBridge.tagGeneration();
-+        var own = itemToIds.get(itemId);
++        var own = itemToIds.get(stack.getItem());
 +        int count = own == null ? 0 : own.size();
 +        TagIds cached = tagIds.get(item);
-+        if (cached != null && cached.generation == generation && cached.itemId == itemId && cached.ownCount == count) return cached.ids;
++        if (cached != null && cached.generation == generation && cached.ownCount == count) return cached.ids;
 +        int[] ids = OreDictBridge.modernNamesFor(stack).stream().mapToInt(OreDictionary::getOreID)
 +                .filter(id -> own == null || !own.contains(id)).toArray();
-+        tagIds.put(item, new TagIds(generation, itemId, count, ids));
++        tagIds.put(item, new TagIds(generation, count, ids));
 +        return ids;
 +    }
  
@@ -67,10 +67,10 @@ diff --git a/legacyconnector/v1_7_10/net/minecraftforge/oredict/OreDictionary.ja
       */
      public static int[] getOreIDs(ItemStack stack) {
          if (stack == null || stack.getItem() == null) return new int[0];
-@@ -67,27 +87,16 @@ public class OreDictionary {
+@@ -66,27 +86,16 @@ public class OreDictionary {
+             List<Integer> exact = damage == WILDCARD_VALUE ? null : forItem.get(damage);
              if (exact != null) found.addAll(exact);
          }
-         int itemId = Item.getIdFromItem(stack.getItem());
 -        for (int i = 0; i < idToStack.size(); i++) {
 -            ArrayList<ItemStack> list = idToStack.get(i);
 -            if (list.size() == registeredCount.get(i)) continue;
@@ -91,17 +91,17 @@ diff --git a/legacyconnector/v1_7_10/net/minecraftforge/oredict/OreDictionary.ja
          // Names from the modern item's tags (a modern mod's or vanilla's copper in c:ingots/copper). Tags cannot tell metadata apart: a
          // name this item was registered under at some metadata is in the tag of the whole item (Mariculture's materials item carried every
          // one of its subtypes' names, dyes included, on each subtype), and the metadata-exact entries above have already answered for it.
--        java.util.Set<Integer> own = itemToIds.get(itemId);
+-        java.util.Set<Integer> own = itemToIds.get(stack.getItem());
 -        for (String name : OreDictBridge.modernNamesFor(stack)) {
 -            int id = getOreID(name);
 -            if (own != null && own.contains(id)) continue;
 -            if (!out.contains(id)) out.add(id);
 -        }
-+        for (int id : externalTags(stack, itemId)) if (!out.contains(id)) out.add(id);
++        for (int id : externalTags(stack)) if (!out.contains(id)) out.add(id);
          for (String name : dev.modding.legacyconnector.v1_7_10.bridge.CrossVersion1710.foreignOreNames(stack)) {
              int id = getOreID(name);
              if (!out.contains(id)) out.add(id);
-@@ -95,6 +104,41 @@ public class OreDictionary {
+@@ -94,6 +103,41 @@ public class OreDictionary {
          return out.stream().mapToInt(Integer::intValue).toArray();
      }
  
@@ -143,7 +143,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraftforge/oredict/OreDictionary.ja
      @Deprecated
      public static int getOreID(ItemStack stack) {
          int[] ids = getOreIDs(stack);
-@@ -247,8 +291,13 @@ public class OreDictionary {
+@@ -258,8 +302,13 @@ public class OreDictionary {
          if (name == null || name.isEmpty() || ore == null || ore.getItem() == null) return;
          int id = getOreID(name);
          ItemStack copy = ore.copy();

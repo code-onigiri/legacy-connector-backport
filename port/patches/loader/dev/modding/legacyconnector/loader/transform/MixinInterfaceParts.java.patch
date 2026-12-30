@@ -1,0 +1,55 @@
+diff --git a/dev/modding/legacyconnector/loader/transform/MixinInterfaceParts.java b/dev/modding/legacyconnector/loader/transform/MixinInterfaceParts.java
+--- a/dev/modding/legacyconnector/loader/transform/MixinInterfaceParts.java
++++ b/dev/modding/legacyconnector/loader/transform/MixinInterfaceParts.java
+@@ -44,10 +44,19 @@ final class MixinInterfaceParts {
+ 
+     /** Reduces the (translated) mixin class in place; false, with the class unchanged, when it adds no interface that can be kept. */
+     static boolean reduce(ClassNode mixin, Hierarchy hierarchy) {
++        return reduce(mixin, hierarchy, false);
++    }
++
++    /** The same for a mixin on classes of mods. */
++    static boolean reduceOnMods(ClassNode mixin, Hierarchy hierarchy) {
++        return reduce(mixin, hierarchy, true);
++    }
++
++    private static boolean reduce(ClassNode mixin, Hierarchy hierarchy, boolean onMods) {
+         return reduce(mixin, new Classes() {
+             @Override
+             public ClassInfo target(String name) {
+-                return hierarchy.isShim(name) ? hierarchy.find(name) : null;
++                return hierarchy.isShim(name) || onMods && (hierarchy.isPeer(name) || hierarchy.isLocal(name)) ? hierarchy.find(name) : null;
+             }
+ 
+             @Override
+@@ -83,7 +92,7 @@ final class MixinInterfaceParts {
+             Set<String> keptBefore = new LinkedHashSet<>(kept);
+             Map<org.objectweb.asm.tree.AbstractInsnNode, String> onTargetBefore = new java.util.LinkedHashMap<>(onTarget);
+             Set<String> methods = new LinkedHashSet<>();
+-            if (abstractMethods(i, methods, new HashSet<>()) && methods.stream().allMatch(this::implemented)) {
++            if (abstractMethods(i, methods, new HashSet<>()) && methods.stream().allMatch(key -> implemented(key) || leftOut(key))) {
+                 interfaces.add(i);
+             } else {
+                 kept = keptBefore;
+@@ -121,6 +130,21 @@ final class MixinInterfaceParts {
+         return targetHas(key, true);
+     }
+ 
++    /**
++     * A method neither the mixin nor the target has: the mod left it out itself (Battlegear's {@code IBattlePlayer} has one its coremod added), and
++     * the mod casts the target to the interface for the others.
++     */
++    private boolean leftOut(String key) {
++        if (own.containsKey(key)) return false;
++        for (ClassInfo t : targets) {
++            Set<String> seen = new HashSet<>();
++            for (ClassInfo c = t; c != null && seen.add(c.name); c = c.superName == null ? null : hierarchy.find(c.superName)) {
++                if (c.methods.containsKey(key)) return false;
++            }
++        }
++        return true;
++    }
++
+     private boolean keep(MethodNode m) {
+         String key = m.name + m.desc;
+         return !kept.add(key) || fits(m);

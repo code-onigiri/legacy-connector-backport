@@ -54,8 +54,10 @@ mezz/jei/neoforge/ => mezz/jei/forge/
 "neoforge_render_last" => "forge_render_last"
 "net\.neoforged\." => "net.minecraftforge."
 
-# 1.20.3 で変わったブロック名
-(["/])short_grass" => $1grass"
+# 1.20.3 より後で変わった名前 (ブロック、アイテム、エンチャント)
+(["/:])short_grass" => $1grass"
+(["/:])turtle_scute" => $1scute"
+(["/:])sweeping_edge" => $1sweeping"
 
 # この層のクラス名の先頭 (replace-10 が変えるのは org.kyle….legacyconnector だけ)
 org\.kyle(?:pitcock|beep)\.(?!legacyconnector) => dev.modding.legacyconnector.
@@ -67,8 +69,17 @@ org/kyle(?:pitcock|beep)/(?!legacyconnector) => dev/modding/legacyconnector/
 @path
 
 # 1.20.2 で部品に分かれた GUI の画像。1.20.1 にはまだ元の 1 枚がある
-@path /v1_7_10/client/Legacy(Widgets|Icons|ToastSheet|CreativeTabs)\.java
+@path /v1_7_10/client/Legacy(Widgets|Icons|ToastSheet|CreativeTabs|BossBarSheet)\.java
 ^    public static void ensure\(\) \{$ =>     public static void ensure() {} private static void compose() {
+# 1.20.5 で描き直されたコウモリの画像。1.20.1 のものは 1.7.10 と同じ
+@path /v1_7_10/client/LegacyEntityTextures\.java
+^        if \(doneBat \|\| .*$ =>         if (true) return BAT;
+@path /v1_7_10/client/LegacyEnchantingSheet\.java
+composed = compose\(\); => composed = false;
+@path /core/client/LegacySplitSheets\.java
+^        for \(Sheet sheet : SHEETS\.values\(\)\) \{$ =>         for (Sheet sheet : SHEETS.values()) { if (sheet.path().startsWith("gui/")) continue;
+^            "gui/options_background", "block/dirt",$ => (nothing)
+^        out\.putIfAbsent\(file\("gui/light_dirt_background"\), \(\) -> \{\n(?:            .*\n)+        \}\);$ => (nothing)
 @path /v1_7_10/client/LegacyGuiTextures\.java
 ^    public static void toasts\((.*)\) \{$ =>     public static void toasts($1) {} private static void composeToasts($1) {
 LegacySprites\.vanillaTexture\(path\) => dev.modding.legacyconnector.host.render.GuiSprites.read(path, LegacySprites::vanillaTexture)
@@ -160,7 +171,6 @@ if \(!remote\) e\.getStack\(\)\.shrink\(1\);\s*(e\.setResult\([^\n]*\);\s*\})\s*
 ,legacyconnector\$coremod(ModernBookTooltip|Render1122Count|Render1122Spread|Render1122SpreadStart|FoodPropertiesAddition|CreatureDamage)\b => (nothing)
 legacyconnector\$coremodGravityConstant1122, => (nothing)
 legacyconnector\$coremodPostAttack, => legacyconnector\$coremodUserHurt,legacyconnector\$coremodTargetDamaged,
-^ *"net\.minecraft\.world\.level\.block\.entity\.ChestBlockEntity=legacyconnector\$coremodStackLimit",\n => (nothing)
 net\.minecraftforge\.common\.extensions\.IItemExtension(?==legacyconnector\$coremodEnchantmentFits) => net.minecraft.world.item.enchantment.Enchantment
 ^( *)(?="net\.minecraft\.world\.item\.BannerItem=) => $1"net.minecraft.world.item.EnchantedBookItem=legacyconnector\$coremodModernBookTooltip",\n$1
 @path /v1_7_10/bridge/CoremodMixinCheck1710\.java
@@ -172,4 +182,64 @@ net\.minecraft\.server\.level\.ServerPlayer(?==legacyconnector\$coremodCrouching
 (ServerGamePacketListenerImpl=legacyconnector\$coremodSprint)" => $1,legacyconnector\$coremodUseReach"
 ^ *"net\.minecraft\.world\.entity\.player\.Player=legacyconnector\$coremodBlockReach",\n => (nothing)
 (MultiPlayerGameMode=)(?=legacyconnector\$coremodSameBreakingTool) => $1legacyconnector\$coremodBlockReach,
+@path
+
+# ---- 本家の v0.6.3 が使い始めた、規則で書けないもの
+@path /client/(Hud1122|HudElements1122)\.java
+\b(mc\.gui|gui|hud)\.(left|right)Height => ((net.minecraftforge.client.gui.overlay.ForgeGui) $1).$2Height
+@path /core/client/DebugScreen\.java
+net\.minecraft\.client\.gui\.components\.DebugScreenOverlay => net.minecraft.client.Options
+\bDebugScreenOverlay overlay\( => net.minecraft.client.Options overlay(
+@path /v1_12_2/net/minecraft/client/gui/GuiOverlayDebug\.java
+game\.options\.render\(gui\) => game.gui.debugScreen.render(gui)
+@path /v1_12_2/client/ModernScreens1122\.java
+modern\.details\.reason\(\) => modern.reason
+@path /adapter/CauldronWash1(122|710)\.java
+dev\.modding\.legacyconnector\.host\.block\.ItemInteractionResult\.PASS_TO_DEFAULT_BLOCK_INTERACTION => net.minecraft.world.InteractionResult.PASS
+dev\.modding\.legacyconnector\.host\.block\.ItemInteractionResult\.sidedSuccess => net.minecraft.world.InteractionResult.sidedSuccess
+@path /v1_7_10/client/ScreenEvents1710\.java
+ \|\| screen instanceof net\.minecraft\.client\.gui\.screens\.multiplayer\.ServerReconfigScreen => 
+@path /v1_12_2/net/minecraft/network/NetworkManager\.java
+(mcc\$lazy\(net\.minecraft\.network\.Connection\.\w+_GROUP)\) => $1::get)
+@path /server/SPacketEntityAttach\.java
+return net\.minecraft\.network\.protocol\.game\.ClientboundSetPassengersPacket\.STREAM_CODEC\.decode\(buf\) => return new net.minecraft.network.protocol.game.ClientboundSetPassengersPacket(buf)
+@path /v1_12_2/com/mojang/realmsclient/dto/RealmsServer\.java
+mcc\$id\(modern\.ownerUUID\) => modern.ownerUUID
+@path /v1_12_2/com/mojang/realmsclient/dto/PlayerInfo\.java
+RealmsServer\.mcc\$id\(modern\.getUuid\(\)\) => modern.getUuid()
+@path /core/LevelUnloads\.java
+^import net\.minecraftforge\.common\.IOUtilities;$ => 
+^ *IOUtilities\.waitUntilIOWorkerComplete\(\);.*$ => 
+@path /core/OldChunkFormat\.java
+net\.minecraftforge\.common\.world\.LevelChunkAuxiliaryLightManager\.LIGHT_NBT_KEY => "ForgeCaps"
+net\.minecraftforge\.attachment\.AttachmentHolder\.ATTACHMENTS_NBT_KEY => "legacyconnector:attachments"
+@path /core/OldStackTags\.java
+MerchantOffers\.CODEC\.encodeStart\(.*, offers\.apply\(old\)\)\.result\(\) => java.util.Optional.of(offers.apply(old).createTag())
+@path /core/WorldQuestion\.java
+zip\(world\.getLevelDirectory\(\)\.path\(\), world\.parent\(\)\.getBaseDir\(\)\) => zip(world.levelDirectory.path(), world.getWorldDir())
+@path /v1_12_2/client/Fluids1122\.java
+living\.getAttributeValue\(.*OXYGEN_BONUS\)\.value\(\)\) => net.minecraft.world.item.enchantment.EnchantmentHelper.getRespiration(living)
+@path /client/HoledSprites\.java
+dev\.modding\.legacyconnector\.host\.Rendering\.animation\(sprite\.metadata\(\)\) => dev.modding.legacyconnector.host.Rendering.animation(sprite).orElse(net.minecraft.client.resources.metadata.animation.AnimationMetadataSection.EMPTY)
+@path /v1_7_10/net/minecraft/entity/item/EntityItem\.java
+mcc\$entity\.getGravity\(\) => 0.04D
+@path /v1_12_2/net/minecraft/util/text/event/HoverEvent\.java
+net\.minecraft\.network\.chat\.HoverEvent\.CODEC\.parse\(ops, event\)\.result\(\)\.orElse\(null\) => net.minecraft.network.chat.HoverEvent.deserialize(event)
+entity\.name\.ifPresent\(name -> tag\.putString\("name", name\.getString\(\)\)\) => if (entity.name != null) tag.putString("name", entity.name.getString())
+@path /v1_12_2/gui/EnchantingTable1122\.java
+own\) implements MenuProvider \{ => own) implements dev.modding.legacyconnector.host.network.Menus.WithData {
+writeClientSideData\(AbstractContainerMenu menu,  => writeClientSideData(
+^ *if \(!\(menu instanceof LegacyMenu1122\)\) return;$ => 
+@path /compat/jade/LegacyJade1122\.java
+^import snownee\.jade\.api\.ui\.TooltipRect;$ => 
+\(box, rect, graphics, accessor\) -> before => (box, rect, graphics, accessor, colors) -> before
+rect\.rect\. => rect.
+before\(TooltipRect at, => before(net.minecraft.client.renderer.Rect2i at,
+var rect = at\.rect; => var rect = at;
+@path /compat/jade/LegacyConnectorJadePlugin\.java
+addBeforeRenderCallback\(\(box, rect, graphics, accessor\) => addBeforeRenderCallback((box, rect, graphics, accessor, colors)
+@path /core/recipe/SameGridRecipes\.java
+dev\.modding\.legacyconnector\.host\.recipe\.Ingredients\.custom\(ingredient\) instanceof .*ComponentIngredient d && d\.isStrict\(\) => ingredient instanceof net.minecraftforge.common.crafting.StrictNBTIngredient
+@path /client/renderer/block/model/ModelManager\.java
+\bmanager\.bakedRegistry; => dev.modding.legacyconnector.host.Rendering.models(manager.bakedRegistry);
 @path

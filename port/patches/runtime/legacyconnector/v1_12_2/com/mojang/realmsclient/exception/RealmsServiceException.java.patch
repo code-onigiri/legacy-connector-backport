@@ -1,0 +1,18 @@
+diff --git a/legacyconnector/v1_12_2/com/mojang/realmsclient/exception/RealmsServiceException.java b/legacyconnector/v1_12_2/com/mojang/realmsclient/exception/RealmsServiceException.java
+--- a/legacyconnector/v1_12_2/com/mojang/realmsclient/exception/RealmsServiceException.java
++++ b/legacyconnector/v1_12_2/com/mojang/realmsclient/exception/RealmsServiceException.java
+@@ -18,12 +18,8 @@ public class RealmsServiceException extends Exception {
+ 
+     public static RealmsServiceException mcc$of(com.mojang.realmsclient.exception.RealmsServiceException modern) {
+         var error = modern.realmsError;
+-        int http = error instanceof com.mojang.realmsclient.client.RealmsError.CustomError c ? c.httpCode()
+-                : error instanceof com.mojang.realmsclient.client.RealmsError.ErrorWithJsonPayload j ? j.httpCode()
+-                : error instanceof com.mojang.realmsclient.client.RealmsError.ErrorWithRawPayload r ? r.httpCode()
+-                : error.errorCode();
+-        var legacy = new RealmsServiceException(http, error.logMessage(), error instanceof com.mojang.realmsclient.client.RealmsError.ErrorWithJsonPayload j ? j.code() : -1,
+-                error.errorMessage().getString());
++        var legacy = new RealmsServiceException(modern.httpResultCode, modern.rawResponse, error == null ? -1 : error.getErrorCode(),
++                error == null ? modern.rawResponse : error.getErrorMessage());
+         legacy.initCause((Throwable) (Object) modern); // a cast at run time: else the verifier loads the client-only class
+         return legacy;
+     }

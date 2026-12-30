@@ -41,4 +41,8 @@ public interface IPayloadContext {
     default void disconnect(Component reason) {
         connection().disconnect(reason);
     }
+
+    /** Nothing waits for a task here ({@link ConfigurationTasks}). */
+    default void finishCurrentTask(ConfigurationTasks.Type type) {
+    }
 }

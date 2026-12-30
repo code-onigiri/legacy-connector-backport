@@ -1,0 +1,54 @@
+# + import com.llamalad7.mixinextras.sugar.Local;
+# + import net.minecraft.client.Minecraft;
+# + import net.minecraft.client.gui.screens.Screen;
+# + import org.spongepowered.asm.mixin.Unique;
+diff --git a/dev/modding/legacyconnector/mixin/WorldOpenFlowsMissingContentMixin.java b/dev/modding/legacyconnector/mixin/WorldOpenFlowsMissingContentMixin.java
+--- a/dev/modding/legacyconnector/mixin/WorldOpenFlowsMissingContentMixin.java
++++ b/dev/modding/legacyconnector/mixin/WorldOpenFlowsMissingContentMixin.java
+@@ -1,23 +1,36 @@
+ package dev.modding.legacyconnector.mixin;
+ 
+-/** {@code level.dat} is read and nothing of the world is written yet: where FML asked about blocks and items no mod has any more. */
++/**
++ * {@code level.dat} is read and nothing of the world is written yet: where FML asked about blocks and items no mod has any more. 1.20.1 opens a world in one
++ * go, so a question lets go of the world, and a yes opens it from the start.
++ */
+ @Mixin(WorldOpenFlows.class)
+ public abstract class WorldOpenFlowsMissingContentMixin {
+-    @Shadow
+-    private void openWorldCheckVersionCompatibility(LevelStorageSource.LevelStorageAccess levelStorage, LevelSummary levelSummary, Dynamic<?> levelData, Runnable onFail) {
++    /** The world that is opened again after a yes. */
++    @Unique
++    private String legacyconnector$confirmed;
++
++    @Shadow(remap = false)
++    private void doLoadLevel(Screen last, String world, boolean safeMode, boolean confirm, boolean confirmed) {
+         throw new AssertionError();
+     }
+ 
+-    @Inject(method = "openWorldCheckVersionCompatibility", at = @At("HEAD"), cancellable = true)
+-    private void legacyconnector$ask(LevelStorageSource.LevelStorageAccess levelStorage, LevelSummary levelSummary, Dynamic<?> levelData, Runnable onFail, CallbackInfo ci) {
+-        if (!levelSummary.isCompatible()) return; // it does not open anyway
++    @Inject(method = "doLoadLevel(Lnet/minecraft/client/gui/screens/Screen;Ljava/lang/String;ZZZ)V", remap = false, cancellable = true, at = @At(value = "INVOKE", shift = At.Shift.AFTER, remap = false,
++            target = "Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;readAdditionalLevelSaveData()V"))
++    private void legacyconnector$ask(Screen last, String name, boolean safeMode, boolean confirm, boolean confirmed, CallbackInfo ci, @Local LevelStorageSource.LevelStorageAccess world) {
+         WorldQuestion question = WorldQuestion.take();
+-        if (question == null) return;
++        boolean answered = name.equals(legacyconnector$confirmed);
++        legacyconnector$confirmed = null;
++        if (question == null || answered) return;
+         ci.cancel();
+-        WorldQuestionScreen.ask(question, levelStorage, () -> this.openWorldCheckVersionCompatibility(levelStorage, levelSummary, levelData, onFail), () -> {
+-            dev.modding.legacyconnector.host.ClientHost.close(levelStorage);
++        WorldQuestionScreen.ask(question, world, () -> {
++            dev.modding.legacyconnector.host.ClientHost.close(world);
++            legacyconnector$confirmed = name;
++            this.doLoadLevel(last, name, safeMode, confirm, confirmed);
++        }, () -> {
++            dev.modding.legacyconnector.host.ClientHost.close(world);
+             WorldQuestion.closed();
+-            onFail.run();
++            Minecraft.getInstance().setScreen(last);
+         });
+     }
+ }

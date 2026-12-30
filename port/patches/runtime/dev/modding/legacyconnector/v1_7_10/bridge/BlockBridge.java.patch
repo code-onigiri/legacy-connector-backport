@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/BlockBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/BlockBridge.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/BlockBridge.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/BlockBridge.java
-@@ -481,6 +481,8 @@ public final class BlockBridge {
+@@ -491,6 +491,8 @@ public final class BlockBridge {
      }
  
      public static void register(Block block, Class<? extends ItemBlock> itemClass, String name, String modId, Object[] itemArgs) {

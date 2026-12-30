@@ -7,10 +7,10 @@ diff --git a/dev/modding/legacyconnector/mixin/CameraHookModern1122Mixin.java b/
      @Shadow private Entity entity;
 -    @Shadow private float partialTickTime;
  
--    @ModifyConstant(method = "setup", constant = @Constant(floatValue = 4.0F), require = 0)
+-    @ModifyExpressionValue(method = "setup", at = @At(value = "CONSTANT", args = "floatValue=4.0"), require = 0)
 -    private float legacyconnector$coremodModernViewDistance(float value) {
 -        return CoremodSitesModern1122.Client.VIEW_DISTANCE.listed() ? CoremodSitesModern1122.Client.viewDistance(entity, partialTickTime, value) : value;
-+    @ModifyConstant(method = "setup", constant = @Constant(doubleValue = 4.0D), require = 0)
++    @ModifyExpressionValue(method = "setup", at = @At(value = "CONSTANT", args = "doubleValue=4.0"), require = 0)
 +    private double legacyconnector$coremodModernViewDistance(double value, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) float partialTick) {
 +        return CoremodSitesModern1122.Client.VIEW_DISTANCE.listed()
 +                ? CoremodSitesModern1122.Client.viewDistance(entity, partialTick, (float) value) : value;

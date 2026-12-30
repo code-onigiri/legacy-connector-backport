@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientPlayer.java b/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientPlayer.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientPlayer.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientPlayer.java
-@@ -20,6 +20,11 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
+@@ -29,6 +29,11 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
          mcc$fireConstructing();
      }
  
@@ -13,7 +13,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientP
      private static final class Remote {
          static Player create(com.mojang.authlib.GameProfile profile) {
              var level = net.minecraft.client.Minecraft.getInstance().level;
-@@ -29,7 +34,8 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
+@@ -38,7 +43,8 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
  
          /**
           * No world is loaded (a legacy main menu drawing the player's head and name): a modern player cannot be built without a
@@ -23,7 +23,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientP
           */
          private static Player menuStandIn(com.mojang.authlib.GameProfile profile) {
              try {
-@@ -39,9 +45,17 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
+@@ -48,9 +54,17 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
                  var player = (net.minecraft.client.player.RemotePlayer) unsafe.allocateInstance(net.minecraft.client.player.RemotePlayer.class);
                  for (Class<?> c = player.getClass(); c != null; c = c.getSuperclass()) {
                      for (var field : c.getDeclaredFields()) {
@@ -44,7 +44,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientP
                      }
                  }
                  return player;
-@@ -49,6 +63,12 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
+@@ -58,6 +72,12 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
                  throw new IllegalStateException("cannot make a menu stand-in player", e);
              }
          }

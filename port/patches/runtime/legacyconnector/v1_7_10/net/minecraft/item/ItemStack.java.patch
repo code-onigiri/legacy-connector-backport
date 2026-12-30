@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/item/ItemStack.java b/legacyconnector/v1_7_10/net/minecraft/item/ItemStack.java
 --- a/legacyconnector/v1_7_10/net/minecraft/item/ItemStack.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/item/ItemStack.java
-@@ -75,6 +75,7 @@ public final class ItemStack {
+@@ -77,6 +77,7 @@ public final class ItemStack {
          mcc$deferredBlock = null;
          mcc$item = item;
          mcc$stack = ItemBridge.toModern(item, mcc$deferredCount, Math.max(0, mcc$deferredMeta));
@@ -9,7 +9,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/item/ItemStack.java b/legacyc
          // a tag set while there was no item yet: Forestry tells its farm blocks of different materials apart by it (#382)
          NBTTagCompound tag = mcc$looseTag;
          if (tag != null) {
-@@ -97,6 +98,7 @@ public final class ItemStack {
+@@ -99,6 +100,7 @@ public final class ItemStack {
          // A stack of size 0 is the empty modern stack, which has no damage: mods that name their subtypes build "new ItemStack(block, 0, meta)" keys
          // for LanguageRegistry.addName (Xycraft), and every subtype got the damage 0 name.
          if (count <= 0 && meta > 0) mcc$emptiedMeta = meta;
@@ -17,7 +17,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/item/ItemStack.java b/legacyc
          // the wildcard (OreDictionary.WILDCARD_VALUE) is no brewing value: it stays the wildcard (Thaumcraft's aspect lookup of
          // new ItemStack(potion, 1, 32767) read back another value and recursed until the stack overflowed)
          if (meta >= 0 && meta != Short.MAX_VALUE && mcc$stack.is(net.minecraft.world.item.Items.POTION)) {
-@@ -187,11 +189,26 @@ public final class ItemStack {
+@@ -198,8 +200,19 @@ public final class ItemStack {
          s.setTagCompound(tag);
      }
  
@@ -37,6 +37,10 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/item/ItemStack.java b/legacyc
 +        return mcc$countWithoutItem >= 0 ? mcc$countWithoutItem : mcc$stack.getCount();
      }
  
+     /** A modern copy of this stack that is not empty: one item where the stack is used up. */
+@@ -216,6 +229,10 @@ public final class ItemStack {
+     }
+ 
      public void mcc$setCount(int count) {
 +        if (mcc$countWithoutItem >= 0) {
 +            mcc$countWithoutItem = Math.max(count, 0);
@@ -45,26 +49,15 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/item/ItemStack.java b/legacyc
          if (count <= 0 && mcc$stack.isEmpty()) return;
          if (count <= 0) {
              // A modern stack of 0 reads as empty: no components, no item. 1.7.10 kept the tag and damage of a stack used up
-@@ -214,7 +231,9 @@ public final class ItemStack {
-     }
- 
-     public void setItem(Item item) {
--        net.minecraft.world.item.ItemStack replacement = ItemBridge.toModern(item, mcc$count(), getItemDamage());
-+        int count = mcc$count();
-+        int damage = getItemDamage();
-+        net.minecraft.world.item.ItemStack replacement = ItemBridge.toModern(item, count, damage);
-         if (!mcc$stack.isEmpty() && !replacement.isEmpty()) {
-             // the stack keeps its tag and other components (IC2 swaps a battery between its empty and charged item and the charge stays)
-             Integer meta = dev.modding.legacyconnector.host.component.Components.get(replacement, dev.modding.legacyconnector.core.data.CompatComponents.legacyMeta());
-@@ -230,6 +249,7 @@ public final class ItemStack {
+@@ -290,6 +307,7 @@ public final class ItemStack {
          }
          this.mcc$item = item;
          this.mcc$stack = replacement;
-+        mcc$keepCount(count, damage);
++        mcc$keepCount(count, meta);
      }
  
      /** Inside this stack's own Item damage hook: a hook that reads the stack's damage gets the field (no endless recursion). */
-@@ -293,6 +313,12 @@ public final class ItemStack {
+@@ -353,6 +371,12 @@ public final class ItemStack {
                  return;
              }
          }
@@ -77,7 +70,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/item/ItemStack.java b/legacyc
          net.minecraft.world.item.ItemStack result = ItemBridge.withLegacyDamage(mcc$item, mcc$stack, Math.max(0, damage));
          if (mcc$wrapped && result != mcc$stack && !mcc$stack.isEmpty() && !result.isEmpty()) {
              // another subtype of a stack a slot holds: the slot's stack becomes it (a copy would leave the slot unchanged)
-@@ -690,6 +716,10 @@ public final class ItemStack {
+@@ -861,6 +885,10 @@ public final class ItemStack {
              NBTTagCompound tag = getTagCompound();
              if (tag != null) c.setTagCompound((NBTTagCompound) tag.copy());
              c.mcc$setCount(0);
@@ -87,8 +80,8 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/item/ItemStack.java b/legacyc
 +            }
              return c;
          }
-         return new ItemStack(ItemBridge.upgradeVariant(mcc$item, mcc$stack.copy()), mcc$item);
-@@ -714,6 +744,12 @@ public final class ItemStack {
+         ItemStack c = new ItemStack(ItemBridge.upgradeVariant(mcc$item, mcc$stack.copy()), mcc$item);
+@@ -888,6 +916,12 @@ public final class ItemStack {
      }
  
      public ItemStack splitStack(int amount) {
@@ -100,4 +93,4 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/item/ItemStack.java b/legacyc
 +        }
          net.minecraft.world.item.ItemStack split = mcc$stack.copyWithCount(Math.min(amount, Math.max(mcc$count(), 0)));
          mcc$setCount(mcc$count() - split.getCount());
-         return new ItemStack(split, mcc$item);
+         ItemStack part = new ItemStack(split, mcc$item);

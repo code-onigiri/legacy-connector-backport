@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/net/minecraft/client/renderer/Tessellator.java b/legacyconnector/v1_7_10/net/minecraft/client/renderer/Tessellator.java
 --- a/legacyconnector/v1_7_10/net/minecraft/client/renderer/Tessellator.java
 +++ b/legacyconnector/v1_7_10/net/minecraft/client/renderer/Tessellator.java
-@@ -32,6 +32,14 @@ public class Tessellator {
+@@ -51,6 +51,14 @@ public class Tessellator {
      public int color = 0xFFFFFFFF;
      public int brightness;
      private final LegacyVertices vertices = new LegacyVertices();
@@ -16,7 +16,7 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/client/renderer/Tessellator.j
  
      /**
       * 1.7.10's raw buffer view of the draw: 8 ints per vertex (x, y, z, u, v as float bits, colour ABGR, normal, brightness). Mods take
-@@ -41,6 +49,29 @@ public class Tessellator {
+@@ -60,6 +68,29 @@ public class Tessellator {
      /** Declared for linking; mod code reads and writes them through the accessors below. */
      public int[] rawBuffer;
      public int rawBufferIndex;

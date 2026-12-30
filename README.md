@@ -18,7 +18,7 @@ This is an unofficial Forge 1.20.1 build of KyleBeep's [Legacy Connector](https:
 
 ## 対応状況
 
-元にしているのは本家の v0.6.2 です。本家にある 1.13 以降と Beta 1.7.3 の Mod への対応は含まれていません。
+元にしているのは本家の v0.6.3 です。本家にある 1.13 以降、Fabric、Beta 1.7.3 の Mod への対応は含まれていません。
 
 | 確認 | 環境 | 結果 |
 |---|---|---|
@@ -35,13 +35,13 @@ This is an unofficial Forge 1.20.1 build of KyleBeep's [Legacy Connector](https:
 - JourneyMap 1.7.10 を入れると、読み込み画面から進みません。
 - 起動の途中で、クラッシュログを残さずに終了したことが 1 回あります (0xC0000005)。原因は分かっていません。
 
-本家 v0.6.2 に無い修正も入っています。一覧は [port/FIXES.md](port/FIXES.md) にあります。
+本家 v0.6.3 に無い修正も入っています。一覧は [port/FIXES.md](port/FIXES.md) にあります。
 
 ## 構成
 
 | 場所 | 中身 |
 |---|---|
-| `upstream/` | 本家の submodule。v0.6.2 に固定。編集しない |
+| `upstream/` | 本家の submodule。v0.6.3 に固定。編集しない |
 | `converter/` | 変換器。本家のソースを 1.21.1 のクラスパスで解析し、参照先の API ごとに規則を当てる |
 | `port/rules/*.rules` | 型に基づく規則。書式は `TypedRules.java` の先頭を参照 |
 | `port/rules/replace-*.txt` | 型を見ない置換。パッケージ名 (`10`)、データの名前 (`20`)、Mixin の注入先 (`30`)、loader (`40`) |

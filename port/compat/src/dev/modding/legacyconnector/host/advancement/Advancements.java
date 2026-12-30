@@ -2,6 +2,7 @@ package dev.modding.legacyconnector.host.advancement;
 
 import com.mojang.serialization.Codec;
 import dev.modding.legacyconnector.host.recipe.JsonCodecs;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRewards;
@@ -67,5 +68,15 @@ public final class Advancements {
     public static net.minecraft.network.chat.Component text(net.minecraft.advancements.AdvancementProgress progress) {
         String text = progress.getProgressText();
         return text == null ? null : net.minecraft.network.chat.Component.literal(text);
+    }
+
+    /** An advancement for a packet: the parent is only named there, and the client knows the criteria by name. */
+    public static Advancement forClient(ResourceLocation id, ResourceLocation parent, net.minecraft.advancements.DisplayInfo display,
+            net.minecraft.advancements.AdvancementRewards rewards, List<List<String>> requirements) {
+        var none = net.minecraft.advancements.AdvancementRewards.EMPTY;
+        Advancement named = parent == null ? null : new Advancement(parent, null, null, none, java.util.Map.of(), new String[0][], false);
+        var criteria = new java.util.LinkedHashMap<String, net.minecraft.advancements.Criterion>();
+        for (List<String> group : requirements) for (String name : group) criteria.put(name, new net.minecraft.advancements.Criterion());
+        return new Advancement(id, named, display, rewards, criteria, requirements.stream().map(g -> g.toArray(String[]::new)).toArray(String[][]::new), false);
     }
 }

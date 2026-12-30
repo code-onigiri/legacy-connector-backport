@@ -1,15 +1,15 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacyItemRenderer.java b/dev/modding/legacyconnector/v1_7_10/client/LegacyItemRenderer.java
 --- a/dev/modding/legacyconnector/v1_7_10/client/LegacyItemRenderer.java
 +++ b/dev/modding/legacyconnector/v1_7_10/client/LegacyItemRenderer.java
-@@ -86,6 +86,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
-         synchronized (renderer) {
+@@ -117,6 +117,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
          pose.pushPose();
+         boolean outerCull = RenderContext.cull();
          RenderContext.beginItem(pose, buffers, light, overlay);
 +        int program = dev.modding.legacyconnector.core.glsl.LegacyPrograms.currentId();
          try {
+             RenderContext.setCull(culls(context, view, outerCull));
              // 1.7.10's RenderItem / ItemRenderer bound the stack's sprite sheet (blocks or items atlas) before calling an IItemRenderer, so
-             // renderers that never bind one (CoFH's cells, tesseracts: RenderUtils.preItemRender only sets blend and light) drew on it. Without
-@@ -165,6 +166,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
+@@ -198,6 +199,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
              }
          } catch (RuntimeException | LinkageError e) {
              // a broken legacy renderer must not take the inventory down
@@ -17,15 +17,15 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacyItemRenderer.java 
              logOnce(renderer.getClass().getName(), e);
          } finally {
              RenderContext.setFlatSlot(null);
-@@ -255,6 +257,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
-         synchronized (handler) {
+@@ -316,6 +318,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
          pose.pushPose();
+         boolean outerCull = RenderContext.cull();
          RenderContext.beginItem(pose, buffers, light, overlay);
 +        int program = dev.modding.legacyconnector.core.glsl.LegacyPrograms.currentId();
          try {
+             RenderContext.setCull(culls(context, view, outerCull));
              if (!handler.shouldRender3DInInventory(renderId)) return false;
-             RenderContext.bindTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
-@@ -282,6 +285,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
+@@ -349,6 +352,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
              // AE2: renderInventoryBlock does nothing, its block items are drawn by an IItemRenderer instead.
              return RenderContext.quadCount() != before;
          } catch (RuntimeException | LinkageError e) {

@@ -7,9 +7,9 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/server/management/ServerConfi
          var sp = player.mcc$serverPlayer();
 +        if (mcc$afterJoining(sp, () -> transferPlayerToDimension(player, dimension, teleporter))) return;
          var from = sp.serverLevel();
-         double x = sp.getX(), z = sp.getZ();
-         // 1.7.10 had no positions below 0, and teleporters search a mod dimension's column for ground without a lower bound
-@@ -116,6 +117,25 @@ public class ServerConfigurationManager {
+         // the coordinates go by the two providers' movement factors, and the End has an entrance
+         var entrance = EntityBridge.endEntrance(from, target);
+@@ -139,6 +140,25 @@ public class ServerConfigurationManager {
      /** Set while a legacy transfer runs: the dimension change events wait there until the player was placed. */
      public static final ThreadLocal<java.util.List<Runnable>> MCC_HELD_EVENTS = new ThreadLocal<>();
  
@@ -32,6 +32,6 @@ diff --git a/legacyconnector/v1_7_10/net/minecraft/server/management/ServerConfi
 +        return true;
 +    }
 +
-     private static void mcc$placeAndSync(legacyconnector.v1_7_10.net.minecraft.world.Teleporter teleporter, EntityPlayerMP player,
+     private static void mcc$place(legacyconnector.v1_7_10.net.minecraft.world.Teleporter teleporter, EntityPlayerMP player,
              net.minecraft.server.level.ServerPlayer sp, net.minecraft.server.level.ServerLevel from, double x, double y, double z, float yaw) {
          if (legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(sp.serverLevel()) instanceof legacyconnector.v1_7_10.net.minecraft.world.WorldServer ws) ws.mcc$rememberTeleporter(teleporter);

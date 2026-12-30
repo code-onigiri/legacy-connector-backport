@@ -146,15 +146,14 @@ class LegacyMixinConfigsTest {
     @Test
     void theInterfaceAMixinAddsIsKeptWithoutItsPatches() {
         ClassNode node = tessellatorMixin();
-        assertTrue(LegacyMixinConfigs.keepInterfacePart(node, tessellators("reset()V")));
-        assertEquals(java.util.List.of("reset", "discard", "isCompiling"), node.methods.stream().map(m -> m.name).toList());
-        assertEquals(java.util.List.of("compiling"), node.fields.stream().map(f -> f.name).toList());
+        assertTrue(MixinInterfaceParts.reduce(node, tessellators("reset()V")));
+        assertEquals(java.util.List.of("discard", "isCompiling"), node.methods.stream().map(m -> m.name).toList());
     }
 
     @Test
     void aMixinWhoseInterfaceNeedsAMissingMethodIsLeftAlone() {
         ClassNode node = tessellatorMixin();
-        assertFalse(LegacyMixinConfigs.keepInterfacePart(node, tessellators()));
+        assertFalse(MixinInterfaceParts.reduce(node, tessellators()));
         assertEquals(4, node.methods.size());
     }
 
@@ -168,14 +167,14 @@ class LegacyMixinConfigsTest {
         hierarchy.addLocal(target);
         node.invisibleAnnotations.get(0).values.set(1, java.util.List.of(org.objectweb.asm.Type.getObjectType("example/Gui")));
 
-        assertTrue(LegacyMixinConfigs.keepInterfacePart(node, hierarchy));
+        assertTrue(MixinInterfaceParts.reduceOnMods(node, hierarchy));
         assertTrue(node.methods.stream().noneMatch(m -> m.name.equals("onDraw")));
     }
 
     @Test
     void aMethodTheTargetHasIsNotReplaced() {
         ClassNode node = tessellatorMixin();
-        assertTrue(LegacyMixinConfigs.keepInterfacePart(node, tessellators("discard()V")));
+        assertTrue(MixinInterfaceParts.reduce(node, tessellators("discard()V")));
         assertEquals(java.util.List.of("isCompiling"), node.methods.stream().map(m -> m.name).toList());
     }
 }

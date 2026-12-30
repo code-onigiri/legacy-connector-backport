@@ -1,0 +1,25 @@
+diff --git a/dev/modding/legacyconnector/mixin/CraftingWindowMixin.java b/dev/modding/legacyconnector/mixin/CraftingWindowMixin.java
+--- a/dev/modding/legacyconnector/mixin/CraftingWindowMixin.java
++++ b/dev/modding/legacyconnector/mixin/CraftingWindowMixin.java
+@@ -4,18 +4,17 @@ package dev.modding.legacyconnector.mixin;
+ @Mixin(CraftingMenu.class)
+ public abstract class CraftingWindowMixin {
+     @WrapMethod(method = "slotChangedCraftingGrid")
+-    private static void legacyconnector$lookup(AbstractContainerMenu menu, Level level, Player player, CraftingContainer grid, ResultContainer result,
+-            dev.modding.legacyconnector.host.RecipeHolder<CraftingRecipe> recipe, Operation<Void> original) {
++    private static void legacyconnector$lookup(AbstractContainerMenu menu, Level level, Player player, CraftingContainer grid, ResultContainer result, Operation<Void> original) {
+         var before = CraftingWindow.begin(menu);
+         try {
+-            original.call(menu, level, player, grid, result, recipe);
++            original.call(menu, level, player, grid, result);
+         } finally {
+             CraftingWindow.end(before);
+         }
+     }
+ 
+     @WrapMethod(method = "recipeMatches")
+-    private boolean legacyconnector$matches(dev.modding.legacyconnector.host.RecipeHolder<CraftingRecipe> recipe, Operation<Boolean> original) {
++    private boolean legacyconnector$matches(net.minecraft.world.item.crafting.Recipe<? super CraftingContainer> recipe, Operation<Boolean> original) {
+         var before = CraftingWindow.begin((AbstractContainerMenu) (Object) this);
+         try {
+             return original.call(recipe);

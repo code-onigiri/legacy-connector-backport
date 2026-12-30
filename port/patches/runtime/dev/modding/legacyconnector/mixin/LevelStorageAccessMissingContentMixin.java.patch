@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/mixin/LevelStorageAccessMissingContentMixin.java b/dev/modding/legacyconnector/mixin/LevelStorageAccessMissingContentMixin.java
+--- a/dev/modding/legacyconnector/mixin/LevelStorageAccessMissingContentMixin.java
++++ b/dev/modding/legacyconnector/mixin/LevelStorageAccessMissingContentMixin.java
+@@ -7,7 +7,7 @@ package dev.modding.legacyconnector.mixin;
+ @Mixin(LevelStorageSource.LevelStorageAccess.class)
+ public abstract class LevelStorageAccessMissingContentMixin {
+     @Inject(method = "readAdditionalLevelSaveData", at = @At("TAIL"))
+-    private void legacyconnector$askServer(boolean fallback, CallbackInfo ci) {
++    private void legacyconnector$askServer(CallbackInfo ci) {
+         if (!FMLEnvironment.dist.isDedicatedServer()) return;
+         var world = (LevelStorageSource.LevelStorageAccess) (Object) this;
+         if (WorldQuestion.askServer(world)) return;

@@ -30,6 +30,16 @@ public record EffectCure(String name) {
         return stack.is(Items.MILK_BUCKET) ? MILK : stack.is(Items.HONEY_BOTTLE) ? HONEY : new EffectCure(ITEM + BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
+    /** A list of items after {@code change} worked on the cures it stands for. */
+    public static List<ItemStack> items(List<ItemStack> before, java.util.function.Consumer<Set<EffectCure>> change) {
+        Set<EffectCure> cures = new java.util.LinkedHashSet<>();
+        for (ItemStack stack : before) cures.add(of(stack));
+        change.accept(cures);
+        List<ItemStack> out = new java.util.ArrayList<>();
+        for (EffectCure cure : cures) if (!cure.stack().isEmpty()) out.add(cure.stack());
+        return out;
+    }
+
     /** The cures of an effect; changes go to its list. */
     public static Set<EffectCure> of(MobEffectInstance effect) {
         return new AbstractSet<>() {

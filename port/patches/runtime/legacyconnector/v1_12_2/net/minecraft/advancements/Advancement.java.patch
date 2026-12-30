@@ -1,0 +1,16 @@
+diff --git a/legacyconnector/v1_12_2/net/minecraft/advancements/Advancement.java b/legacyconnector/v1_12_2/net/minecraft/advancements/Advancement.java
+--- a/legacyconnector/v1_12_2/net/minecraft/advancements/Advancement.java
++++ b/legacyconnector/v1_12_2/net/minecraft/advancements/Advancement.java
+@@ -235,10 +235,8 @@ public class Advancement {
+             for (String[] group : mcc$groups()) groups.add(java.util.List.of(group));
+             DisplayInfo shown = mcc$shown();
+             ResourceLocation parentName = mcc$parentId();
+-            return new net.minecraft.advancements.Advancement(id.mcc$modern(), new net.minecraft.advancements.Advancement(
+-                    java.util.Optional.ofNullable(parentName == null ? null : parentName.mcc$modern()),
+-                    java.util.Optional.ofNullable(shown == null ? null : shown.mcc$modern()), rewards.mcc$modern(), java.util.Map.of(),
+-                    new dev.modding.legacyconnector.host.advancement.AdvancementRequirements(groups), false));
++            return dev.modding.legacyconnector.host.advancement.Advancements.forClient(id.mcc$modern(), parentName == null ? null : parentName.mcc$modern(),
++                    shown == null ? null : shown.mcc$modern(), rewards.mcc$modern(), groups);
+         }
+ 
+         /** Looks the parent up by its id: false when it has a parent id that names nothing. */

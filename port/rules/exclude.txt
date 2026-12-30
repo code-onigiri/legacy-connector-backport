@@ -4,6 +4,13 @@
 ^dev/modding/legacyconnector/compat/(b173|fabric)/
 # 1.20.1 の KubeJS のスクリプトは、名前の読み替えなしでそのまま動く
 ^dev/modding/legacyconnector/compat/kubejs/LegacyScriptTags\.java
+# Fabric の Mod。1.20.1 では Sinytra Connector が直接読む。loader の入口は port/compat-loader の空の FabricLane で代える
+^dev/modding/legacyconnector/loader/fabric/
+^dev/modding/legacyconnector/loader/tools/(GapFabric|TranslateFabric)\.java
+^dev/modding/legacyconnector/mixin/compat/\w+Fabric(Plugins)?Mixin\.java
+# 1.15 以降の Mod が描画の途中でワールドをもう 1 回描く処理
+^dev/modding/legacyconnector/client/NestedLevel\w+\.java
+^dev/modding/legacyconnector/mixin/(LevelRendererNested(Layer|Order)|GameRendererSecondView)Mixin\.java
 # 除外した層だけに使う Mixin。共通の Mixin は残し、差し替えで対応する
 ! ^dev/modding/legacyconnector/mixin/(BufferUploaderLegacyProgram|LootPoolProvenance|MappedRegistryUnregisteredReport|MinecraftReloadFailure)Mixin\.java
 ^dev/modding/legacyconnector/mixin/ :: legacyconnector[./](vb1_7_3|v1_13_2|v1_14_4|v1_15_2|v1_16_5|v1_17_1|v1_18_2|v1_19_2|v1_20_1|fabric)\b
@@ -47,3 +54,19 @@
 ^dev/modding/legacyconnector/v1_12_2/bridge/ShiftedChunkViewSelfTest1122\.java
 # Entity#getGravity が無い。port/compat の EntityGravityHook1122・ThrownGravityHook1122 が代わりをする
 ^dev/modding/legacyconnector/mixin/EntityGravityMixin\.java
+# 本家の v0.6.3 で加わった、1.20.1 では要らないもの。
+# 視界の飾りの 5 つの部分は 1.20.1 では別々のオーバーレイで、使うのも 1.16 以降の Mod だけ。
+# レジストリの同期の失敗を説明するものは、NeoForge の設定フェーズに入る。JEI の検索の差し替えは、1.20.1 の JEI に口が無い。
+# エンチャントの最低レベルは host/LegacyEnchantments が直接答える
+^dev/modding/legacyconnector/(core/client/CameraOverlays|compat/jei/Jei1122Search)\.java
+^dev/modding/legacyconnector/mixin/(GuiCameraOverlays|ClientRegistrySyncBackports|EnchantmentLegacyMinLevel)Mixin\.java
+^dev/modding/legacyconnector/mixin/MobEffectTemplatesAccess\.java
+# port/compat の mixin に、別の注入先で書いたもの
+^dev/modding/legacyconnector/mixin/(GuiLayerManagerReplacedHud|ForeignMultipart|PlayerEfficiencyGetter1122)Mixin\.java
+# 1.21.1 のレコードの中身を書き換えるもの。1.20.1 のパケットと粒子はフィールドが違い、使うのは 1.16 以降の Mod だけ。GameEvent は 1.20.1 ではもとから同一性で比べる
+^dev/modding/legacyconnector/mixin/((Client|Server)boundCustomPayload|DustColorTransitionOptionsColor|DustParticleOptionsColor|BetaSpawnMob)Access\.java
+^dev/modding/legacyconnector/mixin/GameEventIdentityMixin\.java
+# 1.20.1 では port/compat の Mixin が同じことをするもの (LegacyMeleeEnchantment, EntityBurning1122, ChunkWaitModLocks, ClientSizeAttributes)
+^dev/modding/legacyconnector/mixin/(EnchantmentHelperLegacyDamage|LivingEnchantmentGetters1122|ChunkWaitLendsModLocks|LivingEntitySizeAttributes)Mixin\.java
+# 1.20.1 ではもとから起きないもの。Forge は背景のイベントをどの画面でも出し、なぎ払いの相手に攻撃後の効果は無く、置いたアイテムには NBT だけを戻す
+^dev/modding/legacyconnector/mixin/(ContainerScreenBackgroundEvent|PlayerSweepEnchantments|mixinextras/PlacedStackNewItem)Mixin\.java

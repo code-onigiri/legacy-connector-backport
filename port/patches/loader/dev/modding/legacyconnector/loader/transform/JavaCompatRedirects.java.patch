@@ -1,15 +1,15 @@
 diff --git a/dev/modding/legacyconnector/loader/transform/JavaCompatRedirects.java b/dev/modding/legacyconnector/loader/transform/JavaCompatRedirects.java
 --- a/dev/modding/legacyconnector/loader/transform/JavaCompatRedirects.java
 +++ b/dev/modding/legacyconnector/loader/transform/JavaCompatRedirects.java
-@@ -86,6 +86,7 @@ public final class JavaCompatRedirects {
-         virtualToStatic("java/lang/ClassLoader", "getResourceAsStream", "(Ljava/lang/String;)Ljava/io/InputStream;", COMPAT + "ResourceCompat");
+@@ -91,6 +91,7 @@ public final class JavaCompatRedirects {
          virtualToStatic("java/lang/ClassLoader", "getResources", "(Ljava/lang/String;)Ljava/util/Enumeration;", COMPAT + "ResourceCompat");
          virtualToStatic("java/security/CodeSource", "getLocation", "()Ljava/net/URL;", COMPAT + "ResourceCompat");
+         virtualToStatic("java/net/JarURLConnection", "getJarFile", "()Ljava/util/jar/JarFile;", COMPAT + "ModJarFiles");
 +        virtualToStatic("java/net/URI", "getPath", "()Ljava/lang/String;", COMPAT + "ResourceCompat");
          // Network calls without timeouts stall the loading thread as long as a dead host takes to give up (NetCompat).
          // Real and canonical paths take a file system lookup per folder on Windows; mods resolve the same folders per chunk (FileCompat).
          virtualToStatic("java/nio/file/Path", "toRealPath", "([Ljava/nio/file/LinkOption;)Ljava/nio/file/Path;", COMPAT + "FileCompat");
-@@ -138,6 +139,17 @@ public final class JavaCompatRedirects {
+@@ -148,6 +149,17 @@ public final class JavaCompatRedirects {
                  "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/apache/logging/log4j/core/Layout;"
                          + "Lorg/apache/logging/log4j/core/Filter;Ljava/lang/String;Ljava/lang/String;Lorg/apache/logging/log4j/core/config/Configuration;)"
                          + "Lorg/apache/logging/log4j/core/appender/RandomAccessFileAppender;", COMPAT + "Log4jCompat", "createAppender");
@@ -27,7 +27,7 @@ diff --git a/dev/modding/legacyconnector/loader/transform/JavaCompatRedirects.ja
          // authlib 6: MinecraftTexturesPayload became a record (getTimestamp/getProfileId/getProfileName/isPublic/getTextures -> component names)
          for (String[] m : new String[][] {{"getTimestamp", "timestamp", "()J"}, {"getProfileId", "profileId", "()Ljava/util/UUID;"},
                  {"getProfileName", "profileName", "()Ljava/lang/String;"}, {"getTextures", "textures", "()Ljava/util/Map;"}}) {
-@@ -202,6 +214,9 @@ public final class JavaCompatRedirects {
+@@ -212,6 +224,9 @@ public final class JavaCompatRedirects {
                  "(Lcom/google/common/util/concurrent/ListenableFuture;Lcom/google/common/util/concurrent/FutureCallback;)V", COMPAT + "GuavaCompat", "addCallback");
          // fastutil 8: no boxed get(Integer) on int-keyed maps.
          virtualToStatic("it/unimi/dsi/fastutil/ints/Int2ObjectOpenHashMap", "get", "(Ljava/lang/Integer;)Ljava/lang/Object;", COMPAT + "LibraryCompat");

@@ -33,6 +33,7 @@ public final class HostEvents {
     private static void registerMod(IEventBus modBus) {
         dev.modding.legacyconnector.host.RegistryLocks.register(modBus);
         modBus.post(new dev.modding.legacyconnector.host.network.RegisterPayloadHandlersEvent());
+        dev.modding.legacyconnector.host.network.ConfigurationTasks.listen();
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.registries.IdMappingEvent e) -> dev.modding.legacyconnector.host.Aliases.restore());
         modBus.addListener((net.minecraftforge.registries.NewRegistryEvent e) -> dev.modding.legacyconnector.host.recipe.IngredientType.createRegistry(e));
         modBus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, (net.minecraftforge.registries.RegisterEvent e) -> dev.modding.legacyconnector.host.recipe.IngredientType.registered(e));

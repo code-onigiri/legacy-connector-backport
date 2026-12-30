@@ -1,0 +1,25 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/client/MapIcons1122.java b/dev/modding/legacyconnector/v1_12_2/client/MapIcons1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/client/MapIcons1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/client/MapIcons1122.java
+@@ -31,14 +31,14 @@ public final class MapIcons1122 {
+     private static NativeImage compose(ResourceManager resources) throws IOException {
+         NativeImage[] icons = new NativeImage[ICONS.size()];
+         try {
+-            int cell = 8;
+-            for (int i = 0; i < icons.length; i++) {
+-                var file = resources.getResource(new net.minecraft.resources.ResourceLocation("textures/map/decorations/" + ICONS.get(i) + ".png"));
+-                if (file.isEmpty()) continue;
+-                try (InputStream in = file.get().open()) {
+-                    icons[i] = NativeImage.read(in);
++            int cell;
++            // 1.20.1 still has one sheet, with the same markers sixteen in a row
++            try (InputStream in = resources.open(new net.minecraft.resources.ResourceLocation("textures/map/map_icons.png")); NativeImage row = NativeImage.read(in)) {
++                cell = Math.max(1, row.getWidth() / 16);
++                for (int i = 0; i < icons.length; i++) {
++                    icons[i] = new NativeImage(NativeImage.Format.RGBA, cell, cell, true);
++                    for (int y = 0; y < cell; y++) for (int x = 0; x < cell; x++) icons[i].setPixelRGBA(x, y, row.getPixelRGBA(i * cell + x, y));
+                 }
+-                cell = Math.max(cell, Math.max(icons[i].getWidth(), icons[i].getHeight()));
+             }
+             NativeImage sheet = new NativeImage(NativeImage.Format.RGBA, 4 * cell, 4 * cell, true);
+             for (int i = 0; i < icons.length; i++) {

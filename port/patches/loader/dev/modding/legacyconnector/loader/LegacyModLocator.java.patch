@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/loader/LegacyModLocator.java b/dev/modding/legacyconnector/loader/LegacyModLocator.java
 --- a/dev/modding/legacyconnector/loader/LegacyModLocator.java
 +++ b/dev/modding/legacyconnector/loader/LegacyModLocator.java
-@@ -769,14 +769,23 @@ public final class LegacyModLocator extends dev.modding.legacyconnector.loader.h
+@@ -839,14 +839,23 @@ public final class LegacyModLocator extends dev.modding.legacyconnector.loader.h
              // (Slab Machines extended FastWorkbench's container). Dependencies on it still count as satisfied (obsoleteIds).
              // A client-only mod on a dedicated server is not there either: FML dropped it, so isModLoaded said false and its integrations stayed off
              // (Roots and Mystical World call Just Enough Resources' API when it is loaded).

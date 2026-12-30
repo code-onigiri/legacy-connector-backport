@@ -1,0 +1,15 @@
+diff --git a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java b/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java
+--- a/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java
++++ b/dev/modding/legacyconnector/v1_7_10/entity/LegacyMobHost.java
+@@ -1148,8 +1148,9 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, de
+ 
+     /** What a lead does is in the legacy {@code updateLeashedState}, run by {@link #tick}. */
+     @Override
+-    public boolean handleLeashAtDistance(net.minecraft.world.entity.Entity holder, float distance) {
+-        return legacy == null && super.handleLeashAtDistance(holder, distance);
++    protected void tickLeash() {
++        if (legacy == null) super.tickLeash();
++        else dev.modding.legacyconnector.host.Entities.tickLeash(this);
+     }
+ 
+     // ------------------------------------------------------------------ saving and spawn data

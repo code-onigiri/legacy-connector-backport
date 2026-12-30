@@ -1,7 +1,7 @@
 diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/TileEntityBridge.java b/dev/modding/legacyconnector/v1_7_10/bridge/TileEntityBridge.java
 --- a/dev/modding/legacyconnector/v1_7_10/bridge/TileEntityBridge.java
 +++ b/dev/modding/legacyconnector/v1_7_10/bridge/TileEntityBridge.java
-@@ -172,16 +172,23 @@ public final class TileEntityBridge {
+@@ -181,19 +181,26 @@ public final class TileEntityBridge {
          }
          // A tile entity invalidated while the server saves and stops (Galacticraft's wire network splitting) asks for its neighbours: the chunk
          // system no longer runs its load tasks then, and a blocking getChunk would never return (the server hung in "Saving worlds").
@@ -20,6 +20,9 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/TileEntityBridge.java b/
 +    }
 +
      public static TileEntity legacyAt(World world, BlockPos pos) {
+         // as 1.7.10's World.getTileEntity, before anything takes the chunk: Lithium's Level.getBlockState takes it first and looks at the height
+         // afterwards, and a chunk made for a position that has run over (ChromatiCraft's lone pylon block: 2147483647) never gets ready
+         if (world.mcc$level() != null && world.mcc$level().isOutsideBuildHeight(pos)) return null;
          var be = blockEntityAt(world.mcc$level(), pos);
 -        if (be == null && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel stopping && !stopping.getServer().isRunning()) return null;
 +        if (be == null && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel server
@@ -27,16 +30,16 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/TileEntityBridge.java b/
          if (be == null && world.mcc$level() instanceof net.minecraft.world.level.Level live) {
              // 1.7.10's Chunk.func_150806_e creates the tile entity of a block that has one on the first request: a block's onBlockAdded asks for it
              // (ReactorCraft's steam line, many pipes) before the modern chunk has made the block entity
-@@ -220,7 +227,7 @@ public final class TileEntityBridge {
+@@ -231,7 +238,7 @@ public final class TileEntityBridge {
              }
              return te;
          }
 -        TileEntity view = VIEWS.computeIfAbsent(be, TileEntityBridge::view);
 +        TileEntity view = keptView(be);
+         if (view == null) view = otherVersionView(be);
          if (view != null) {
              view.worldObj = world;
-             view.xCoord = pos.getX();
-@@ -255,7 +262,7 @@ public final class TileEntityBridge {
+@@ -268,7 +275,7 @@ public final class TileEntityBridge {
          net.minecraft.core.Direction d = net.minecraft.world.level.block.ChestBlock.getConnectedDirection(state);
          BlockPos other = pos.relative(d);
          if (!(blockEntityAt(level, other) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity otherBe)) return;
@@ -45,7 +48,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/TileEntityBridge.java b/
          if (!(v instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest oc)) return;
          oc.worldObj = world;
          oc.xCoord = other.getX();
-@@ -311,7 +318,7 @@ public final class TileEntityBridge {
+@@ -324,7 +331,7 @@ public final class TileEntityBridge {
       * position and the client world are set so the view answers like the one {@link #legacyAt} gives). Null when no legacy view applies.
       */
      public static TileEntity renderViewOf(net.minecraft.world.level.block.entity.BlockEntity be, BlockPos pos) {
@@ -54,7 +57,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/bridge/TileEntityBridge.java b/
          if (view == null) return null;
          if (view.worldObj == null) {
              var level = be.getLevel();
-@@ -384,8 +391,22 @@ public final class TileEntityBridge {
+@@ -410,8 +417,22 @@ public final class TileEntityBridge {
          return view;
      }
  

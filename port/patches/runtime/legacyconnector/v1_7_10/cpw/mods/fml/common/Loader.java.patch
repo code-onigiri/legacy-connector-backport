@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java b/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java
 --- a/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java
 +++ b/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java
-@@ -186,7 +186,12 @@ public class Loader {
+@@ -204,7 +204,12 @@ public class Loader {
      }
  
      public List<ModContainer> getActiveModList() {
@@ -15,7 +15,7 @@ diff --git a/legacyconnector/v1_7_10/cpw/mods/fml/common/Loader.java b/legacycon
      }
  
      private static final Map<String, ModContainer> PSEUDO = new java.util.concurrent.ConcurrentHashMap<>();
-@@ -268,7 +273,18 @@ public class Loader {
+@@ -297,7 +302,18 @@ public class Loader {
  
      public ModContainer activeModContainer() {
          ModContainer active = LegacyModContainer1710.active();

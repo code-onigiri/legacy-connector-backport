@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/mixin/ChunkSerializerBackportsMixin.java b/dev/modding/legacyconnector/mixin/ChunkSerializerBackportsMixin.java
+--- a/dev/modding/legacyconnector/mixin/ChunkSerializerBackportsMixin.java
++++ b/dev/modding/legacyconnector/mixin/ChunkSerializerBackportsMixin.java
+@@ -4,7 +4,7 @@ package dev.modding.legacyconnector.mixin;
+ @Mixin(ChunkSerializer.class)
+ public abstract class ChunkSerializerBackportsMixin {
+     @Inject(method = "read", at = @At("HEAD"))
+-    private static void legacyconnector$backports(ServerLevel level, PoiManager poi, dev.modding.legacyconnector.host.world.RegionStorageInfo info, ChunkPos pos, CompoundTag tag, CallbackInfoReturnable<ProtoChunk> cir) {
++    private static void legacyconnector$backports(ServerLevel level, PoiManager poi, ChunkPos pos, CompoundTag tag, CallbackInfoReturnable<ProtoChunk> cir) {
+         dev.modding.legacyconnector.compat.backport.BackportWorlds.chunk(tag, level.registryAccess());
+     }
+ }

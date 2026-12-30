@@ -1,0 +1,22 @@
+diff --git a/dev/modding/legacyconnector/core/SavedLiving.java b/dev/modding/legacyconnector/core/SavedLiving.java
+--- a/dev/modding/legacyconnector/core/SavedLiving.java
++++ b/dev/modding/legacyconnector/core/SavedLiving.java
+@@ -21,7 +21,7 @@ public final class SavedLiving {
+ 
+     /** The stack as the present game writes it, or null for an old one (empty stacks are written alike). */
+     public static ItemStack stack(LivingEntity entity, CompoundTag tag) {
+-        return tag.contains("count") || tag.contains("components") ? net.minecraft.world.item.ItemStack.of(tag) : null;
++        return OldStackTags.now(tag) ? net.minecraft.world.item.ItemStack.of(tag) : null;
+     }
+ 
+     /**
+@@ -29,7 +29,8 @@ public final class SavedLiving {
+      * undamaged item. An id alone is the present game's short form, and an empty entry is written alike.
+      */
+     public static boolean older(CompoundTag tag) {
+-        return !tag.contains("count") && !tag.contains("components") && (tag.contains("Count") || tag.contains("Damage") || tag.contains("tag"));
++        // 1.20.1 writes Count and tag as well; Damage beside the id is what only the old versions wrote
++        return !OldStackTags.now(tag) && (tag.contains("Count") || tag.contains("Damage") || tag.contains("tag"));
+     }
+ 
+     /** Puts a loaded stack into its slot as the originals and the present game do: straight into the list, without a sound and without asking the mob. */

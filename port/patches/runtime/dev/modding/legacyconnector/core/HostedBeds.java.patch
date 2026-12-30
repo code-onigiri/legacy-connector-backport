@@ -1,0 +1,17 @@
+diff --git a/dev/modding/legacyconnector/core/HostedBeds.java b/dev/modding/legacyconnector/core/HostedBeds.java
+--- a/dev/modding/legacyconnector/core/HostedBeds.java
++++ b/dev/modding/legacyconnector/core/HostedBeds.java
+@@ -33,6 +33,13 @@ public final class HostedBeds {
+         installed = true;
+         game.addListener(EventPriority.HIGHEST, HostedBeds::liesDown);
+         game.addListener(HostedBeds::wakesUp);
++        // the time is a question of its own in 1.20.1, asked after the event above
++        game.addListener((net.minecraftforge.event.entity.player.SleepingTimeCheckEvent e) -> {
++            if (!(e.getEntity() instanceof ServerPlayer player) || player.isSleeping()) return;
++            BlockPos pos = e.getSleepingLocation().orElse(null);
++            Boolean own = pos == null ? null : time.allows(player, pos, player.level().getBlockState(pos));
++            if (own != null) e.setResult(own ? net.minecraftforge.eventbus.api.Event.Result.ALLOW : net.minecraftforge.eventbus.api.Event.Result.DENY);
++        });
+     }
+ 
+     public static void askTime(Time asked) {

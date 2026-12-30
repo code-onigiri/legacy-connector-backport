@@ -1,0 +1,64 @@
+# + import net.minecraftforge.resource.PathPackResources;
+# - import net.minecraft.server.packs.PathPackResources;
+diff --git a/dev/modding/legacyconnector/core/pack/OldModPacks.java b/dev/modding/legacyconnector/core/pack/OldModPacks.java
+--- a/dev/modding/legacyconnector/core/pack/OldModPacks.java
++++ b/dev/modding/legacyconnector/core/pack/OldModPacks.java
+@@ -8,22 +8,17 @@ package dev.modding.legacyconnector.core.pack;
+  * has them since 1.13 ({@code data/<mod>/structure/*.nbt}): they name nothing of the game's data, and structure blocks, {@code /place template} and viewers
+  * find them only there.
+  */
+-public final class OldModPacks extends PathPackResources.PathResourcesSupplier {
++public final class OldModPacks {
+     /** Written into every translated jar by the loader ({@code Provenance.RESOURCE}). */
+     private static final String PROVENANCE = "META-INF/legacyconnector/provenance.json";
+ 
+-    private final Path root;
++    private OldModPacks() {}
+ 
+-    private OldModPacks(Path root) {
+-        super(root);
+-        this.root = root;
+-    }
+-
+-    /** The supplier of a mod file's pack: without data for a jar older than 1.13, NeoForge's for every other file. */
+-    public static dev.modding.legacyconnector.host.pack.ResourcesSupplier forMod(IModFileInfo file, dev.modding.legacyconnector.host.pack.ResourcesSupplier neoforge) {
+-        if (file == null || file.getFile() == null || !(neoforge instanceof PathPackResources.PathResourcesSupplier)) return neoforge;
++    /** The pack of a mod file's pack: without data for a jar older than 1.13, Forge's for every other file. */
++    public static PathPackResources forMod(IModFileInfo file, PathPackResources pack) {
++        if (pack == null || file == null || file.getFile() == null) return pack;
+         Path root = file.getFile().getSecureJar().getRootPath();
+-        return beforeDataPacks(root) ? new OldModPacks(root) : neoforge;
++        return beforeDataPacks(root) ? new WithoutData(pack, root) : pack;
+     }
+ 
+     /** True for a translated jar of 1.12.2 or older; jars of 1.13.2 and later are hosted as 1.20.1. */
+@@ -38,17 +33,12 @@ public final class OldModPacks extends PathPackResources.PathResourcesSupplier {
+         }
+     }
+ 
+-    @Override
+-    public PackResources openPrimary(dev.modding.legacyconnector.host.pack.PackLocationInfo location) {
+-        return new WithoutData(location, root);
+-    }
+-
+     static final class WithoutData extends PathPackResources {
+-        private static final String STRUCTURES = "structure/";
++        private static final String STRUCTURES = "structures/";
+         private final Path root;
+ 
+-        WithoutData(dev.modding.legacyconnector.host.pack.PackLocationInfo location, Path root) {
+-            super(location, root);
++        WithoutData(PathPackResources pack, Path root) {
++            super(pack.packId(), pack.isBuiltin(), root); // the root inside the jar: Forge's own pack asks the mod file for each path
+             this.root = root;
+         }
+ 
+@@ -72,7 +62,7 @@ public final class OldModPacks extends PathPackResources.PathResourcesSupplier {
+             Set<String> namespaces = super.getNamespaces(type);
+             if (type != PackType.SERVER_DATA) return namespaces;
+             Set<String> out = new java.util.HashSet<>();
+-            for (String ns : namespaces) if (Files.isDirectory(root.resolve("data").resolve(ns).resolve("structure"))) out.add(ns);
++            for (String ns : namespaces) if (Files.isDirectory(root.resolve("data").resolve(ns).resolve("structures"))) out.add(ns);
+             return out;
+         }
+ 

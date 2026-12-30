@@ -22,4 +22,14 @@ public final class Gateways {
         if (gateway.exitPortal == null) return null;
         return Vec3.atBottomCenterOf(gateway.exactTeleport ? gateway.exitPortal : TheEndGatewayBlockEntity.findExitPosition(level, gateway.exitPortal));
     }
+
+    /** {@code EndPlatformFeature.createEndPlatform}: five by five blocks of obsidian under {@code at} and air for three above it. */
+    public static void endPlatform(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.core.BlockPos at, boolean dropBlocks) {
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(at.offset(-2, -1, -2), at.offset(2, 2, 2))) {
+            var block = p.getY() < at.getY() ? net.minecraft.world.level.block.Blocks.OBSIDIAN : net.minecraft.world.level.block.Blocks.AIR;
+            if (level.getBlockState(p).is(block)) continue;
+            if (dropBlocks) level.destroyBlock(p, true, null);
+            level.setBlock(p, block.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
+    }
 }

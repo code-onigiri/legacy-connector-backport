@@ -40,6 +40,17 @@ public final class PayloadRegistrar {
         return register(type, codec, handler, Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
+    /** The payloads of {@link ConfigurationTasks} are sent in play. */
+    public <T extends CustomPacketPayload> PayloadRegistrar configurationToClient(CustomPacketPayload.Type<T> type,
+            StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> handler) {
+        return playToClient(type, codec, handler);
+    }
+
+    public <T extends CustomPacketPayload> PayloadRegistrar configurationToServer(CustomPacketPayload.Type<T> type,
+            StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> handler) {
+        return playToServer(type, codec, handler);
+    }
+
     private <T extends CustomPacketPayload> PayloadRegistrar register(CustomPacketPayload.Type<T> type,
             StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> handler, Optional<NetworkDirection> direction) {
         Payloads.register(new PayloadChannel<>(type, codec, handler, version, optional, direction));

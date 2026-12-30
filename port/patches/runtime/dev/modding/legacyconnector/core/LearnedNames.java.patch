@@ -71,7 +71,7 @@ diff --git a/dev/modding/legacyconnector/core/LearnedNames.java b/dev/modding/le
      /** The learned name of a numbered subtype (its derived id), or null. */
      public static String get(String namespace, String derivedPath) {
          Map<String, String> n = names();
-@@ -66,27 +102,51 @@ public final class LearnedNames {
+@@ -74,27 +110,51 @@ public final class LearnedNames {
  
      /** Whether a learned name is in use by any entry (two subtypes never learn the same name). */
      public static synchronized boolean used(String namespace, String path) {
@@ -127,7 +127,7 @@ diff --git a/dev/modding/legacyconnector/core/LearnedNames.java b/dev/modding/le
          if (old != null && !old.equals(name)) {
              var f = FORMERS.computeIfAbsent(key, k -> new java.util.ArrayList<>());
              if (!f.contains(old)) f.add(old);
-@@ -103,15 +163,23 @@ public final class LearnedNames {
+@@ -111,15 +171,23 @@ public final class LearnedNames {
      /** Unit tests: these names (namespace TAB derived path -> name) and no former ones, nothing read or written. */
      static synchronized void useForTests(Map<String, String> learned) {
          names = new TreeMap<>(learned);
@@ -151,7 +151,7 @@ diff --git a/dev/modding/legacyconnector/core/LearnedNames.java b/dev/modding/le
          FORMERS.clear();
          off = false;
          testing = false;
-@@ -123,6 +191,7 @@ public final class LearnedNames {
+@@ -131,6 +199,7 @@ public final class LearnedNames {
          if (!changed || off || testing) return;
          changed = false;
          StringBuilder sb = new StringBuilder();

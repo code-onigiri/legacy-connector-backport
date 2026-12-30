@@ -1,7 +1,7 @@
 diff --git a/legacyconnector/v1_7_10/cpw/mods/fml/common/registry/VillagerRegistry.java b/legacyconnector/v1_7_10/cpw/mods/fml/common/registry/VillagerRegistry.java
 --- a/legacyconnector/v1_7_10/cpw/mods/fml/common/registry/VillagerRegistry.java
 +++ b/legacyconnector/v1_7_10/cpw/mods/fml/common/registry/VillagerRegistry.java
-@@ -68,7 +68,11 @@ public class VillagerRegistry {
+@@ -76,7 +76,11 @@ public class VillagerRegistry {
          VillagerBridge.registerCreationHandler(handler);
      }
  

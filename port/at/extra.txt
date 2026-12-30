@@ -42,3 +42,13 @@ net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer$EntryC
 net.minecraft.world.level.storage.loot.entries.LootTableReference name
 net.minecraft.client.renderer.texture.SpriteContents$AnimatedTexture * interpolateFrames
 net.minecraft.client.renderer.texture.SpriteContents$FrameInfo * time
+net.minecraft.world.entity.Mob leashHolder leashInfoTag restoreLeashFromSave
+net.minecraft.world.entity.Entity stuckSpeedMultiplier
+net.minecraft.world.entity.player.Player DATA_PLAYER_MODE_CUSTOMISATION
+net.minecraft.server.level.ServerPlayer fudgeSpawnLocation
+net.minecraft.client.gui.Gui debugScreen
+net.minecraft.client.gui.components.ChatComponent screenToChatX screenToChatY getMessageLineIndexAt
+net.minecraft.client.gui.screens.DisconnectedScreen reason
+net.minecraft.client.server.IntegratedServer paused
+net.minecraft.network.protocol.game.VecDeltaCodec base
+net.minecraft.world.level.storage.LevelStorageSource$LevelStorageAccess levelDirectory

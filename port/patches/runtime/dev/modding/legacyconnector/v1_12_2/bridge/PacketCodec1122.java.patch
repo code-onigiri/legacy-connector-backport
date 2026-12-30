@@ -1,0 +1,12 @@
+diff --git a/dev/modding/legacyconnector/v1_12_2/bridge/PacketCodec1122.java b/dev/modding/legacyconnector/v1_12_2/bridge/PacketCodec1122.java
+--- a/dev/modding/legacyconnector/v1_12_2/bridge/PacketCodec1122.java
++++ b/dev/modding/legacyconnector/v1_12_2/bridge/PacketCodec1122.java
+@@ -7,7 +7,7 @@ public final class PacketCodec1122 {
+ 
+     /** A modern packet read from what the given writer writes: the only way to some that take a live entity or objective otherwise. */
+     public static <T> T read(dev.modding.legacyconnector.host.network.StreamDecoder<? super dev.modding.legacyconnector.host.network.RegistryFriendlyByteBuf, T> decoder, Consumer<dev.modding.legacyconnector.host.network.RegistryFriendlyByteBuf> writer) {
+-        var buf = new dev.modding.legacyconnector.host.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
++        var buf = new dev.modding.legacyconnector.host.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), RegistryAccess.EMPTY);
+         try {
+             writer.accept(buf);
+             return decoder.decode(buf);

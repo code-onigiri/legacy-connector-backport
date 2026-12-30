@@ -108,4 +108,15 @@ public final class Blocks {
     public static java.util.Optional<RespawnPosAngle> respawn(BlockState state, net.minecraft.world.entity.EntityType<?> type, LevelReader level, BlockPos pos, float angle) {
         return state.getRespawnPosition(type, level, pos, angle, null).map(at -> new RespawnPosAngle(at, angle));
     }
+
+    /** {@code RespawnPosAngle.of}: who gets up at {@code at} looks at the bed or anchor. */
+    public static RespawnPosAngle respawnAt(net.minecraft.world.phys.Vec3 at, BlockPos towards) {
+        var to = net.minecraft.world.phys.Vec3.atBottomCenterOf(towards).subtract(at).normalize();
+        return new RespawnPosAngle(at, (float) net.minecraft.util.Mth.wrapDegrees(net.minecraft.util.Mth.atan2(to.z, to.x) * 180 / Math.PI - 90));
+    }
+
+    /** What a block of 1.20.1 answers, with the view of 1.21.1. */
+    public static java.util.Optional<RespawnPosAngle> respawn(java.util.Optional<net.minecraft.world.phys.Vec3> at, float angle) {
+        return at.map(p -> new RespawnPosAngle(p, angle));
+    }
 }

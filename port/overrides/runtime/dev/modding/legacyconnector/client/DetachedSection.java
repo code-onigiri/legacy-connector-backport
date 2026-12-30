@@ -20,4 +20,9 @@ public final class DetachedSection {
 
     public void release() {
     }
+
+    /** Nothing compiles it here. */
+    public net.minecraft.client.renderer.chunk.ChunkRenderDispatcher.CompiledChunk compiled() {
+        return null;
+    }
 }

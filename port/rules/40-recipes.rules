@@ -51,7 +51,7 @@ class net.neoforged.neoforge.common.crafting.IngredientType => dev.modding.legac
 field net.neoforged.neoforge.registries.NeoForgeRegistries.Keys#INGREDIENT_TYPES => dev.modding.legacyconnector.host.recipe.IngredientType.REGISTRY
 field net.neoforged.neoforge.registries.NeoForgeRegistries#INGREDIENT_TYPES => dev.modding.legacyconnector.host.recipe.IngredientType.REGISTRY
 method net.minecraft.world.item.crafting.Ingredient#getCustomIngredient() => dev.modding.legacyconnector.host.recipe.Ingredients.custom($this)
-method net.minecraft.world.item.crafting.Ingredient#isCustom() => (dev.modding.legacyconnector.host.recipe.Ingredients.custom($this) != null)
+method net.minecraft.world.item.crafting.Ingredient#isCustom() => !$this.isVanilla()
 method net.minecraft.stats.RecipeBook#add(RecipeHolder) => $this.add($1.value())
 method net.minecraft.stats.RecipeBook#remove(RecipeHolder) => $this.remove($1.value())
 method net.minecraft.stats.RecipeBook#contains(RecipeHolder) => $this.contains($1.value())

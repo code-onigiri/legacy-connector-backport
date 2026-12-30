@@ -29,7 +29,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacyContainerScreen.ja
      /** Legacy GUIs move their slots at run time (CoFH's tabs slide the augment slots in and out): the modern slot only copied the position at creation. */
      private void syncSlotPositions() {
          for (var slot : menu.slots) {
-@@ -79,6 +90,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
+@@ -80,6 +91,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
  
      @Override
      public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
@@ -37,7 +37,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacyContainerScreen.ja
          if (legacy != null) {
              syncSlotPositions();
              java.util.List<legacyconnector.v1_7_10.net.minecraft.inventory.Slot> dragged = new java.util.ArrayList<>();
-@@ -112,6 +124,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
+@@ -114,6 +126,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
              graphics.pose().popPose();
              sidePanels.end();
          }
@@ -45,27 +45,29 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacyContainerScreen.ja
          if (!failed && modTooltip(graphics, mouseX, mouseY)) return;
          renderTooltip(graphics, mouseX, mouseY);
      }
-@@ -241,7 +254,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
+@@ -245,7 +258,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
                  }
                  // on a button the host never clicks a slot (see below)
                  HostSlotClicks.during(menu.containerId, onButton[0] ? HostSlotClicks.none() : clickedSlot(x, y, button),
 -                        () -> legacy.mcc$mouseClicked((int) x, (int) y, button));
 +                        () -> onButton[0] |= legacy.mcc$mouseClicked((int) x, (int) y, button));
              });
-             if (onButton[0]) return true;
+             if (legacy.mcc$takeAreaClick() || onButton[0]) return true;
          }
-@@ -262,6 +275,10 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
+@@ -266,7 +279,11 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
       */
      @Override
      protected void slotClicked(net.minecraft.world.inventory.Slot slot, int slotId, int button, net.minecraft.world.inventory.ClickType type) {
+-        // NEI's slot click handlers see the click before the GUI does; the last of them hands it to the GUI's own handleMouseClick
 +        if (legacy != null && !failed && type.ordinal() <= net.minecraft.world.inventory.ClickType.THROW.ordinal()) {
-+            var legacySlot = slot instanceof dev.modding.legacyconnector.v1_7_10.gui.LegacySlot ls ? ls.legacy() : null;
-+            if (legacy.mcc$neiSlotClick(legacySlot, slotId, button, type.ordinal())) return;
++            var clicked = slot instanceof dev.modding.legacyconnector.v1_7_10.gui.LegacySlot ls ? ls.legacy() : null;
++            if (legacy.mcc$neiSlotClick(clicked, slotId, button, type.ordinal())) return;
 +        }
-         if (customSlotClick && !failed && type.ordinal() <= net.minecraft.world.inventory.ClickType.THROW.ordinal()) {
++        // the handlers of mods that came with parts of NEI's API see the click before the GUI does; the last of them hands it to the GUI's own handleMouseClick
+         boolean hooked = legacy != null && legacyconnector.v1_7_10.codechicken.nei.guihook.GuiContainerManager.mcc$hasSlotClickHandlers();
+         if ((customSlotClick || hooked) && !failed && type.ordinal() <= net.minecraft.world.inventory.ClickType.THROW.ordinal()) {
              var legacySlot = slot instanceof dev.modding.legacyconnector.v1_7_10.gui.LegacySlot ls ? ls.legacy() : null;
-             failed = !ScreenGuard.run(this, () -> legacy.mcc$handleMouseClick(legacySlot, slotId, button, type.ordinal()));
-@@ -272,8 +289,12 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
+@@ -281,8 +298,12 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
  
      @Override
      public boolean mouseReleased(double x, double y, int button) {
@@ -80,7 +82,7 @@ diff --git a/dev/modding/legacyconnector/v1_7_10/client/LegacyContainerScreen.ja
          return super.mouseReleased(x, y, button);
      }
  
-@@ -306,6 +327,11 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
+@@ -315,6 +336,11 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
      public boolean keyPressed(int key, int scanCode, int modifiers) {
          if (customKeys && !failed) {
              int legacyKey = LegacyKeys.toLegacy(key);

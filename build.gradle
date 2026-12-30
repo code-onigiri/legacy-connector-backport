@@ -244,6 +244,8 @@ tasks.named('jar', Jar) {
     // without its loader the runtime is of no use in a mods folder
     archiveClassifier = 'runtime-only'
     exclude 'dev/modding/legacyconnector/core/DevScript*', 'dev/modding/legacyconnector/core/Server*Script*'
+    // the console the client scenarios are driven with; -PdevClasses keeps it for a test jar
+    if (!project.hasProperty('devClasses')) exclude 'dev/modding/legacyconnector/v1_7_10/client/RemoteControl*'
     manifest {
         attributes('Specification-Title': 'legacyconnector', 'Specification-Version': '1', 'Implementation-Title': 'Legacy Connector',
                 'Implementation-Version': project.version,

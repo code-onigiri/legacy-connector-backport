@@ -37,4 +37,22 @@ public final class Holders {
     public static String name(Holder<?> holder) {
         return holder.unwrapKey().map(k -> k.location().toString()).orElse("[unregistered]");
     }
+
+    /** {@code getActiveEffectsMap()} with the keys of 1.21.1; what is put in goes to the game's map. */
+    public static java.util.Map<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>, net.minecraft.world.effect.MobEffectInstance> effects(
+            java.util.Map<net.minecraft.world.effect.MobEffect, net.minecraft.world.effect.MobEffectInstance> game) {
+        return new java.util.AbstractMap<>() {
+            @Override
+            public java.util.Set<Entry<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>, net.minecraft.world.effect.MobEffectInstance>> entrySet() {
+                var out = new java.util.HashSet<Entry<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>, net.minecraft.world.effect.MobEffectInstance>>();
+                game.forEach((effect, instance) -> out.add(java.util.Map.entry(effect(effect), instance)));
+                return out;
+            }
+
+            @Override
+            public net.minecraft.world.effect.MobEffectInstance put(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect, net.minecraft.world.effect.MobEffectInstance instance) {
+                return game.put(effect.value(), instance);
+            }
+        };
+    }
 }

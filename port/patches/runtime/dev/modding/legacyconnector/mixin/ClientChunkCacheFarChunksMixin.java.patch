@@ -1,0 +1,14 @@
+diff --git a/dev/modding/legacyconnector/mixin/ClientChunkCacheFarChunksMixin.java b/dev/modding/legacyconnector/mixin/ClientChunkCacheFarChunksMixin.java
+--- a/dev/modding/legacyconnector/mixin/ClientChunkCacheFarChunksMixin.java
++++ b/dev/modding/legacyconnector/mixin/ClientChunkCacheFarChunksMixin.java
+@@ -99,8 +99,8 @@ public abstract class ClientChunkCacheFarChunksMixin implements FarChunks.Keeper
+     }
+ 
+     @Inject(method = "drop", at = @At("HEAD"))
+-    private void legacyconnector$dropFar(ChunkPos pos, CallbackInfo ci) {
+-        if (!legacyconnector$far.isEmpty()) legacyconnector$release(pos.toLong());
++    private void legacyconnector$dropFar(int x, int z, CallbackInfo ci) {
++        if (!legacyconnector$far.isEmpty()) legacyconnector$release(ChunkPos.asLong(x, z));
+     }
+ 
+     @Inject(method = "updateViewCenter", at = @At("TAIL"))

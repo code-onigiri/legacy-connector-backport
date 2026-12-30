@@ -1,0 +1,15 @@
+diff --git a/dev/modding/legacyconnector/mixin/LevelRendererCameraWatchMixin.java b/dev/modding/legacyconnector/mixin/LevelRendererCameraWatchMixin.java
+--- a/dev/modding/legacyconnector/mixin/LevelRendererCameraWatchMixin.java
++++ b/dev/modding/legacyconnector/mixin/LevelRendererCameraWatchMixin.java
+@@ -4,8 +4,8 @@ package dev.modding.legacyconnector.mixin;
+ @Mixin(LevelRenderer.class)
+ public abstract class LevelRendererCameraWatchMixin {
+     @Inject(method = "renderLevel", at = @At("HEAD"), require = 0)
+-    private void legacyconnector$cameraUsable(dev.modding.legacyconnector.host.DeltaTracker deltaTracker, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer,
+-            LightTexture lightTexture, Matrix4f frustumMatrix, Matrix4f projectionMatrix, CallbackInfo ci) {
+-        CameraWatch.drawing(frustumMatrix, projectionMatrix);
++    private void legacyconnector$cameraUsable(com.mojang.blaze3d.vertex.PoseStack pose, float partialTick, long nanos, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer,
++            LightTexture lightTexture, Matrix4f projectionMatrix, CallbackInfo ci) {
++        CameraWatch.drawing(pose.last().pose(), projectionMatrix);
+     }
+ }
