@@ -37,6 +37,7 @@ final class MixinAdapters {
     }
 
     private final Map<String, List<Adapter>> byMixin = new HashMap<>();
+    private Path requiredSource;
 
     static MixinAdapters read(Path file) throws IOException {
         MixinAdapters table = new MixinAdapters();
@@ -53,6 +54,11 @@ final class MixinAdapters {
             String value = parts.length == 2 ? parts[1] : "";
             try {
                 switch (parts[0]) {
+                    case "source" -> {
+                        if (mixin != null || table.requiredSource != null || value.isEmpty())
+                            throw new IllegalArgumentException("expected one source root before the adapters");
+                        table.requiredSource = file.toAbsolutePath().getParent().resolve(value).normalize();
+                    }
                     case "mixin" -> {
                         if (mixin != null) throw new IllegalArgumentException("missing end");
                         String[] key = value.split(" ");
@@ -103,11 +109,16 @@ final class MixinAdapters {
         }
         if (mixin != null || handler != null || injector != null || !edits.isEmpty() || !expressions.isEmpty() || !calls.isEmpty())
             throw new IOException(file + ": missing end");
+        if (!table.byMixin.isEmpty() && table.requiredSource == null) throw new IOException(file + ": missing source root");
         return table;
     }
 
     List<String> unused(Set<String> applied) {
         return byMixin.values().stream().flatMap(List::stream).map(Adapter::id).filter(id -> !applied.contains(id)).sorted().toList();
+    }
+
+    boolean requiredFor(Path source) {
+        return source.toAbsolutePath().normalize().equals(requiredSource);
     }
 
     void apply(String mixin, MethodTree node, ExecutableElement method, TreePath path, Trees trees, String source, Editor editor) {

@@ -89,6 +89,10 @@ public final class SourceConverter {
         Map<Path, String> rewritten = rewriter.rewrite(targets.entrySet().stream().filter(e -> !replaced.contains(e.getValue()))
                 .map(Map.Entry::getKey).sorted().toList(), source, classpath, report.resolve("upstream-errors.txt"));
 
+        List<String> unmatchedAdapters = mixinAdapters.unused(rewriter.applied.keySet());
+        if (mixinAdapters.requiredFor(source) && !unmatchedAdapters.isEmpty())
+            throw new IOException("Required Mixin adapters did not match upstream:\n" + String.join("\n", unmatchedAdapters));
+
         targets.entrySet().parallelStream().forEach(e -> {
             String rel = e.getValue(), text = rewritten.get(e.getKey().toAbsolutePath());
             write(out.resolve(rel), replaced.contains(rel) ? read(overrides.resolve(rel))
@@ -104,7 +108,7 @@ public final class SourceConverter {
         Files.write(report.resolve("targets.txt"), targets.keySet().stream().map(p -> source.relativize(p).toString().replace('\\', '/')).sorted().toList());
         Files.write(report.resolve("applied-rules.txt"), rewriter.applied.entrySet().stream().map(e -> e.getValue() + "\t" + e.getKey()).toList());
         for (Rule r : rules) if (!USED.contains(r.line)) typed.unused.add("replace " + r.line);
-        typed.unused.addAll(mixinAdapters.unused(rewriter.applied.keySet()));
+        typed.unused.addAll(unmatchedAdapters);
         Files.write(report.resolve("unused-rules.txt"), typed.unused);
         Files.write(report.resolve("absent.txt"), rewriter.absentUses);
         Files.write(report.resolve("chains.txt"), rewriter.openChains);

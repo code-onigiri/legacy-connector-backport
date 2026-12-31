@@ -3,6 +3,9 @@
 # expr matches one Java expression. Uses of changed parameters must fall within call/expr guards.
 # Edits are atomic per handler: if any guard fails, none are applied.
 
+# All rows must match when converting this source root (relative to this table).
+source ../../upstream/src/main/java
+
 mixin org.kylebeep.legacyconnector.mixin.CameraHook1122r8AMixin net.minecraft.client.Camera
 handler private void legacyconnector$coremodCameraOffset(net.minecraft.client.Camera camera, float zoom, float dy, float dx, com.llamalad7.mixinextras.injector.wrapoperation.Operation<java.lang.Void> original, @Local(argsOnly = true) net.minecraft.world.entity.Entity entity, @Local(argsOnly = true, ordinal = 1) boolean mirrored, @Local(argsOnly = true) float partialTick)
 injector @WrapOperation(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;move(FFF)V", ordinal = 0), require = 0)
