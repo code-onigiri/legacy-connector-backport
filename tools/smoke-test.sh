@@ -133,11 +133,37 @@ if [ "$SELF_TEST" = "1" ]; then
   DEFAULT_TICKS=700
 fi
 
+run_with_timeout() {
+  local limit="$1"
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$limit" "$@"
+    return $?
+  elif command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "$limit" "$@"
+    return $?
+  fi
+  "$@" &
+  local pid=$!
+  (
+    sleep "$limit"
+    kill -TERM "$pid" 2>/dev/null || true
+    sleep 5
+    kill -KILL "$pid" 2>/dev/null || true
+  ) &
+  local watcher=$!
+  local rc=0
+  wait "$pid" || rc=$?
+  kill "$watcher" 2>/dev/null || true
+  wait "$watcher" 2>/dev/null || true
+  return "$rc"
+}
+
 WORLD="worlds/smoke-$(date +%s)"
 set +e
 (
   cd "$SMOKE_DIR"
-  timeout "${LIMIT:-180}" env -u JDK_JAVA_OPTIONS "$JAVA" \
+  run_with_timeout "${LIMIT:-180}" env -u JDK_JAVA_OPTIONS "$JAVA" \
     "-Xmx${HEAP:-2g}" \
     "${EXTRA_PROPS[@]}" \
     "-Dlegacyconnector.autostopTicks=${TICKS:-$DEFAULT_TICKS}" \
