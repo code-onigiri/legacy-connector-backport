@@ -1,8 +1,12 @@
 package dev.modding.legacyconnector.host.world;
 
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonSerializationContext;
 import java.util.Optional;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.loot.Serializer;
 
 /** 1.20.1 names loot tables and random sequences by id. */
 public final class Loot {
@@ -28,6 +32,21 @@ public final class Loot {
 
     public static ResourceLocation sequence(Optional<ResourceLocation> sequence) {
         return sequence.orElse(null);
+    }
+
+    /** Code-only loot parts cannot be serialized or deserialized. */
+    public static <T> Serializer<T> codec(String what) {
+        return new Serializer<>() {
+            @Override
+            public void serialize(JsonObject json, T value, JsonSerializationContext context) {
+                throw new UnsupportedOperationException(what);
+            }
+
+            @Override
+            public T deserialize(JsonObject json, JsonDeserializationContext context) {
+                throw new UnsupportedOperationException(what);
+            }
+        };
     }
 
     public static net.minecraft.world.level.storage.loot.predicates.LootItemCondition[] conditions(java.util.List<net.minecraft.world.level.storage.loot.predicates.LootItemCondition> list) {

@@ -185,6 +185,8 @@ method net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity#g
 method net.minecraft.world.ContainerHelper#loadAllItems(CompoundTag,NonNullList,Provider) => net.minecraft.world.ContainerHelper.loadAllItems($1, $2)
 method net.minecraft.world.ContainerHelper#saveAllItems(CompoundTag,NonNullList,Provider) => net.minecraft.world.ContainerHelper.saveAllItems($1, $2)
 method net.minecraft.world.ContainerHelper#saveAllItems(CompoundTag,NonNullList,boolean,Provider) => net.minecraft.world.ContainerHelper.saveAllItems($1, $2, $3)
+class dev.modding.legacyconnector.core.data.CodeOnlyLoot => dev.modding.legacyconnector.host.world.Loot
+init net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer(List) => dev.modding.legacyconnector.host.world.Loot.conditions($1)
 init net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer(int,int,List,List) => $1, $2, dev.modding.legacyconnector.host.world.Loot.conditions($3), dev.modding.legacyconnector.host.world.Loot.functions($4)
 class net.minecraft.world.level.storage.loot.functions.SetComponentsFunction => dev.modding.legacyconnector.host.world.SetComponentsFunction
 method net.neoforged.neoforge.common.util.BlockSnapshot#getState() => $this.getReplacedBlock()
