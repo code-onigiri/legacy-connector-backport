@@ -68,6 +68,15 @@ MC_VER=$(sed -nE 's/^minecraft_version=(.*)$/\1/p' gradle.properties | tr -d '\r
 FORGE_VER=$(sed -nE 's/^forge_version=(.*)$/\1/p' gradle.properties | tr -d '\r')
 SMOKE_DIR=${SMOKE_DIR:-run-smoke}
 
+if [ -d "$SMOKE_DIR" ] && [ ! -f "$SMOKE_DIR/.smoke-managed" ]; then
+  if ! SMOKE_ENTRIES=$(ls -A "$SMOKE_DIR" 2>/dev/null) || [ -n "$SMOKE_ENTRIES" ]; then
+    echo "error: $SMOKE_DIR exists and was not initialized by smoke-test.sh; refusing to overwrite mods/logs. Use a dedicated SMOKE_DIR." >&2
+    exit 1
+  fi
+fi
+mkdir -p "$SMOKE_DIR"
+: > "$SMOKE_DIR/.smoke-managed"
+
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) ARGS_NAME="win_args.txt" ;;
   *) ARGS_NAME="unix_args.txt" ;;
@@ -93,6 +102,7 @@ fi
 printf 'eula=true\n' > "$SMOKE_DIR/eula.txt"
 if [ ! -f "$SMOKE_DIR/server.properties" ]; then
   cat > "$SMOKE_DIR/server.properties" <<'EOF'
+server-ip=127.0.0.1
 online-mode=false
 enable-status=false
 level-type=minecraft\:flat
@@ -125,11 +135,37 @@ if [ "$SELF_TEST" = "1" ]; then
   DEFAULT_TICKS=700
 fi
 
+run_with_timeout() {
+  local limit="$1"
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$limit" "$@"
+    return $?
+  elif command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "$limit" "$@"
+    return $?
+  fi
+  "$@" &
+  local pid=$!
+  (
+    sleep "$limit"
+    kill -TERM "$pid" 2>/dev/null || true
+    sleep 5
+    kill -KILL "$pid" 2>/dev/null || true
+  ) &
+  local watcher=$!
+  local rc=0
+  wait "$pid" || rc=$?
+  kill "$watcher" 2>/dev/null || true
+  wait "$watcher" 2>/dev/null || true
+  return "$rc"
+}
+
 WORLD="worlds/smoke-$(date +%s)"
 set +e
 (
   cd "$SMOKE_DIR"
-  timeout "${LIMIT:-180}" env -u JDK_JAVA_OPTIONS "$JAVA" \
+  run_with_timeout "${LIMIT:-180}" env -u JDK_JAVA_OPTIONS "$JAVA" \
     "-Xmx${HEAP:-2g}" \
     "${EXTRA_PROPS[@]}" \
     "-Dlegacyconnector.autostopTicks=${TICKS:-$DEFAULT_TICKS}" \
