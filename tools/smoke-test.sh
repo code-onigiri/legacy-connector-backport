@@ -68,9 +68,11 @@ MC_VER=$(sed -nE 's/^minecraft_version=(.*)$/\1/p' gradle.properties | tr -d '\r
 FORGE_VER=$(sed -nE 's/^forge_version=(.*)$/\1/p' gradle.properties | tr -d '\r')
 SMOKE_DIR=${SMOKE_DIR:-run-smoke}
 
-if [ -d "$SMOKE_DIR" ] && [ -n "$(ls -A "$SMOKE_DIR" 2>/dev/null || true)" ] && [ ! -f "$SMOKE_DIR/.smoke-managed" ]; then
-  echo "error: $SMOKE_DIR exists and was not initialized by smoke-test.sh; refusing to overwrite mods/logs. Use a dedicated SMOKE_DIR." >&2
-  exit 1
+if [ -d "$SMOKE_DIR" ] && [ ! -f "$SMOKE_DIR/.smoke-managed" ]; then
+  if ! SMOKE_ENTRIES=$(ls -A "$SMOKE_DIR" 2>/dev/null) || [ -n "$SMOKE_ENTRIES" ]; then
+    echo "error: $SMOKE_DIR exists and was not initialized by smoke-test.sh; refusing to overwrite mods/logs. Use a dedicated SMOKE_DIR." >&2
+    exit 1
+  fi
 fi
 mkdir -p "$SMOKE_DIR"
 : > "$SMOKE_DIR/.smoke-managed"
