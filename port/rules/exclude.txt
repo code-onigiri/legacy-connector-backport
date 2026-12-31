@@ -66,3 +66,4 @@
 ^dev/modding/legacyconnector/mixin/(RegistrySnapshotIdsAccessor|RegistryManagerLateIdsMixin|EnchantmentLegacyMinLevelMixin)\.java$
 ^dev/modding/legacyconnector/v1_7_10/client/SectionEvents1710\.java$
 ^dev/modding/legacyconnector/v1_16_1/migrate/SerializationTags1161\.java$
+^dev/modding/legacyconnector/core/data/CodeOnlyLoot\.java$
