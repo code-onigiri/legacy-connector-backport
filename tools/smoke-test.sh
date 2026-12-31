@@ -93,6 +93,7 @@ fi
 printf 'eula=true\n' > "$SMOKE_DIR/eula.txt"
 if [ ! -f "$SMOKE_DIR/server.properties" ]; then
   cat > "$SMOKE_DIR/server.properties" <<'EOF'
+server-ip=127.0.0.1
 online-mode=false
 enable-status=false
 level-type=minecraft\:flat
