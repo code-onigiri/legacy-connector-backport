@@ -372,7 +372,16 @@ def checkMixins = tasks.register('checkMixins') {
                 .find { it.isFile() && it.canExecute() }
                 ?.absolutePath
         if (javaExe == null) {
-            javaExe = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }.get().executablePath.asFile.absolutePath
+            for (int v : [25, 24, 26, 27]) {
+                try {
+                    javaExe = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(v) }.get().executablePath.asFile.absolutePath
+                    break
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        if (javaExe == null) {
+            throw new GradleException('JDK 24+ is required for checkMixins (set JAVA25/JAVA24 or allow Gradle toolchain auto-provisioning)')
         }
         def outDir = workDir.get().asFile
         def classesDir = new File(outDir, 'runtime')
