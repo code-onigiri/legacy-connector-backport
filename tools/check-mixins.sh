@@ -94,12 +94,13 @@ fi
 
 OUT=build/check-mixins
 rm -rf "$OUT"
-mkdir -p "$OUT/unpacked" "$OUT/classes"
-unzip -q "$JAR" -d "$OUT/unpacked"
+mkdir -p "$OUT/unpacked"
 
-if [ -d "$OUT/unpacked/META-INF/legacyconnector/runtime" ]; then
+if unzip -l "$JAR" 'META-INF/legacyconnector/runtime/*' >/dev/null 2>&1; then
+  unzip -qo "$JAR" 'META-INF/legacyconnector/runtime/*' -d "$OUT/unpacked"
   CLASSES_DIR="$OUT/unpacked/META-INF/legacyconnector/runtime"
 else
+  unzip -qo "$JAR" -d "$OUT/unpacked"
   CLASSES_DIR="$OUT/unpacked"
 fi
 
