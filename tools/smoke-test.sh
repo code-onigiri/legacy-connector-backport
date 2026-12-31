@@ -101,11 +101,15 @@ fi
 
 printf 'eula=true\n' > "$SMOKE_DIR/eula.txt"
 if [ ! -f "$SMOKE_DIR/server.properties" ]; then
-  cat > "$SMOKE_DIR/server.properties" <<'EOF'
+  LEVEL_TYPE=flat
+  if [ "$SELF_TEST" = "1" ]; then
+    LEVEL_TYPE=normal
+  fi
+  cat > "$SMOKE_DIR/server.properties" <<EOF
 server-ip=127.0.0.1
 online-mode=false
 enable-status=false
-level-type=minecraft\:flat
+level-type=minecraft\:$LEVEL_TYPE
 spawn-protection=0
 max-tick-time=-1
 EOF
